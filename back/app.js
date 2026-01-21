@@ -9,6 +9,9 @@ const db = require('./models');
 
 var indexRouter = require('./routes/index');
 var usersRouter = require('./routes/users');
+
+var JuryProfileRouter = require('./routes/juryProfiles');
+var NewsletterRouter = require('./routes/newsletters');
 var pricesRouter = require('./routes/Prices');
 var commentsRouter = require('./routes/Comments');
 
@@ -32,6 +35,8 @@ app.use('/users', usersRouter);
 app.use('/prices', pricesRouter);
 app.use('/comments',commentsRouter);
 
+app.use('/jury-profiles', JuryProfileRouter);
+app.use('/newsletters', NewsletterRouter);
 // catch 404 and forward to error handler
 app.use(function(req, res, next) {
   next(createError(404));
