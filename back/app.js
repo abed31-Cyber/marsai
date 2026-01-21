@@ -1,14 +1,17 @@
+
 var createError = require('http-errors');
 var express = require('express');
 var path = require('path');
 var cookieParser = require('cookie-parser');
 var logger = require('morgan');
 
+
 // Import Sequelize
 const db = require('./models');
 
 var indexRouter = require('./routes/index');
 var usersRouter = require('./routes/users');
+var PlaylistRouter = require('./routes/playlist')
 
 var JuryProfileRouter = require('./routes/juryProfiles');
 var NewsletterRouter = require('./routes/newsletters');
@@ -32,6 +35,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 app.use('/', indexRouter);
 app.use('/users', usersRouter);
+app.use('/playlist', PlaylistRouter)
 app.use('/prices', pricesRouter);
 app.use('/comments',commentsRouter);
 
