@@ -11,6 +11,8 @@ const db = require('./models');
 
 var indexRouter = require('./routes/index');
 var usersRouter = require('./routes/users');
+var notificationsRouter = require('./routes/notifications');
+var partnersRouter = require('./partners');
 var PlaylistRouter = require('./routes/playlist')
 
 var JuryProfileRouter = require('./routes/juryProfiles');
@@ -35,6 +37,8 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 app.use('/', indexRouter);
 app.use('/users', usersRouter);
+app.use('/notifications', notificationsRouter);
+app.use('/partners', partnersRouter);
 app.use('/playlist', PlaylistRouter)
 app.use('/prices', pricesRouter);
 app.use('/comments',commentsRouter);
