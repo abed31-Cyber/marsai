@@ -1,3 +1,4 @@
+import { create } from "domain";
 import { DataTypes } from "sequelize";
 import { Sequelize } from "sequelize";
 
@@ -5,7 +6,7 @@ import { Sequelize } from "sequelize";
 // Je define le modèle User
 export default (sequelize) => {
   const User = sequelize.define("User", {
- 
+
     email: {
       type: DataTypes.STRING,
       unique: true,
@@ -16,9 +17,20 @@ export default (sequelize) => {
       allowNull: false
     },
     role: {
-      type: DataTypes.ENUM("admin", "jury", "director"),
+      type: DataTypes.ENUM("admin", "comite", "director", "jury", "visitor"),
       allowNull: false
-    }
-});
-return User;
+    },
+    created_at: {
+      type: DataTypes.DATE,
+      allowNull: false,
+      defaultValue: DataTypes.NOW,
+    },
+    updated_at: {
+      type: DataTypes.DATE,
+      allowNull: false,
+      defaultValue: DataTypes.NOW,
+    },
+
+  });
+  return User;
 }
