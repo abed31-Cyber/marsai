@@ -1,23 +1,26 @@
 {
   "development": {
     "username": "user",
-    "password": "user",
-    "database": "marsai",
-    "host": "db",
-    "dialect": "mariadb"
+    "password": "password",
+    "database": "database_dev",
+    "host": "127.0.0.1",
+    "dialect": "sqlite",
+    "storage": "dev.sqlite"
   },
   "test": {
     "username": "user",
-    "password": "user",
-    "database": "marsai",
-    "host": "db",
-    "dialect": "mariadb"
+    "password": "password",
+    "database": "database_test",
+    "host": "127.0.0.1",
+    "dialect": "sqlite",
+    "storage": ":memory:"
   },
   "production": {
     "username": "user",
-    "password": "user",
-    "database": "marsai",
-    "host": "db",
-    "dialect": "mariadb"
+    "password": "password",
+    "database": "database_prod",
+    "host": "127.0.0.1",
+    "dialect": "sqlite",
+    "storage": "prod.sqlite"
   }
 }
