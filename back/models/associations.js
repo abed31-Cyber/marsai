@@ -5,5 +5,5 @@ import director_profil from "./director.js";
 user.hasOne(director_profil, { foreignKey: "user_id" });
 director_profil.belongsTo(user, { foreignKey: "user_id" });
 
-export { user, director_profil };       
+export { user, director_profilgihub };       
 
