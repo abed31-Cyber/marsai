@@ -1,26 +1,26 @@
+import createError from 'http-errors';
+import express from 'express';
+import path from 'path';
+import cookieParser from 'cookie-parser';
+import logger from 'morgan';
+import { fileURLToPath } from 'url';
 
-var createError = require('http-errors');
-var express = require('express');
-var path = require('path');
-var cookieParser = require('cookie-parser');
-var logger = require('morgan');
+import db from './models/index.js';
 
+import indexRouter from './routes/index.js';
+import usersRouter from './routes/users.js';
+import notificationsRouter from './routes/notifications.js';
+import partnersRouter from './routes/partners.js';
+import playlistRouter from './routes/playlist.js';
+import juryProfileRouter from './routes/juryProfiles.js';
+import newsletterRouter from './routes/newsletters.js';
+import pricesRouter from './routes/Prices.js';
+import commentsRouter from './routes/Comments.js';
 
-// Import Sequelize
-const db = require('./models');
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
-var indexRouter = require('./routes/index');
-var usersRouter = require('./routes/users');
-var notificationsRouter = require('./routes/notifications');
-var partnersRouter = require('./partners');
-var PlaylistRouter = require('./routes/playlist')
-
-var JuryProfileRouter = require('./routes/juryProfiles');
-var NewsletterRouter = require('./routes/newsletters');
-var pricesRouter = require('./routes/Prices');
-var commentsRouter = require('./routes/Comments');
-
-var app = express();
+const app = express();
 
 // Sync Sequelize models
 db.sequelize.sync();
@@ -39,19 +39,19 @@ app.use('/', indexRouter);
 app.use('/users', usersRouter);
 app.use('/notifications', notificationsRouter);
 app.use('/partners', partnersRouter);
-app.use('/playlist', PlaylistRouter)
+app.use('/playlist', playlistRouter);
 app.use('/prices', pricesRouter);
-app.use('/comments',commentsRouter);
+app.use('/comments', commentsRouter);
 
-app.use('/jury-profiles', JuryProfileRouter);
-app.use('/newsletters', NewsletterRouter);
+app.use('/jury-profiles', juryProfileRouter);
+app.use('/newsletters', newsletterRouter);
 // catch 404 and forward to error handler
-app.use(function(req, res, next) {
+app.use(function (req, res, next) {
   next(createError(404));
 });
 
 // error handler
-app.use(function(err, req, res, next) {
+app.use(function (err, req, res, next) {
   // set locals, only providing error in development
   res.locals.message = err.message;
   res.locals.error = req.app.get('env') === 'development' ? err : {};
@@ -61,4 +61,4 @@ app.use(function(err, req, res, next) {
   res.render('error');
 });
 
-module.exports = app;
+export default app;

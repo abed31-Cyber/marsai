@@ -1,8 +1,6 @@
-'use strict';
+import { DataTypes } from 'sequelize';
 
-const { DataTypes } = require('sequelize');
-
-module.exports = (sequelize) => {
+const createPrices = (sequelize) => {
   const Prices = sequelize.define(
     'Prices',
     {
@@ -28,3 +26,5 @@ module.exports = (sequelize) => {
 
   return Prices;
 };
+
+export default createPrices;

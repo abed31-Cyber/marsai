@@ -1,9 +1,7 @@
+import express from 'express';
+import { User } from '../models/index.js';
 
-
-
-const express = require('express');
 const router = express.Router();
-const { User } = require('../models');
 
 // GET all users
 router.get('/', async function (req, res, next) {
@@ -31,3 +29,4 @@ router.post('/', async function (req, res, next) {
   }
 });
 
+export default router;
