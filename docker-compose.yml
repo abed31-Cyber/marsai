@@ -1,0 +1,43 @@
+services:
+  db:
+    image: mariadb:11
+    container_name: marsai_db
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_DATABASE: marsai
+      MARIADB_USER: user
+      MARIADB_PASSWORD: user
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+
+  adminer:
+    image: adminer:latest
+    container_name: marsai_adminer
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db
+
+  api:
+    build: .
+    container_name: marsai_api
+    restart: unless-stopped
+    environment:
+      DB_HOST: db
+      DB_NAME: marsai
+      DB_USER: user
+      DB_PASSWORD: user
+      NODE_ENV: development
+      PORT: 3000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - db
+    command: sh -c "npm run db:migrate && npm run dev"
+
+volumes:
+  db_data:
