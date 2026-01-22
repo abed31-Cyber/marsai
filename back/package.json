@@ -2,10 +2,13 @@
   "name": "mars-ia-atelier2-toulouse",
   "version": "0.0.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "start": "node ./bin/www",
-    "dev": "nodemon src/app.js",
-    "db:migrate": "sequelize-cli db:migrate"
+    "dev": "nodemon app.js",
+    "db:migrate": "sequelize-cli db:migrate",
+    "db:migrate:docker": "sequelize-cli db:migrate --config config/config.docker.json",
+    "db:seed:all:docker": "sequelize-cli db:seed:all --config config/config.docker.json"
   },
   "dependencies": {
     "cookie-parser": "~1.4.4",

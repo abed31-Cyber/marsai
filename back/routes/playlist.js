@@ -1,6 +1,7 @@
-const express = require('express');
+import express from 'express';
+import { Playlist } from '../models/index.js';
+
 const router = express.Router();
-const {Playlist} = require('../models')
 
 router.get('/', async function(req, res, next) {
   try {
@@ -14,4 +15,4 @@ router.get('/', async function(req, res, next) {
 
 
 
-module.exports= router;
+export default router;

@@ -1,11 +1,12 @@
-const express = require('express');
+import express from 'express';
+import { Partner } from '../models/index.js';
+
 const router = express.Router();
-const db = require('../models');
 
 // GET /api/partners  -> liste des partenaires
 router.get('/', async (req, res) => {
   try {
-    const partners = await db.Partner.findAll({ order: [['created_at', 'DESC']] });
+    const partners = await Partner.findAll({ order: [['created_at', 'DESC']] });
     res.json(partners);
   } catch (err) {
     res.status(500).json({ error: 'SERVER_ERROR', details: err.message });
@@ -15,7 +16,7 @@ router.get('/', async (req, res) => {
 // GET /api/partners/:id -> un partenaire
 router.get('/:id', async (req, res) => {
   try {
-    const partner = await db.Partner.findByPk(req.params.id);
+    const partner = await Partner.findByPk(req.params.id);
     if (!partner) return res.status(404).json({ error: 'NOT_FOUND' });
     res.json(partner);
   } catch (err) {
@@ -32,7 +33,7 @@ router.post('/', async (req, res) => {
       return res.status(400).json({ error: 'VALIDATION_ERROR', message: 'name, logo_url, website_url required' });
     }
 
-    const partner = await db.Partner.create({ name, logo_url, website_url, prices_id });
+    const partner = await Partner.create({ name, logo_url, website_url, prices_id });
     res.status(201).json(partner);
   } catch (err) {
     res.status(500).json({ error: 'SERVER_ERROR', details: err.message });
@@ -42,7 +43,7 @@ router.post('/', async (req, res) => {
 // PUT /api/partners/:id -> modifier
 router.put('/:id', async (req, res) => {
   try {
-    const partner = await db.Partner.findByPk(req.params.id);
+    const partner = await Partner.findByPk(req.params.id);
     if (!partner) return res.status(404).json({ error: 'NOT_FOUND' });
 
     const { name, logo_url, website_url, prices_id } = req.body;
@@ -63,7 +64,7 @@ router.put('/:id', async (req, res) => {
 // DELETE /api/partners/:id -> supprimer
 router.delete('/:id', async (req, res) => {
   try {
-    const partner = await db.Partner.findByPk(req.params.id);
+    const partner = await Partner.findByPk(req.params.id);
     if (!partner) return res.status(404).json({ error: 'NOT_FOUND' });
 
     await partner.destroy();
@@ -73,4 +74,4 @@ router.delete('/:id', async (req, res) => {
   }
 });
 
-module.exports = router;
+export default router;

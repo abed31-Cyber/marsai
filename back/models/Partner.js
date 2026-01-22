@@ -1,6 +1,6 @@
-const { DataTypes } = require('sequelize');
+import { DataTypes } from 'sequelize';
 
-module.exports = (sequelize) => {
+const createPartner = (sequelize) => {
   const Partner = sequelize.define(
     'Partner',
     {
@@ -9,22 +9,18 @@ module.exports = (sequelize) => {
         primaryKey: true,
         autoIncrement: true,
       },
-
       name: {
         type: DataTypes.STRING,
         allowNull: false,
       },
-
       logo_url: {
         type: DataTypes.STRING,
         allowNull: false,
       },
-
       website_url: {
         type: DataTypes.STRING,
         allowNull: false,
       },
-
       prices_id: {
         type: DataTypes.INTEGER,
         allowNull: true,
@@ -39,3 +35,5 @@ module.exports = (sequelize) => {
 
   return Partner;
 };
+
+export default createPartner;

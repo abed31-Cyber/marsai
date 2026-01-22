@@ -1,6 +1,7 @@
-const express = require('express');
+import express from 'express';
+import { Comments } from '../models/index.js';
+
 const router = express.Router();
-const { Comments } = require('../models');
 
 // GET all comments
 router.get('/comments', async (req, res) => {
@@ -54,8 +55,4 @@ router.delete('/comments/:id', async (req, res) => {
   }
 });
 
-module.exports = router;
-
-app.listen(3000, ()=> {
-    console.log("serveur à l'écoute")
-})
+export default router;

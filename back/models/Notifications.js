@@ -1,6 +1,6 @@
-const { DataTypes } = require('sequelize');
+import { DataTypes } from 'sequelize';
 
-module.exports = (sequelize) => {
+const createNotification = (sequelize) => {
   const Notification = sequelize.define(
     'Notification',
     {
@@ -9,29 +9,22 @@ module.exports = (sequelize) => {
         primaryKey: true,
         autoIncrement: true,
       },
-
       user_id: {
         type: DataTypes.INTEGER,
         allowNull: false,
       },
-
       type: {
-        
         type: DataTypes.ENUM('INFO', 'WARNING', 'ERROR'),
         allowNull: false,
       },
-
       title: {
         type: DataTypes.STRING,
         allowNull: false,
       },
-
       content: {
         type: DataTypes.TEXT,
         allowNull: false,
       },
-
-      
       read_at: {
         type: DataTypes.DATE,
         allowNull: true,
@@ -47,3 +40,5 @@ module.exports = (sequelize) => {
 
   return Notification;
 };
+
+export default createNotification;

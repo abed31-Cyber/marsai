@@ -1,6 +1,7 @@
-const express = require('express');
+import express from 'express';
+import { Prices } from '../models/index.js';
+
 const router = express.Router();
-const { Prices } = require('../models');
 
 // GET all prices
 router.get('/prices', async (req, res) => {
@@ -52,8 +53,4 @@ router.delete('/prices/:id', async (req, res) => {
   }
 });
 
-module.exports = router;
-
-app.listen(3000, ()=> {
-    console.log("serveur à l'écoute")
-})
+export default router;
