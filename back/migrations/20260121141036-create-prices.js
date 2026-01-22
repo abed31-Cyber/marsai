@@ -16,7 +16,7 @@ module.exports = {
         type: Sequelize.INTEGER
       },
       price: {
-        type: Sequelize.ENUM('gold', 'silver', 'bronze')
+        type: Sequelize.ENUM
       },
       createdAt: {
         allowNull: false,
