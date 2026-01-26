@@ -1,3 +1,4 @@
+import {Film} from "./Film";
 import express from 'express';
 
 const router = express.Router();

@@ -1,4 +1,5 @@
 import { DataTypes } from 'sequelize';
+import { Film } from '.';
 
 const createFilm = (sequelize) => {
   const Film = sequelize.define('film', {

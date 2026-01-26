@@ -15,6 +15,7 @@ import playlistRouter from './routes/playlist.js';
 import juryProfileRouter from './routes/juryProfiles.js';
 import newsletterRouter from './routes/newsletters.js';
 import pricesRouter from './routes/Prices.js';
+import filmRouter from './routes/film.js'
 import commentsRouter from './routes/Comments.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -42,6 +43,7 @@ app.use('/partners', partnersRouter);
 app.use('/playlist', playlistRouter);
 app.use('/prices', pricesRouter);
 app.use('/comments', commentsRouter);
+app.use('/film', film);
 
 app.use('/jury-profiles', juryProfileRouter);
 app.use('/newsletters', newsletterRouter);
