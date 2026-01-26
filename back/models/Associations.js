@@ -1,3 +1,8 @@
+// i define the associations between models
+
+/*@params{models}  object containing all models*/
+/*@return{void}  sets up associations between models */
+
 const applyAssociations = (models) => {
   const { User, DirectorProfil } = models;
 

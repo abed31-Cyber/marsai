@@ -1,5 +1,7 @@
 import { DataTypes } from 'sequelize';
 
+
+// i define the model Comment 
 const createComments = (sequelize) => {
   const Comments = sequelize.define(
     'Comments',
