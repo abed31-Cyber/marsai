@@ -23,7 +23,22 @@ const __dirname = path.dirname(__filename);
 const env = process.env.NODE_ENV || 'development';
 const configPath = path.resolve(__dirname, '../config/config.json');
 const configFile = JSON.parse(fs.readFileSync(configPath, 'utf-8'));
-const config = configFile[env] || {};
+const config = { ...(configFile[env] || {}) };
+
+const envOverrides = {
+  username: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME,
+  host: process.env.DB_HOST,
+  port: process.env.DB_PORT ? Number(process.env.DB_PORT) : undefined,
+  dialect: process.env.DB_DIALECT,
+};
+
+Object.entries(envOverrides).forEach(([key, value]) => {
+  if (value !== undefined && value !== '') {
+    config[key] = value;
+  }
+});
 
 let sequelize;
 if (config.use_env_variable) {
