@@ -25,7 +25,7 @@ export const isSelectionPeriodActive = async (req, res, next) => {
     }
 
   } catch (error) {
-    console.log("Erreur lors de la vérification de la période de sélection :", error);
+  
     res.status(500).json({ message: "Erreur lors de la vérification de la période de sélection.", error });
   }
 };
