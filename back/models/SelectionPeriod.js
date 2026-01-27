@@ -1,29 +1,37 @@
-import { DataTypes, DATE, Sequelize } from "sequelize";
+import { DataTypes } from "sequelize";
 
 /**
- * 
- * @param {Sequelize} Sequelize 
- * @returns {Model} SelectionPeriod model   
+ * Crée le modèle SelectionPeriod pour gérer la période de sélection officielle.
+ * @param {import('sequelize').Sequelize} sequelize - Instance Sequelize connectée à la BDD
+ * @returns {import('sequelize').Model} Modèle SelectionPeriod
  */
-// je définis une fonction qui crée le modèle SelectionPeriod dans la BDD
-const createSelectionPeriod = (Sequelize) => {
-    // je récupère la connexion à la BDD avec Sequelize
-    const createSelectionPeriod = (Sequelize) => {
+const createSelectionPeriod = (sequelize) => {
+    const SelectionPeriod = sequelize.define('SelectionPeriod', {
+        id: {
+            type: DataTypes.INTEGER,
+            primaryKey: true,
+            autoIncrement: true,
+        },
+        startDate: {
+            type: DataTypes.DATE,
+            allowNull: false,
+        },
+        endDate: {
+            type: DataTypes.DATE,
+            allowNull: false,
+        },
+        isLocked: {
+            type: DataTypes.BOOLEAN,
+            defaultValue: false,
+            allowNull: false,
+            comment: 'Verrouillage manuel par l\'administrateur',
+        }
+    }, {
+        tableName: 'selection_periods',
+        timestamps: true,
+    });
 
-        const SelectionPeriod = Sequelize.define('SelectionPeriod', {
-            endDate: {
-                type: DataTypes.DATE,
-            },
+    return SelectionPeriod;
+};
 
-            isLocked: {
-                type: DataTypes.BOOLEAN,
-                allowNull: false,
-            }
-
-        });
-        return SelectionPeriod;
-    };
-
-}
-//  J'exporte la fonction de création du modèle
 export default createSelectionPeriod;

@@ -16,6 +16,8 @@ import juryProfileRouter from './routes/juryProfiles.js';
 import newsletterRouter from './routes/newsletters.js';
 import pricesRouter from './routes/Prices.js';
 import commentsRouter from './routes/Comments.js';
+import filmRouter from './routes/film.js';
+import selectionPeriodRouter from './routes/selectionPeriod.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -45,6 +47,9 @@ app.use('/comments', commentsRouter);
 
 app.use('/jury-profiles', juryProfileRouter);
 app.use('/newsletters', newsletterRouter);
+app.use('/films', filmRouter);
+app.use('/admin/selection-period', selectionPeriodRouter);
+
 // catch 404 and forward to error handler
 app.use(function (req, res, next) {
   next(createError(404));

@@ -4,7 +4,7 @@ import { Prices } from '../models/index.js';
 const router = express.Router();
 
 // GET all prices
-router.get('/prices', async (req, res) => {
+router.get('/', async (req, res) => {
   try {
     const prices = await Prices.findAll();
     res.status(200).json(prices);
@@ -14,7 +14,7 @@ router.get('/prices', async (req, res) => {
 });
 
 // POST create a price
-router.post('/prices', async (req, res) => {
+router.post('/', async (req, res) => {
   try {
     const price = await Prices.create(req.body);
     res.status(201).json(price);
@@ -24,7 +24,7 @@ router.post('/prices', async (req, res) => {
 });
 
 // PUT update a price
-router.put('/prices/:id', async (req, res) => {
+router.put('/:id', async (req, res) => {
   try {
     const price = await Prices.findByPk(req.params.id);
     if (!price) {
@@ -39,7 +39,7 @@ router.put('/prices/:id', async (req, res) => {
 });
 
 // DELETE a price
-router.delete('/prices/:id', async (req, res) => {
+router.delete('/:id', async (req, res) => {
   try {
     const price = await Prices.findByPk(req.params.id);
     if (!price) {
