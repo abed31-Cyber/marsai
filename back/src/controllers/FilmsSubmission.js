@@ -3,30 +3,156 @@ import db from "../models/index.js";
 
 const { Film, Collaborator } = db;
 
+const toBoolean = (value) => {
+  if (typeof value === "boolean") return value;
+  if (typeof value === "number") return value === 1;
+  if (typeof value === "string") {
+    const normalized = value.trim().toLowerCase();
+    return ["true", "1", "yes", "on"].includes(normalized);
+  }
+  return false;
+};
+
+const toNullableNumber = (value) => {
+  if (value === undefined || value === null || value === "") return null;
+  const num = Number(value);
+  return Number.isFinite(num) ? num : null;
+};
+
+const toNullableString = (value) => {
+  if (value === undefined || value === null) return null;
+  const str = String(value).trim();
+  if (!str || str === "undefined" || str === "null") return null;
+  return str;
+};
+
+const extractYoutubeId = (rawUrl) => {
+  if (!rawUrl) return null;
+  try {
+    const url = new URL(rawUrl);
+    const host = url.hostname.replace(/^www\./, "");
+    if (host === "youtu.be") {
+      return url.pathname.replace("/", "") || null;
+    }
+    if (
+      host.endsWith("youtube.com") ||
+      host.endsWith("youtube-nocookie.com")
+    ) {
+      if (url.searchParams.get("v")) return url.searchParams.get("v");
+      const parts = url.pathname.split("/").filter(Boolean);
+      const index = parts.findIndex((part) => ["embed", "shorts"].includes(part));
+      if (index !== -1 && parts[index + 1]) return parts[index + 1];
+    }
+  } catch {
+    return null;
+  }
+  return null;
+};
+
+const checkYoutubeCopyright = async (videoUrl) => {
+  const videoId = extractYoutubeId(videoUrl);
+  if (!videoId) {
+    return {
+      status: "SKIPPED",
+      reason: "Non-YouTube ou URL invalide",
+      passed: true,
+    };
+  }
+
+  const apiKey = process.env.YOUTUBE_API_KEY;
+  const requireCheck = process.env.YOUTUBE_API_REQUIRED === "true";
+  if (!apiKey) {
+    return {
+      status: "PENDING",
+      reason: "YOUTUBE_API_KEY manquante",
+      passed: !requireCheck,
+      message: "Vérification YouTube impossible sans clé API.",
+    };
+  }
+
+  const apiUrl = new URL("https://www.googleapis.com/youtube/v3/videos");
+  apiUrl.searchParams.set("part", "contentDetails,status");
+  apiUrl.searchParams.set("id", videoId);
+  apiUrl.searchParams.set("key", apiKey);
+
+  const response = await fetch(apiUrl);
+  if (!response.ok) {
+    return {
+      status: "ERROR",
+      reason: `Erreur API YouTube (${response.status})`,
+      passed: false,
+      message: "Erreur lors de la vérification YouTube.",
+    };
+  }
+
+  const data = await response.json();
+  const item = data?.items?.[0];
+  if (!item) {
+    return {
+      status: "REJECTED",
+      reason: "Vidéo YouTube introuvable",
+      passed: false,
+      message: "Vidéo YouTube introuvable.",
+    };
+  }
+
+  const licensedContent = item.contentDetails?.licensedContent;
+  const license = item.status?.license;
+  if (licensedContent === true && license !== "creativeCommon") {
+    return {
+      status: "REJECTED",
+      reason: "Contenu sous droits détecté par YouTube",
+      passed: false,
+      message: "Droits d'auteur détectés par YouTube.",
+    };
+  }
+
+  return {
+    status: "APPROVED",
+    reason: license ? `Licence: ${license}` : "Vérifié par YouTube",
+    passed: true,
+  };
+};
+
 export const submitFilm = async (req, res) => {
   try {
     if (!req.user) {
       return res.status(401).json({ message: "Non autorisé" });
     }
 
-const {
-
+    const {
       title,
       title_en,
       synopsis,
       synopsis_en,
+      year,
       duration_seconds,
+      country,
       language,
+      original_language,
+      video_url,
+      music_credits,
+      director_first_name,
+      director_last_name,
+      director_email,
+      director_phone,
+      director_social_links,
       ai_classification,
       ai_stack,
       ai_methodology,
-      video_url,
+      subtitles_source,
+      subtitles_mediawen_ref,
       rights_confirmed,
+      promo_consent,
       rules_acceptation,
       collaborators
     } = req.body;
 
-    if (!rules_acceptation || !rights_confirmed) {
+    const rightsConfirmed = toBoolean(rights_confirmed);
+    const rulesAccepted = toBoolean(rules_acceptation);
+    const promoConsent = toBoolean(promo_consent);
+
+    if (!rulesAccepted || !rightsConfirmed) {
       return res.status(400).json({
         message: "Certifications obligatoires"
       });
@@ -39,30 +165,114 @@ const {
       });
     }
 
+    const videoFile = req.files?.video?.[0] || null;
+    const videoUrl = toNullableString(video_url);
+    if (!videoFile && !videoUrl) {
+      return res.status(400).json({
+        message: "Lien YouTube ou fichier vidéo obligatoire"
+      });
+    }
+
+    const missingFields = [];
+    const requiredStrings = [
+      { key: "title", value: toNullableString(title), label: "Titre (FR)" },
+      { key: "title_en", value: toNullableString(title_en), label: "Titre (EN)" },
+      { key: "synopsis", value: toNullableString(synopsis), label: "Synopsis (FR)" },
+      { key: "synopsis_en", value: toNullableString(synopsis_en), label: "Synopsis (EN)" },
+      { key: "country", value: toNullableString(country), label: "Pays" },
+      { key: "language", value: toNullableString(language), label: "Langue" },
+      { key: "original_language", value: toNullableString(original_language), label: "Langue originale" },
+      { key: "music_credits", value: toNullableString(music_credits), label: "Droits musique / banques de sons" },
+      { key: "director_first_name", value: toNullableString(director_first_name), label: "Prénom réalisateur" },
+      { key: "director_last_name", value: toNullableString(director_last_name), label: "Nom réalisateur" },
+      { key: "director_email", value: toNullableString(director_email), label: "Email réalisateur" },
+      { key: "director_social_links", value: toNullableString(director_social_links), label: "Liens réseaux sociaux" },
+      { key: "ai_classification", value: toNullableString(ai_classification), label: "Classification IA" },
+      { key: "ai_stack", value: toNullableString(ai_stack), label: "Stack IA" },
+      { key: "ai_methodology", value: toNullableString(ai_methodology), label: "Méthodologie IA" },
+    ];
+    requiredStrings.forEach((field) => {
+      if (!field.value) missingFields.push(field.label);
+    });
+    const durationValue = toNullableNumber(duration_seconds);
+    const yearValue = toNullableNumber(year);
+    if (!durationValue) missingFields.push("Durée");
+    if (!yearValue) missingFields.push("Année");
+    if (missingFields.length) {
+      return res.status(400).json({
+        message: "Champs obligatoires manquants",
+        fields: missingFields,
+      });
+    }
+
+    const normalizedSubtitlesSource = toNullableString(subtitles_source);
+    const normalizedSubtitlesMediawenRef = toNullableString(subtitles_mediawen_ref);
+    const subtitlesFile = req.files?.subtitles?.[0] || null;
+    if (normalizedSubtitlesSource === "upload" && !subtitlesFile) {
+      return res.status(400).json({
+        message: "Fichier .SRT obligatoire si l'option sous-titres est 'upload'."
+      });
+    }
+    if (normalizedSubtitlesSource === "mediawen" && !normalizedSubtitlesMediawenRef) {
+      return res.status(400).json({
+        message: "Référence Mediawen obligatoire si l'option Mediawen est sélectionnée."
+      });
+    }
+
+    const youtubeCheck = await checkYoutubeCopyright(videoUrl);
+    if (!youtubeCheck.passed) {
+      return res.status(youtubeCheck.status === "ERROR" ? 503 : 400).json({
+        message: youtubeCheck.message || "Vérification YouTube échouée.",
+        reason: youtubeCheck.reason,
+      });
+    }
+
+    const aiToolsRaw = req.body.ai_tools ?? req.body["ai_tools[]"];
+    const aiTools = Array.isArray(aiToolsRaw)
+      ? aiToolsRaw
+      : aiToolsRaw
+        ? [aiToolsRaw]
+        : [];
+
     const film = await Film.create({
-      id_director_film: req.user.id,
+      user_id: req.user?.id ?? null,
 
-      title,
-      title_en,
-      synopsis,
-      synopsis_en,
-      duration_seconds,
-      language,
+      title: toNullableString(title),
+      title_en: toNullableString(title_en),
+      synopsis: toNullableString(synopsis),
+      synopsis_en: toNullableString(synopsis_en),
+      year: yearValue,
+      duration_seconds: durationValue,
+      country: toNullableString(country),
+      language: toNullableString(language),
+      original_language: toNullableString(original_language),
+      video_url: videoUrl,
+      video_file_url: videoFile ? `/uploads/${videoFile.filename}` : null,
 
-      ai_classification,
-      ai_stack,
-      ai_methodology,
-
-      video_url,
       poster_url: `/uploads/${poster.filename}`,
-      subtitles: req.files?.subtitles?.[0]?.filename || null,
-      gallery: req.files?.gallery?.map(f => `/uploads/${f.filename}`) || [],
+      subtitles: subtitlesFile ? `/uploads/${subtitlesFile.filename}` : null,
+      subtitles_source: normalizedSubtitlesSource || (subtitlesFile ? "upload" : null),
+      subtitles_mediawen_ref: normalizedSubtitlesMediawenRef,
 
-      rights_confirmed,
-      rules_acceptation,
-      rules_accepted_at: new Date(),
+      music_credits: toNullableString(music_credits),
+      director_first_name: toNullableString(director_first_name),
+      director_last_name: toNullableString(director_last_name),
+      director_email: toNullableString(director_email),
+      director_phone: toNullableString(director_phone),
+      director_social_links: toNullableString(director_social_links),
 
-      yt_status: "PENDING",
+      rights_confirmed: rightsConfirmed,
+      promo_consent: promoConsent,
+      rules_acceptation: rulesAccepted,
+      rules_accepted_at: rulesAccepted ? new Date() : null,
+
+      ai_tool_name: aiTools.length ? aiTools.join(", ") : null,
+      ai_classification: toNullableString(ai_classification),
+      ai_stack: toNullableString(ai_stack),
+      ai_methodology: toNullableString(ai_methodology),
+
+      yt_status: youtubeCheck.status,
+      yt_reason_message: youtubeCheck.reason || null,
       selection_status: "SUBMITTED",
       view_count: 0,
 
@@ -71,12 +281,16 @@ const {
     });
 
     if (collaborators) {
-      const parsed = JSON.parse(collaborators);
-      for (const c of parsed) {
-        await Collaborator.create({
-          film_id: film.id,
-          ...c
-        });
+      const parsed = typeof collaborators === "string"
+        ? JSON.parse(collaborators)
+        : collaborators;
+      if (Array.isArray(parsed)) {
+        for (const c of parsed) {
+          await Collaborator.create({
+            film_id: film.id,
+            ...c
+          });
+        }
       }
     }
 

@@ -7,7 +7,13 @@ const createFilm = (sequelize) => {
       title: {
         type: DataTypes.TEXT,
       },
+      title_en: {
+        type: DataTypes.TEXT,
+      },
       synopsis: {
+        type: DataTypes.TEXT,
+      },
+      synopsis_en: {
         type: DataTypes.TEXT,
       },
       year: {
@@ -20,6 +26,9 @@ const createFilm = (sequelize) => {
         type: DataTypes.STRING,
       },
       language: {
+        type: DataTypes.STRING,
+      },
+      original_language: {
         type: DataTypes.STRING,
       },
       music_credits: {
@@ -46,7 +55,16 @@ const createFilm = (sequelize) => {
       subtitles: {
         type: DataTypes.STRING,
       },
+      subtitles_source: {
+        type: DataTypes.STRING,
+      },
+      subtitles_mediawen_ref: {
+        type: DataTypes.STRING,
+      },
       video_url: {
+        type: DataTypes.STRING,
+      },
+      video_file_url: {
         type: DataTypes.STRING,
       },
       yt_status: {
@@ -67,6 +85,30 @@ const createFilm = (sequelize) => {
       },
       ai_tool_name: {
         type: DataTypes.STRING,
+      },
+      ai_classification: {
+        type: DataTypes.STRING,
+      },
+      ai_stack: {
+        type: DataTypes.TEXT,
+      },
+      ai_methodology: {
+        type: DataTypes.TEXT,
+      },
+      director_first_name: {
+        type: DataTypes.STRING,
+      },
+      director_last_name: {
+        type: DataTypes.STRING,
+      },
+      director_email: {
+        type: DataTypes.STRING,
+      },
+      director_phone: {
+        type: DataTypes.STRING,
+      },
+      director_social_links: {
+        type: DataTypes.TEXT,
       },
       user_id: {
         type: DataTypes.INTEGER,
