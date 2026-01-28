@@ -1,32 +1,43 @@
 /** @type {import('sequelize-cli').Migration} */
 const migration = {
   async up(queryInterface, Sequelize) {
-    await queryInterface.addColumn('films', 'user_id', {
-      type: Sequelize.INTEGER,
-      allowNull: true,
-      references: {
-        model: 'Users',
-        key: 'id'
-      },
-      onUpdate: 'CASCADE',
-      onDelete: 'SET NULL'
-    });
+    const table = await queryInterface.describeTable('films');
 
-    await queryInterface.addColumn('films', 'director_id', {
-      type: Sequelize.INTEGER,
-      allowNull: true,
-      references: {
-        model: 'DirectorProfils',
-        key: 'id'
-      },
-      onUpdate: 'CASCADE',
-      onDelete: 'SET NULL'
-    });
+    if (!table.user_id) {
+      await queryInterface.addColumn('films', 'user_id', {
+        type: Sequelize.INTEGER,
+        allowNull: true,
+        references: {
+          model: 'Users',
+          key: 'id'
+        },
+        onUpdate: 'CASCADE',
+        onDelete: 'SET NULL'
+      });
+    }
+
+    if (!table.director_id) {
+      await queryInterface.addColumn('films', 'director_id', {
+        type: Sequelize.INTEGER,
+        allowNull: true,
+        references: {
+          model: 'director_profils',
+          key: 'user_id'
+        },
+        onUpdate: 'CASCADE',
+        onDelete: 'SET NULL'
+      });
+    }
   },
 
   async down(queryInterface, Sequelize) {
-    await queryInterface.removeColumn('films', 'user_id');
-    await queryInterface.removeColumn('films', 'director_id');
+    const table = await queryInterface.describeTable('films');
+    if (table.user_id) {
+      await queryInterface.removeColumn('films', 'user_id');
+    }
+    if (table.director_id) {
+      await queryInterface.removeColumn('films', 'director_id');
+    }
   }
 };
 

@@ -30,8 +30,4 @@ export default async function checkSelectionPeriod(req, res, next) {
     console.error('Erreur middleware checkSelectionPeriod:', error);
     res.status(500).json({ message: 'Erreur serveur lors de la vérification de la période de sélection.' });
   }
-<<<<<<< HEAD:back/middleware/checkSelectionPeriod.js
-}
-=======
 };
->>>>>>> 26090c80db729375bdbab3a5fea04f46ed4b1cbe:back/src/middleware/checkSelectionPeriod.js

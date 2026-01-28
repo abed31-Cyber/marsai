@@ -6,7 +6,6 @@ import { Sequelize } from 'sequelize';
 import createAnnotation from './Annotation.js';
 import createAsset from './Asset.js';
 import applyAssociations from './Associations.js';
-import createCollaborator from './Collaborator.js';
 import createComments from './Comments.js';
 import createCollaborator from './Collaborator.js';
 import createDirectorProfil from './DirectorProfil.js';
@@ -19,7 +18,6 @@ import createPlaylist from './Playlist.js';
 import createPrices from './Prices.js';
 import createSelectionPeriod from './SelectionPeriod.js';
 import createUser from './User.js';
-import createSelectionPeriod from './SelectionPeriod.js';
 
 
 const __filename = fileURLToPath(import.meta.url);
@@ -56,7 +54,6 @@ const Annotation = createAnnotation(sequelize);
 const Asset = createAsset(sequelize);
 const Collaborator = createCollaborator(sequelize);
 const Comments = createComments(sequelize);
-const Collaborator = createCollaborator(sequelize);
 const DirectorProfil = createDirectorProfil(sequelize);
 const Film = createFilm(sequelize);
 const JuryProfile = createJuryProfile(sequelize);
@@ -67,7 +64,6 @@ const Playlist = createPlaylist(sequelize);
 const Prices = createPrices(sequelize);
 const SelectionPeriod = createSelectionPeriod(sequelize);
 const User = createUser(sequelize);
-const SelectionPeriod = createSelectionPeriod(sequelize);
 
 const db = {
   sequelize,
@@ -76,7 +72,6 @@ const db = {
   Asset,
   Collaborator,
   Comments,
-  Collaborator,
   DirectorProfil,
   Film,
   JuryProfile,
@@ -87,7 +82,6 @@ const db = {
   Prices,
   SelectionPeriod,
   User,
-  SelectionPeriod,
 };
 
 applyAssociations(db);
@@ -99,7 +93,6 @@ export {
   Asset,
   Collaborator,
   Comments,
-  Collaborator,
   DirectorProfil,
   Film,
   JuryProfile,
@@ -110,7 +103,6 @@ export {
   Prices,
   SelectionPeriod,
   User,
-  SelectionPeriod,
 };
 
 export default db;

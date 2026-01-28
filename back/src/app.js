@@ -12,7 +12,7 @@ import collaboratorsRouter from './routes/collaborator.js';
 import directorProfilRouter from './routes/directorProfil.js';
 import indexRouter from './routes/index.js';
 import filmRouter from './routes/film.js';
-import filmsSubmissionRouter from './routes/filmsSubmission.js'
+import filmsSubmissionRouter from './routes/filmsSubmission.js';
 import usersRouter from './routes/users.js';
 import notificationsRouter from './routes/notifications.js';
 import partnersRouter from './routes/partners.js';
@@ -21,7 +21,6 @@ import juryProfileRouter from './routes/juryProfiles.js';
 import newsletterRouter from './routes/newsletters.js';
 import pricesRouter from './routes/Prices.js';
 import commentsRouter from './routes/Comments.js';
-import filmRouter from './routes/film.js';
 import selectionPeriodRouter from './routes/selectionPeriod.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -32,6 +31,7 @@ const app = express();
 // Sync Sequelize models
 db.sequelize.sync();
 
+// view engine setup
 app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'jade');
 
@@ -56,12 +56,7 @@ app.use('/comments', commentsRouter);
 app.use('/uploads', express.static('uploads'));
 app.use('/jury-profiles', juryProfileRouter);
 app.use('/newsletters', newsletterRouter);
-<<<<<<< HEAD:back/app.js
-app.use('/films', filmRouter);
 app.use('/admin/selection-period', selectionPeriodRouter);
-
-// catch 404 and forward to error handler
-=======
 
 const apiRouter = express.Router();
 apiRouter.use('/annotations', annotationRouter);
@@ -77,8 +72,10 @@ apiRouter.use('/prices', pricesRouter);
 apiRouter.use('/comments', commentsRouter);
 apiRouter.use('/jury-profiles', juryProfileRouter);
 apiRouter.use('/newsletters', newsletterRouter);
+apiRouter.use('/admin/selection-period', selectionPeriodRouter);
 app.use('/api', apiRouter);
->>>>>>> 26090c80db729375bdbab3a5fea04f46ed4b1cbe:back/src/app.js
+
+// catch 404 and forward to error handler
 app.use(function (req, res, next) {
   next(createError(404));
 });
