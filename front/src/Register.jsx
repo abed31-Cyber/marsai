@@ -3,6 +3,12 @@ import { useState } from "react"
 
 export default function Register() {
     const [Nom, setNom] = useState("")
+    const [Prénom, setPrénom] = useState("")
+    const [Pays, setPays] = useState("")
+    const [Ecole, setEcole] = useState("")
+    const [Réseau, setRéseau] = useState("")
+    const [Test, setTest] = useState("")
+    const [Bio, setBio] = useState("")
 
     function start() {
         event.preventDefault();
@@ -12,37 +18,37 @@ export default function Register() {
         setNom(nom)
 
         const prénom = form.get("prénom")
-        setNom()
+        setPrénom(prénom)
 
         const pays = form.get("pays")
-        setNom(nom)
+        setPays(pays)
 
         const école = form.get("école")
-        setNom(nom)
+        setEcole(école)
 
         const réseau = form.get("réseau")
-        setNom(nom)
+        setRéseau(réseau)
 
         const Date = form.get("date")
-        setNom(nom)
+        setTest(Date)
 
         const bio = form.get("bio")
-        setNom(nom)
-        
+        setBio(bio)
+
         const myHeaders = new Headers();
         myHeaders.append("Content-Type", "application/json");
-        fetch("http://localhost:4000/directors", {
+        fetch("http://localhost:3000/director-profiles", {
             method: "POST",
             headers: myHeaders,
             credentials: "include",
             body: JSON.stringify({
-                "first_name": "michael",
-                "last_name": "jackson",
-                "country": "Etat-unis",
-                "school": "MJ school",
-                "social_links": "http//test.com",
-                "birth_date": "1997,3,3",
-                "bio": "star"
+                "first_name": Nom,
+                "last_name": Prénom,
+                "country": Pays,
+                "school": Ecole,
+                "social_links": Réseau,
+                "birth_date": Test,
+                "bio": Bio
 
             }),
         })
