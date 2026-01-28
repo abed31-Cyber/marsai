@@ -35,15 +35,11 @@ export default function App() {
 
     <BrowserRouter>
       <Routes>
+        <Route path="/" element={<Home />} />
         <Route path="register" element={<Register />} />
         <Route path="test" element={<Test />} />
         <Route path="/FilmForm" element={<FilmForm />} />
       </Routes>
-     <Routes>
-       <Route path="/" element={<Home />} />
-       <Route path="register" element={<Register />} />
-       <Route path="test" element={<Test />} />
-    </Routes>
     </BrowserRouter>
   )
 }
