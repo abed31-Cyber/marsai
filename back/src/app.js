@@ -30,7 +30,6 @@ const app = express();
 // Sync Sequelize models
 db.sequelize.sync();
 
-// view engine setup
 app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'jade');
 
@@ -55,26 +54,33 @@ app.use('/comments', commentsRouter);
 app.use('/uploads', express.static('uploads'));
 app.use('/jury-profiles', juryProfileRouter);
 app.use('/newsletters', newsletterRouter);
-// catch 404 and forward to error handler
+
+const apiRouter = express.Router();
+apiRouter.use('/annotations', annotationRouter);
+apiRouter.use('/collaborators', collaboratorsRouter);
+apiRouter.use('/director-profiles', directorProfilRouter);
+apiRouter.use('/films', filmRouter);
+apiRouter.use('/films-submissions', filmsSubmissionRouter);
+apiRouter.use('/users', usersRouter);
+apiRouter.use('/notifications', notificationsRouter);
+apiRouter.use('/partners', partnersRouter);
+apiRouter.use('/playlist', playlistRouter);
+apiRouter.use('/prices', pricesRouter);
+apiRouter.use('/comments', commentsRouter);
+apiRouter.use('/jury-profiles', juryProfileRouter);
+apiRouter.use('/newsletters', newsletterRouter);
+app.use('/api', apiRouter);
 app.use(function (req, res, next) {
   next(createError(404));
 });
 
 // error handler
 app.use(function (err, req, res, next) {
-  // set locals, only providing error in development
   res.locals.message = err.message;
   res.locals.error = req.app.get('env') === 'development' ? err : {};
 
-  // render the error page
   res.status(err.status || 500);
   res.render('error');
-});
-
-const PORT = process.env.PORT || 3001;
-
-app.listen(PORT, () => {
-  console.log(`🚀 Serveur démarré sur http://localhost:${PORT}`);
 });
 
 export default app;

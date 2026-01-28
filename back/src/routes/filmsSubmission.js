@@ -2,8 +2,8 @@ import express from 'express';
 import { submitFilm } from '../controllers/FilmsSubmission.js';
 
 
-import authMiddleware from '../middlewares/auth.js';
-import uploadMiddleware from '../middlewares/upload.js';
+import authMiddleware from '../middleware/auth.js';
+import uploadMiddleware from '../middleware/upload.js';
 
 
 const router = express.Router();
