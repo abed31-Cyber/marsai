@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import Register from "./Register";
 import Test from "./test";
 import FilmForm from "./FilmForm";
-
+import JuryScreeningPage from "./pages/JuryScreeningPage";
 
 
 function Home() {
@@ -37,7 +37,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="register" element={<Register />} />
-        <Route path="test" element={<Test />} />
+        <Route path="test" element={<JuryScreeningPage  />} />
         <Route path="/FilmForm" element={<FilmForm />} />
       </Routes>
     </BrowserRouter>
