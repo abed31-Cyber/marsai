@@ -4,6 +4,7 @@ import Register from "./Register";
 import Test from "./test";
 import FilmForm from "./FilmForm";
 import JuryScreeningPage from "./pages/JuryScreeningPage";
+import CommitteeDashboard from "./CommitteeDashboard";
 
 
 function Home() {
@@ -39,8 +40,8 @@ export default function App() {
         <Route path="register" element={<Register />} />
         <Route path="test" element={<JuryScreeningPage  />} />
         <Route path="/FilmForm" element={<FilmForm />} />
+        <Route path="/committee" element={<CommitteeDashboard />} />
       </Routes>
     </BrowserRouter>
   )
 }
-

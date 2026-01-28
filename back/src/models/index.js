@@ -8,8 +8,11 @@ import createAsset from './Asset.js';
 import applyAssociations from './Associations.js';
 import createComments from './Comments.js';
 import createCollaborator from './Collaborator.js';
+import createCommitteeList from './CommitteeList.js';
+import createCommitteeListItem from './CommitteeListItem.js';
 import createDirectorProfil from './DirectorProfil.js';
 import createFilm from './Film.js';
+import createFilmAssignment from './FilmAssignment.js';
 import createJuryProfile from './JuryProfile.js';
 import createNewsletter from './Newsletter.js';
 import createNotification from './Notifications.js';
@@ -53,9 +56,12 @@ if (config.use_env_variable) {
 const Annotation = createAnnotation(sequelize);
 const Asset = createAsset(sequelize);
 const Collaborator = createCollaborator(sequelize);
+const CommitteeList = createCommitteeList(sequelize);
+const CommitteeListItem = createCommitteeListItem(sequelize);
 const Comments = createComments(sequelize);
 const DirectorProfil = createDirectorProfil(sequelize);
 const Film = createFilm(sequelize);
+const FilmAssignment = createFilmAssignment(sequelize);
 const JuryProfile = createJuryProfile(sequelize);
 const Newsletter = createNewsletter(sequelize);
 const Notification = createNotification(sequelize);
@@ -70,10 +76,13 @@ const db = {
   Sequelize,
   Annotation,
   Asset,
+  CommitteeList,
+  CommitteeListItem,
   Collaborator,
   Comments,
   DirectorProfil,
   Film,
+  FilmAssignment,
   JuryProfile,
   Newsletter,
   Notification,
@@ -91,10 +100,13 @@ export {
   Sequelize,
   Annotation,
   Asset,
+  CommitteeList,
+  CommitteeListItem,
   Collaborator,
   Comments,
   DirectorProfil,
   Film,
+  FilmAssignment,
   JuryProfile,
   Newsletter,
   Notification,
