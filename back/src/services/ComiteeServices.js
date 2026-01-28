@@ -1,9 +1,17 @@
 import { Op } from 'sequelize';
-import { sequelize, Film } from '../models/index.js';
+import { sequelize, Film, CommitteeListItem, CommitteeList } from '../models/index.js';
 
-const NOT_SEEN_STATUSES = new Set(['pending', 'submitted']);
-const SELECTED_STATUSES = new Set(['selected']);
-const REFUSED_STATUSES = new Set(['rejected', 'refused']);
+const NOT_SEEN_STATUSES = new Set([
+  'pending',
+  'submitted',
+  'not seen',
+  'not_seen',
+  'non visionnee',
+  'non visionne',
+]);
+const TO_DISCUSS_STATUSES = new Set(['to discuss', 'to_discuss', 'a discuter', 'discussion']);
+const SELECTED_STATUSES = new Set(['selected', 'selectionne', 'selectionnee']);
+const REFUSED_STATUSES = new Set(['rejected', 'refused', 'refuse', 'refusee']);
 
 const getAssignmentModel = () => {
   if (!sequelize?.models) return null;
@@ -15,7 +23,26 @@ const getAssignmentModel = () => {
   );
 };
 
+const normalizeStatus = (value) =>
+  String(value ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[_-]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+
 const getFilmStatus = (film) => film?.selection_status ?? film?.status ?? null;
+
+const getGroupForFilm = (film, listMap) => {
+  const status = normalizeStatus(getFilmStatus(film));
+  if (SELECTED_STATUSES.has(status)) return 'selected';
+  if (REFUSED_STATUSES.has(status)) return 'refused';
+  if (TO_DISCUSS_STATUSES.has(status)) return 'toDiscuss';
+  if (listMap?.has?.(film.id)) return 'toDiscuss';
+  if (NOT_SEEN_STATUSES.has(status) || !status) return 'notSeen';
+  return 'notSeen';
+};
 
 export async function getCommitteeDashboard(userId) {
   const FilmAssignment = getAssignmentModel();
@@ -30,19 +57,65 @@ export async function getCommitteeDashboard(userId) {
     filmIds = assignedIds.map((item) => item.film_id).filter(Boolean);
   }
 
-  if (!filmIds.length) {
-    return {
-      counts: { notSeen: 0, selected: 0, refused: 0 },
-      films: [],
-    };
+  const where = filmIds.length ? { id: { [Op.in]: filmIds } } : undefined;
+  const films = await Film.findAll({ where });
+
+  let listItems = [];
+  if (CommitteeListItem && userId != null) {
+    listItems = await CommitteeListItem.findAll({
+      where: { committee_member_id: userId },
+      include: CommitteeList
+        ? [
+            {
+              model: CommitteeList,
+              as: 'list',
+              attributes: ['id', 'name', 'is_default'],
+            },
+          ]
+        : [],
+    });
   }
 
-  const films = await Film.findAll({ where: { id: { [Op.in]: filmIds } } });
+  const listMap = new Map();
+  listItems.forEach((item) => {
+    if (!item?.film_id) return;
+    listMap.set(item.film_id, {
+      id: item.list_id,
+      name: item?.list?.name ?? null,
+      is_default: item?.list?.is_default ?? false,
+    });
+  });
+
+  const enrichedFilms = films.map((film) => {
+    const json = typeof film?.toJSON === 'function' ? film.toJSON() : { ...film };
+    const list = listMap.get(film.id);
+    if (list) {
+      json.tri_list_id = list.id;
+      json.tri_list_name = list.name;
+      json.tri_list_is_default = list.is_default;
+    } else {
+      json.tri_list_id = null;
+      json.tri_list_name = null;
+      json.tri_list_is_default = false;
+    }
+    return json;
+  });
+
+  const groups = enrichedFilms.reduce(
+    (acc, film) => {
+      const group = getGroupForFilm(film, listMap);
+      acc[group].push(film);
+      return acc;
+    },
+    { notSeen: [], toDiscuss: [], selected: [], refused: [] }
+  );
+
   const counts = {
-    notSeen: films.filter((film) => NOT_SEEN_STATUSES.has(getFilmStatus(film))).length,
-    selected: films.filter((film) => SELECTED_STATUSES.has(getFilmStatus(film))).length,
-    refused: films.filter((film) => REFUSED_STATUSES.has(getFilmStatus(film))).length,
+    notSeen: groups.notSeen.length,
+    toDiscuss: groups.toDiscuss.length,
+    selected: groups.selected.length,
+    refused: groups.refused.length,
   };
 
-  return { counts, films };
+  return { counts, films: enrichedFilms };
 }

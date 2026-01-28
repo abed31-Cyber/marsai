@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@plugin "daisyui";
 
 :root {
   color-scheme: light;
@@ -13,7 +14,7 @@
 
 body {
   margin: 0;
-  /* background: #f5f1e8; */
+  background: #ffffff;
   color: #1f1f1f;
 }
 
@@ -36,5 +37,3 @@ p {
   margin: 0;
   font-size: 1rem;
 }
-
-
