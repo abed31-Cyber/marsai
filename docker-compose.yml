@@ -39,6 +39,7 @@ services:
       NODE_ENV: development
       PORT: 3000
       CHOKIDAR_USEPOLLING: "true"
+      YOUTUBE_API_REQUIRED: "false"
     ports:
       - "3000:3000"
     depends_on:

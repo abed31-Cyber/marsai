@@ -4,6 +4,7 @@ import path from 'path';
 import cookieParser from 'cookie-parser';
 import logger from 'morgan';
 import { fileURLToPath } from 'url';
+import cors from 'cors';
 
 import db from './models/index.js';
 
@@ -97,4 +98,3 @@ app.use(function (err, req, res, next) {
 });
 
 export default app;
-

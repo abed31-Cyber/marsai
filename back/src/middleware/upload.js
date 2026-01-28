@@ -19,6 +19,7 @@ const upload = multer({ storage });
 
 export default upload.fields([
   { name: 'poster', maxCount: 1 },
+  { name: 'video', maxCount: 1 },
   { name: 'subtitles', maxCount: 1 },
   { name: 'gallery', maxCount: 10 },
 ]);
