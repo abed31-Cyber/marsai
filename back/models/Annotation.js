@@ -8,10 +8,10 @@ const createAnnotation = (sequelize) => {
         type: DataTypes.TEXT,
       },
       created_at: {
-        type: DataTypes.TIME,
+        type: DataTypes.DATE,
       },
       updated_at: {
-        type: DataTypes.TIME,
+        type: DataTypes.DATE,
       },
     },
     {

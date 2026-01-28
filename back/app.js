@@ -7,7 +7,12 @@ import { fileURLToPath } from 'url';
 
 import db from './models/index.js';
 
+import annotationRouter from './routes/annotation.js';
+import collaboratorsRouter from './routes/collaborator.js';
+import directorProfilRouter from './routes/directorProfil.js';
 import indexRouter from './routes/index.js';
+import filmRouter from './routes/film.js';
+import filmsSubmissionRouter from './routes/filmsSubmission.js'
 import usersRouter from './routes/users.js';
 import notificationsRouter from './routes/notifications.js';
 import partnersRouter from './routes/partners.js';
@@ -36,13 +41,18 @@ app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.use('/', indexRouter);
+app.use('/annotations', annotationRouter);
+app.use('/collaborators', collaboratorsRouter);
+app.use('/director-Profiles', directorProfilRouter);
+app.use('/films', filmRouter);
+app.use('/films-Submissions', filmsSubmissionRouter);
 app.use('/users', usersRouter);
 app.use('/notifications', notificationsRouter);
 app.use('/partners', partnersRouter);
 app.use('/playlist', playlistRouter);
 app.use('/prices', pricesRouter);
 app.use('/comments', commentsRouter);
-
+app.use('/uploads', express.static('uploads'));
 app.use('/jury-profiles', juryProfileRouter);
 app.use('/newsletters', newsletterRouter);
 // catch 404 and forward to error handler
@@ -59,6 +69,12 @@ app.use(function (err, req, res, next) {
   // render the error page
   res.status(err.status || 500);
   res.render('error');
+});
+
+const PORT = process.env.PORT || 3001;
+
+app.listen(PORT, () => {
+  console.log(`🚀 Serveur démarré sur http://localhost:${PORT}`);
 });
 
 export default app;

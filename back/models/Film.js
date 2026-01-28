@@ -2,7 +2,7 @@ import { DataTypes } from 'sequelize';
 
 const createFilm = (sequelize) => {
   const Film = sequelize.define(
-    'film',
+    'Film',
     {
       title: {
         type: DataTypes.TEXT,
@@ -76,6 +76,7 @@ const createFilm = (sequelize) => {
     },
     {
       timestamps: false,
+      tableName: 'films',
     }
   );
 
