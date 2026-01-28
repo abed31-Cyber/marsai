@@ -5,11 +5,81 @@ export default function FilmSubmissionForm() {
   const { register, handleSubmit, formState: { errors } } = useForm();
   const [submitStatus, setSubmitStatus] = useState("");
 
-  const onSubmit = (data) => {
-    console.log(data);
-    setSubmitStatus("Soumission réussie !");
-    // Ici, tu peux envoyer les données à ton backend via fetch/axios
-  };
+  const onSubmit = async (data) => {
+  try {
+    setSubmitStatus(""); // reset status
+
+    const formData = new FormData();
+
+    // Ajout des champs texte
+    formData.append("title", data.title);
+    formData.append("synopsis", data.synopsis);
+    formData.append("year", data.year);
+    formData.append("duration_seconds", data.duration_seconds);
+    formData.append("country", data.country);
+    formData.append("language", data.language);
+
+    // IA tools → on les concatène en string si plusieurs coché
+    if (data.ai_tools) {
+      if (Array.isArray(data.ai_tools)) {
+        data.ai_tools.forEach((tool) =>
+          formData.append("ai_tools[]", tool)
+        );
+      } else {
+        formData.append("ai_tools[]", data.ai_tools);
+      }
+    }
+
+    // Fichiers
+    if (data.poster && data.poster.length) {
+      formData.append("poster", data.poster[0]);
+    }
+    if (data.video_url && data.video_url.length) {
+      formData.append("video_url", data.video_url[0]);
+    }
+    if (data.subtitles && data.subtitles.length) {
+      formData.append("subtitles", data.subtitles[0]);
+    }
+
+    // Champs boolean
+    formData.append(
+      "rights_confirmed",
+      data.rights_confirmed ? "true" : "false"
+    );
+    formData.append(
+      "promo_consent",
+      data.promo_consent ? "true" : "false"
+    );
+    formData.append(
+      "rules_acceptation",
+      data.rules_acceptation ? "true" : "false"
+    );
+
+    // APPEL API
+    const res = await fetch(
+      "http://localhost:3000/films/submit",
+      {
+        method: "POST",
+        body: formData,
+      }
+    );
+
+    if (!res.ok) {
+      const errorText = await res.text();
+      throw new Error(errorText || "Erreur lors de l’envoi");
+    }
+
+    const result = await res.json();
+    console.log("Film envoyé:", result);
+
+    setSubmitStatus("🎉 Film soumis avec succès !");
+  } catch (err) {
+    console.error("Erreur fetch:", err);
+    setSubmitStatus("❌ " + err.message);
+  }
+};
+
+  // onSubmit is already defined above as an async function that sends the form via fetch
 
   const aiTools = [
     "ChatGPT",

@@ -31,6 +31,13 @@ const app = express();
 // Sync Sequelize models
 db.sequelize.sync();
 
+// 🔥 Activation CORS pour autoriser le front (Vite sur http://localhost:5173)
+app.use(cors({
+  origin: 'http://localhost:5173', // ou '*' si tu veux ouvrir à tous
+  methods: ['GET', 'POST', 'PUT', 'DELETE'],
+  credentials: true,
+}));
+
 // view engine setup
 app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'jade');
