@@ -4,7 +4,7 @@ import { Comments } from '../models/index.js';
 const router = express.Router();
 
 // GET all comments
-router.get('/comments', async (req, res) => {
+router.get('/', async (req, res) => {
   try {
     const comments = await Comments.findAll();
     res.status(200).json(comments);
@@ -14,7 +14,7 @@ router.get('/comments', async (req, res) => {
 });
 
 // POST create a comment
-router.post('/comments', async (req, res) => {
+router.post('/', async (req, res) => {
   try {
     const comment = await Comments.create(req.body);
     res.status(201).json(comment);
@@ -24,7 +24,7 @@ router.post('/comments', async (req, res) => {
 });
 
 // PUT update a comment
-router.put('/comments/:id', async (req, res) => {
+router.put('/:id', async (req, res) => {
   try {
     const comment = await Comments.findByPk(req.params.id);
 
@@ -40,7 +40,7 @@ router.put('/comments/:id', async (req, res) => {
 });
 
 // DELETE a comment
-router.delete('/comments/:id', async (req, res) => {
+router.delete('/:id', async (req, res) => {
   try {
     const comment = await Comments.findByPk(req.params.id);
 

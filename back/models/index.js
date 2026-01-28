@@ -6,6 +6,7 @@ import { Sequelize } from 'sequelize';
 import createAnnotation from './Annotation.js';
 import createAsset from './Asset.js';
 import applyAssociations from './Associations.js';
+import createCollaborator from './Collaborator.js';
 import createComments from './Comments.js';
 import createDirectorProfil from './DirectorProfil.js';
 import createFilm from './Film.js';
@@ -16,6 +17,7 @@ import createPartner from './Partner.js';
 import createPlaylist from './Playlist.js';
 import createPrices from './Prices.js';
 import createUser from './User.js';
+
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -49,6 +51,7 @@ if (config.use_env_variable) {
 
 const Annotation = createAnnotation(sequelize);
 const Asset = createAsset(sequelize);
+const Collaborator = createCollaborator(sequelize);
 const Comments = createComments(sequelize);
 const DirectorProfil = createDirectorProfil(sequelize);
 const Film = createFilm(sequelize);
@@ -65,6 +68,7 @@ const db = {
   Sequelize,
   Annotation,
   Asset,
+  Collaborator,
   Comments,
   DirectorProfil,
   Film,
@@ -84,6 +88,7 @@ export {
   Sequelize,
   Annotation,
   Asset,
+  Collaborator,
   Comments,
   DirectorProfil,
   Film,
