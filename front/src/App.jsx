@@ -1,8 +1,46 @@
-export default function App() {
+import { BrowserRouter, Route, Routes, Link } from "react-router";
+import { useEffect, useState } from "react";
+import Register from "./Register";
+import Test from "./test";
+import FilmForm from "./FilmForm";
+
+
+
+function Home() {
+  const [users, setUsers] = useState([]);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    fetch("/api/users")
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then(setUsers)
+      .catch((err) => setError(err.message));
+  }, []);
+
   return (
-    <main className="app">
-      <h1>marsAI</h1>
-      <p>Front scaffold is ready. Start building screens in src/.</p>
-    </main>
+    <div className="app">
+      <h1>API test</h1>
+      <p>
+        <Link to="/register">Register</Link> | <Link to="/test">Test</Link>
+      </p>
+      {error ? <pre>{error}</pre> : <pre>{JSON.stringify(users, null, 2)}</pre>}
+    </div>
   );
 }
+export default function App() {
+  return (
+
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="register" element={<Register />} />
+        <Route path="test" element={<Test />} />
+        <Route path="/FilmForm" element={<FilmForm />} />
+      </Routes>
+    </BrowserRouter>
+  )
+}
+
