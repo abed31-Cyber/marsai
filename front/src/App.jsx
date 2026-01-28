@@ -2,6 +2,9 @@ import { BrowserRouter, Route, Routes, Link } from "react-router";
 import { useEffect, useState } from "react";
 import Register from "./Register";
 import Test from "./test";
+import FilmForm from "./FilmForm";
+
+
 
 function Home() {
   const [users, setUsers] = useState([]);
@@ -29,14 +32,15 @@ function Home() {
 }
 export default function App() {
   return (
-   
+
     <BrowserRouter>
-     <Routes>
-       <Route path="/" element={<Home />} />
-       <Route path="register" element={<Register />} />
-       <Route path="test" element={<Test />} />
-    </Routes>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="register" element={<Register />} />
+        <Route path="test" element={<Test />} />
+        <Route path="/FilmForm" element={<FilmForm />} />
+      </Routes>
     </BrowserRouter>
-    )
+  )
 }
 

@@ -7,7 +7,8 @@ export default function Register() {
             <h1 class="text-center  caitalize ">Rejoindre mars.A.I</h1>
 
             <div class="flex  place-content-center">
-                < img src="front/image/camp nou.jpeg" class="" alt="image ici" />
+                <img src="test.png" alt="aaa" />
+
                 <h1 >Inscrivez-vous pour soumettre vos films</h1>
             </div>
 

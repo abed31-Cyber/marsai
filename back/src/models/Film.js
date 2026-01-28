@@ -61,12 +61,7 @@ const createFilm = (sequelize) => {
       view_count: {
         type: DataTypes.BIGINT,
       },
-      created_at: {
-        type: DataTypes.TIME,
-      },
-      updated_at: {
-        type: DataTypes.TIME,
-      },
+
       ai_tool_domain: {
         type: DataTypes.STRING,
       },
@@ -91,8 +86,11 @@ const createFilm = (sequelize) => {
       },
     },
     {
-      timestamps: false,
       tableName: 'films',
+      underscored: true,
+      timestamps: true,
+      createdAt: 'created_at',
+      updatedAt: 'updated_at',
     }
   );
 
