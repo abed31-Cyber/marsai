@@ -1,4 +1,4 @@
-import { SelectionPeriod } from '../models';
+import { SelectionPeriod } from '../models/index.js';
 
 /**
  * Middleware pour vérifier si la période de sélection est active.

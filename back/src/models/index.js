@@ -8,6 +8,7 @@ import createAsset from './Asset.js';
 import applyAssociations from './Associations.js';
 import createCollaborator from './Collaborator.js';
 import createComments from './Comments.js';
+import createCollaborator from './Collaborator.js';
 import createDirectorProfil from './DirectorProfil.js';
 import createFilm from './Film.js';
 import createJuryProfile from './JuryProfile.js';
@@ -16,6 +17,7 @@ import createNotification from './Notifications.js';
 import createPartner from './Partner.js';
 import createPlaylist from './Playlist.js';
 import createPrices from './Prices.js';
+import createSelectionPeriod from './SelectionPeriod.js';
 import createUser from './User.js';
 
 
@@ -23,7 +25,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const env = process.env.NODE_ENV || 'development';
-const configPath = path.resolve(__dirname, '../config/config.json');
+const configPath = path.resolve(__dirname, '../../config/config.json');
 const configFile = JSON.parse(fs.readFileSync(configPath, 'utf-8'));
 const config = { ...(configFile[env] || {}) };
 
@@ -53,6 +55,7 @@ const Annotation = createAnnotation(sequelize);
 const Asset = createAsset(sequelize);
 const Collaborator = createCollaborator(sequelize);
 const Comments = createComments(sequelize);
+const Collaborator = createCollaborator(sequelize);
 const DirectorProfil = createDirectorProfil(sequelize);
 const Film = createFilm(sequelize);
 const JuryProfile = createJuryProfile(sequelize);
@@ -61,6 +64,7 @@ const Notification = createNotification(sequelize);
 const Partner = createPartner(sequelize);
 const Playlist = createPlaylist(sequelize);
 const Prices = createPrices(sequelize);
+const SelectionPeriod = createSelectionPeriod(sequelize);
 const User = createUser(sequelize);
 
 const db = {
@@ -70,6 +74,7 @@ const db = {
   Asset,
   Collaborator,
   Comments,
+  Collaborator,
   DirectorProfil,
   Film,
   JuryProfile,
@@ -78,6 +83,7 @@ const db = {
   Partner,
   Playlist,
   Prices,
+  SelectionPeriod,
   User,
 };
 
@@ -90,6 +96,7 @@ export {
   Asset,
   Collaborator,
   Comments,
+  Collaborator,
   DirectorProfil,
   Film,
   JuryProfile,
@@ -98,6 +105,7 @@ export {
   Partner,
   Playlist,
   Prices,
+  SelectionPeriod,
   User,
 };
 

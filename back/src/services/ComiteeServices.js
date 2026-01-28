@@ -17,20 +17,9 @@ const getAssignmentModel = () => {
 
 const getFilmStatus = (film) => film?.selection_status ?? film?.status ?? null;
 
-const buildCounts = (films) => ({
-  notSeen: films.filter((film) => NOT_SEEN_STATUSES.has(getFilmStatus(film))).length,
-  selected: films.filter((film) => SELECTED_STATUSES.has(getFilmStatus(film))).length,
-  refused: films.filter((film) => REFUSED_STATUSES.has(getFilmStatus(film))).length,
-});
-
 export async function getCommitteeDashboard(userId) {
   const FilmAssignment = getAssignmentModel();
   let filmIds = [];
-
-  if (!FilmAssignment) {
-    const films = await Film.findAll();
-    return { counts: buildCounts(films), films };
-  }
 
   if (FilmAssignment && userId != null) {
     const assignedIds = await FilmAssignment.findAll({
@@ -49,5 +38,11 @@ export async function getCommitteeDashboard(userId) {
   }
 
   const films = await Film.findAll({ where: { id: { [Op.in]: filmIds } } });
-  return { counts: buildCounts(films), films };
+  const counts = {
+    notSeen: films.filter((film) => NOT_SEEN_STATUSES.has(getFilmStatus(film))).length,
+    selected: films.filter((film) => SELECTED_STATUSES.has(getFilmStatus(film))).length,
+    refused: films.filter((film) => REFUSED_STATUSES.has(getFilmStatus(film))).length,
+  };
+
+  return { counts, films };
 }
