@@ -2,31 +2,53 @@ import { useForm } from "react-hook-form";
 import { useState } from "react";
 
 export default function FilmSubmissionForm() {
-  const { register, handleSubmit, formState: { errors } } = useForm();
+  const { register, handleSubmit, watch, formState: { errors } } = useForm({
+    defaultValues: { subtitles_source: "upload" },
+  });
   const [submitStatus, setSubmitStatus] = useState("");
+  const subtitlesSource = watch("subtitles_source", "upload");
 
   const onSubmit = async (data) => {
   try {
     setSubmitStatus(""); // reset status
 
     const formData = new FormData();
+    const appendIfPresent = (key, value) => {
+      if (value === undefined || value === null || value === "") return;
+      formData.append(key, value);
+    };
 
     // Ajout des champs texte
-    formData.append("title", data.title);
-    formData.append("synopsis", data.synopsis);
-    formData.append("year", data.year);
-    formData.append("duration_seconds", data.duration_seconds);
-    formData.append("country", data.country);
-    formData.append("language", data.language);
+    appendIfPresent("title", data.title);
+    appendIfPresent("title_en", data.title_en);
+    appendIfPresent("synopsis", data.synopsis);
+    appendIfPresent("synopsis_en", data.synopsis_en);
+    appendIfPresent("year", data.year);
+    appendIfPresent("duration_seconds", data.duration_seconds);
+    appendIfPresent("country", data.country);
+    appendIfPresent("language", data.language);
+    appendIfPresent("original_language", data.original_language);
+    appendIfPresent("video_url", data.video_url);
+    appendIfPresent("music_credits", data.music_credits);
+    appendIfPresent("director_first_name", data.director_first_name);
+    appendIfPresent("director_last_name", data.director_last_name);
+    appendIfPresent("director_email", data.director_email);
+    appendIfPresent("director_phone", data.director_phone);
+    appendIfPresent("director_social_links", data.director_social_links);
+    appendIfPresent("ai_classification", data.ai_classification);
+    appendIfPresent("ai_stack", data.ai_stack);
+    appendIfPresent("ai_methodology", data.ai_methodology);
+    appendIfPresent("subtitles_source", data.subtitles_source);
+    appendIfPresent("subtitles_mediawen_ref", data.subtitles_mediawen_ref);
 
     // IA tools → on les concatène en string si plusieurs coché
     if (data.ai_tools) {
       if (Array.isArray(data.ai_tools)) {
         data.ai_tools.forEach((tool) =>
-          formData.append("ai_tools[]", tool)
+          formData.append("ai_tools", tool)
         );
       } else {
-        formData.append("ai_tools[]", data.ai_tools);
+        formData.append("ai_tools", data.ai_tools);
       }
     }
 
@@ -34,8 +56,8 @@ export default function FilmSubmissionForm() {
     if (data.poster && data.poster.length) {
       formData.append("poster", data.poster[0]);
     }
-    if (data.video_url && data.video_url.length) {
-      formData.append("video_url", data.video_url[0]);
+    if (data.video && data.video.length) {
+      formData.append("video", data.video[0]);
     }
     if (data.subtitles && data.subtitles.length) {
       formData.append("subtitles", data.subtitles[0]);
@@ -56,13 +78,15 @@ export default function FilmSubmissionForm() {
     );
 
     // APPEL API
-    const res = await fetch(
-      "http://localhost:3000/films/submit",
-      {
-        method: "POST",
-        body: formData,
-      }
-    );
+    const userId =
+      new URLSearchParams(window.location.search).get("user_id") || "1";
+    const res = await fetch("/api/films-submissions/submit", {
+      method: "POST",
+      headers: {
+        "x-user-id": userId,
+      },
+      body: formData,
+    });
 
     if (!res.ok) {
       const errorText = await res.text();
@@ -132,9 +156,9 @@ export default function FilmSubmissionForm() {
 
           <div className="flex flex-col md:flex-row md:space-x-8 gap-4">
             <div className="flex-1">
-              <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="title">Titre de l’oeuvre</label>
+              <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="title">Titre de l’oeuvre (FR)</label>
               <input
-                {...register("title", { required: "Le titre est requis" })}
+                {...register("title", { required: "Le titre FR est requis" })}
                 id="title"
                 type="text"
                 className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
@@ -144,26 +168,121 @@ export default function FilmSubmissionForm() {
             </div>
 
             <div className="flex-1">
+              <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="title_en">Titre de l’oeuvre (EN)</label>
+              <input
+                {...register("title_en", { required: "Le titre EN est requis" })}
+                id="title_en"
+                type="text"
+                className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                placeholder="English title"
+              />
+              {errors.title_en && <p className="text-red-600 text-xs mt-1">{errors.title_en.message}</p>}
+            </div>
+          </div>
+
+          <div className="flex flex-col md:flex-row md:space-x-8 gap-4">
+            <div className="flex-1">
+              <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="year">Année</label>
+              <input
+                {...register("year", { required: "L'année est requise" })}
+                id="year"
+                type="number"
+                min="1900"
+                max="2100"
+                className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                placeholder="2026"
+              />
+              {errors.year && <p className="text-red-600 text-xs mt-1">{errors.year.message}</p>}
+            </div>
+
+            <div className="flex-1">
+              <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="duration_seconds">Durée (secondes)</label>
+              <input
+                {...register("duration_seconds", { required: "La durée est requise" })}
+                id="duration_seconds"
+                type="number"
+                min="1"
+                className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                placeholder="900"
+              />
+              {errors.duration_seconds && <p className="text-red-600 text-xs mt-1">{errors.duration_seconds.message}</p>}
+            </div>
+          </div>
+
+          <div className="flex flex-col md:flex-row md:space-x-8 gap-4">
+            <div className="flex-1">
               <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="country">Pays d’origine</label>
               <input
-                {...register("country")}
+                {...register("country", { required: "Le pays est requis" })}
                 id="country"
                 type="text"
                 className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
                 placeholder="France"
               />
+              {errors.country && <p className="text-red-600 text-xs mt-1">{errors.country.message}</p>}
+            </div>
+
+            <div className="flex-1">
+              <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="original_language">Langue de la version originale</label>
+              <input
+                {...register("original_language", { required: "La langue originale est requise" })}
+                id="original_language"
+                type="text"
+                className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                placeholder="Français"
+              />
+              {errors.original_language && <p className="text-red-600 text-xs mt-1">{errors.original_language.message}</p>}
             </div>
           </div>
 
           <div>
-            <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="synopsis">Description / Synopsis</label>
-            <textarea
-              {...register("synopsis")}
-              id="synopsis"
-              rows={4}
-              className="w-full rounded-md border border-gray-300 bg-gray-100 py-3 px-4 text-sm placeholder-gray-400 resize-none focus:outline-none focus:ring-2 focus:ring-indigo-600"
-              placeholder="Résumé du film..."
+            <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="language">Langue (interface / soumission)</label>
+            <input
+              {...register("language", { required: "La langue est requise" })}
+              id="language"
+              type="text"
+              className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
+              placeholder="Français"
             />
+            {errors.language && <p className="text-red-600 text-xs mt-1">{errors.language.message}</p>}
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="synopsis">Description / Synopsis (FR)</label>
+              <textarea
+                {...register("synopsis", { required: "Le synopsis FR est requis" })}
+                id="synopsis"
+                rows={4}
+                className="w-full rounded-md border border-gray-300 bg-gray-100 py-3 px-4 text-sm placeholder-gray-400 resize-none focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                placeholder="Résumé du film..."
+              />
+              {errors.synopsis && <p className="text-red-600 text-xs mt-1">{errors.synopsis.message}</p>}
+            </div>
+
+            <div>
+              <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="synopsis_en">Description / Synopsis (EN)</label>
+              <textarea
+                {...register("synopsis_en", { required: "Le synopsis EN est requis" })}
+                id="synopsis_en"
+                rows={4}
+                className="w-full rounded-md border border-gray-300 bg-gray-100 py-3 px-4 text-sm placeholder-gray-400 resize-none focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                placeholder="English synopsis..."
+              />
+              {errors.synopsis_en && <p className="text-red-600 text-xs mt-1">{errors.synopsis_en.message}</p>}
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="music_credits">Droits d’auteurs musique / banques de sons</label>
+            <textarea
+              {...register("music_credits", { required: "Ce champ est requis" })}
+              id="music_credits"
+              rows={3}
+              className="w-full rounded-md border border-gray-300 bg-gray-100 py-3 px-4 text-sm placeholder-gray-400 resize-none focus:outline-none focus:ring-2 focus:ring-indigo-600"
+              placeholder="Crédits musicaux, licences, banques de sons..."
+            />
+            {errors.music_credits && <p className="text-red-600 text-xs mt-1">{errors.music_credits.message}</p>}
           </div>
         </fieldset>
 
@@ -179,6 +298,17 @@ export default function FilmSubmissionForm() {
               type="url"
               className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
               placeholder="https://youtube.com/..."
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="video">Fichier vidéo</label>
+            <input
+              {...register("video")}
+              id="video"
+              type="file"
+              accept="video/*"
+              className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm file:mr-4 file:rounded-md file:border-0 file:bg-gray-200 file:px-4 file:py-2 file:text-xs file:font-semibold"
             />
           </div>
 
@@ -199,6 +329,51 @@ export default function FilmSubmissionForm() {
               </svg>
             </div>
           </div>
+
+          <div className="space-y-3">
+            <label className="block text-xs uppercase font-semibold text-gray-500 mb-1">Sous-titres</label>
+            <div className="flex flex-col md:flex-row md:items-center gap-3 text-xs text-gray-600">
+              <label className="flex items-center gap-2">
+                <input
+                  type="radio"
+                  value="upload"
+                  {...register("subtitles_source")}
+                  defaultChecked
+                  className="h-4 w-4 text-indigo-600 focus:ring-indigo-600"
+                />
+                Upload .SRT
+              </label>
+              <label className="flex items-center gap-2">
+                <input
+                  type="radio"
+                  value="mediawen"
+                  {...register("subtitles_source")}
+                  className="h-4 w-4 text-indigo-600 focus:ring-indigo-600"
+                />
+                Mediawen
+              </label>
+            </div>
+
+            {subtitlesSource !== "mediawen" && (
+              <input
+                {...register("subtitles")}
+                id="subtitles"
+                type="file"
+                accept=".srt"
+                className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm file:mr-4 file:rounded-md file:border-0 file:bg-gray-200 file:px-4 file:py-2 file:text-xs file:font-semibold"
+              />
+            )}
+
+            {subtitlesSource === "mediawen" && (
+              <input
+                {...register("subtitles_mediawen_ref")}
+                id="subtitles_mediawen_ref"
+                type="text"
+                className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                placeholder="Lien ou référence Mediawen"
+              />
+            )}
+          </div>
         </fieldset>
 
         {/* 03. Déclaration technologique */}
@@ -209,6 +384,44 @@ export default function FilmSubmissionForm() {
             MARS.A.I exige une transparence totale sur l'utilisation de l'intelligence artificielle.
             Sélectionnez tous les outils génératifs sollicités dans votre processus créatif.
           </p>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label className="block text-xs uppercase font-semibold text-gray-400 mb-1" htmlFor="ai_classification">Classification IA</label>
+              <input
+                {...register("ai_classification", { required: "Ce champ est requis" })}
+                id="ai_classification"
+                type="text"
+                className="w-full rounded-md border border-gray-700 bg-gray-800 py-2 px-3 text-sm placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                placeholder="Ex: Génératif partiel"
+              />
+              {errors.ai_classification && <p className="text-red-400 text-xs mt-1">{errors.ai_classification.message}</p>}
+            </div>
+
+            <div>
+              <label className="block text-xs uppercase font-semibold text-gray-400 mb-1" htmlFor="ai_stack">Stack IA</label>
+              <input
+                {...register("ai_stack", { required: "Ce champ est requis" })}
+                id="ai_stack"
+                type="text"
+                className="w-full rounded-md border border-gray-700 bg-gray-800 py-2 px-3 text-sm placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                placeholder="Outils, modèles, librairies..."
+              />
+              {errors.ai_stack && <p className="text-red-400 text-xs mt-1">{errors.ai_stack.message}</p>}
+            </div>
+
+            <div>
+              <label className="block text-xs uppercase font-semibold text-gray-400 mb-1" htmlFor="ai_methodology">Méthodologie IA</label>
+              <input
+                {...register("ai_methodology", { required: "Ce champ est requis" })}
+                id="ai_methodology"
+                type="text"
+                className="w-full rounded-md border border-gray-700 bg-gray-800 py-2 px-3 text-sm placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                placeholder="Workflow, étapes, prompts..."
+              />
+              {errors.ai_methodology && <p className="text-red-400 text-xs mt-1">{errors.ai_methodology.message}</p>}
+            </div>
+          </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 mt-4">
             {aiTools.map((tool, index) => (
@@ -223,6 +436,112 @@ export default function FilmSubmissionForm() {
               </label>
             ))}
           </div>
+        </fieldset>
+
+        {/* 04. Coordonnées du réalisateur */}
+        <fieldset className="bg-white rounded-lg shadow-md p-8 space-y-6">
+          <legend className="font-semibold tracking-wide text-gray-700 text-sm mb-4">04. COORDONNÉES DU RÉALISATEUR</legend>
+
+          <div className="flex flex-col md:flex-row md:space-x-8 gap-4">
+            <div className="flex-1">
+              <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="director_first_name">Prénom</label>
+              <input
+                {...register("director_first_name", { required: "Champ obligatoire" })}
+                id="director_first_name"
+                type="text"
+                className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                placeholder="Jean"
+              />
+              {errors.director_first_name && <p className="text-red-600 text-xs mt-1">{errors.director_first_name.message}</p>}
+            </div>
+
+            <div className="flex-1">
+              <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="director_last_name">Nom</label>
+              <input
+                {...register("director_last_name", { required: "Champ obligatoire" })}
+                id="director_last_name"
+                type="text"
+                className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                placeholder="Dupont"
+              />
+              {errors.director_last_name && <p className="text-red-600 text-xs mt-1">{errors.director_last_name.message}</p>}
+            </div>
+          </div>
+
+          <div className="flex flex-col md:flex-row md:space-x-8 gap-4">
+            <div className="flex-1">
+              <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="director_email">Email</label>
+              <input
+                {...register("director_email", { required: "Champ obligatoire" })}
+                id="director_email"
+                type="email"
+                className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                placeholder="jean.dupont@email.com"
+              />
+              {errors.director_email && <p className="text-red-600 text-xs mt-1">{errors.director_email.message}</p>}
+            </div>
+
+            <div className="flex-1">
+              <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="director_phone">Téléphone</label>
+              <input
+                {...register("director_phone")}
+                id="director_phone"
+                type="tel"
+                className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                placeholder="+33 6 12 34 56 78"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="director_social_links">Liens réseaux sociaux</label>
+            <textarea
+              {...register("director_social_links", { required: "Champ obligatoire" })}
+              id="director_social_links"
+              rows={3}
+              className="w-full rounded-md border border-gray-300 bg-gray-100 py-3 px-4 text-sm placeholder-gray-400 resize-none focus:outline-none focus:ring-2 focus:ring-indigo-600"
+              placeholder="Instagram, YouTube, Vimeo, TikTok… (séparés par des virgules)"
+            />
+            {errors.director_social_links && <p className="text-red-600 text-xs mt-1">{errors.director_social_links.message}</p>}
+          </div>
+        </fieldset>
+
+        {/* 05. Certifications */}
+        <fieldset className="bg-white rounded-lg shadow-md p-8 space-y-4">
+          <legend className="font-semibold tracking-wide text-gray-700 text-sm mb-2">05. CERTIFICATIONS</legend>
+
+          <label className="flex items-start gap-3 text-xs text-gray-600">
+            <input
+              type="checkbox"
+              {...register("rights_confirmed", { required: "Champ obligatoire" })}
+              className="mt-0.5 h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600"
+            />
+            <span>Je certifie détenir les droits d&apos;auteur de cette œuvre.</span>
+          </label>
+          {errors.rights_confirmed && (
+            <p className="text-red-600 text-xs">{errors.rights_confirmed.message}</p>
+          )}
+
+          <label className="flex items-start gap-3 text-xs text-gray-600">
+            <input
+              type="checkbox"
+              {...register("rules_acceptation", { required: "Champ obligatoire" })}
+              className="mt-0.5 h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600"
+            />
+            <span>J&apos;accepte le règlement du festival.</span>
+          </label>
+          {errors.rules_acceptation && (
+            <p className="text-red-600 text-xs">{errors.rules_acceptation.message}</p>
+          )}
+
+          <label className="flex items-start gap-3 text-xs text-gray-600">
+            <input
+              type="checkbox"
+              {...register("promo_consent")}
+              className="mt-0.5 h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600"
+            />
+            <span>J&apos;autorise l&apos;utilisation d&apos;extraits à des fins de promotion.</span>
+          </label>
         </fieldset>
 
         {/* Footer */}
@@ -244,5 +563,3 @@ export default function FilmSubmissionForm() {
     </div>
   );
 }
-
-
