@@ -19,6 +19,7 @@ import createPlaylist from './Playlist.js';
 import createPrices from './Prices.js';
 import createSelectionPeriod from './SelectionPeriod.js';
 import createUser from './User.js';
+import createSelectionPeriod from './SelectionPeriod.js';
 
 
 const __filename = fileURLToPath(import.meta.url);
@@ -66,6 +67,7 @@ const Playlist = createPlaylist(sequelize);
 const Prices = createPrices(sequelize);
 const SelectionPeriod = createSelectionPeriod(sequelize);
 const User = createUser(sequelize);
+const SelectionPeriod = createSelectionPeriod(sequelize);
 
 const db = {
   sequelize,
@@ -85,6 +87,7 @@ const db = {
   Prices,
   SelectionPeriod,
   User,
+  SelectionPeriod,
 };
 
 applyAssociations(db);
@@ -107,6 +110,7 @@ export {
   Prices,
   SelectionPeriod,
   User,
+  SelectionPeriod,
 };
 
 export default db;

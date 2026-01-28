@@ -73,6 +73,22 @@ const createFilm = (sequelize) => {
       ai_tool_name: {
         type: DataTypes.STRING,
       },
+      user_id: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+        references: {
+          model: 'Users',
+          key: 'id'
+        }
+      },
+      director_id: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+        references: {
+          model: 'DirectorProfils',
+          key: 'id'
+        }
+      },
     },
     {
       timestamps: false,

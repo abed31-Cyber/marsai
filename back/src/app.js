@@ -21,6 +21,8 @@ import juryProfileRouter from './routes/juryProfiles.js';
 import newsletterRouter from './routes/newsletters.js';
 import pricesRouter from './routes/Prices.js';
 import commentsRouter from './routes/Comments.js';
+import filmRouter from './routes/film.js';
+import selectionPeriodRouter from './routes/selectionPeriod.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -54,6 +56,12 @@ app.use('/comments', commentsRouter);
 app.use('/uploads', express.static('uploads'));
 app.use('/jury-profiles', juryProfileRouter);
 app.use('/newsletters', newsletterRouter);
+<<<<<<< HEAD:back/app.js
+app.use('/films', filmRouter);
+app.use('/admin/selection-period', selectionPeriodRouter);
+
+// catch 404 and forward to error handler
+=======
 
 const apiRouter = express.Router();
 apiRouter.use('/annotations', annotationRouter);
@@ -70,6 +78,7 @@ apiRouter.use('/comments', commentsRouter);
 apiRouter.use('/jury-profiles', juryProfileRouter);
 apiRouter.use('/newsletters', newsletterRouter);
 app.use('/api', apiRouter);
+>>>>>>> 26090c80db729375bdbab3a5fea04f46ed4b1cbe:back/src/app.js
 app.use(function (req, res, next) {
   next(createError(404));
 });

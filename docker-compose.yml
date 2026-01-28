@@ -47,7 +47,7 @@ services:
     volumes:
       - ./back:/app/back
       - /app/back/node_modules
-    command: sh -c "npm run db:migrate:docker && npm run db:seed:all:docker && npm run dev"
+    command: sh -c "npm run db:migrate:docker && npm run dev"
 
   front:
     image: node:20-alpine
