@@ -1,8 +1,14 @@
+import { BrowserRouter, Route, Routes } from "react-router";
+import Register from "./Register";
+import Test from "./test";
 export default function App() {
   return (
-    <main className="app">
-      <h1>marsAI</h1>
-      <p>Front scaffold is ready. Start building screens in src/.</p>
-    </main>
-  );
+   
+    <BrowserRouter>
+     <Routes>
+       <Route path="register" element={<Register />} />
+       <Route path="test" element={<Test />} />
+    </Routes>
+    </BrowserRouter>
+    )
 }

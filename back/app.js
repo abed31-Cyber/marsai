@@ -16,6 +16,8 @@ import juryProfileRouter from './routes/juryProfiles.js';
 import newsletterRouter from './routes/newsletters.js';
 import pricesRouter from './routes/Prices.js';
 import commentsRouter from './routes/Comments.js';
+import directorRouter from './routes/director_profil.js';
+
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -45,6 +47,7 @@ app.use('/comments', commentsRouter);
 
 app.use('/jury-profiles', juryProfileRouter);
 app.use('/newsletters', newsletterRouter);
+app.use('/directors',directorRouter);
 // catch 404 and forward to error handler
 app.use(function (req, res, next) {
   next(createError(404));
@@ -60,5 +63,14 @@ app.use(function (err, req, res, next) {
   res.status(err.status || 500);
   res.render('error');
 });
+
+app.listen(4000,(err)=>{
+  if(err)
+  {
+    console.log(err)
+  }else{
+    console.log("started!!!!")
+  }
+})
 
 export default app;

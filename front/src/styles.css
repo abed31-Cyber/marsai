@@ -1,3 +1,5 @@
+@import "tailwindcss";
+
 :root {
   color-scheme: light;
   font-family: "Georgia", "Times New Roman", serif;
@@ -11,7 +13,7 @@
 
 body {
   margin: 0;
-  background: #f5f1e8;
+  /* background: #f5f1e8; */
   color: #1f1f1f;
 }
 
@@ -34,3 +36,5 @@ p {
   margin: 0;
   font-size: 1rem;
 }
+
+
