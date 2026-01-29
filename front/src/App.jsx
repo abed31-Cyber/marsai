@@ -5,6 +5,7 @@ import Test from "./test";
 import FilmForm from "./FilmForm";
 import JuryScreeningPage from "./pages/JuryScreeningPage";
 import CommitteeDashboard from "./CommitteeDashboard";
+import DirectorNotifications from "./pages/DirectorNotifications";
 
 
 function Home() {
@@ -41,6 +42,7 @@ export default function App() {
         <Route path="test" element={<JuryScreeningPage  />} />
         <Route path="/FilmForm" element={<FilmForm />} />
         <Route path="/committee" element={<CommitteeDashboard />} />
+        <Route path="/director/notifications" element={<DirectorNotifications />} />
       </Routes>
     </BrowserRouter>
   )
