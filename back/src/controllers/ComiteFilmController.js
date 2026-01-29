@@ -1,7 +1,7 @@
 import db from '../models/index.js';
 import { notifyFilmStatusChange } from '../services/notificationService.js';
 
-const { Film, CommitteeListItem } = db;
+const { Film, ComiteListItem } = db;
 
 const parseUserId = (req) => {
   const raw =
@@ -39,7 +39,7 @@ const mapStatus = (value) => {
   return null;
 };
 
-export async function updateCommitteeFilmStatus(req, res, next) {
+export async function updateComiteFilmStatus(req, res, next) {
   try {
     const userId = parseUserId(req);
     if (!userId) {
@@ -62,8 +62,8 @@ export async function updateCommitteeFilmStatus(req, res, next) {
     }
 
     if (status === 'SELECTED' || status === 'REFUSED') {
-      await CommitteeListItem.destroy({
-        where: { committee_member_id: userId, film_id: filmId },
+      await ComiteListItem.destroy({
+        where: { comite_member_id: userId, film_id: filmId },
       });
     }
 

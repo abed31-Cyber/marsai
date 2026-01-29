@@ -3,7 +3,7 @@ import { Link, useLocation } from "react-router";
 const NAV_ITEMS = [
   { key: "dashboard", label: "Dashboard", path: "/admin/dashboard" },
   { key: "films", label: "Gestion Films", path: "/admin/films" },
-  { key: "jury", label: "Jury", path: "/admin/jury" },
+  { key: "jury", label: "Comite", path: "/admin/jury" },
   { key: "results", label: "Resultats & Classement", path: "/admin/results" },
   { key: "events", label: "Evenements", path: "/admin/events" },
   { key: "settings", label: "Configuration", path: "/admin/settings" },

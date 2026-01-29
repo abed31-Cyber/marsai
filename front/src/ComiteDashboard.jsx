@@ -113,28 +113,40 @@ const StatCard = ({
   </div>
 );
 
-export default function CommitteeDashboard() {
+export default function ComiteDashboard() {
   const [data, setData] = useState({ counts: null, films: [] });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [lists, setLists] = useState([]);
   const [activeTab, setActiveTab] = useState("remaining");
   const [activeNav, setActiveNav] = useState("dashboard");
   const navigate = useNavigate();
   const filmSectionRef = useRef(null);
 
-  const userId = new URLSearchParams(window.location.search).get("user_id") || "2";
+  const storedUserId =
+    typeof window !== "undefined" ? localStorage.getItem("marsai_user_id") : null;
+  const userId =
+    new URLSearchParams(window.location.search).get("user_id") ||
+    storedUserId ||
+    "2";
 
   useEffect(() => {
     const load = async () => {
       setLoading(true);
       setError("");
       try {
-        const response = await fetch(
-          `/api/jury-profiles/dashboard?user_id=${encodeURIComponent(userId)}`
-        );
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const payload = await response.json();
+        const [dashboardRes, listsRes] = await Promise.all([
+          fetch(`/api/jury-profiles/dashboard?user_id=${encodeURIComponent(userId)}`),
+          fetch(`/api/comite-lists?user_id=${encodeURIComponent(userId)}`),
+        ]);
+
+        if (!dashboardRes.ok) throw new Error(`HTTP ${dashboardRes.status}`);
+        const payload = await dashboardRes.json();
         setData(payload);
+
+        if (!listsRes.ok) throw new Error(`HTTP ${listsRes.status}`);
+        const listsPayload = await listsRes.json();
+        setLists(listsPayload?.lists || []);
       } catch (err) {
         setError(err.message || "Erreur inconnue");
       } finally {
@@ -145,6 +157,19 @@ export default function CommitteeDashboard() {
   }, [userId]);
 
   const groups = useMemo(() => groupFilms(data?.films || []), [data]);
+  const customLists = useMemo(
+    () => (lists || []).filter((list) => !list.is_default),
+    [lists]
+  );
+  const listTabs = useMemo(() => {
+    const items = {};
+    customLists.forEach((list) => {
+      items[`list:${list.id}`] = (data?.films || []).filter(
+        (film) => film.tri_list_id === list.id
+      );
+    });
+    return items;
+  }, [customLists, data]);
   const counts = useMemo(() => {
     const safeCounts = data?.counts || {};
     return {
@@ -166,6 +191,7 @@ export default function CommitteeDashboard() {
     toDiscuss: groups.toDiscuss,
     selected: groups.selected,
     refused: groups.refused,
+    ...listTabs,
   };
 
   const total = counts.notSeen + counts.toDiscuss + counts.selected + counts.refused;
@@ -186,6 +212,12 @@ export default function CommitteeDashboard() {
     } else {
       filmSectionRef.current?.scrollIntoView({ behavior: "smooth" });
     }
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem("marsai_user_id");
+    localStorage.removeItem("marsai_user_role");
+    navigate("/login");
   };
 
   return (
@@ -241,6 +273,13 @@ export default function CommitteeDashboard() {
                   <p className="text-sm font-extrabold text-[#246BAD]">comite@email.com</p>
                 </div>
                 <div className="h-10 w-10 rounded-lg bg-[#E2E8F0]" />
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="rounded-full border border-slate-300 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.2em] text-slate-500 hover:border-slate-400 hover:text-slate-600"
+                >
+                  Deconnexion
+                </button>
               </div>
             </header>
 
@@ -265,7 +304,7 @@ export default function CommitteeDashboard() {
                   pillTone="bg-[#F1F5F9] text-[#246BAD]"
                   pillText={`Objectif : ${total || 0}`}
                   value={completed}
-                  label="Films evalues par le jury"
+                  label="Films evalues par le comite"
                   meta={`${progress}% complete`}
                   progress={progress}
                   progressTone="bg-[#246BAD]"
@@ -273,9 +312,9 @@ export default function CommitteeDashboard() {
                 <StatCard
                   iconTone="bg-[#FFEEEC]"
                   pillTone="bg-[#FFEEEC] text-[#FF5845]"
-                  pillText="Quota: 100/Jure"
+                  pillText="Quota: 100/Comite"
                   value={`${completed}/${total || 0}`}
-                  label="Jures ayant finalise leur lot"
+                  label="Membres du comite ayant finalise leur lot"
                   meta={completed === total ? "Deliberation terminee" : "En cours de deliberation"}
                   progress={progress}
                   progressTone="bg-[#FF5845]"
@@ -331,7 +370,14 @@ export default function CommitteeDashboard() {
                     { key: "toDiscuss", label: "A discuter" },
                     { key: "selected", label: "Selectionnes" },
                     { key: "refused", label: "Refuses" },
-                  ].map((tab) => (
+                  ]
+                    .concat(
+                      customLists.map((list) => ({
+                        key: `list:${list.id}`,
+                        label: `${list.name} (${listTabs[`list:${list.id}`]?.length ?? 0})`,
+                      }))
+                    )
+                    .map((tab) => (
                     <button
                       key={tab.key}
                       type="button"

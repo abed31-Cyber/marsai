@@ -1,5 +1,5 @@
 import { Op } from 'sequelize';
-import { sequelize, Film, CommitteeListItem, CommitteeList } from '../models/index.js';
+import { sequelize, Film, ComiteListItem, ComiteList } from '../models/index.js';
 
 const NOT_SEEN_STATUSES = new Set([
   'pending',
@@ -44,13 +44,13 @@ const getGroupForFilm = (film, listMap) => {
   return 'notSeen';
 };
 
-export async function getCommitteeDashboard(userId) {
+export async function getComiteDashboard(userId) {
   const FilmAssignment = getAssignmentModel();
   let filmIds = [];
 
   if (FilmAssignment && userId != null) {
     const assignedIds = await FilmAssignment.findAll({
-      where: { committee_member_id: userId },
+      where: { comite_member_id: userId },
       attributes: ['film_id'],
     });
 
@@ -61,13 +61,13 @@ export async function getCommitteeDashboard(userId) {
   const films = await Film.findAll({ where });
 
   let listItems = [];
-  if (CommitteeListItem && userId != null) {
-    listItems = await CommitteeListItem.findAll({
-      where: { committee_member_id: userId },
-      include: CommitteeList
+  if (ComiteListItem && userId != null) {
+    listItems = await ComiteListItem.findAll({
+      where: { comite_member_id: userId },
+      include: ComiteList
         ? [
             {
-              model: CommitteeList,
+              model: ComiteList,
               as: 'list',
               attributes: ['id', 'name', 'is_default'],
             },

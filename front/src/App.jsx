@@ -1,10 +1,11 @@
 import { BrowserRouter, Route, Routes, Link } from "react-router";
 import { useEffect, useState } from "react";
 import Register from "./Register";
+import Login from "./Login";
 import Test from "./test";
 import FilmForm from "./FilmForm";
 import JuryScreeningPage from "./pages/JuryScreeningPage";
-import CommitteeDashboard from "./CommitteeDashboard";
+import ComiteDashboard from "./ComiteDashboard";
 import Dashboard from "./component/admin/Dashboard";
 import SelectionPeriodPage from "./component/admin/SelectionPeriodPage";
 import DirectorNotifications from "./pages/DirectorNotifications";
@@ -31,7 +32,8 @@ function Home() {
     <div className="app">
       <h1>API test</h1>
       <p>
-        <Link to="/register">Register</Link> | <Link to="/test">Test</Link>
+        <Link to="/register">Register</Link> |{" "}
+        <Link to="/login">Login</Link> | <Link to="/test">Test</Link>
       </p>
       {error ? <pre>{error}</pre> : <pre>{JSON.stringify(users, null, 2)}</pre>}
     </div>
@@ -44,19 +46,19 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="register" element={<Register />} />
+        <Route path="login" element={<Login />} />
         <Route path="test" element={<JuryScreeningPage  />} />
         <Route path="/FilmForm" element={<FilmForm />} />
-        <Route path="/committee" element={<CommitteeDashboard />} />
+        <Route path="/comite" element={<ComiteDashboard />} />
         <Route path="/admin/dashboard" element={<Dashboard />} />
         <Route path="/admin/selection-period" element={<SelectionPeriodPage />} />
         <Route path="/director/notifications" element={<DirectorNotifications />} />
         <Route path="/admin/jury" element={<AdminJuryDistribution />} />
-        <Route path="/admin/dashboard" element={<AdminPlaceholder />} />
         <Route path="/admin/films" element={<AdminPlaceholder />} />
         <Route path="/admin/results" element={<AdminPlaceholder />} />
         <Route path="/admin/events" element={<AdminPlaceholder />} />
         <Route path="/admin/settings" element={<AdminPlaceholder />} />
-        <Route path="/realisateur" element={<DashboardRéalisateur />} />
+        <Route path="/director" element={<DashboardRéalisateur />} />
       </Routes>
     </BrowserRouter>
   )

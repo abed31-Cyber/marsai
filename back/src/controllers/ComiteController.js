@@ -1,4 +1,4 @@
-import { getCommitteeDashboard } from '../services/ComiteeServices.js';
+import { getComiteDashboard } from '../services/ComiteServices.js';
 
 const serializeFilms = (films) =>
   films.map((film) => (typeof film?.toJSON === 'function' ? film.toJSON() : film));
@@ -22,7 +22,7 @@ export async function dashboard(req, res, next) {
       });
     }
 
-    const data = await getCommitteeDashboard(userId);
+    const data = await getComiteDashboard(userId);
     return res.json({
       counts: data.counts,
       films: serializeFilms(data.films || [])

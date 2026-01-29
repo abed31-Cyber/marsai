@@ -1,7 +1,7 @@
 
 import db from "../models/index.js";
 
-const { Film, Collaborator } = db;
+const { Film, Collaborator, User } = db;
 
 const toBoolean = (value) => {
   if (typeof value === "boolean") return value;
@@ -234,8 +234,16 @@ export const submitFilm = async (req, res) => {
         ? [aiToolsRaw]
         : [];
 
+    let safeUserId = req.user?.id ?? null;
+    if (safeUserId != null) {
+      const existingUser = await User.findByPk(safeUserId);
+      if (!existingUser) {
+        safeUserId = null;
+      }
+    }
+
     const film = await Film.create({
-      user_id: req.user?.id ?? null,
+      user_id: safeUserId,
 
       title: toNullableString(title),
       title_en: toNullableString(title_en),

@@ -8,7 +8,7 @@ const createFilmAssignment = (sequelize) => {
         type: DataTypes.INTEGER,
         allowNull: false,
       },
-      committee_member_id: {
+      comite_member_id: {
         type: DataTypes.INTEGER,
         allowNull: false,
       },
