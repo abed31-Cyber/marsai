@@ -6,6 +6,8 @@ import FilmForm from "./FilmForm";
 import JuryScreeningPage from "./pages/JuryScreeningPage";
 import CommitteeDashboard from "./CommitteeDashboard";
 import DirectorNotifications from "./pages/DirectorNotifications";
+import AdminJuryDistribution from "./pages/AdminJuryDistribution";
+import AdminPlaceholder from "./pages/AdminPlaceholder";
 
 
 function Home() {
@@ -43,6 +45,12 @@ export default function App() {
         <Route path="/FilmForm" element={<FilmForm />} />
         <Route path="/committee" element={<CommitteeDashboard />} />
         <Route path="/director/notifications" element={<DirectorNotifications />} />
+        <Route path="/admin/jury" element={<AdminJuryDistribution />} />
+        <Route path="/admin/dashboard" element={<AdminPlaceholder />} />
+        <Route path="/admin/films" element={<AdminPlaceholder />} />
+        <Route path="/admin/results" element={<AdminPlaceholder />} />
+        <Route path="/admin/events" element={<AdminPlaceholder />} />
+        <Route path="/admin/settings" element={<AdminPlaceholder />} />
       </Routes>
     </BrowserRouter>
   )
