@@ -10,9 +10,18 @@ const createSelectionPeriod = (sequelize) => {
   const SelectionPeriod = sequelize.define(
     'SelectionPeriod',
     {
+      id: {
+        type: DataTypes.INTEGER,
+        primaryKey: true,
+        autoIncrement: true,
+      },
+      startDate: {
+        type: DataTypes.DATE,
+        allowNull: false,
+      },
       endDate: {
         type: DataTypes.DATE,
-        primaryKey: true,
+        allowNull: false,
       },
       isLocked: {
         type: DataTypes.BOOLEAN,
@@ -20,9 +29,9 @@ const createSelectionPeriod = (sequelize) => {
       },
     },
     {
-      tableName: 'SelectionPeriod',
-      timestamps: false,
-      freezeTableName: true,
+      tableName: 'selection_periods',
+      timestamps: true,
+      underscored: false,
     }
   );
 
