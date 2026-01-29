@@ -15,6 +15,7 @@ import indexRouter from './routes/index.js';
 import filmRouter from './routes/film.js';
 import filmsSubmissionRouter from './routes/filmsSubmission.js';
 import usersRouter from './routes/users.js';
+import authRouter from './routes/auth.js';
 import notificationsRouter from './routes/notifications.js';
 import partnersRouter from './routes/partners.js';
 import playlistRouter from './routes/playlist.js';
@@ -23,16 +24,16 @@ import newsletterRouter from './routes/newsletters.js';
 import pricesRouter from './routes/Prices.js';
 import commentsRouter from './routes/Comments.js';
 import selectionPeriodRouter from './routes/selectionPeriod.js';
-import committeeListsRouter from './routes/committeeLists.js';
-import committeeFilmsRouter from './routes/committeeFilms.js';
-import committeeAssignmentsRouter from './routes/committeeAssignments.js';
+import comiteListsRouter from './routes/comiteLists.js';
+import comiteFilmsRouter from './routes/comiteFilms.js';
+import comiteAssignmentsRouter from './routes/comiteAssignments.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
 
-// Sync Sequelize models
+// Sync Sequelize models (use migrations for schema changes)
 db.sequelize.sync();
 
 // 🔥 Activation CORS pour autoriser le front (Vite sur http://localhost:5173)
@@ -59,6 +60,7 @@ app.use('/director-Profiles', directorProfilRouter);
 app.use('/films', filmRouter);
 app.use('/films-Submissions', filmsSubmissionRouter);
 app.use('/users', usersRouter);
+app.use('/auth', authRouter);
 app.use('/notifications', notificationsRouter);
 app.use('/partners', partnersRouter);
 app.use('/playlist', playlistRouter);
@@ -68,9 +70,9 @@ app.use('/uploads', express.static('uploads'));
 app.use('/jury-profiles', juryProfileRouter);
 app.use('/newsletters', newsletterRouter);
 app.use('/admin/selection-period', selectionPeriodRouter);
-app.use('/admin/committee-assignments', committeeAssignmentsRouter);
-app.use('/committee-lists', committeeListsRouter);
-app.use('/committee-films', committeeFilmsRouter);
+app.use('/admin/comite-assignments', comiteAssignmentsRouter);
+app.use('/comite-lists', comiteListsRouter);
+app.use('/comite-films', comiteFilmsRouter);
 
 const apiRouter = express.Router();
 apiRouter.use('/annotations', annotationRouter);
@@ -79,6 +81,7 @@ apiRouter.use('/director-profiles', directorProfilRouter);
 apiRouter.use('/films', filmRouter);
 apiRouter.use('/films-submissions', filmsSubmissionRouter);
 apiRouter.use('/users', usersRouter);
+apiRouter.use('/auth', authRouter);
 apiRouter.use('/notifications', notificationsRouter);
 apiRouter.use('/partners', partnersRouter);
 apiRouter.use('/playlist', playlistRouter);
@@ -87,9 +90,9 @@ apiRouter.use('/comments', commentsRouter);
 apiRouter.use('/jury-profiles', juryProfileRouter);
 apiRouter.use('/newsletters', newsletterRouter);
 apiRouter.use('/admin/selection-period', selectionPeriodRouter);
-apiRouter.use('/admin/committee-assignments', committeeAssignmentsRouter);
-apiRouter.use('/committee-lists', committeeListsRouter);
-apiRouter.use('/committee-films', committeeFilmsRouter);
+apiRouter.use('/admin/comite-assignments', comiteAssignmentsRouter);
+apiRouter.use('/comite-lists', comiteListsRouter);
+apiRouter.use('/comite-films', comiteFilmsRouter);
 app.use('/api', apiRouter);
 
 // catch 404 and forward to error handler
@@ -110,4 +113,3 @@ app.use(function (err, req, res, next) {
 
 
 export default app;
-

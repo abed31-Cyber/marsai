@@ -8,8 +8,8 @@ import createAsset from './Asset.js';
 import applyAssociations from './Associations.js';
 import createComments from './Comments.js';
 import createCollaborator from './Collaborator.js';
-import createCommitteeList from './CommitteeList.js';
-import createCommitteeListItem from './CommitteeListItem.js';
+import createComiteList from './ComiteList.js';
+import createComiteListItem from './ComiteListItem.js';
 import createDirectorProfil from './DirectorProfil.js';
 import createFilm from './Film.js';
 import createFilmAssignment from './FilmAssignment.js';
@@ -56,8 +56,8 @@ if (config.use_env_variable) {
 const Annotation = createAnnotation(sequelize);
 const Asset = createAsset(sequelize);
 const Collaborator = createCollaborator(sequelize);
-const CommitteeList = createCommitteeList(sequelize);
-const CommitteeListItem = createCommitteeListItem(sequelize);
+const ComiteList = createComiteList(sequelize);
+const ComiteListItem = createComiteListItem(sequelize);
 const Comments = createComments(sequelize);
 const DirectorProfil = createDirectorProfil(sequelize);
 const Film = createFilm(sequelize);
@@ -76,8 +76,8 @@ const db = {
   Sequelize,
   Annotation,
   Asset,
-  CommitteeList,
-  CommitteeListItem,
+  ComiteList,
+  ComiteListItem,
   Collaborator,
   Comments,
   DirectorProfil,
@@ -100,8 +100,8 @@ export {
   Sequelize,
   Annotation,
   Asset,
-  CommitteeList,
-  CommitteeListItem,
+  ComiteList,
+  ComiteListItem,
   Collaborator,
   Comments,
   DirectorProfil,

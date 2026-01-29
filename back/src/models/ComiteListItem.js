@@ -1,8 +1,8 @@
 import { DataTypes } from 'sequelize';
 
-const createCommitteeListItem = (sequelize) => {
-  const CommitteeListItem = sequelize.define(
-    'CommitteeListItem',
+const createComiteListItem = (sequelize) => {
+  const ComiteListItem = sequelize.define(
+    'ComiteListItem',
     {
       list_id: {
         type: DataTypes.INTEGER,
@@ -12,13 +12,13 @@ const createCommitteeListItem = (sequelize) => {
         type: DataTypes.INTEGER,
         allowNull: false,
       },
-      committee_member_id: {
+      comite_member_id: {
         type: DataTypes.INTEGER,
         allowNull: false,
       },
     },
     {
-      tableName: 'committee_list_items',
+      tableName: 'comite_list_items',
       underscored: true,
       timestamps: true,
       createdAt: 'created_at',
@@ -26,7 +26,7 @@ const createCommitteeListItem = (sequelize) => {
     }
   );
 
-  return CommitteeListItem;
+  return ComiteListItem;
 };
 
-export default createCommitteeListItem;
+export default createComiteListItem;

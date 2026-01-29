@@ -1,6 +1,6 @@
 import express from 'express';
 import authMiddleware from '../middleware/auth.js';
-import { assignFilmsAuto, assignFilmsManual, listAssignments } from '../controllers/CommitteeAssignmentController.js';
+import { assignFilmsAuto, assignFilmsManual, listAssignments } from '../controllers/ComiteAssignmentController.js';
 
 const router = express.Router();
 

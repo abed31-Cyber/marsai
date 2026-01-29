@@ -3,8 +3,8 @@ const applyAssociations = (models) => {
     User,
     DirectorProfil,
     Film,
-    CommitteeList,
-    CommitteeListItem,
+    ComiteList,
+    ComiteListItem,
     FilmAssignment,
   } = models;
 
@@ -28,40 +28,40 @@ const applyAssociations = (models) => {
     Film.belongsTo(DirectorProfil, { foreignKey: 'director_id', as: 'directorProfile' });
   }
 
-  if (User && CommitteeList) {
-    User.hasMany(CommitteeList, { foreignKey: 'user_id', as: 'committeeLists' });
-    CommitteeList.belongsTo(User, { foreignKey: 'user_id', as: 'committeeMember' });
+  if (User && ComiteList) {
+    User.hasMany(ComiteList, { foreignKey: 'user_id', as: 'comiteLists' });
+    ComiteList.belongsTo(User, { foreignKey: 'user_id', as: 'comiteMember' });
   }
 
-  if (CommitteeList && CommitteeListItem) {
-    CommitteeList.hasMany(CommitteeListItem, { foreignKey: 'list_id', as: 'items' });
-    CommitteeListItem.belongsTo(CommitteeList, { foreignKey: 'list_id', as: 'list' });
+  if (ComiteList && ComiteListItem) {
+    ComiteList.hasMany(ComiteListItem, { foreignKey: 'list_id', as: 'items' });
+    ComiteListItem.belongsTo(ComiteList, { foreignKey: 'list_id', as: 'list' });
   }
 
-  if (Film && CommitteeListItem) {
-    Film.hasMany(CommitteeListItem, { foreignKey: 'film_id', as: 'committeeListItems' });
-    CommitteeListItem.belongsTo(Film, { foreignKey: 'film_id', as: 'film' });
+  if (Film && ComiteListItem) {
+    Film.hasMany(ComiteListItem, { foreignKey: 'film_id', as: 'comiteListItems' });
+    ComiteListItem.belongsTo(Film, { foreignKey: 'film_id', as: 'film' });
   }
 
-  if (User && CommitteeListItem) {
-    User.hasMany(CommitteeListItem, {
-      foreignKey: 'committee_member_id',
-      as: 'committeeListItems',
+  if (User && ComiteListItem) {
+    User.hasMany(ComiteListItem, {
+      foreignKey: 'comite_member_id',
+      as: 'comiteListItems',
     });
-    CommitteeListItem.belongsTo(User, {
-      foreignKey: 'committee_member_id',
-      as: 'committeeMember',
+    ComiteListItem.belongsTo(User, {
+      foreignKey: 'comite_member_id',
+      as: 'comiteMember',
     });
   }
 
   if (FilmAssignment && User) {
     User.hasMany(FilmAssignment, {
-      foreignKey: 'committee_member_id',
+      foreignKey: 'comite_member_id',
       as: 'filmAssignments',
     });
     FilmAssignment.belongsTo(User, {
-      foreignKey: 'committee_member_id',
-      as: 'committeeMember',
+      foreignKey: 'comite_member_id',
+      as: 'comiteMember',
     });
   }
 

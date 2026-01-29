@@ -1,5 +1,5 @@
 import express from 'express'
-import { DirectorProfil } from '../models/index.js'
+import { DirectorProfil, User, sequelize } from '../models/index.js'
 
 const router = express.Router()
 
@@ -34,6 +34,8 @@ router.post('/', async (req, res) => {
     const {
       first_name,
       last_name,
+      email,
+      password,
       country,
       school,
       social_links,
@@ -42,23 +44,50 @@ router.post('/', async (req, res) => {
     } = req.body
 
     // Validation simple
-    if (!first_name || !last_name || !country || !school || !bio || !birth_date) {
+    if (!first_name || !last_name || !email || !password || !country || !school || !bio || !birth_date) {
       return res.status(400).json({
-        error: 'first_name, last_name, country, school, birth_date and bio are required',
+        error: 'first_name, last_name, email, password, country, school, birth_date and bio are required',
       })
     }
 
-    const director = await DirectorProfil.create({
-      first_name,
-      last_name,
-      country,
-      school,
-      social_links: social_links || '',
-      birth_date,
-      bio,
+    const parsedBirthDate = new Date(birth_date)
+    if (Number.isNaN(parsedBirthDate.getTime())) {
+      return res.status(400).json({
+        error: 'birth_date must be a valid date (YYYY-MM-DD)',
+      })
+    }
+
+    const existingUser = await User.findOne({ where: { email } })
+    if (existingUser) {
+      return res.status(409).json({
+        error: 'email already registered',
+      })
+    }
+
+    const result = await sequelize.transaction(async (transaction) => {
+      const user = await User.create(
+        { email, password, role: 'director' },
+        { transaction }
+      )
+
+      const director = await DirectorProfil.create(
+        {
+          user_id: user.id,
+          first_name,
+          last_name,
+          country,
+          school,
+          social_links: social_links || '',
+          birth_date: parsedBirthDate,
+          bio,
+        },
+        { transaction }
+      )
+
+      return { user, director }
     })
 
-    res.status(201).json(director)
+    res.status(201).json(result)
   } catch (error) {
     res.status(400).json({ error: error.message })
   }

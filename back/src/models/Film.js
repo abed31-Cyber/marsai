@@ -122,8 +122,8 @@ const createFilm = (sequelize) => {
         type: DataTypes.INTEGER,
         allowNull: true,
         references: {
-          model: 'DirectorProfils',
-          key: 'id'
+          model: 'director_profils',
+          key: 'user_id'
         }
       },
     },

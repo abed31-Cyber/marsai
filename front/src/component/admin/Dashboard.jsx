@@ -4,7 +4,7 @@ import StatsCard from "./StatsCard";
 import RecentActivity from "./RecentActivity";
 import QuickActions from "./QuickActions";
 import SelectionPeriodAdmin from "./SelectionPeriodAdmin";
-import FlotingLines from "../reactbits/FlotingLines";
+import ComiteDistributionPanel from "./ComiteDistributionPanel";
 
 /**
  * Dashboard principal de l'administration
@@ -38,17 +38,6 @@ export default function Dashboard() {
 
 return (
   <AdminLayout>
-    <div style={{ width: '100%', height: '200px', position: 'relative' }}>
-      <FlotingLines 
-        enabledWaves={["top","middle","bottom"]}
-        lineCount={10}
-        lineDistance={5}
-        bendRadius={5}
-        bendStrength={-0.5}
-        interactive={true}
-        parallax={true}
-      />
-    </div>
     <div className="p-6">
         {/* Header */}
         <div className="mb-8">
@@ -124,6 +113,14 @@ return (
             📅 Gestion de la période de sélection
           </h2>
           <SelectionPeriodAdmin />
+        </div>
+
+        {/* Repartition de la charge comite */}
+        <div className="mb-8">
+          <h2 className="text-xl font-bold text-gray-800 mb-4">
+            🎯 Repartition de la charge comite
+          </h2>
+          <ComiteDistributionPanel showHeader={false} />
         </div>
       </div>
     </AdminLayout>

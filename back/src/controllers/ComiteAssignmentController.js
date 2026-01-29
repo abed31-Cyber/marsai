@@ -41,8 +41,8 @@ const shuffle = (items) => {
   return arr;
 };
 
-const fetchCommitteeMembers = async (memberIds) => {
-  const where = { role: 'comite' };
+const fetchComiteMembers = async (memberIds) => {
+  const where = { role: { [Op.in]: ['comite', 'jury'] } };
   if (memberIds?.length) {
     where.id = { [Op.in]: memberIds };
   }
@@ -76,19 +76,19 @@ const loadExistingAssignments = async (filmIds, memberId) => {
   if (!filmIds.length) return [];
   const where = { film_id: { [Op.in]: filmIds } };
   if (memberId != null) {
-    where.committee_member_id = memberId;
+    where.comite_member_id = memberId;
   }
   return FilmAssignment.findAll({
     where,
-    attributes: ['film_id', 'committee_member_id'],
+    attributes: ['film_id', 'comite_member_id'],
   });
 };
 
 export async function assignFilmsManual(req, res, next) {
   try {
-    const committeeMemberId = Number(req.body?.committee_member_id);
-    if (!Number.isFinite(committeeMemberId)) {
-      return res.status(400).json({ error: 'VALIDATION_ERROR', message: 'committee_member_id required' });
+    const comiteMemberId = Number(req.body?.comite_member_id);
+    if (!Number.isFinite(comiteMemberId)) {
+      return res.status(400).json({ error: 'VALIDATION_ERROR', message: 'comite_member_id required' });
     }
 
     const allowMultiple = Boolean(req.body?.allow_multiple);
@@ -97,9 +97,11 @@ export async function assignFilmsManual(req, res, next) {
       return res.status(400).json({ error: 'VALIDATION_ERROR', message: 'film_ids required' });
     }
 
-    const member = await User.findOne({ where: { id: committeeMemberId, role: 'comite' } });
+    const member = await User.findOne({
+      where: { id: comiteMemberId, role: { [Op.in]: ['comite', 'jury'] } },
+    });
     if (!member) {
-      return res.status(404).json({ error: 'NOT_FOUND', message: 'committee member not found' });
+      return res.status(404).json({ error: 'NOT_FOUND', message: 'comite member not found' });
     }
 
     const films = await fetchFilms(filmIds);
@@ -110,7 +112,7 @@ export async function assignFilmsManual(req, res, next) {
 
     if (assignable.length) {
       if (allowMultiple) {
-        const existing = await loadExistingAssignments(assignable, committeeMemberId);
+        const existing = await loadExistingAssignments(assignable, comiteMemberId);
         const existingIds = new Set(existing.map((item) => item.film_id));
         alreadyAssigned = [...existingIds];
         assignable = assignable.filter((id) => !existingIds.has(id));
@@ -124,7 +126,7 @@ export async function assignFilmsManual(req, res, next) {
 
     const assignments = assignable.map((filmId) => ({
       film_id: filmId,
-      committee_member_id: committeeMemberId,
+      comite_member_id: comiteMemberId,
     }));
 
     if (assignments.length) {
@@ -155,12 +157,12 @@ export async function assignFilmsAuto(req, res, next) {
     const shuffleInput = req.body?.shuffle;
     const shouldShuffle = shuffleInput === undefined ? true : Boolean(shuffleInput);
 
-    const committeeMemberIds = toUniqueIntArray(req.body?.committee_member_ids);
+    const comiteMemberIds = toUniqueIntArray(req.body?.comite_member_ids);
     const filmIds = toUniqueIntArray(req.body?.film_ids);
 
-    const members = await fetchCommitteeMembers(committeeMemberIds);
+    const members = await fetchComiteMembers(comiteMemberIds);
     if (!members.length) {
-      return res.status(400).json({ error: 'VALIDATION_ERROR', message: 'no committee members found' });
+      return res.status(400).json({ error: 'VALIDATION_ERROR', message: 'no comite members found' });
     }
 
     const films = await fetchFilms(filmIds);
@@ -191,7 +193,7 @@ export async function assignFilmsAuto(req, res, next) {
 
     const assignments = filmPool.map((filmId, index) => ({
       film_id: filmId,
-      committee_member_id: memberPool[index % memberPool.length].id,
+      comite_member_id: memberPool[index % memberPool.length].id,
     }));
 
     if (assignments.length) {
@@ -199,7 +201,7 @@ export async function assignFilmsAuto(req, res, next) {
     }
 
     const distribution = assignments.reduce((acc, item) => {
-      acc[item.committee_member_id] = (acc[item.committee_member_id] || 0) + 1;
+      acc[item.comite_member_id] = (acc[item.comite_member_id] || 0) + 1;
       return acc;
     }, {});
 
@@ -224,12 +226,12 @@ export async function assignFilmsAuto(req, res, next) {
 
 export async function listAssignments(req, res, next) {
   try {
-    const memberId = Number(req.query?.committee_member_id);
+    const memberId = Number(req.query?.comite_member_id);
     const filmId = Number(req.query?.film_id);
     const where = {};
 
     if (Number.isFinite(memberId)) {
-      where.committee_member_id = memberId;
+      where.comite_member_id = memberId;
     }
     if (Number.isFinite(filmId)) {
       where.film_id = filmId;
@@ -237,7 +239,7 @@ export async function listAssignments(req, res, next) {
 
     const assignments = await FilmAssignment.findAll({
       where,
-      attributes: ['film_id', 'committee_member_id'],
+      attributes: ['film_id', 'comite_member_id'],
       order: [['created_at', 'DESC']],
     });
 

@@ -1,6 +1,6 @@
 import db from '../models/index.js';
 
-const { CommitteeList, CommitteeListItem, Film } = db;
+const { ComiteList, ComiteListItem, Film } = db;
 
 const DEFAULT_LIST_NAME = 'À discuter';
 
@@ -33,12 +33,12 @@ const isFinalStatus = (status) => {
 };
 
 const getDefaultList = async (userId, transaction) => {
-  let list = await CommitteeList.findOne({
+  let list = await ComiteList.findOne({
     where: { user_id: userId, is_default: true },
     transaction,
   });
   if (!list) {
-    list = await CommitteeList.create(
+    list = await ComiteList.create(
       {
         user_id: userId,
         name: DEFAULT_LIST_NAME,
@@ -50,7 +50,7 @@ const getDefaultList = async (userId, transaction) => {
   return list;
 };
 
-export async function listCommitteeLists(req, res, next) {
+export async function listComiteLists(req, res, next) {
   try {
     const userId = parseUserId(req);
     if (!userId) {
@@ -59,7 +59,7 @@ export async function listCommitteeLists(req, res, next) {
 
     await getDefaultList(userId);
 
-    const lists = await CommitteeList.findAll({
+    const lists = await ComiteList.findAll({
       where: { user_id: userId },
       order: [
         ['is_default', 'DESC'],
@@ -67,8 +67,8 @@ export async function listCommitteeLists(req, res, next) {
       ],
     });
 
-    const items = await CommitteeListItem.findAll({
-      where: { committee_member_id: userId },
+    const items = await ComiteListItem.findAll({
+      where: { comite_member_id: userId },
       attributes: ['list_id'],
     });
 
@@ -90,7 +90,7 @@ export async function listCommitteeLists(req, res, next) {
   }
 }
 
-export async function createCommitteeList(req, res, next) {
+export async function createComiteList(req, res, next) {
   try {
     const userId = parseUserId(req);
     if (!userId) {
@@ -102,12 +102,12 @@ export async function createCommitteeList(req, res, next) {
       return res.status(400).json({ error: 'VALIDATION_ERROR', message: 'name required' });
     }
 
-    const existing = await CommitteeList.findOne({ where: { user_id: userId, name } });
+    const existing = await ComiteList.findOne({ where: { user_id: userId, name } });
     if (existing) {
       return res.status(409).json({ error: 'ALREADY_EXISTS', message: 'list already exists' });
     }
 
-    const list = await CommitteeList.create({
+    const list = await ComiteList.create({
       user_id: userId,
       name,
       is_default: false,
@@ -140,7 +140,7 @@ export async function assignFilmToList(req, res, next) {
       return res.status(400).json({ error: 'VALIDATION_ERROR', message: 'list_id and film_id required' });
     }
 
-    const list = await CommitteeList.findOne({ where: { id: listId, user_id: userId } });
+    const list = await ComiteList.findOne({ where: { id: listId, user_id: userId } });
     if (!list) {
       return res.status(404).json({ error: 'NOT_FOUND', message: 'list not found' });
     }
@@ -157,9 +157,9 @@ export async function assignFilmToList(req, res, next) {
       });
     }
 
-    const [item] = await CommitteeListItem.findOrCreate({
-      where: { committee_member_id: userId, film_id: filmId },
-      defaults: { list_id: listId, committee_member_id: userId, film_id: filmId },
+    const [item] = await ComiteListItem.findOrCreate({
+      where: { comite_member_id: userId, film_id: filmId },
+      defaults: { list_id: listId, comite_member_id: userId, film_id: filmId },
     });
 
     if (item.list_id !== listId) {
@@ -196,7 +196,7 @@ export async function removeFilmFromList(req, res, next) {
       return res.status(400).json({ error: 'VALIDATION_ERROR', message: 'list_id and film_id required' });
     }
 
-    const list = await CommitteeList.findOne({ where: { id: listId, user_id: userId } });
+    const list = await ComiteList.findOne({ where: { id: listId, user_id: userId } });
     if (!list) {
       return res.status(404).json({ error: 'NOT_FOUND', message: 'list not found' });
     }
@@ -215,9 +215,9 @@ export async function removeFilmFromList(req, res, next) {
 
     const defaultList = await getDefaultList(userId);
 
-    const [item] = await CommitteeListItem.findOrCreate({
-      where: { committee_member_id: userId, film_id: filmId },
-      defaults: { list_id: defaultList.id, committee_member_id: userId, film_id: filmId },
+    const [item] = await ComiteListItem.findOrCreate({
+      where: { comite_member_id: userId, film_id: filmId },
+      defaults: { list_id: defaultList.id, comite_member_id: userId, film_id: filmId },
     });
 
     if (item.list_id !== defaultList.id) {
@@ -241,7 +241,7 @@ export async function removeFilmFromList(req, res, next) {
   }
 }
 
-export async function deleteCommitteeList(req, res, next) {
+export async function deleteComiteList(req, res, next) {
   try {
     const userId = parseUserId(req);
     if (!userId) {
@@ -253,7 +253,7 @@ export async function deleteCommitteeList(req, res, next) {
       return res.status(400).json({ error: 'VALIDATION_ERROR', message: 'list_id required' });
     }
 
-    const list = await CommitteeList.findOne({ where: { id: listId, user_id: userId } });
+    const list = await ComiteList.findOne({ where: { id: listId, user_id: userId } });
     if (!list) {
       return res.status(404).json({ error: 'NOT_FOUND', message: 'list not found' });
     }
@@ -267,7 +267,7 @@ export async function deleteCommitteeList(req, res, next) {
 
     const defaultList = await getDefaultList(userId);
 
-    await CommitteeListItem.update(
+    await ComiteListItem.update(
       { list_id: defaultList.id, updated_at: new Date() },
       { where: { list_id: list.id } }
     );

@@ -1,7 +1,7 @@
 /** @type {import('sequelize-cli').Migration} */
 const migration = {
   async up(queryInterface, Sequelize) {
-    await queryInterface.createTable('committee_lists', {
+    await queryInterface.createTable('comite_lists', {
       id: {
         allowNull: false,
         autoIncrement: true,
@@ -37,7 +37,7 @@ const migration = {
       },
     });
 
-    await queryInterface.createTable('committee_list_items', {
+    await queryInterface.createTable('comite_list_items', {
       id: {
         allowNull: false,
         autoIncrement: true,
@@ -48,7 +48,7 @@ const migration = {
         allowNull: false,
         type: Sequelize.INTEGER,
         references: {
-          model: 'committee_lists',
+          model: 'comite_lists',
           key: 'id',
         },
       },
@@ -60,7 +60,7 @@ const migration = {
           key: 'id',
         },
       },
-      committee_member_id: {
+      comite_member_id: {
         allowNull: false,
         type: Sequelize.INTEGER,
         references: {
@@ -80,10 +80,10 @@ const migration = {
       },
     });
 
-    await queryInterface.addConstraint('committee_list_items', {
-      fields: ['committee_member_id', 'film_id'],
+    await queryInterface.addConstraint('comite_list_items', {
+      fields: ['comite_member_id', 'film_id'],
       type: 'unique',
-      name: 'uniq_committee_member_film',
+      name: 'uniq_comite_member_film',
     });
 
     await queryInterface.createTable('film_assignments', {
@@ -101,7 +101,7 @@ const migration = {
           key: 'id',
         },
       },
-      committee_member_id: {
+      comite_member_id: {
         allowNull: false,
         type: Sequelize.INTEGER,
         references: {
@@ -122,7 +122,7 @@ const migration = {
     });
 
     await queryInterface.addConstraint('film_assignments', {
-      fields: ['committee_member_id', 'film_id'],
+      fields: ['comite_member_id', 'film_id'],
       type: 'unique',
       name: 'uniq_assignment_member_film',
     });
@@ -130,8 +130,8 @@ const migration = {
 
   async down(queryInterface) {
     await queryInterface.dropTable('film_assignments');
-    await queryInterface.dropTable('committee_list_items');
-    await queryInterface.dropTable('committee_lists');
+    await queryInterface.dropTable('comite_list_items');
+    await queryInterface.dropTable('comite_lists');
   },
 };
 

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Link, useLocation } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import BlurText from "../reactbits/BlurText";
 
 /**
@@ -9,6 +9,7 @@ import BlurText from "../reactbits/BlurText";
 export default function AdminLayout({ children }) {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const location = useLocation();
+  const navigate = useNavigate();
 
   // Menu de navigation admin
   const menuItems = [
@@ -46,6 +47,12 @@ export default function AdminLayout({ children }) {
 
   // Vérifie si un lien est actif
   const isActive = (path) => location.pathname === path;
+
+  const handleLogout = () => {
+    localStorage.removeItem("marsai_user_id");
+    localStorage.removeItem("marsai_user_role");
+    navigate("/login");
+  };
 
   return (
     <div className="flex min-h-screen bg-gray-100">
@@ -108,6 +115,14 @@ export default function AdminLayout({ children }) {
             <span className="text-xl">🏠</span>
             {sidebarOpen && <span className="ml-3">Retour au site</span>}
           </Link>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="mt-2 flex w-full items-center p-3 rounded-lg hover:bg-gray-700 text-gray-300 transition-colors"
+          >
+            <span className="text-xl">🚪</span>
+            {sidebarOpen && <span className="ml-3">Deconnexion</span>}
+          </button>
         </div>
       </aside>
 

@@ -63,7 +63,9 @@ export default function JuryScreeningPage() {
   const navigate = useNavigate();
 
   const searchParams = new URLSearchParams(window.location.search);
-  const userId = searchParams.get("user_id") || "2";
+  const storedUserId =
+    typeof window !== "undefined" ? localStorage.getItem("marsai_user_id") : null;
+  const userId = searchParams.get("user_id") || storedUserId || "2";
   const filmIdParamRaw = searchParams.get("film_id");
   const filmIdParam = Number.isFinite(Number(filmIdParamRaw))
     ? Number(filmIdParamRaw)
@@ -71,7 +73,7 @@ export default function JuryScreeningPage() {
 
   const fetchLists = async () => {
     const response = await fetch(
-      `/api/committee-lists?user_id=${encodeURIComponent(userId)}`
+      `/api/comite-lists?user_id=${encodeURIComponent(userId)}`
     );
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const payload = await response.json();
@@ -150,11 +152,11 @@ export default function JuryScreeningPage() {
   const selectedFilm = films.find((f) => f.id === selectedId) ?? visibleFilms[0];
   const defaultList = lists.find((list) => list.is_default);
 
-  const handleAssignList = async (listId) => {
+  const assignFilmToList = async (listId, listMeta) => {
     if (!selectedFilm) return;
     setError("");
     try {
-      const response = await fetch(`/api/committee-lists/${listId}/films`, {
+      const response = await fetch(`/api/comite-lists/${listId}/films`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -164,15 +166,15 @@ export default function JuryScreeningPage() {
       });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
-      const list = lists.find((item) => item.id === listId);
+      const resolvedList = listMeta || lists.find((item) => item.id === listId);
       setFilms((prev) =>
         prev.map((film) =>
           film.id === selectedFilm.id
             ? {
                 ...film,
                 tri_list_id: listId,
-                tri_list_name: list?.name ?? null,
-                tri_list_is_default: list?.is_default ?? false,
+                tri_list_name: resolvedList?.name ?? null,
+                tri_list_is_default: resolvedList?.is_default ?? false,
                 selection_status: "TO_DISCUSS",
               }
             : film
@@ -185,12 +187,16 @@ export default function JuryScreeningPage() {
     }
   };
 
+  const handleAssignList = async (listId) => {
+    await assignFilmToList(listId);
+  };
+
   const handleRemoveFromList = async () => {
     if (!selectedFilm?.tri_list_id) return;
     setError("");
     try {
       const response = await fetch(
-        `/api/committee-lists/${selectedFilm.tri_list_id}/films/${selectedFilm.id}`,
+        `/api/comite-lists/${selectedFilm.tri_list_id}/films/${selectedFilm.id}`,
         {
           method: "DELETE",
           headers: { "x-user-id": userId },
@@ -222,7 +228,7 @@ export default function JuryScreeningPage() {
     if (!name) return;
     setError("");
     try {
-      const response = await fetch(`/api/committee-lists`, {
+      const response = await fetch(`/api/comite-lists`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -231,7 +237,20 @@ export default function JuryScreeningPage() {
         body: JSON.stringify({ name }),
       });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      await fetchLists();
+      const payload = await response.json();
+      if (payload?.list) {
+        setLists((prev) => {
+          if (prev.some((item) => item.id === payload.list.id)) return prev;
+          return [...prev, payload.list];
+        });
+        if (selectedFilm) {
+          await assignFilmToList(payload.list.id, payload.list);
+        } else {
+          await fetchLists();
+        }
+      } else {
+        await fetchLists();
+      }
       setNewListName("");
     } catch (err) {
       setError(err.message || "Erreur lors de la création de la liste");
@@ -241,7 +260,7 @@ export default function JuryScreeningPage() {
   const handleDeleteList = async (listId) => {
     setError("");
     try {
-      const response = await fetch(`/api/committee-lists/${listId}`, {
+      const response = await fetch(`/api/comite-lists/${listId}`, {
         method: "DELETE",
         headers: { "x-user-id": userId },
       });
@@ -273,7 +292,7 @@ export default function JuryScreeningPage() {
     setError("");
     try {
       const response = await fetch(
-        `/api/committee-films/${selectedFilm.id}/status`,
+        `/api/comite-films/${selectedFilm.id}/status`,
         {
           method: "PATCH",
           headers: {
@@ -323,7 +342,7 @@ export default function JuryScreeningPage() {
           <button
             type="button"
             onClick={() =>
-              navigate(`/committee?user_id=${encodeURIComponent(userId)}`)
+              navigate(`/comite?user_id=${encodeURIComponent(userId)}`)
             }
             className="group inline-flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm font-semibold text-slate-600 shadow-sm ring-1 ring-slate-200 hover:bg-slate-50"
           >
@@ -656,69 +675,80 @@ export default function JuryScreeningPage() {
         </div>
       </div>
 
-      <div className={`modal ${listModalOpen ? "modal-open" : ""}`}>
-        <div className="modal-box max-w-2xl">
-          <h3 className="text-lg font-bold">Listes de tri</h3>
-          <p className="mt-1 text-sm text-slate-500">
-            Placez le film dans une liste personnalisée ou revenez à la liste "À discuter".
-          </p>
-
-          <div className="mt-6 space-y-3">
-            {lists.map((list) => (
-              <div
-                key={list.id}
-                className="flex items-center justify-between rounded-xl border border-slate-200 px-4 py-3"
-              >
-                <button
-                  type="button"
-                  onClick={() => handleAssignList(list.id)}
-                  className="text-left"
-                >
-                  <div className="text-sm font-semibold">
-                    {list.name} {list.is_default ? "(par défaut)" : ""}
-                  </div>
-                  <div className="text-[11px] uppercase tracking-[0.2em] text-slate-400">
-                    {list.film_count ?? 0} film{(list.film_count ?? 0) > 1 ? "s" : ""}
-                  </div>
-                </button>
-                {!list.is_default ? (
-                  <button
-                    type="button"
-                    onClick={() => handleDeleteList(list.id)}
-                    className="text-xs font-semibold uppercase tracking-widest text-red-500"
-                  >
-                    Supprimer
-                  </button>
-                ) : null}
+      {listModalOpen ? (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-xl">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h3 className="text-lg font-bold">Listes de tri</h3>
+                <p className="mt-1 text-sm text-slate-500">
+                  Placez le film dans une liste personnalisée ou revenez à la liste "À discuter".
+                </p>
               </div>
-            ))}
-          </div>
-
-          <div className="mt-6">
-            <label className="text-xs font-semibold uppercase tracking-widest text-slate-400">
-              Nouvelle liste
-            </label>
-            <div className="mt-2 flex gap-2">
-              <input
-                type="text"
-                value={newListName}
-                onChange={(event) => setNewListName(event.target.value)}
-                className="input input-bordered w-full"
-                placeholder="Nom de la liste"
-              />
-              <button type="button" onClick={handleCreateList} className="btn btn-primary">
-                Créer
+              <button
+                type="button"
+                onClick={() => setListModalOpen(false)}
+                className="rounded-full border border-slate-200 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-slate-500"
+              >
+                Fermer
               </button>
             </div>
-          </div>
 
-          <div className="modal-action">
-            <button type="button" className="btn" onClick={() => setListModalOpen(false)}>
-              Fermer
-            </button>
+            <div className="mt-6 space-y-3">
+              {lists.map((list) => (
+                <div
+                  key={list.id}
+                  className="flex items-center justify-between rounded-xl border border-slate-200 px-4 py-3"
+                >
+                  <button
+                    type="button"
+                    onClick={() => handleAssignList(list.id)}
+                    className="text-left"
+                  >
+                    <div className="text-sm font-semibold">
+                      {list.name} {list.is_default ? "(par défaut)" : ""}
+                    </div>
+                    <div className="text-[11px] uppercase tracking-[0.2em] text-slate-400">
+                      {list.film_count ?? 0} film{(list.film_count ?? 0) > 1 ? "s" : ""}
+                    </div>
+                  </button>
+                  {!list.is_default ? (
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteList(list.id)}
+                      className="text-xs font-semibold uppercase tracking-widest text-red-500"
+                    >
+                      Supprimer
+                    </button>
+                  ) : null}
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-6">
+              <label className="text-xs font-semibold uppercase tracking-widest text-slate-400">
+                Nouvelle liste
+              </label>
+              <div className="mt-2 flex gap-2">
+                <input
+                  type="text"
+                  value={newListName}
+                  onChange={(event) => setNewListName(event.target.value)}
+                  className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300"
+                  placeholder="Nom de la liste"
+                />
+                <button
+                  type="button"
+                  onClick={handleCreateList}
+                  className="rounded-xl bg-slate-900 px-4 py-3 text-xs font-extrabold uppercase tracking-widest text-white"
+                >
+                  Créer
+                </button>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
+      ) : null}
     </div>
   );
 }

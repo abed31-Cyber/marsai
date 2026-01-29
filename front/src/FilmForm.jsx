@@ -1,11 +1,13 @@
 import { useForm } from "react-hook-form";
 import { useState } from "react";
+import { useNavigate } from "react-router";
 
 export default function FilmSubmissionForm() {
   const { register, handleSubmit, watch, formState: { errors } } = useForm({
     defaultValues: { subtitles_source: "upload" },
   });
   const [submitStatus, setSubmitStatus] = useState("");
+  const navigate = useNavigate();
   const subtitlesSource = watch("subtitles_source", "upload");
 
   const onSubmit = async (data) => {
@@ -78,8 +80,12 @@ export default function FilmSubmissionForm() {
       );
 
       // APPEL API
-      const userId =
-        new URLSearchParams(window.location.search).get("user_id") || "1";
+    const storedUserId = localStorage.getItem("marsai_user_id");
+    const userId =
+      new URLSearchParams(window.location.search).get("user_id") || storedUserId;
+    if (!userId) {
+      throw new Error("Veuillez vous inscrire avant de soumettre un film.");
+    }
       const res = await fetch("/api/films-submissions/submit", {
         method: "POST",
         headers: {
@@ -97,6 +103,7 @@ export default function FilmSubmissionForm() {
       console.log("Film envoyé:", result);
 
       setSubmitStatus("🎉 Film soumis avec succès !");
+      navigate("/director");
     } catch (err) {
       console.error("Erreur fetch:", err);
       setSubmitStatus("❌ " + err.message);
@@ -124,7 +131,11 @@ export default function FilmSubmissionForm() {
     <div className="min-h-screen bg-gray-100 p-8 font-sans text-gray-900">
       {/* Header */}
       <header className="flex justify-between items-center mb-8">
-        <button className="text-gray-400 hover:text-gray-600 flex items-center gap-2 text-sm">
+        <button
+          type="button"
+          onClick={() => navigate("/director")}
+          className="text-gray-400 hover:text-gray-600 flex items-center gap-2 text-sm"
+        >
           <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
             <polyline points="15 18 9 12 15 6" />
           </svg>
