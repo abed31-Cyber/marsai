@@ -107,13 +107,7 @@ app.use(function (err, req, res, next) {
 });
 
 
-app.listen(4000,(err)=>{
-  if(err)
-  {
-    console.log(err)
-  }else{
-    console.log("ready")
-  }
-})
+
 
 export default app;
+
