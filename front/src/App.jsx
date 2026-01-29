@@ -8,6 +8,7 @@ import CommitteeDashboard from "./CommitteeDashboard";
 import DirectorNotifications from "./pages/DirectorNotifications";
 import AdminJuryDistribution from "./pages/AdminJuryDistribution";
 import AdminPlaceholder from "./pages/AdminPlaceholder";
+import DashboardRéalisateur from "./pages/DashboardRéalisateur";
 
 
 function Home() {
@@ -51,6 +52,7 @@ export default function App() {
         <Route path="/admin/results" element={<AdminPlaceholder />} />
         <Route path="/admin/events" element={<AdminPlaceholder />} />
         <Route path="/admin/settings" element={<AdminPlaceholder />} />
+        <Route path="/realisateur" element={<DashboardRéalisateur />} />
       </Routes>
     </BrowserRouter>
   )
