@@ -3,6 +3,7 @@ import express from 'express';
 import { Film } from '../models/index.js';
 import multer from 'multer';
 import path from 'path';
+import { where } from 'sequelize';
 
 const router = express.Router();
 
@@ -56,6 +57,20 @@ router.get('/:id', async (req, res) => {
     res.status(500).json({ error: error.message });
   }
 });
+
+
+router.get('/user/:id', async (req, res) => {
+  try {
+    const film = await Film.findAll(
+      {where:{user_id:req.params.id}
+  });
+    if (!film) return res.status(404).json({ message: 'Film not found' });
+    res.status(200).json(film);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
 
 // POST create a film + upload vidéo
 router.post('/', upload.single('video'), async (req, res) => {

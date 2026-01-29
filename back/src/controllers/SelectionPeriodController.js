@@ -1,4 +1,5 @@
 import { SelectionPeriod } from '../models/index.js';
+import { notifyOfficialSelections } from '../services/notificationService.js';
 
 /**
  * Crée une nouvelle période de sélection
@@ -83,6 +84,11 @@ export async function lock(req, res) {
     }
     period.isLocked = true;
     await period.save();
+    try {
+      await notifyOfficialSelections();
+    } catch (notifyError) {
+      console.error('Erreur notification selections officielles:', notifyError);
+    }
     res.json({ message: 'Période verrouillée avec succès.', period });
   } catch (error) {
     console.error('Erreur verrouillage période:', error);

@@ -1,4 +1,5 @@
 import db from '../models/index.js';
+import { notifyFilmStatusChange } from '../services/notificationService.js';
 
 const { Film, CommitteeListItem } = db;
 
@@ -66,10 +67,18 @@ export async function updateCommitteeFilmStatus(req, res, next) {
       });
     }
 
+    const previousStatus = film.selection_status;
+
     await film.update({
       selection_status: status,
       updated_at: new Date(),
     });
+
+    try {
+      await notifyFilmStatusChange({ film, status, previousStatus });
+    } catch (notifyError) {
+      console.error('Erreur notification selection/moderation:', notifyError);
+    }
 
     return res.status(200).json({
       film: typeof film.toJSON === 'function' ? film.toJSON() : film,
