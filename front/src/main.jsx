@@ -4,6 +4,8 @@ import App from './App.jsx';
 import Register from './Register.jsx';
 import Test from './test.jsx';
 import './styles.css';
+import SelectionPeriodAdmin from './component/admin/SelectionPeriodAdmin.jsx';
+import Dashboard from './component/admin/Dashboard.jsx';
 
 const root = document.getElementById('root');
 
