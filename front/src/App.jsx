@@ -5,6 +5,8 @@ import Test from "./test";
 import FilmForm from "./FilmForm";
 import JuryScreeningPage from "./pages/JuryScreeningPage";
 import CommitteeDashboard from "./CommitteeDashboard";
+import Dashboard from "./component/admin/Dashboard";
+import SelectionPeriodPage from "./component/admin/SelectionPeriodPage";
 
 
 function Home() {
@@ -41,6 +43,8 @@ export default function App() {
         <Route path="test" element={<JuryScreeningPage  />} />
         <Route path="/FilmForm" element={<FilmForm />} />
         <Route path="/committee" element={<CommitteeDashboard />} />
+        <Route path="/admin/dashboard" element={<Dashboard />} />
+        <Route path="/admin/selection-period" element={<SelectionPeriodPage />} />
       </Routes>
     </BrowserRouter>
   )
