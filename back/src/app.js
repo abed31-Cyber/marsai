@@ -25,6 +25,7 @@ import commentsRouter from './routes/Comments.js';
 import selectionPeriodRouter from './routes/selectionPeriod.js';
 import committeeListsRouter from './routes/committeeLists.js';
 import committeeFilmsRouter from './routes/committeeFilms.js';
+import committeeAssignmentsRouter from './routes/committeeAssignments.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -67,6 +68,7 @@ app.use('/uploads', express.static('uploads'));
 app.use('/jury-profiles', juryProfileRouter);
 app.use('/newsletters', newsletterRouter);
 app.use('/admin/selection-period', selectionPeriodRouter);
+app.use('/admin/committee-assignments', committeeAssignmentsRouter);
 app.use('/committee-lists', committeeListsRouter);
 app.use('/committee-films', committeeFilmsRouter);
 
@@ -85,6 +87,7 @@ apiRouter.use('/comments', commentsRouter);
 apiRouter.use('/jury-profiles', juryProfileRouter);
 apiRouter.use('/newsletters', newsletterRouter);
 apiRouter.use('/admin/selection-period', selectionPeriodRouter);
+apiRouter.use('/admin/committee-assignments', committeeAssignmentsRouter);
 apiRouter.use('/committee-lists', committeeListsRouter);
 apiRouter.use('/committee-films', committeeFilmsRouter);
 app.use('/api', apiRouter);
