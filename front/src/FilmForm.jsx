@@ -12,6 +12,7 @@ export default function FilmSubmissionForm() {
   const searchParams = new URLSearchParams(window.location.search);
   const filmId = searchParams.get("film_id");
   const isEditMode = Boolean(filmId);
+  const [directorProfile, setDirectorProfile] = useState(null);
 
   const onSubmit = async (data) => {
     try {
@@ -157,6 +158,25 @@ export default function FilmSubmissionForm() {
     loadFilm();
   }, [filmId, isEditMode, setValue]);
 
+  useEffect(() => {
+    const loadProfile = async () => {
+      const storedUserId = localStorage.getItem("marsai_user_id");
+      const userId =
+        new URLSearchParams(window.location.search).get("user_id") || storedUserId;
+      if (!userId) return;
+      try {
+        const response = await fetch(`/api/director-profiles/${userId}`);
+        if (!response.ok) return;
+        const payload = await response.json();
+        setDirectorProfile(payload || null);
+      } catch {
+        setDirectorProfile(null);
+      }
+    };
+
+    loadProfile();
+  }, []);
+
   // onSubmit is already defined above as an async function that sends the form via fetch
 
   const aiTools = [
@@ -192,7 +212,11 @@ export default function FilmSubmissionForm() {
         <div className="ml-auto flex items-center gap-5 text-sm">
           {/* Texte en colonne */}
           <div className="flex flex-col text-right">
-            <span className="font-semibold">JEAN DUPONT</span>
+            <span className="font-semibold">
+              {(directorProfile?.first_name || directorProfile?.last_name)
+                ? `${directorProfile?.first_name ?? ""} ${directorProfile?.last_name ?? ""}`.trim()
+                : "RÉALISATEUR"}
+            </span>
             <span className="text-xs text-[#FF5845] drop-shadow-sm -500">RÉALISATEUR</span>
           </div>
 

@@ -1,6 +1,6 @@
 import express from 'express'
 import { DirectorProfil, User, sequelize } from '../models/index.js'
-import { where } from 'sequelize'
+import authMiddleware from '../middleware/auth.js'
 
 const router = express.Router()
 
@@ -95,27 +95,47 @@ router.post('/', async (req, res) => {
 })
 
 // PUT update a director profile
-router.put('/:user_id', async (req, res) => {
+router.patch('/:user_id', authMiddleware, async (req, res) => {
   try {
-    const { first_name, last_name, country, school, social_links, birth_date, bio } = req.body
+    const userId = Number(req.params.user_id)
+    const authId = req.user?.id
 
-
-    if (!first_name || !last_name || !country || !school || !social_links || !birth_date || !bio) {
-      return res.status(400).json({
-        error: 'first_name, last_name, email, password, country, school ,social_links, birth_date and bio are required',
-      })
+    if (!authId) {
+      return res.status(401).json({ error: 'UNAUTHORIZED', message: 'user_id required' })
     }
-    const User = await DirectorProfil.findByPk(req.params.user_id)
 
+    if (!Number.isFinite(userId)) {
+      return res.status(400).json({ error: 'VALIDATION_ERROR', message: 'user_id invalid' })
+    }
 
-    const director = await User.update()
+    if (authId !== userId) {
+      const user = await User.findByPk(authId)
+      if (!user || user.role !== 'admin') {
+        return res.status(403).json({ error: 'FORBIDDEN', message: 'not owner' })
+      }
+    }
 
+    const director = await DirectorProfil.findByPk(userId)
     if (!director) {
       return res.status(404).json({ message: 'Director profile not found' })
     }
 
-    await director.update(req.body)
-    res.status(200).json(director)
+    const updates = {}
+    const fields = ['first_name', 'last_name', 'country', 'school', 'social_links', 'birth_date', 'bio']
+    fields.forEach((field) => {
+      if (req.body?.[field] !== undefined) updates[field] = req.body[field]
+    })
+
+    if (updates.birth_date) {
+      const parsedBirthDate = new Date(updates.birth_date)
+      if (Number.isNaN(parsedBirthDate.getTime())) {
+        return res.status(400).json({ error: 'birth_date must be a valid date (YYYY-MM-DD)' })
+      }
+      updates.birth_date = parsedBirthDate
+    }
+
+    await director.update(updates)
+    return res.status(200).json(director)
   } catch (error) {
     res.status(400).json({ error: error.message })
   }
