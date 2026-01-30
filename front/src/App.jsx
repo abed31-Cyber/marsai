@@ -11,7 +11,7 @@ import SelectionPeriodPage from "./component/admin/SelectionPeriodPage";
 import DirectorNotifications from "./pages/DirectorNotifications";
 import AdminJuryDistribution from "./pages/AdminJuryDistribution";
 import AdminPlaceholder from "./pages/AdminPlaceholder";
-import DashboardRéalisateur from "./pages/DashboardRéalisateur";
+import DashboardRealisateur from "./pages/DashboardRealisateur";
 
 
 function Home() {
@@ -58,7 +58,7 @@ export default function App() {
         <Route path="/admin/results" element={<AdminPlaceholder />} />
         <Route path="/admin/events" element={<AdminPlaceholder />} />
         <Route path="/admin/settings" element={<AdminPlaceholder />} />
-        <Route path="/director" element={<DashboardRéalisateur />} />
+        <Route path="/director" element={<DashboardRealisateur />} />
       </Routes>
     </BrowserRouter>
   )
