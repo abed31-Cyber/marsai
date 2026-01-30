@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
+import { Users, Zap, Settings, RefreshCw, UserPlus, Hash } from "lucide-react";
 
-const DEFAULT_MEMBER_COLOR = "#CBD5E1";
-const COMPLETED_COLOR = "#21C55E";
+const DEFAULT_MEMBER_COLOR = "#64748b";
+const COMPLETED_COLOR = "#22f2a2";
 
 const toInitial = (value) => {
   if (!value) return "A";
@@ -17,12 +18,13 @@ const toDisplayName = (user) => {
 };
 
 const ProgressBar = ({ percent, tone }) => (
-  <div className="h-3 w-full rounded-full bg-[#F2F3F5]">
+  <div className="h-2 w-full rounded-full bg-white/5 overflow-hidden">
     <div
-      className="h-3 rounded-full"
+      className="h-2 rounded-full transition-all duration-500 ease-out"
       style={{
         width: `${Math.min(percent, 100)}%`,
-        background: tone || "#246BAD",
+        background: `linear-gradient(90deg, ${tone || "#00f2ff"}, ${tone === COMPLETED_COLOR ? "#22f2a2" : "#a855f7"})`,
+        boxShadow: `0 0 10px ${tone || "#00f2ff"}40`,
       }}
     />
   </div>
@@ -247,117 +249,179 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
     <div className="space-y-6">
       {showHeader ? (
         <section className="space-y-4">
-          <div className="flex items-center gap-4 text-[#FF5845]">
-            <span className="h-2 w-2 rounded-full bg-[#FF5845]" />
-            <p className="text-sm font-bold uppercase tracking-[0.24em]">
+          <div className="flex items-center gap-3 text-[#FF9FFC]">
+            <span className="h-2 w-2 rounded-full bg-[#FF9FFC] animate-pulse" />
+            <p className="text-xs font-semibold uppercase tracking-[0.24em]">
               Admin Management
             </p>
           </div>
-          <h1 className="text-4xl font-extrabold uppercase text-[#282828]">
-            Distribution & Comite
+          <h1 className="text-3xl font-bold uppercase text-[#f1f5f9] tracking-wide" style={{ fontFamily: 'Orbitron, sans-serif' }}>
+            Distribution & Comité
           </h1>
-          <p className="max-w-2xl text-lg text-[#626262]">
-            Gere les lots de visionnage pour chaque membre du comite.
+          <p className="max-w-2xl text-sm text-[#64748b]">
+            Gérez les lots de visionnage pour chaque membre du comité.
           </p>
         </section>
       ) : null}
 
-      <section className="space-y-6">
-        {membersWithStats.map((member) => (
+      {/* Members Grid */}
+      <section className="space-y-4">
+        {membersWithStats.map((member, index) => (
           <div
             key={member.id}
-            className="flex flex-wrap items-center justify-between gap-6 rounded-[24px] bg-white px-5 py-6 shadow-[0_4px_10px_rgba(0,0,0,0.05)]"
+            className="marsia-glass group flex flex-wrap items-center justify-between gap-6 rounded-2xl px-5 py-5 
+                       border border-white/5 hover:border-white/10 transition-all duration-300"
+            style={{ animationDelay: `${index * 100}ms` }}
           >
-            <div className="flex items-center gap-6">
+            <div className="flex items-center gap-5">
+              {/* Avatar */}
               <div
-                className="flex h-[102px] w-[99px] items-center justify-center rounded-[20px] text-4xl font-extrabold uppercase text-white"
-                style={{ background: member.color }}
+                className="relative flex h-16 w-16 items-center justify-center rounded-xl text-2xl font-bold uppercase text-white 
+                           transition-all duration-300 group-hover:scale-105"
+                style={{ 
+                  background: member.color === COMPLETED_COLOR 
+                    ? 'linear-gradient(135deg, #22f2a2, #00f2ff)' 
+                    : 'linear-gradient(135deg, #3b82f6, #a855f7)',
+                  boxShadow: member.color === COMPLETED_COLOR 
+                    ? '0 0 20px rgba(34, 242, 162, 0.3)' 
+                    : '0 0 20px rgba(59, 130, 246, 0.3)',
+                }}
               >
                 {member.initial}
+                {member.color === COMPLETED_COLOR && (
+                  <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-[#22f2a2] rounded-full flex items-center justify-center">
+                    <svg className="w-3 h-3 text-[#0a0c11]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+                    </svg>
+                  </div>
+                )}
               </div>
-              <div className="space-y-2">
-                <div className="text-lg font-extrabold uppercase text-black">
+              
+              {/* Info */}
+              <div className="space-y-1">
+                <div className="text-base font-semibold text-[#f1f5f9]">
                   {member.name}
                 </div>
-                <div className="text-xs font-extrabold uppercase tracking-[0.05em] text-[#64748B]">
-                  Activite : {member.activity}
+                <div className="flex items-center gap-2 text-xs text-[#64748b]">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#22f2a2]" />
+                  Activité : {member.activity}
                 </div>
               </div>
             </div>
 
-            <div className="flex flex-1 items-center justify-end gap-8">
-              <div className="w-[264px] space-y-2">
-                <div className="flex items-center justify-between text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#333333]">
-                  <span>{member.percent}%</span>
-                  <span className="text-[#8C98A9]">
-                    {member.assigned} films assignes
+            {/* Progress Section */}
+            <div className="flex flex-1 items-center justify-end gap-6">
+              <div className="w-64 space-y-2">
+                <div className="flex items-center justify-between text-xs font-medium">
+                  <span className={member.color === COMPLETED_COLOR ? 'text-[#22f2a2]' : 'text-[#00f2ff]'}>
+                    {member.percent}%
+                  </span>
+                  <span className="text-[#64748b]">
+                    {member.assigned}/{member.total} films
                   </span>
                 </div>
                 <ProgressBar
                   percent={member.percent}
-                  tone={member.color === COMPLETED_COLOR ? COMPLETED_COLOR : "#246BAD"}
+                  tone={member.color === COMPLETED_COLOR ? COMPLETED_COLOR : "#00f2ff"}
                 />
               </div>
-              <div className="flex h-[62px] w-[56px] items-center justify-center rounded-[16px] bg-[#F2F2F2]">
-                <span className="h-6 w-6 rounded-md border border-[#1E1E1E]/30" />
+              
+              {/* Status Indicator */}
+              <div className={`flex h-12 w-12 items-center justify-center rounded-xl transition-all duration-300 ${
+                member.color === COMPLETED_COLOR 
+                  ? 'bg-[#22f2a2]/10 border border-[#22f2a2]/30' 
+                  : 'bg-white/5 border border-white/10'
+              }`}>
+                <Users className={`w-5 h-5 ${
+                  member.color === COMPLETED_COLOR ? 'text-[#22f2a2]' : 'text-[#64748b]'
+                }`} strokeWidth={1.5} />
               </div>
             </div>
           </div>
         ))}
       </section>
 
-      <section className="grid gap-6">
-        <div className="rounded-[24px] border border-[#D5DAE1] bg-[#282828] px-8 py-7 text-white shadow-[0_4px_10px_rgba(0,0,0,0.05)]">
-          <div className="flex items-start gap-4">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10" />
-            <div className="space-y-3">
-              <h2 className="text-3xl font-extrabold uppercase">
-                Distribution automatique
+      {/* Action Cards */}
+      <section className="grid gap-6 lg:grid-cols-2">
+        {/* Auto Distribution Card */}
+        <div className="marsia-glass rounded-2xl p-6 border border-[#a855f7]/20 relative overflow-hidden">
+          {/* Background glow */}
+          <div className="absolute top-0 right-0 w-48 h-48 bg-gradient-to-br from-[#a855f7]/20 to-transparent rounded-full blur-3xl pointer-events-none" />
+          
+          <div className="relative flex items-start gap-4">
+            <div className="p-3 rounded-xl bg-[#a855f7]/15 border border-[#a855f7]/30">
+              <Zap className="w-5 h-5 text-[#a855f7]" strokeWidth={1.5} />
+            </div>
+            <div className="space-y-2 flex-1">
+              <h2 className="text-xl font-bold text-[#f1f5f9]" style={{ fontFamily: 'Orbitron, sans-serif' }}>
+                Distribution Auto
               </h2>
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#9DACC2]">
-                L'algorithme repartit les films entre les membres du comite. Chaque film
-                peut etre assigne a plusieurs membres selon les regles.
+              <p className="text-xs text-[#64748b] leading-relaxed">
+                L'algorithme répartit les films entre les membres du comité. Chaque film
+                peut être assigné à plusieurs membres selon les règles.
               </p>
             </div>
           </div>
-          <div className="mt-6 space-y-3">
+          
+          <div className="relative mt-6 space-y-3">
             <button
               type="button"
               onClick={handleAutoAssign}
               disabled={actionLoading || loading}
-              className="flex w-full items-center justify-center rounded-[10px] bg-[#246BAD] px-6 py-2 text-xs font-extrabold uppercase tracking-[0.12em] text-white"
+              className="flex w-full items-center justify-center gap-2 rounded-xl 
+                         bg-gradient-to-r from-[#a855f7] to-[#3b82f6] px-6 py-3 
+                         text-sm font-semibold text-white transition-all duration-300
+                         hover:shadow-[0_0_30px_rgba(168,85,247,0.4)]
+                         disabled:opacity-50 disabled:cursor-not-allowed"
             >
+              {actionLoading ? (
+                <RefreshCw className="w-4 h-4 animate-spin" />
+              ) : (
+                <Zap className="w-4 h-4" />
+              )}
               {actionLoading ? "Attribution..." : "Lancer l'attribution"}
             </button>
             <a
               href="#manual-assign"
-              className="flex w-full items-center justify-center rounded-[10px] border border-[#626262] bg-[#282828] px-6 py-2 text-xs font-extrabold uppercase tracking-[0.12em] text-[#C4C4C4]"
+              className="flex w-full items-center justify-center gap-2 rounded-xl 
+                         border border-white/10 bg-white/[0.02] px-6 py-3 
+                         text-sm font-medium text-[#94a3b8] transition-all duration-300
+                         hover:bg-white/[0.05] hover:border-[#00f2ff]/30 hover:text-[#00f2ff]"
             >
+              <Settings className="w-4 h-4" />
               Mode manuel
             </a>
           </div>
         </div>
 
+        {/* Manual Assignment Card */}
         <div
           id="manual-assign"
-          className="rounded-[24px] border border-[#D5DAE1] bg-white px-8 py-7 shadow-[0_4px_10px_rgba(0,0,0,0.05)]"
+          className="marsia-glass rounded-2xl p-6 border border-white/5"
         >
-          <h3 className="text-xl font-extrabold uppercase tracking-[0.16em] text-[#282828]">
-            Attribution manuelle
-          </h3>
-          <p className="mt-3 text-sm text-[#626262]">
-            Associez un lot de films a un membre specifique du comite.
-          </p>
+          <div className="flex items-center gap-3 mb-4">
+            <div className="p-2 rounded-lg bg-[#00f2ff]/15 border border-[#00f2ff]/30">
+              <UserPlus className="w-4 h-4 text-[#00f2ff]" strokeWidth={1.5} />
+            </div>
+            <div>
+              <h3 className="text-lg font-semibold text-[#f1f5f9]">
+                Attribution manuelle
+              </h3>
+              <p className="text-xs text-[#64748b]">
+                Associez un lot de films à un membre spécifique
+              </p>
+            </div>
+          </div>
 
-          <div className="mt-6 grid gap-4 md:grid-cols-[1.2fr_1fr]">
+          <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2">
-              <label className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#64748B]">
-                Membre du comite
+              <label className="text-xs font-medium uppercase tracking-wider text-[#64748b]">
+                Membre du comité
               </label>
               <select
                 value={manualMember}
                 onChange={(event) => setManualMember(event.target.value)}
-                className="w-full rounded-xl border border-[#D5DAE1] bg-[#F8FAFC] px-4 py-3 text-sm font-semibold text-[#282828] focus:outline-none"
+                className="marsia-input w-full"
               >
                 {membersWithStats.map((member) => (
                   <option key={member.id} value={member.id}>
@@ -367,7 +431,7 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
               </select>
             </div>
             <div className="space-y-2">
-              <label className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#64748B]">
+              <label className="text-xs font-medium uppercase tracking-wider text-[#64748b]">
                 Nombre de films
               </label>
               <input
@@ -375,9 +439,23 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
                 min="1"
                 value={manualCount}
                 onChange={(event) => setManualCount(event.target.value)}
-                className="w-full rounded-xl border border-[#D5DAE1] bg-[#F8FAFC] px-4 py-3 text-sm font-semibold text-[#282828] focus:outline-none"
+                className="marsia-input w-full"
               />
             </div>
+          </div>
+
+          <div className="mt-4 space-y-2">
+            <label className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-[#64748b]">
+              <Hash className="w-3 h-3" />
+              Liste de films (IDs, séparés par des virgules)
+            </label>
+            <input
+              type="text"
+              value={manualFilmIds}
+              onChange={(event) => setManualFilmIds(event.target.value)}
+              placeholder="ex: 12, 18, 42"
+              className="marsia-input w-full"
+            />
           </div>
 
           <div className="mt-6 flex flex-wrap gap-3">
@@ -385,16 +463,25 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
               type="button"
               onClick={handleManualAssign}
               disabled={actionLoading || loading}
-              className="rounded-[10px] bg-[#246BAD] px-6 py-3 text-xs font-extrabold uppercase tracking-[0.14em] text-white"
+              className="flex items-center gap-2 rounded-xl bg-[#00f2ff]/15 border border-[#00f2ff]/30 
+                         px-5 py-2.5 text-sm font-medium text-[#00f2ff] transition-all duration-300
+                         hover:bg-[#00f2ff]/25 hover:shadow-[0_0_20px_rgba(0,242,255,0.2)]
+                         disabled:opacity-50 disabled:cursor-not-allowed"
             >
+              {actionLoading ? (
+                <RefreshCw className="w-4 h-4 animate-spin" />
+              ) : (
+                <UserPlus className="w-4 h-4" />
+              )}
               {actionLoading ? "Attribution..." : "Associer les films"}
             </button>
             <button
               type="button"
               onClick={handleResetManual}
-              className="rounded-[10px] border border-[#D5DAE1] px-6 py-3 text-xs font-extrabold uppercase tracking-[0.14em] text-[#64748B]"
+              className="rounded-xl border border-white/10 px-5 py-2.5 text-sm font-medium 
+                         text-[#64748b] transition-all hover:bg-white/5 hover:text-[#94a3b8]"
             >
-              Reinitialiser
+              Réinitialiser
             </button>
             <button
               type="button"
@@ -406,25 +493,38 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
             </button>
           </div>
 
-          <div className="mt-6 rounded-[16px] bg-[#F2F3F5] px-5 py-4 text-xs font-semibold uppercase tracking-[0.12em] text-[#64748B]">
-            Total assigne : {totalAssigned}/{totalFilms} films
+          {/* Stats Badge */}
+          <div className="mt-6 p-4 rounded-xl bg-white/[0.02] border border-white/5">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium uppercase tracking-wider text-[#64748b]">
+                Total assigné
+              </span>
+              <span className="text-sm font-semibold text-[#00f2ff]">
+                {totalAssigned}/{totalCapacity} films
+              </span>
+            </div>
           </div>
 
-          {loading ? (
-            <div className="mt-4 rounded-[16px] bg-[#F2F3F5] px-5 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-[#64748B]">
-              Chargement des donnees...
+          {/* Status Messages */}
+          {loading && (
+            <div className="mt-4 p-3 rounded-xl bg-white/[0.02] border border-white/5 
+                           flex items-center gap-2 text-xs text-[#64748b]">
+              <RefreshCw className="w-3 h-3 animate-spin" />
+              Chargement des données...
             </div>
-          ) : null}
-          {error ? (
-            <div className="mt-4 rounded-[16px] bg-red-50 px-5 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-red-600">
+          )}
+          {error && (
+            <div className="mt-4 p-3 rounded-xl bg-[#ef4444]/10 border border-[#ef4444]/30 
+                           text-xs font-medium text-[#ef4444]">
               {error}
             </div>
-          ) : null}
-          {message ? (
-            <div className="mt-4 rounded-[16px] bg-emerald-50 px-5 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-emerald-700">
+          )}
+          {message && (
+            <div className="mt-4 p-3 rounded-xl bg-[#22f2a2]/10 border border-[#22f2a2]/30 
+                           text-xs font-medium text-[#22f2a2]">
               {message}
             </div>
-          ) : null}
+          )}
         </div>
       </section>
     </div>

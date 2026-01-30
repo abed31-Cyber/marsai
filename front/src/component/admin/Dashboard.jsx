@@ -5,16 +5,14 @@ import RecentActivity from "./RecentActivity";
 import QuickActions from "./QuickActions";
 import SelectionPeriodAdmin from "./SelectionPeriodAdmin";
 import ComiteDistributionPanel from "./ComiteDistributionPanel";
+import GridScan from "./components/GridScan";
+import BlurText from "../reactbits/BlurText";
+import { Film, Clock, Users, Handshake, Zap } from "lucide-react";
 
-/**
- * Dashboard principal de l'administration
- * Affiche les statistiques, l'activité récente et les actions rapides
- */
 export default function Dashboard() {
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Données mock pour les statistiques
   const mockStats = {
     totalFilms: 156,
     filmsEnAttente: 23,
@@ -25,7 +23,6 @@ export default function Dashboard() {
   };
 
   useEffect(() => {
-    // Simulation d'un appel API
     const fetchStats = () => {
       setLoading(true);
       setTimeout(() => {
@@ -36,94 +33,106 @@ export default function Dashboard() {
     fetchStats();
   }, []);
 
-return (
-  <AdminLayout>
-    <div className="p-6">
-        {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-800">
-            Tableau de bord
-          </h1>
-          <p className="text-gray-500 mt-1">
-            Bienvenue dans l'interface d'administration
-          </p>
-        </div>
-
-        {/* Cartes de statistiques */}
-        {loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-            {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="bg-white rounded-xl shadow-md p-6 animate-pulse">
-                <div className="h-4 bg-gray-200 rounded w-1/2 mb-4"></div>
-                <div className="h-8 bg-gray-200 rounded w-1/4"></div>
+  return (
+    <AdminLayout>
+      <div className="min-h-screen bg-[#050505] text-slate-200 font-sans selection:bg-cyan-500/30">
+        
+        {/* Header Section with BlurText */}
+        <div className="px-6 pt-8 pb-6 lg:px-8 max-w-[1600px] mx-auto">
+          <div className="flex flex-col gap-2 mb-8">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded bg-cyan-500/10 border border-cyan-500/20 shadow-[0_0_15px_rgba(0,242,255,0.3)]">
+                <Zap className="w-6 h-6 text-[#00f2ff]" strokeWidth={2} />
               </div>
-            ))}
+              <h1 className="text-3xl lg:text-4xl font-black text-white uppercase tracking-widest leading-none">
+                <BlurText text="VUE SYNTHÉTIQUE" delay={50} animateBy="letters" />
+              </h1>
+            </div>
+            <p className="text-slate-500 font-mono text-sm pl-[3.25rem]">
+              :: ADMIN_CONSOLE // v2.4.0 // MARS_PROTOCOL
+            </p>
           </div>
-        ) : (
+
+          {/* GridScan Visualization Container */}
+          <div className="relative w-full h-[250px] lg:h-[300px] mb-8 rounded-2xl overflow-hidden border border-white/10 bg-[#0a0a0a] shadow-2xl">
+            <div className="absolute top-4 left-4 z-10 px-3 py-1 bg-black/50 backdrop-blur border border-white/10 rounded-full text-xs font-mono text-cyan-400">
+              ● FLUX DE DONNÉES EN TEMPS RÉEL
+            </div>
+            <GridScan
+              sensitivity={0.4}
+              lineThickness={1}
+              linesColor="#1a1a2e"
+              gridScale={0.08}
+              scanColor="#00f2ff"
+              scanOpacity={0.3}
+              bloomIntensity={0.8}
+              noiseIntensity={0.02}
+              scanOnClick={true}
+              className="w-full h-full"
+            />
+          </div>
+
+          {/* Stats Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-            <StatsCard
-              icon="🎬"
-              label="Total Films"
-              value={stats.totalFilms}
-              trend="+12 ce mois"
-              trendUp={true}
-              color="blue"
-            />
-            <StatsCard
-              icon="⏳"
-              label="Films en attente"
-              value={stats.filmsEnAttente}
-              trend="À traiter"
-              trendUp={false}
-              color="orange"
-            />
-            <StatsCard
-              icon="👥"
-              label="Utilisateurs"
-              value={stats.totalUsers}
-              trend={`+${stats.newUsersThisMonth} ce mois`}
-              trendUp={true}
-              color="green"
-            />
-            <StatsCard
-              icon="🤝"
-              label="Partenaires"
-              value={stats.totalPartners}
-              color="purple"
-            />
+            {loading ? (
+              [...Array(4)].map((_, i) => (
+                <div key={i} className="h-40 rounded-2xl bg-white/5 animate-pulse border border-white/5" />
+              ))
+            ) : (
+              <>
+                <StatsCard
+                  icon={Film}
+                  label="Soumissions Totales"
+                  value={stats.totalFilms}
+                  trend="+12%"
+                  trendUp={true}
+                  color="cyan"
+                />
+                <StatsCard
+                  icon={Clock}
+                  label="En Attente"
+                  value={stats.filmsEnAttente}
+                  trend="Urgent"
+                  trendUp={false}
+                  color="orange"
+                />
+                <StatsCard
+                  icon={Users}
+                  label="Utilisateurs"
+                  value={stats.totalUsers}
+                  trend="+28"
+                  trendUp={true}
+                  color="green"
+                />
+                <StatsCard
+                  icon={Handshake}
+                  label="Partenaires"
+                  value={stats.totalPartners}
+                  color="purple"
+                />
+              </>
+            )}
           </div>
-        )}
 
-        {/* Grille principale */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-          {/* Actions rapides */}
-          <div className="lg:col-span-1">
-            <QuickActions />
+          {/* Main Dashboard Grid */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
+            {/* Left Column (Actions & Selection) - 4 Cols */}
+            <div className="lg:col-span-4 space-y-6">
+              <QuickActions />
+              <SelectionPeriodAdmin />
+            </div>
+
+            {/* Right Column (Activity & Comite) - 8 Cols */}
+            <div className="lg:col-span-8 space-y-6">
+              <RecentActivity />
+              {/* Wrapping Comite Panel in MarsIA Card Style */}
+              <div className="bg-[#09090b]/80 backdrop-blur-md rounded-2xl border border-white/10 overflow-hidden">
+                <ComiteDistributionPanel showHeader={true} />
+              </div>
+            </div>
           </div>
-
-          {/* Activité récente */}
-          <div className="lg:col-span-2">
-            <RecentActivity />
-          </div>
-        </div>
-
-        {/* Section période de sélection */}
-        <div className="mb-8">
-          <h2 className="text-xl font-bold text-gray-800 mb-4">
-            📅 Gestion de la période de sélection
-          </h2>
-          <SelectionPeriodAdmin />
-        </div>
-
-        {/* Repartition de la charge comite */}
-        <div className="mb-8">
-          <h2 className="text-xl font-bold text-gray-800 mb-4">
-            🎯 Repartition de la charge comite
-          </h2>
-          <ComiteDistributionPanel showHeader={false} />
         </div>
       </div>
     </AdminLayout>
   );
- 
 }
