@@ -44,6 +44,10 @@ const createDirectorProfil = (sequelize) => {
         type: DataTypes.TEXT,
         allowNull: false,
       },
+      avatar_url: {
+        type: DataTypes.STRING,
+        allowNull: true,
+      },
       created_at: {
         type: DataTypes.DATE,
         allowNull: false,

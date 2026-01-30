@@ -40,20 +40,25 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
   const [error, setError] = useState("");
 
   const [manualMember, setManualMember] = useState("");
-  const [manualFilmIds, setManualFilmIds] = useState("");
   const [manualCount, setManualCount] = useState("10");
 
   const totalFilms = films.length;
   const adminId =
     typeof window !== "undefined" ? localStorage.getItem("marsai_user_id") : null;
 
+  const validFilmIds = useMemo(() => new Set(films.map((film) => film.id)), [films]);
+  const validAssignments = useMemo(
+    () => assignments.filter((item) => validFilmIds.has(item?.film_id)),
+    [assignments, validFilmIds]
+  );
+
   const assignedFilmIds = useMemo(() => {
     const ids = new Set();
-    assignments.forEach((item) => {
+    validAssignments.forEach((item) => {
       if (item?.film_id != null) ids.add(item.film_id);
     });
     return ids;
-  }, [assignments]);
+  }, [validAssignments]);
 
   const unassignedFilms = useMemo(() => {
     if (!films.length) return [];
@@ -64,7 +69,7 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
 
   const membersWithStats = useMemo(() => {
     return members.map((member) => {
-      const assignedCount = assignments.filter(
+      const assignedCount = validAssignments.filter(
         (item) => item.comite_member_id === member.id
       ).length;
       const total = totalFilms || 0;
@@ -81,9 +86,9 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
         color: assignedCount === total && total > 0 ? COMPLETED_COLOR : DEFAULT_MEMBER_COLOR,
       };
     });
-  }, [members, assignments, totalFilms]);
+  }, [members, validAssignments, totalFilms]);
 
-  const totalAssigned = useMemo(() => assignments.length, [assignments]);
+  const totalAssigned = useMemo(() => validAssignments.length, [validAssignments]);
   const totalCapacity = useMemo(
     () => membersWithStats.length * totalFilms,
     [membersWithStats.length, totalFilms]
@@ -167,14 +172,6 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
     }
   };
 
-  const parseManualIds = () => {
-    if (!manualFilmIds.trim()) return [];
-    return manualFilmIds
-      .split(",")
-      .map((value) => Number(value.trim()))
-      .filter((value) => Number.isFinite(value));
-  };
-
   const handleManualAssign = async () => {
     if (!manualMember) {
       setError("Choisis un membre du comite.");
@@ -184,14 +181,11 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
     setError("");
     setMessage("");
     try {
-      let filmIds = parseManualIds();
-      if (!filmIds.length) {
-        const count = Number(manualCount);
-        if (!Number.isFinite(count) || count <= 0) {
-          throw new Error("Nombre de films invalide.");
-        }
-        filmIds = unassignedFilms.slice(0, count);
+      const count = Number(manualCount);
+      if (!Number.isFinite(count) || count <= 0) {
+        throw new Error("Nombre de films invalide.");
       }
+      const filmIds = unassignedFilms.slice(0, count);
 
       if (!filmIds.length) {
         throw new Error("Aucun film disponible pour attribution.");
@@ -221,8 +215,31 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
     }
   };
 
+  const handleResetAssignments = async () => {
+    setActionLoading(true);
+    setError("");
+    setMessage("");
+    try {
+      const response = await fetch("/api/admin/comite-assignments/reset", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-user-id": adminId || "1",
+        },
+        body: JSON.stringify({}),
+      });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const payload = await response.json();
+      setMessage(`Attributions reinitialisees : ${payload?.deleted ?? 0}.`);
+      await fetchData();
+    } catch (err) {
+      setError(err.message || "Erreur reinitialisation");
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
   const handleResetManual = () => {
-    setManualFilmIds("");
     setManualCount("10");
     setMessage("");
     setError("");
@@ -465,6 +482,14 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
                          text-[#64748b] transition-all hover:bg-white/5 hover:text-[#94a3b8]"
             >
               Réinitialiser
+            </button>
+            <button
+              type="button"
+              onClick={handleResetAssignments}
+              disabled={actionLoading || loading}
+              className="rounded-[10px] border border-red-200 bg-red-50 px-6 py-3 text-xs font-extrabold uppercase tracking-[0.14em] text-red-600"
+            >
+              Reset attributions
             </button>
           </div>
 

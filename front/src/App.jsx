@@ -9,7 +9,7 @@ import ComiteDashboard from "./ComiteDashboard";
 import DirectorNotifications from "./pages/DirectorNotifications";
 import AdminJuryDistribution from "./pages/AdminJuryDistribution";
 import AdminPlaceholder from "./pages/AdminPlaceholder";
-import DashboardRéalisateur from "./pages/DashboardRéalisateur";
+import DashboardRealisateur from "./pages/DashboardRealisateur";
 
 // Imports des composants Admin redesignés
 import Dashboard from "./component/admin/Dashboard";

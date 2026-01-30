@@ -1,0 +1,538 @@
+import { useEffect, useMemo, useState } from "react";
+import { Link, useNavigate } from "react-router";
+
+const normalizeStatus = (value) =>
+  String(value ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[_-]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
+
+const SELECTED_STATUSES = new Set(["selected", "selectionne", "selectionnee"]);
+const REFUSED_STATUSES = new Set(["rejected", "refused", "refuse", "refusee"]);
+
+const formatDate = (value) => {
+  if (!value) return "—";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "—";
+  return date.toLocaleDateString("fr-FR", {
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+  });
+};
+
+export default function DashboardRealisateur() {
+  const [films, setFilms] = useState([]);
+  const [profile, setProfile] = useState(null);
+  const [userEmail, setUserEmail] = useState("");
+  const [avatarFile, setAvatarFile] = useState(null);
+  const [profileStatus, setProfileStatus] = useState("");
+  const [profileSaving, setProfileSaving] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const navigate = useNavigate();
+
+  const storedUserId =
+    typeof window !== "undefined" ? localStorage.getItem("marsai_user_id") : null;
+  const userId =
+    new URLSearchParams(window.location.search).get("user_id") || storedUserId;
+
+  const fetchFilms = async () => {
+    if (!userId) return;
+    setLoading(true);
+    setError("");
+    try {
+      const response = await fetch(`/api/films/user/${encodeURIComponent(userId)}`);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const payload = await response.json();
+      setFilms(payload || []);
+    } catch (err) {
+      setError(err.message || "Erreur lors du chargement");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchProfile = async () => {
+    if (!userId) return;
+    try {
+      const response = await fetch(
+        `/api/director-profiles/${encodeURIComponent(userId)}`
+      );
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const payload = await response.json();
+      setProfile(payload || null);
+    } catch (err) {
+      setProfileStatus(err.message || "Erreur chargement profil");
+    }
+  };
+
+  const fetchUser = async () => {
+    if (!userId) return;
+    try {
+      const response = await fetch(`/api/users/${encodeURIComponent(userId)}`);
+      if (!response.ok) return;
+      const payload = await response.json();
+      setUserEmail(payload?.email || "");
+    } catch {
+      setUserEmail("");
+    }
+  };
+
+  useEffect(() => {
+    fetchFilms();
+    fetchProfile();
+    fetchUser();
+  }, [userId]);
+
+  const handleDelete = async (filmId) => {
+    if (!filmId) return;
+    if (!confirm("Supprimer ce film ?")) return;
+    setError("");
+    try {
+      const response = await fetch(`/api/films/${filmId}`, {
+        method: "DELETE",
+        headers: { "x-user-id": userId || "" },
+      });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      setFilms((prev) => prev.filter((film) => film.id !== filmId));
+    } catch (err) {
+      setError(err.message || "Erreur lors de la suppression");
+    }
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem("marsai_user_id");
+    localStorage.removeItem("marsai_user_role");
+    navigate("/login");
+  };
+
+  const handleProfileChange = (field, value) => {
+    setProfile((prev) => ({ ...(prev || {}), [field]: value }));
+  };
+
+  const handleProfileSave = async () => {
+    if (!userId || !profile) return;
+    setProfileSaving(true);
+    setProfileStatus("");
+    try {
+      if (userEmail) {
+        const emailResponse = await fetch(`/api/users/${encodeURIComponent(userId)}`, {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            "x-user-id": userId,
+          },
+          body: JSON.stringify({ email: userEmail }),
+        });
+        if (!emailResponse.ok) {
+          const raw = await emailResponse.text();
+          throw new Error(raw || `HTTP ${emailResponse.status}`);
+        }
+      }
+
+      const formData = new FormData();
+      formData.append("first_name", profile.first_name || "");
+      formData.append("last_name", profile.last_name || "");
+      formData.append("country", profile.country || "");
+      formData.append("school", profile.school || "");
+      formData.append("social_links", profile.social_links || "");
+      formData.append("birth_date", profile.birth_date || "");
+      formData.append("bio", profile.bio || "");
+      if (avatarFile) {
+        formData.append("avatar", avatarFile);
+      }
+
+      const response = await fetch(
+        `/api/director-profiles/${encodeURIComponent(userId)}`,
+        {
+          method: "PATCH",
+          headers: {
+            "x-user-id": userId,
+          },
+          body: formData,
+        }
+      );
+      if (!response.ok) {
+        const raw = await response.text();
+        throw new Error(raw || `HTTP ${response.status}`);
+      }
+      const payload = await response.json();
+      setProfile(payload || profile);
+      setProfileStatus("Profil mis a jour.");
+      setAvatarFile(null);
+    } catch (err) {
+      setProfileStatus(err.message || "Erreur mise a jour");
+    } finally {
+      setProfileSaving(false);
+    }
+  };
+
+  const latestUpdate = useMemo(() => {
+    if (!films.length) return null;
+    return films.reduce((latest, film) => {
+      const value = film.updated_at || film.created_at;
+      if (!value) return latest;
+      if (!latest) return value;
+      return new Date(value) > new Date(latest) ? value : latest;
+    }, null);
+  }, [films]);
+
+  return (
+    <div className="min-h-screen bg-white text-[#1E1E1E]">
+      <section className="flex w-full items-center justify-center border-b border-[#D8D8D8] bg-white px-6 py-4">
+        <div className="flex w-full max-w-[1160px] items-center justify-between">
+          <div className="text-sm font-bold uppercase tracking-[0.21em] text-[#94A3B8]">
+            espace realisateur / tableau de bord
+          </div>
+          <div className="flex items-center gap-6">
+            <div className="text-right">
+              <div className="text-lg font-extrabold uppercase tracking-[-0.04em] text-black">
+                {(profile?.first_name || profile?.last_name)
+                  ? `${profile?.first_name ?? ""} ${profile?.last_name ?? ""}`.trim()
+                  : "REALISATEUR"}
+              </div>
+              <div className="text-xs font-bold uppercase text-[#FF5845]">
+                realisateur
+              </div>
+            </div>
+            <div className="h-10 w-10 overflow-hidden rounded-lg bg-[#E2E8F0]">
+              {profile?.avatar_url ? (
+                <img src={profile.avatar_url} alt="" className="h-full w-full object-cover" />
+              ) : null}
+            </div>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="rounded-full border border-slate-300 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.2em] text-slate-500 hover:border-slate-400 hover:text-slate-600"
+            >
+              Deconnexion
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section className="flex w-full justify-center bg-[#EFF0F4] px-6 py-12">
+        <div className="flex w-full max-w-[1160px] flex-col gap-10">
+          <div className="grid gap-6 lg:grid-cols-3">
+            <div className="rounded-[24px] border border-[#D5DAE1] bg-white px-8 py-8 shadow-[0_4px_10px_rgba(0,0,0,0.05)]">
+              <div className="flex items-center justify-between">
+                <div className="flex h-12 w-12 items-center justify-center rounded-[10px] bg-[#F1F5F9]" />
+                <div className="text-xs font-bold uppercase tracking-[0.16em] text-[#64748B]">
+                  Films
+                </div>
+              </div>
+              <div className="mt-10">
+                <div className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#64748B]">
+                  Total soumissions
+                </div>
+                <div className="mt-3 text-3xl font-extrabold text-[#1E1E1E]">
+                  {films.length}
+                </div>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() =>
+                navigate(`/FilmForm?user_id=${encodeURIComponent(userId || "")}`)
+              }
+              className="rounded-[24px] bg-[#246BAD] px-8 py-8 text-left text-white shadow-[0_4px_10px_rgba(0,0,0,0.05)]"
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex h-12 w-12 items-center justify-center rounded-[10px] bg-[#5589BD]" />
+                <div className="text-xs font-bold uppercase tracking-[0.16em] text-[#CCCCCC]">
+                  Action
+                </div>
+              </div>
+              <div className="mt-10">
+                <div className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#CCCCCC]">
+                  Nouveau projet
+                </div>
+                <div className="mt-3 text-3xl font-extrabold uppercase text-white">
+                  Soumettre un film
+                </div>
+              </div>
+            </button>
+
+            <div className="rounded-[24px] border border-[#D5DAE1] bg-white px-8 py-8 shadow-[0_4px_10px_rgba(0,0,0,0.05)]">
+              <div className="flex items-center justify-between">
+                <div className="flex h-14 w-14 items-center justify-center rounded-[10px] bg-[#FFF7F6]" />
+                <div className="text-xs font-bold uppercase tracking-[0.16em] text-[#64748B]">
+                  Statut
+                </div>
+              </div>
+              <div className="mt-10">
+                <div className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#64748B]">
+                  Derniere mise a jour
+                </div>
+                <div className="mt-3 text-3xl font-extrabold uppercase text-[#1E1E1E]">
+                  {formatDate(latestUpdate)}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <section className="rounded-[24px] border border-[#D5DAE1] bg-white px-10 py-10 shadow-[0_4px_10px_rgba(0,0,0,0.05)]">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <h2 className="text-lg font-extrabold uppercase tracking-[0.16em] text-[#282828]">
+                Mes projets en competition
+              </h2>
+              <div className="rounded-[16px] bg-[#F2F2F2] px-4 py-2 text-[10px] font-bold uppercase tracking-[0.16em] text-[#64748B]">
+                Les projets valides ne peuvent plus etre modifies.
+              </div>
+            </div>
+
+            {loading ? (
+              <div className="mt-6 text-xs font-semibold uppercase tracking-[0.2em] text-[#94A3B8]">
+                Chargement...
+              </div>
+            ) : null}
+
+            {error ? (
+              <div className="mt-6 rounded-2xl border border-[#FECACA] bg-[#FEE2E2] px-4 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#B91C1C]">
+                {error}
+              </div>
+            ) : null}
+
+            <div className="mt-8 space-y-6">
+              {!films.length && !loading ? (
+                <div className="rounded-2xl border border-dashed border-[#D5DAE1] px-5 py-6 text-sm text-[#94A3B8]">
+                  Aucun film soumis pour le moment.
+                </div>
+              ) : null}
+
+              {films.map((film) => {
+                const status = normalizeStatus(film.selection_status);
+                const isSelected = SELECTED_STATUSES.has(status);
+                const isRefused = REFUSED_STATUSES.has(status);
+                const badgeTone = isSelected
+                  ? "bg-[#EBFDF5] text-[#069668] border-[#D3F9E8]"
+                  : isRefused
+                  ? "bg-[#FFF1F2] text-[#E11D47] border-[#FFC8CE]"
+                  : "bg-[#FFFBEB] text-[#D97707] border-[#FEF3C7]";
+                const badgeLabel = isSelected
+                  ? "valide"
+                  : isRefused
+                  ? "rejete"
+                  : "en attente";
+
+                const tools = String(film.ai_tool_name || "")
+                  .split(",")
+                  .map((tool) => tool.trim())
+                  .filter(Boolean);
+
+                return (
+                  <div
+                    key={film.id}
+                    className="flex flex-wrap items-center justify-between gap-6 rounded-[24px] bg-white px-6 py-5 shadow-[0_4px_10px_rgba(0,0,0,0.05)]"
+                  >
+                    <div className="flex flex-wrap items-center gap-8">
+                      <div className="h-[150px] w-[253px] overflow-hidden rounded-[20px] bg-[#E2E8F0]">
+                        {film.poster_url ? (
+                          <img
+                            src={film.poster_url}
+                            alt=""
+                            className="h-full w-full object-cover"
+                          />
+                        ) : null}
+                      </div>
+                      <div className="space-y-3">
+                        <div className="text-2xl font-extrabold uppercase text-black">
+                          {film.title || "Film sans titre"}
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          {tools.length ? (
+                            tools.map((tool) => (
+                              <span
+                                key={tool}
+                                className="rounded-full bg-[#F2F2F2] px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.08em] text-[#64748B]"
+                              >
+                                {tool}
+                              </span>
+                            ))
+                          ) : (
+                            <span className="rounded-full bg-[#F2F2F2] px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.08em] text-[#64748B]">
+                              sans outils
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-xs font-extrabold uppercase tracking-[0.05em] text-[#64748B]">
+                          Soumis le {formatDate(film.created_at)}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-4">
+                      <span
+                        className={`rounded-full border px-5 py-2 text-[10px] font-extrabold uppercase tracking-[0.08em] ${badgeTone}`}
+                      >
+                        {badgeLabel}
+                      </span>
+                      <div className="flex flex-col gap-2">
+                        <Link
+                          to={`/FilmForm?film_id=${film.id}&user_id=${encodeURIComponent(
+                            userId || ""
+                          )}`}
+                          className="rounded-full border border-[#246BAD] px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#246BAD]"
+                        >
+                          Modifier
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(film.id)}
+                          className="rounded-full border border-[#FECACA] bg-[#FEE2E2] px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#B91C1C]"
+                        >
+                          Supprimer
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
+          <section className="rounded-[24px] border border-[#D5DAE1] bg-white px-10 py-10 shadow-[0_4px_10px_rgba(0,0,0,0.05)]">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="flex items-center gap-6">
+                <div className="h-16 w-16 overflow-hidden rounded-2xl bg-[#E2E8F0]">
+                  {profile?.avatar_url ? (
+                    <img src={profile.avatar_url} alt="" className="h-full w-full object-cover" />
+                  ) : null}
+                </div>
+                <div>
+                  <div className="text-3xl font-extrabold uppercase text-[#282828]">
+                    Mon profil realisateur
+                  </div>
+                  <label className="mt-2 inline-flex cursor-pointer rounded-[16px] bg-[#F2F2F2] px-4 py-2 text-[10px] font-bold uppercase tracking-[0.16em] text-[#64748B]">
+                    Modifier ma photo de profil
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(event) => {
+                        const file = event.target.files?.[0] || null;
+                        setAvatarFile(file);
+                      }}
+                    />
+                  </label>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={handleProfileSave}
+                disabled={profileSaving || !profile}
+                className="rounded-[16px] bg-[#246BAD] px-6 py-3 text-xs font-extrabold uppercase tracking-[0.14em] text-white shadow-[0_2px_4px_rgba(0,0,0,0.25)]"
+              >
+                {profileSaving ? "Mise a jour..." : "Mettre a jour"}
+              </button>
+            </div>
+
+            {profileStatus ? (
+              <div className="mt-4 text-xs font-semibold uppercase tracking-[0.16em] text-[#64748B]">
+                {profileStatus}
+              </div>
+            ) : null}
+
+            <div className="mt-8 space-y-6">
+              <div className="grid gap-6 md:grid-cols-2">
+                <div className="space-y-2">
+                  <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#64748B]">
+                    Nom*
+                  </label>
+                  <input
+                    type="text"
+                    value={profile?.last_name ?? ""}
+                    onChange={(event) => handleProfileChange("last_name", event.target.value)}
+                    className="w-full rounded-2xl border border-black/10 bg-[#F2F2F2] px-4 py-3 text-sm font-semibold uppercase tracking-[0.12em] text-[#282828] focus:outline-none"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#64748B]">
+                    Prenom*
+                  </label>
+                  <input
+                    type="text"
+                    value={profile?.first_name ?? ""}
+                    onChange={(event) => handleProfileChange("first_name", event.target.value)}
+                    className="w-full rounded-2xl border border-black/10 bg-[#F2F2F2] px-4 py-3 text-sm font-semibold uppercase tracking-[0.12em] text-[#282828] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid gap-6 md:grid-cols-3">
+                <div className="space-y-2">
+                  <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#64748B]">
+                    Email*
+                  </label>
+                  <input
+                    type="email"
+                    value={userEmail}
+                    onChange={(event) => setUserEmail(event.target.value)}
+                    className="w-full rounded-2xl border border-black/10 bg-[#F2F2F2] px-4 py-3 text-sm font-semibold uppercase tracking-[0.12em] text-[#282828] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#64748B]">
+                  Date de naissance*
+                </label>
+                <input
+                  type="date"
+                  value={
+                    profile?.birth_date
+                      ? new Date(profile.birth_date).toISOString().slice(0, 10)
+                      : ""
+                  }
+                  onChange={(event) => handleProfileChange("birth_date", event.target.value)}
+                  className="w-full rounded-2xl border border-black/10 bg-[#F2F2F2] px-4 py-3 text-sm font-semibold uppercase tracking-[0.12em] text-[#282828] focus:outline-none"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#64748B]">
+                  Pays*
+                </label>
+                <input
+                  type="text"
+                  value={profile?.country ?? ""}
+                  onChange={(event) => handleProfileChange("country", event.target.value)}
+                  className="w-full rounded-2xl border border-black/10 bg-[#F2F2F2] px-4 py-3 text-sm font-semibold uppercase tracking-[0.12em] text-[#282828] focus:outline-none"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#64748B]">
+                  Ecole / formation*
+                </label>
+                <input
+                  type="text"
+                  value={profile?.school ?? ""}
+                  onChange={(event) => handleProfileChange("school", event.target.value)}
+                  className="w-full rounded-2xl border border-black/10 bg-[#F2F2F2] px-4 py-3 text-sm font-semibold uppercase tracking-[0.12em] text-[#282828] focus:outline-none"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#64748B]">
+                  Ma biographie*
+                </label>
+                <textarea
+                  rows={4}
+                  value={profile?.bio ?? ""}
+                  onChange={(event) => handleProfileChange("bio", event.target.value)}
+                  className="w-full rounded-2xl border border-black/10 bg-[#F2F2F2] px-4 py-3 text-sm font-semibold text-[#282828] focus:outline-none"
+                />
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+    </div>
+  );
+}

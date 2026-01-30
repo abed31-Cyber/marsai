@@ -1,14 +1,18 @@
 import { useForm } from "react-hook-form";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 
 export default function FilmSubmissionForm() {
-  const { register, handleSubmit, watch, formState: { errors } } = useForm({
+  const { register, handleSubmit, watch, setValue, formState: { errors } } = useForm({
     defaultValues: { subtitles_source: "upload" },
   });
   const [submitStatus, setSubmitStatus] = useState("");
   const navigate = useNavigate();
   const subtitlesSource = watch("subtitles_source", "upload");
+  const searchParams = new URLSearchParams(window.location.search);
+  const filmId = searchParams.get("film_id");
+  const isEditMode = Boolean(filmId);
+  const [directorProfile, setDirectorProfile] = useState(null);
 
   const onSubmit = async (data) => {
     try {
@@ -86,13 +90,16 @@ export default function FilmSubmissionForm() {
     if (!userId) {
       throw new Error("Veuillez vous inscrire avant de soumettre un film.");
     }
-      const res = await fetch("/api/films-submissions/submit", {
-        method: "POST",
-        headers: {
-          "x-user-id": userId,
-        },
-        body: formData,
-      });
+      const res = await fetch(
+        isEditMode ? `/api/films/${filmId}` : "/api/films-submissions/submit",
+        {
+          method: isEditMode ? "PATCH" : "POST",
+          headers: {
+            "x-user-id": userId,
+          },
+          body: formData,
+        }
+      );
 
       if (!res.ok) {
         const errorText = await res.text();
@@ -102,13 +109,73 @@ export default function FilmSubmissionForm() {
       const result = await res.json();
       console.log("Film envoyé:", result);
 
-      setSubmitStatus("🎉 Film soumis avec succès !");
+      setSubmitStatus(isEditMode ? "✅ Film modifie avec succes !" : "🎉 Film soumis avec succès !");
       navigate("/director");
     } catch (err) {
       console.error("Erreur fetch:", err);
       setSubmitStatus("❌ " + err.message);
     }
   };
+
+  useEffect(() => {
+    const loadFilm = async () => {
+      if (!isEditMode) return;
+      try {
+        const response = await fetch(`/api/films/${filmId}`);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const film = await response.json();
+
+        setValue("title", film.title ?? "");
+        setValue("title_en", film.title_en ?? "");
+        setValue("synopsis", film.synopsis ?? "");
+        setValue("synopsis_en", film.synopsis_en ?? "");
+        setValue("year", film.year ?? "");
+        setValue("duration_seconds", film.duration_seconds ?? "");
+        setValue("country", film.country ?? "");
+        setValue("language", film.language ?? "");
+        setValue("original_language", film.original_language ?? "");
+        setValue("video_url", film.video_url ?? "");
+        setValue("music_credits", film.music_credits ?? "");
+        setValue("director_first_name", film.director_first_name ?? "");
+        setValue("director_last_name", film.director_last_name ?? "");
+        setValue("director_email", film.director_email ?? "");
+        setValue("director_phone", film.director_phone ?? "");
+        setValue("director_social_links", film.director_social_links ?? "");
+        setValue("ai_classification", film.ai_classification ?? "");
+        setValue("ai_stack", film.ai_stack ?? "");
+        setValue("ai_methodology", film.ai_methodology ?? "");
+        setValue("subtitles_source", film.subtitles_source ?? "upload");
+        setValue("subtitles_mediawen_ref", film.subtitles_mediawen_ref ?? "");
+
+        setValue("rights_confirmed", Boolean(film.rights_confirmed));
+        setValue("rules_acceptation", Boolean(film.rules_acceptation));
+        setValue("promo_consent", Boolean(film.promo_consent));
+      } catch (err) {
+        setSubmitStatus("❌ " + (err.message || "Erreur chargement film"));
+      }
+    };
+
+    loadFilm();
+  }, [filmId, isEditMode, setValue]);
+
+  useEffect(() => {
+    const loadProfile = async () => {
+      const storedUserId = localStorage.getItem("marsai_user_id");
+      const userId =
+        new URLSearchParams(window.location.search).get("user_id") || storedUserId;
+      if (!userId) return;
+      try {
+        const response = await fetch(`/api/director-profiles/${userId}`);
+        if (!response.ok) return;
+        const payload = await response.json();
+        setDirectorProfile(payload || null);
+      } catch {
+        setDirectorProfile(null);
+      }
+    };
+
+    loadProfile();
+  }, []);
 
   // onSubmit is already defined above as an async function that sends the form via fetch
 
@@ -145,7 +212,11 @@ export default function FilmSubmissionForm() {
         <div className="ml-auto flex items-center gap-5 text-sm">
           {/* Texte en colonne */}
           <div className="flex flex-col text-right">
-            <span className="font-semibold">JEAN DUPONT</span>
+            <span className="font-semibold">
+              {(directorProfile?.first_name || directorProfile?.last_name)
+                ? `${directorProfile?.first_name ?? ""} ${directorProfile?.last_name ?? ""}`.trim()
+                : "RÉALISATEUR"}
+            </span>
             <span className="text-xs text-[#FF5845] drop-shadow-sm -500">RÉALISATEUR</span>
           </div>
 
@@ -168,14 +239,15 @@ export default function FilmSubmissionForm() {
 
           {/* Ligne 2 : titre */}
           <h1 className="text-5xl font-extrabold mb-2">
-            SOUMETTRE UN <span className="text-[#246BAD] drop-shadow-sm">
-              FILM
-            </span>
+            {isEditMode ? "MODIFIER UN " : "SOUMETTRE UN "}
+            <span className="text-[#246BAD] drop-shadow-sm">FILM</span>
           </h1>
 
           {/* Ligne 3 : description */}
           <p className="mb-4 text-gray-600 py-4 max-w-md">
-            Transmettez les élèments techniques, l'usage de l'IA et la composition de votre équipe. Tous les champs marqués par une étoile (*) sont obligatoires.
+            {isEditMode
+              ? "Mettez a jour les informations de votre film. Les champs marques par une etoile (*) sont obligatoires."
+              : "Transmettez les elements techniques, l'usage de l'IA et la composition de votre equipe. Tous les champs marques par une etoile (*) sont obligatoires."}
           </p>
 
         </div>
@@ -594,7 +666,7 @@ export default function FilmSubmissionForm() {
           type="submit"
           className="block mx-auto mt-6 px-10 py-3 rounded-md bg-[#246BAD] drop-shadow-sm-600 text-white text-sm font-semibold hover:bg-[#FF5845] drop-shadow-sm-700 transition"
         >
-          Finaliser ma soumission
+          {isEditMode ? "Enregistrer les modifications" : "Finaliser ma soumission"}
         </button>
 
         {submitStatus && (

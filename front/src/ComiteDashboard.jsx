@@ -311,8 +311,6 @@ export default function ComiteDashboard() {
                 />
                 <StatCard
                   iconTone="bg-[#FFEEEC]"
-                  pillTone="bg-[#FFEEEC] text-[#FF5845]"
-                  pillText="Quota: 100/Comite"
                   value={`${completed}/${total || 0}`}
                   label="Membres du comite ayant finalise leur lot"
                   meta={completed === total ? "Deliberation terminee" : "En cours de deliberation"}
@@ -370,14 +368,11 @@ export default function ComiteDashboard() {
                     { key: "toDiscuss", label: "A discuter" },
                     { key: "selected", label: "Selectionnes" },
                     { key: "refused", label: "Refuses" },
-                  ]
-                    .concat(
-                      customLists.map((list) => ({
-                        key: `list:${list.id}`,
-                        label: `${list.name} (${listTabs[`list:${list.id}`]?.length ?? 0})`,
-                      }))
-                    )
-                    .map((tab) => (
+                    ...customLists.map((list) => ({
+                      key: `list:${list.id}`,
+                      label: `${list.name} (${listTabs[`list:${list.id}`]?.length ?? 0})`,
+                    })),
+                  ].map((tab) => (
                     <button
                       key={tab.key}
                       type="button"
