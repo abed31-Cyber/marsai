@@ -1,5 +1,6 @@
 import express from 'express'
 import { DirectorProfil, User, sequelize } from '../models/index.js'
+import { where } from 'sequelize'
 
 const router = express.Router()
 
@@ -96,7 +97,18 @@ router.post('/', async (req, res) => {
 // PUT update a director profile
 router.put('/:user_id', async (req, res) => {
   try {
-    const director = await DirectorProfil.findByPk(req.params.user_id)
+    const { first_name, last_name, country, school, social_links, birth_date, bio } = req.body
+
+
+    if (!first_name || !last_name || !country || !school || !social_links || !birth_date || !bio) {
+      return res.status(400).json({
+        error: 'first_name, last_name, email, password, country, school ,social_links, birth_date and bio are required',
+      })
+    }
+    const User = await DirectorProfil.findByPk(req.params.user_id)
+
+
+    const director = await User.update()
 
     if (!director) {
       return res.status(404).json({ message: 'Director profile not found' })
