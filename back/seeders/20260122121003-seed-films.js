@@ -1,6 +1,9 @@
 /** @type {import('sequelize-cli').Seeder} */
 const seeder = {
   async up(queryInterface, Sequelize) {
+    if (process.env.SEED_DEMO_FILMS !== 'true') {
+      return;
+    }
     const now = new Date();
     await queryInterface.bulkInsert(
       'films',

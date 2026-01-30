@@ -191,10 +191,34 @@ export async function assignFilmsAuto(req, res, next) {
     const memberPool = shouldShuffle ? shuffle(members) : members;
     const filmPool = shouldShuffle ? shuffle(assignable) : assignable;
 
-    const assignments = filmPool.map((filmId, index) => ({
-      film_id: filmId,
-      comite_member_id: memberPool[index % memberPool.length].id,
-    }));
+    const assignments = [];
+    const memberCount = memberPool.length;
+    const filmCount = filmPool.length;
+
+    if (filmCount >= memberCount) {
+      // First pass: give at least one film to each member.
+      for (let i = 0; i < memberCount; i += 1) {
+        assignments.push({
+          film_id: filmPool[i],
+          comite_member_id: memberPool[i].id,
+        });
+      }
+      // Remaining films distributed round-robin.
+      for (let i = memberCount; i < filmCount; i += 1) {
+        assignments.push({
+          film_id: filmPool[i],
+          comite_member_id: memberPool[i % memberCount].id,
+        });
+      }
+    } else {
+      // Fewer films than members: assign one per film.
+      for (let i = 0; i < filmCount; i += 1) {
+        assignments.push({
+          film_id: filmPool[i],
+          comite_member_id: memberPool[i].id,
+        });
+      }
+    }
 
     if (assignments.length) {
       await FilmAssignment.bulkCreate(assignments, { ignoreDuplicates: true });
@@ -244,6 +268,26 @@ export async function listAssignments(req, res, next) {
     });
 
     return res.json({ assignments });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export async function resetAssignments(req, res, next) {
+  try {
+    const memberId = Number(req.body?.comite_member_id ?? req.query?.comite_member_id);
+    const filmId = Number(req.body?.film_id ?? req.query?.film_id);
+    const where = {};
+
+    if (Number.isFinite(memberId)) {
+      where.comite_member_id = memberId;
+    }
+    if (Number.isFinite(filmId)) {
+      where.film_id = filmId;
+    }
+
+    const deleted = await FilmAssignment.destroy({ where });
+    return res.json({ deleted });
   } catch (error) {
     return next(error);
   }

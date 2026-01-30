@@ -45,13 +45,19 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
   const adminId =
     typeof window !== "undefined" ? localStorage.getItem("marsai_user_id") : null;
 
+  const validFilmIds = useMemo(() => new Set(films.map((film) => film.id)), [films]);
+  const validAssignments = useMemo(
+    () => assignments.filter((item) => validFilmIds.has(item?.film_id)),
+    [assignments, validFilmIds]
+  );
+
   const assignedFilmIds = useMemo(() => {
     const ids = new Set();
-    assignments.forEach((item) => {
+    validAssignments.forEach((item) => {
       if (item?.film_id != null) ids.add(item.film_id);
     });
     return ids;
-  }, [assignments]);
+  }, [validAssignments]);
 
   const unassignedFilms = useMemo(() => {
     if (!films.length) return [];
@@ -62,7 +68,7 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
 
   const membersWithStats = useMemo(() => {
     return members.map((member) => {
-      const assignedCount = assignments.filter(
+      const assignedCount = validAssignments.filter(
         (item) => item.comite_member_id === member.id
       ).length;
       const total = totalFilms || 0;
@@ -79,9 +85,9 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
         color: assignedCount === total && total > 0 ? COMPLETED_COLOR : DEFAULT_MEMBER_COLOR,
       };
     });
-  }, [members, assignments, totalFilms]);
+  }, [members, validAssignments, totalFilms]);
 
-  const totalAssigned = useMemo(() => assignments.length, [assignments]);
+  const totalAssigned = useMemo(() => validAssignments.length, [validAssignments]);
   const totalCapacity = useMemo(
     () => membersWithStats.length * totalFilms,
     [membersWithStats.length, totalFilms]
@@ -219,6 +225,30 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
     }
   };
 
+  const handleResetAssignments = async () => {
+    setActionLoading(true);
+    setError("");
+    setMessage("");
+    try {
+      const response = await fetch("/api/admin/comite-assignments/reset", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-user-id": adminId || "1",
+        },
+        body: JSON.stringify({}),
+      });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const payload = await response.json();
+      setMessage(`Attributions reinitialisees : ${payload?.deleted ?? 0}.`);
+      await fetchData();
+    } catch (err) {
+      setError(err.message || "Erreur reinitialisation");
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
   const handleResetManual = () => {
     setManualFilmIds("");
     setManualCount("10");
@@ -273,7 +303,7 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
                 <div className="flex items-center justify-between text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#333333]">
                   <span>{member.percent}%</span>
                   <span className="text-[#8C98A9]">
-                    {member.assigned}/{member.total} films
+                    {member.assigned} films assignes
                   </span>
                 </div>
                 <ProgressBar
@@ -392,10 +422,18 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
             >
               Reinitialiser
             </button>
+            <button
+              type="button"
+              onClick={handleResetAssignments}
+              disabled={actionLoading || loading}
+              className="rounded-[10px] border border-red-200 bg-red-50 px-6 py-3 text-xs font-extrabold uppercase tracking-[0.14em] text-red-600"
+            >
+              Reset attributions
+            </button>
           </div>
 
           <div className="mt-6 rounded-[16px] bg-[#F2F3F5] px-5 py-4 text-xs font-semibold uppercase tracking-[0.12em] text-[#64748B]">
-            Total assigne : {totalAssigned}/{totalCapacity} films
+            Total assigne : {totalAssigned}/{totalFilms} films
           </div>
 
           {loading ? (
