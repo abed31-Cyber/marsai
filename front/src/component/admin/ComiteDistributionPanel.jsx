@@ -41,6 +41,7 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
 
   const [manualMember, setManualMember] = useState("");
   const [manualCount, setManualCount] = useState("10");
+  const [manualFilmIds, setManualFilmIds] = useState("");
 
   const totalFilms = films.length;
   const adminId =
@@ -185,7 +186,28 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
       if (!Number.isFinite(count) || count <= 0) {
         throw new Error("Nombre de films invalide.");
       }
-      const filmIds = unassignedFilms.slice(0, count);
+      const hasManualList = manualFilmIds.trim().length > 0;
+      const parsedIds = manualFilmIds
+        .split(",")
+        .map((value) => value.trim())
+        .filter(Boolean)
+        .map((value) => Number(value))
+        .filter((value) => Number.isFinite(value));
+
+      if (hasManualList && !parsedIds.length) {
+        throw new Error("Liste d'IDs invalide.");
+      }
+
+      const uniqueManualIds = Array.from(new Set(parsedIds));
+      const validManualIds = uniqueManualIds.filter((id) => validFilmIds.has(id));
+
+      if (hasManualList && !validManualIds.length) {
+        throw new Error("Aucun ID de film valide.");
+      }
+
+      const filmIds = hasManualList
+        ? validManualIds
+        : unassignedFilms.slice(0, count);
 
       if (!filmIds.length) {
         throw new Error("Aucun film disponible pour attribution.");
@@ -442,20 +464,6 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
                 className="marsia-input w-full"
               />
             </div>
-          </div>
-
-          <div className="mt-4 space-y-2">
-            <label className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-[#64748b]">
-              <Hash className="w-3 h-3" />
-              Liste de films (IDs, séparés par des virgules)
-            </label>
-            <input
-              type="text"
-              value={manualFilmIds}
-              onChange={(event) => setManualFilmIds(event.target.value)}
-              placeholder="ex: 12, 18, 42"
-              className="marsia-input w-full"
-            />
           </div>
 
           <div className="mt-6 flex flex-wrap gap-3">

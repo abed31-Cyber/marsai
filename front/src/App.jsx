@@ -71,7 +71,7 @@ export default function App() {
         <Route path="/admin/settings" element={<AdminPlaceholder />} />
 
         {/* --- ESPACE RÉALISATEUR --- */}
-        <Route path="/director" element={<DashboardRéalisateur />} />
+        <Route path="/director" element={<DashboardRealisateur />} />
         <Route path="/director/notifications" element={<DirectorNotifications />} />
       </Routes>
     </BrowserRouter>
