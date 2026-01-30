@@ -55,6 +55,9 @@ export async function getComiteDashboard(userId) {
     });
 
     filmIds = assignedIds.map((item) => item.film_id).filter(Boolean);
+    if (!filmIds.length) {
+      return { counts: { notSeen: 0, toDiscuss: 0, selected: 0, refused: 0 }, films: [] };
+    }
   }
 
   const where = filmIds.length ? { id: { [Op.in]: filmIds } } : undefined;

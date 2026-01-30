@@ -151,6 +151,10 @@ export default function JuryScreeningPage() {
 
   const selectedFilm = films.find((f) => f.id === selectedId) ?? visibleFilms[0];
   const defaultList = lists.find((list) => list.is_default);
+  const customLists = useMemo(
+    () => lists.filter((list) => !list.is_default),
+    [lists]
+  );
 
   const assignFilmToList = async (listId, listMeta) => {
     if (!selectedFilm) return;
@@ -635,7 +639,7 @@ export default function JuryScreeningPage() {
                 </h3>
               </div>
 
-              <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="mt-6 flex flex-wrap gap-3">
                 <button
                   type="button"
                   onClick={() => handleUpdateStatus("selected")}
@@ -652,12 +656,23 @@ export default function JuryScreeningPage() {
                   REFUSER
                 </button>
 
+                {customLists.map((list) => (
+                  <button
+                    key={list.id}
+                    type="button"
+                    onClick={() => handleAssignList(list.id)}
+                    className="rounded-xl bg-slate-800 px-5 py-3 text-xs font-extrabold uppercase tracking-wide text-white shadow-sm active:translate-y-[1px]"
+                  >
+                    {list.name}
+                  </button>
+                ))}
+
                 <button
                   type="button"
                   onClick={() => setListModalOpen(true)}
-                  className="rounded-xl bg-slate-800 px-6 py-3 text-sm font-extrabold uppercase tracking-wide text-white shadow-sm active:translate-y-[1px]"
+                  className="rounded-xl border border-slate-300 bg-white px-5 py-3 text-xs font-extrabold uppercase tracking-wide text-slate-700 shadow-sm active:translate-y-[1px]"
                 >
-                  + PLACER DANS UNE LISTE
+                  + Nouvelle liste
                 </button>
               </div>
 
