@@ -1,6 +1,7 @@
 import express from 'express'
 import { DirectorProfil, User, sequelize } from '../models/index.js'
 import authMiddleware from '../middleware/auth.js'
+import uploadMiddleware from '../middleware/upload.js'
 
 const router = express.Router()
 
@@ -95,7 +96,7 @@ router.post('/', async (req, res) => {
 })
 
 // PUT update a director profile
-router.patch('/:user_id', authMiddleware, async (req, res) => {
+router.patch('/:user_id', authMiddleware, uploadMiddleware, async (req, res) => {
   try {
     const userId = Number(req.params.user_id)
     const authId = req.user?.id
@@ -132,6 +133,10 @@ router.patch('/:user_id', authMiddleware, async (req, res) => {
         return res.status(400).json({ error: 'birth_date must be a valid date (YYYY-MM-DD)' })
       }
       updates.birth_date = parsedBirthDate
+    }
+
+    if (req.files?.avatar?.[0]) {
+      updates.avatar_url = `/uploads/${req.files.avatar[0].filename}`
     }
 
     await director.update(updates)

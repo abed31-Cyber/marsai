@@ -22,4 +22,5 @@ export default upload.fields([
   { name: 'video', maxCount: 1 },
   { name: 'subtitles', maxCount: 1 },
   { name: 'gallery', maxCount: 10 },
+  { name: 'avatar', maxCount: 1 },
 ]);
