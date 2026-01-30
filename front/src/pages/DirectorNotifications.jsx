@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import useNotifications from "../hooks/useNotifications";
-import NotificationToasts from "../components/NotificationToasts";
+import NotificationToasts from "../component/NotificationToasts";
 
 const TYPE_META = {
   INFO: {
