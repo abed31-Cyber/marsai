@@ -38,7 +38,6 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
   const [error, setError] = useState("");
 
   const [manualMember, setManualMember] = useState("");
-  const [manualFilmIds, setManualFilmIds] = useState("");
   const [manualCount, setManualCount] = useState("10");
 
   const totalFilms = films.length;
@@ -171,14 +170,6 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
     }
   };
 
-  const parseManualIds = () => {
-    if (!manualFilmIds.trim()) return [];
-    return manualFilmIds
-      .split(",")
-      .map((value) => Number(value.trim()))
-      .filter((value) => Number.isFinite(value));
-  };
-
   const handleManualAssign = async () => {
     if (!manualMember) {
       setError("Choisis un membre du comite.");
@@ -188,14 +179,11 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
     setError("");
     setMessage("");
     try {
-      let filmIds = parseManualIds();
-      if (!filmIds.length) {
-        const count = Number(manualCount);
-        if (!Number.isFinite(count) || count <= 0) {
-          throw new Error("Nombre de films invalide.");
-        }
-        filmIds = unassignedFilms.slice(0, count);
+      const count = Number(manualCount);
+      if (!Number.isFinite(count) || count <= 0) {
+        throw new Error("Nombre de films invalide.");
       }
+      const filmIds = unassignedFilms.slice(0, count);
 
       if (!filmIds.length) {
         throw new Error("Aucun film disponible pour attribution.");
@@ -250,7 +238,6 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
   };
 
   const handleResetManual = () => {
-    setManualFilmIds("");
     setManualCount("10");
     setMessage("");
     setError("");
@@ -391,19 +378,6 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
                 className="w-full rounded-xl border border-[#D5DAE1] bg-[#F8FAFC] px-4 py-3 text-sm font-semibold text-[#282828] focus:outline-none"
               />
             </div>
-          </div>
-
-          <div className="mt-4 space-y-2">
-            <label className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#64748B]">
-              Liste de films (IDs, separes par des virgules)
-            </label>
-            <input
-              type="text"
-              value={manualFilmIds}
-              onChange={(event) => setManualFilmIds(event.target.value)}
-              placeholder="ex: 12, 18, 42"
-              className="w-full rounded-xl border border-[#D5DAE1] bg-[#F8FAFC] px-4 py-3 text-sm font-semibold text-[#282828] focus:outline-none"
-            />
           </div>
 
           <div className="mt-6 flex flex-wrap gap-3">
