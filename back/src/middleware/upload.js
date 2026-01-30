@@ -1,0 +1,25 @@
+import fs from 'fs';
+import path from 'path';
+import multer from 'multer';
+
+const uploadDir = path.resolve('uploads');
+fs.mkdirSync(uploadDir, { recursive: true });
+
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    cb(null, uploadDir);
+  },
+  filename: (req, file, cb) => {
+    const safeName = file.originalname.replace(/[^a-zA-Z0-9._-]/g, '_');
+    cb(null, `${Date.now()}-${safeName}`);
+  },
+});
+
+const upload = multer({ storage });
+
+export default upload.fields([
+  { name: 'poster', maxCount: 1 },
+  { name: 'video', maxCount: 1 },
+  { name: 'subtitles', maxCount: 1 },
+  { name: 'gallery', maxCount: 10 },
+]);
