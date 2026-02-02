@@ -1,6 +1,7 @@
 import { useForm } from "react-hook-form";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
+import { coconut } from 'lucide-react';
 
 export default function FilmSubmissionForm() {
   const { register, handleSubmit, watch, setValue, formState: { errors } } = useForm({
@@ -13,6 +14,9 @@ export default function FilmSubmissionForm() {
   const filmId = searchParams.get("film_id");
   const isEditMode = Boolean(filmId);
   const [directorProfile, setDirectorProfile] = useState(null);
+  const [avatarFile, setAvatarFile] = useState(null);
+  const [posterPreview, setPosterPreview] = useState(null);
+  const [extraPosterPreviews, setExtraPosterPreviews] = useState([]);
 
   const onSubmit = async (data) => {
     try {
@@ -23,6 +27,33 @@ export default function FilmSubmissionForm() {
         if (value === undefined || value === null || value === "") return;
         formData.append(key, value);
       };
+      const handleMainPosterChange = (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        setPosterPreview(URL.createObjectURL(file));
+      };
+
+      const handleExtraPostersChange = (e, index) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        const updated = [...extraPosterPreviews];
+        updated[index] = URL.createObjectURL(file);
+        setExtraPosterPreviews(updated);
+      };
+
+      const removeMainPoster = () => {
+        setPosterPreview(null);
+        setValue("poster", null);
+      };
+
+      const removeExtraPoster = (index) => {
+        const updated = [...extraPosterPreviews];
+        updated[index] = null;
+        setExtraPosterPreviews(updated);
+      };
+
 
       // Ajout des champs texte
       appendIfPresent("title", data.title);
@@ -47,6 +78,8 @@ export default function FilmSubmissionForm() {
       appendIfPresent("subtitles_source", data.subtitles_source);
       appendIfPresent("subtitles_mediawen_ref", data.subtitles_mediawen_ref);
 
+
+
       // IA tools → on les concatène en string si plusieurs coché
       if (data.ai_tools) {
         if (Array.isArray(data.ai_tools)) {
@@ -68,6 +101,9 @@ export default function FilmSubmissionForm() {
       if (data.subtitles && data.subtitles.length) {
         formData.append("subtitles", data.subtitles[0]);
       }
+      if (avatarFile) {
+        formData.append("avatar", avatarFile);
+      }
 
       // Champs boolean
       formData.append(
@@ -83,13 +119,14 @@ export default function FilmSubmissionForm() {
         data.rules_acceptation ? "true" : "false"
       );
 
+
       // APPEL API
-    const storedUserId = localStorage.getItem("marsai_user_id");
-    const userId =
-      new URLSearchParams(window.location.search).get("user_id") || storedUserId;
-    if (!userId) {
-      throw new Error("Veuillez vous inscrire avant de soumettre un film.");
-    }
+      const storedUserId = localStorage.getItem("marsai_user_id");
+      const userId =
+        new URLSearchParams(window.location.search).get("user_id") || storedUserId;
+      if (!userId) {
+        throw new Error("Veuillez vous inscrire avant de soumettre un film.");
+      }
       const res = await fetch(
         isEditMode ? `/api/films/${filmId}` : "/api/films-submissions/submit",
         {
@@ -105,6 +142,7 @@ export default function FilmSubmissionForm() {
         const errorText = await res.text();
         throw new Error(errorText || "Erreur lors de l’envoi");
       }
+
 
       const result = await res.json();
       console.log("Film envoyé:", result);
@@ -172,6 +210,7 @@ export default function FilmSubmissionForm() {
       } catch {
         setDirectorProfile(null);
       }
+      setAvatarFile(null);
     };
 
     loadProfile();
@@ -221,7 +260,17 @@ export default function FilmSubmissionForm() {
           </div>
 
           {/* Avatar */}
-          <div className="w-6 h-6 bg-gray-300 rounded-md"></div>
+          <div className="h-10 w-10 overflow-hidden rounded-lg bg-[#E2E8F0] flex items-center justify-center text-xs font-bold text-gray-600">
+            {directorProfile?.avatar_url ? (
+              <img
+                src={directorProfile.avatar_url}
+                alt="Avatar réalisateur"
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              directorProfile?.first_name?.[0] || "R"
+            )}
+          </div>
         </div>
       </header>
 
@@ -344,7 +393,7 @@ export default function FilmSubmissionForm() {
             </div>
           </div>
 
-          <div>
+          {/* <div>
             <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="language">Langue* (interface / soumission)</label>
             <input
               {...register("language", { required: "La langue est requise" })}
@@ -354,9 +403,9 @@ export default function FilmSubmissionForm() {
               placeholder="Français"
             />
             {errors.language && <p className="text-red-300 text-xs mt-1">{errors.language.message}</p>}
-          </div>
+          </div> */}
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
             <div>
               <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="synopsis">Description / Synopsis* (FR)</label>
               <textarea
@@ -383,7 +432,8 @@ export default function FilmSubmissionForm() {
           </div>
 
           <div>
-            <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="music_credits">Droits d’auteurs musique / banques de sons*</label>
+            <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="music_credits">Droits d’auteurs musique*</label>
+
             <textarea
               {...register("music_credits", { required: "Ce champ est requis" })}
               id="music_credits"
@@ -423,9 +473,11 @@ export default function FilmSubmissionForm() {
 
           <div>
             <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="poster">Affiche officielle (Poster)</label>
-            <div className="w-full h-40 rounded-md border border-dashed border-gray-300 bg-gray-100 flex items-center justify-center cursor-pointer hover:border-indigo-600 transition relative overflow-hidden">
+            <div className="w-full h-30 rounded-md border border-dashed border-gray-300 bg-gray-100 flex items-center justify-center cursor-pointer hover:border-indigo-600 transition relative overflow-hidden">
               <input
-                {...register("poster")}
+                {...register("poster",{
+                    required: !isEditMode && "Le poster est obligatoire"
+                })}
                 id="poster"
                 type="file"
                 accept="image/*"
@@ -452,15 +504,7 @@ export default function FilmSubmissionForm() {
                 />
                 Upload .SRT
               </label>
-              <label className="flex items-center gap-2">
-                <input
-                  type="radio"
-                  value="mediawen"
-                  {...register("subtitles_source")}
-                  className="h-4 w-4 text-indigo-600 focus:ring-indigo-600"
-                />
-                Mediawen
-              </label>
+
             </div>
 
             {subtitlesSource !== "mediawen" && (
