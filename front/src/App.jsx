@@ -1,8 +1,8 @@
-import { BrowserRouter, Route, Routes, Link } from "react-router";
-import { useEffect, useState } from "react";
+import { BrowserRouter, Route, Routes } from "react-router";
+// import { useEffect, useState } from "react"; // Plus besoin si on enlève le test API local
+
 import Register from "./Register";
 import Login from "./Login";
-import Test from "./test"; // Gardé même si non utilisé dans la route test actuelle
 import FilmForm from "./FilmForm";
 import JuryScreeningPage from "./pages/JuryScreeningPage";
 import ComiteDashboard from "./ComiteDashboard";
@@ -11,58 +11,38 @@ import AdminJuryDistribution from "./pages/AdminJuryDistribution";
 import AdminPlaceholder from "./pages/AdminPlaceholder";
 import DashboardRealisateur from "./pages/DashboardRealisateur";
 
+// Import de la Page d'Accueil (Vitrine)
+import Home from "./pages/Home";
+
 // Imports des composants Admin redesignés
 import Dashboard from "./component/admin/Dashboard";
 import SelectionPeriodPage from "./component/admin/SelectionPeriodPage";
-
-function Home() {
-  const [users, setUsers] = useState([]);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    fetch("/api/users")
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json();
-      })
-      .then(setUsers)
-      .catch((err) => setError(err.message));
-  }, []);
-
-  return (
-    <div className="app">
-      <h1>API test</h1>
-      <p>
-        <Link to="/register">Register</Link> |{" "}
-        <Link to="/login">Login</Link> | <Link to="/test">Test</Link>
-      </p>
-      {error ? <pre>{error}</pre> : <pre>{JSON.stringify(users, null, 2)}</pre>}
-    </div>
-  );
-}
 
 export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* Routes Publiques & Auth */}
+        {/* --- ROUTE PRINCIPALE (VITRINE) --- */}
+        {/* Pointe maintenant vers src/pages/Home.jsx avec le HeroSection */}
         <Route path="/" element={<Home />} />
+
+        {/* Routes Publiques & Auth */}
         <Route path="register" element={<Register />} />
         <Route path="login" element={<Login />} />
         
-        {/* Route de Test (Pointant vers Jury selon ta config actuelle) */}
+        {/* Route de Test (Jury) */}
         <Route path="test" element={<JuryScreeningPage />} />
         
         {/* Routes Opérationnelles */}
         <Route path="/FilmForm" element={<FilmForm />} />
         <Route path="/comite" element={<ComiteDashboard />} />
 
-        {/* --- ESPACE ADMIN (Routes Mises à jour) --- */}
+        {/* --- ESPACE ADMIN --- */}
         <Route path="/admin/dashboard" element={<Dashboard />} />
         <Route path="/admin/selection-period" element={<SelectionPeriodPage />} />
         <Route path="/admin/jury" element={<AdminJuryDistribution />} />
         
-        {/* Placeholders pour les liens du nouveau Dashboard (évite les 404) */}
+        {/* Placeholders Admin */}
         <Route path="/admin/users" element={<AdminPlaceholder />} />
         <Route path="/admin/newsletters" element={<AdminPlaceholder />} />
         <Route path="/admin/films" element={<AdminPlaceholder />} />
