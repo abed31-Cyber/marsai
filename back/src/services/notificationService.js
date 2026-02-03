@@ -144,10 +144,6 @@ export const notifyFilmStatusChange = async ({ film, status, previousStatus }) =
   }
 
   if (status === 'SELECTED') {
-    const isLocked = await isSelectionOfficialLocked();
-    if (!isLocked) {
-      return { skipped: true, reason: 'selection_not_official' };
-    }
     return notifySelectionOfficial(film);
   }
 
