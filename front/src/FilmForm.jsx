@@ -1,6 +1,8 @@
 import { useForm } from "react-hook-form";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
+import { Info } from "lucide-react";
+import Tooltip from "./component/sharedComponent/Tooltip.jsx";
 
 const AI_TOOL_OPTIONS = [
   "ChatGPT",
@@ -240,6 +242,33 @@ export default function FilmSubmissionForm() {
         if (value === undefined || value === null || value === "") return;
         formData.append(key, value);
       };
+      const handleMainPosterChange = (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        setPosterPreview(URL.createObjectURL(file));
+      };
+
+      const handleExtraPostersChange = (e, index) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        const updated = [...extraPosterPreviews];
+        updated[index] = URL.createObjectURL(file);
+        setExtraPosterPreviews(updated);
+      };
+
+      const removeMainPoster = () => {
+        setPosterPreview(null);
+        setValue("poster", null);
+      };
+
+      const removeExtraPoster = (index) => {
+        const updated = [...extraPosterPreviews];
+        updated[index] = null;
+        setExtraPosterPreviews(updated);
+      };
+
 
       // Ajout des champs texte
       appendIfPresent("title", data.title);
@@ -264,6 +293,8 @@ export default function FilmSubmissionForm() {
       appendIfPresent("subtitles_source", data.subtitles_source);
       appendIfPresent("subtitles_mediawen_ref", data.subtitles_mediawen_ref);
 
+
+
       // IA tools → on les concatène en string si plusieurs coché
       if (data.ai_tools) {
         if (Array.isArray(data.ai_tools)) {
@@ -285,6 +316,9 @@ export default function FilmSubmissionForm() {
       if (data.subtitles && data.subtitles.length) {
         formData.append("subtitles", data.subtitles[0]);
       }
+      if (avatarFile) {
+        formData.append("avatar", avatarFile);
+      }
 
       // Champs boolean
       formData.append(
@@ -300,13 +334,14 @@ export default function FilmSubmissionForm() {
         data.rules_acceptation ? "true" : "false"
       );
 
+
       // APPEL API
-    const storedUserId = localStorage.getItem("marsai_user_id");
-    const userId =
-      new URLSearchParams(window.location.search).get("user_id") || storedUserId;
-    if (!userId) {
-      throw new Error("Veuillez vous inscrire avant de soumettre un film.");
-    }
+      const storedUserId = localStorage.getItem("marsai_user_id");
+      const userId =
+        new URLSearchParams(window.location.search).get("user_id") || storedUserId;
+      if (!userId) {
+        throw new Error("Veuillez vous inscrire avant de soumettre un film.");
+      }
       const res = await fetch(
         isEditMode ? `/api/films/${filmId}` : "/api/films-submissions/submit",
         {
@@ -322,6 +357,7 @@ export default function FilmSubmissionForm() {
         const errorText = await res.text();
         throw new Error(errorText || "Erreur lors de l’envoi");
       }
+
 
       const result = await res.json();
       console.log("Film envoyé:", result);
@@ -419,6 +455,7 @@ export default function FilmSubmissionForm() {
       } catch {
         setDirectorProfile(null);
       }
+      setAvatarFile(null);
     };
 
     loadProfile();
@@ -453,7 +490,17 @@ export default function FilmSubmissionForm() {
           </div>
 
           {/* Avatar */}
-          <div className="w-6 h-6 bg-gray-300 rounded-md"></div>
+          <div className="h-10 w-10 overflow-hidden rounded-lg bg-[#E2E8F0] flex items-center justify-center text-xs font-bold text-gray-600">
+            {directorProfile?.avatar_url ? (
+              <img
+                src={directorProfile.avatar_url}
+                alt="Avatar réalisateur"
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              directorProfile?.first_name?.[0] || "R"
+            )}
+          </div>
         </div>
       </header>
 
@@ -576,7 +623,7 @@ export default function FilmSubmissionForm() {
             </div>
           </div>
 
-          <div>
+          {/* <div>
             <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="language">Langue* (interface / soumission)</label>
             <input
               {...register("language", { required: "La langue est requise" })}
@@ -586,9 +633,9 @@ export default function FilmSubmissionForm() {
               placeholder="Français"
             />
             {errors.language && <p className="text-red-300 text-xs mt-1">{errors.language.message}</p>}
-          </div>
+          </div> */}
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
             <div>
               <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="synopsis">Description / Synopsis* (FR)</label>
               <textarea
@@ -613,6 +660,8 @@ export default function FilmSubmissionForm() {
               {errors.synopsis_en && <p className="text-red-300 text-xs mt-1">{errors.synopsis_en.message}</p>}
             </div>
           </div>
+
+
 
           <div>
             <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="music_credits">Droits d’auteurs musique / banques de sons*</label>
@@ -679,69 +728,82 @@ export default function FilmSubmissionForm() {
             />
           </div>
 
-          <div>
-            <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="poster">Affiche officielle (Poster)</label>
-            <div className="w-full h-40 rounded-md border border-dashed border-gray-300 bg-gray-100 flex items-center justify-center cursor-pointer hover:border-indigo-600 transition relative overflow-hidden">
-              <input
-                {...register("poster")}
-                id="poster"
-                type="file"
-                accept="image/*"
-                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-              />
-              <svg xmlns="http://www.w3.org/2000/svg" className="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
-                <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-                <circle cx="8.5" cy="8.5" r="1.5" />
-                <polyline points="21 15 16 10 5 21" />
-              </svg>
-            </div>
-          </div>
+  <div>
+    <label
+      className="block text-xs uppercase font-semibold text-gray-500 mb-1"
+      htmlFor="poster"
+    >
+      Affiche officielle * (Poster)
+    </label>
 
-          <div className="space-y-3">
-            <label className="block text-xs uppercase font-semibold text-gray-500 mb-1">Sous-titres</label>
-            <div className="flex flex-col md:flex-row md:items-center gap-3 text-xs text-gray-600">
-              <label className="flex items-center gap-2">
-                <input
-                  type="radio"
-                  value="upload"
-                  {...register("subtitles_source")}
-                  defaultChecked
-                  className="h-4 w-4 text-indigo-600 focus:ring-indigo-600"
-                />
-                Upload .SRT
-              </label>
-              <label className="flex items-center gap-2">
-                <input
-                  type="radio"
-                  value="mediawen"
-                  {...register("subtitles_source")}
-                  className="h-4 w-4 text-indigo-600 focus:ring-indigo-600"
-                />
-                Mediawen
-              </label>
-            </div>
+    <div className="sm:w-[280px] sm:h-[180px] rounded-md border border-dashed border-gray-300 bg-gray-100 flex items-center justify-center cursor-pointer hover:border-indigo-600 transition relative overflow-hidden">
+      <input
+        {...register("poster")}
+        id="poster"
+        type="file"
+        accept="image/*"
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          if (file) {
+            setPosterPreview(URL.createObjectURL(file));
+          }
+        }}
+        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+      />
+      {posterPreview ? (
+        <img src={posterPreview} alt="Affiche preview" className="object-cover w-full h-full" />
+      ) : (
+        <div className="text-xs text-gray-500 pointer-events-none">Cliquez pour uploader une affiche (PNG, JPG)</div>
+      )}
+    </div>
+  </div>
 
-            {subtitlesSource !== "mediawen" && (
-              <input
-                {...register("subtitles")}
-                id="subtitles"
-                type="file"
-                accept=".srt"
-                className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm file:mr-4 file:rounded-md file:border-0 file:bg-gray-200 file:px-4 file:py-2 file:text-xs file:font-semibold"
-              />
-            )}
+  <div className="space-y-3">
+    <label className="block text-xs uppercase font-semibold text-gray-500 mb-1">Sous-titres</label>
 
-            {subtitlesSource === "mediawen" && (
-              <input
-                {...register("subtitles_mediawen_ref")}
-                id="subtitles_mediawen_ref"
-                type="text"
-                className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
-                placeholder="Lien ou référence Mediawen"
-              />
-            )}
-          </div>
-        </fieldset>
+    <div className="flex flex-col md:flex-row md:items-center gap-3 text-xs text-gray-600">
+      <label className="flex items-center gap-2">
+        <input
+          type="radio"
+          value="upload"
+          {...register("subtitles_source")}
+          defaultChecked
+          className="h-4 w-4 text-indigo-600 focus:ring-indigo-600"
+        />
+        Upload .SRT
+      </label>
+      <label className="flex items-center gap-2">
+        <input
+          type="radio"
+          value="mediawen"
+          {...register("subtitles_source")}
+          className="h-4 w-4 text-indigo-600 focus:ring-indigo-600"
+        />
+        Mediawen
+      </label>
+    </div>
+
+    {subtitlesSource !== "mediawen" && (
+      <input
+        {...register("subtitles")}
+        id="subtitles"
+        type="file"
+        accept=".srt"
+        className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm file:mr-4 file:rounded-md file:border-0 file:bg-gray-200 file:px-4 file:py-2 file:text-xs file:font-semibold"
+      />
+    )}
+
+    {subtitlesSource === "mediawen" && (
+      <input
+        {...register("subtitles_mediawen_ref")}
+        id="subtitles_mediawen_ref"
+        type="text"
+        className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
+        placeholder="Lien ou référence Mediawen"
+      />
+    )}
+  </div>
+</fieldset>
 
 
         <p className="font-semibold tracking-wide uppercase text-xs mb-4 text-[#FF5845] drop-shadow-sm -700">03. DÉCLARATION TECHNOLOGIQUE</p>
