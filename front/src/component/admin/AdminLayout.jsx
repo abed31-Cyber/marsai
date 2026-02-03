@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import BlurText from "../reactbits/BlurText";
 import { 
@@ -12,6 +12,8 @@ import {
   LogOut,
   ChevronLeft,
   ChevronRight,
+  Menu,
+  X,
   Rocket,
   Satellite
 } from "lucide-react";
@@ -23,6 +25,7 @@ import "./admin.css";
  */
 export default function AdminLayout({ children }) {
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [isMobile, setIsMobile] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -69,13 +72,31 @@ export default function AdminLayout({ children }) {
     navigate("/login");
   };
 
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const media = window.matchMedia("(max-width: 1024px)");
+    const update = () => {
+      setIsMobile(media.matches);
+      if (media.matches) setSidebarOpen(false);
+    };
+    update();
+    if (media.addEventListener) {
+      media.addEventListener("change", update);
+      return () => media.removeEventListener("change", update);
+    }
+    media.addListener(update);
+    return () => media.removeListener(update);
+  }, []);
+
   return (
     <div className="flex min-h-screen bg-[#0a0c11]">
       {/* Sidebar - MarsIA Style */}
       <aside
         className={`${
           sidebarOpen ? "w-72" : "w-20"
-        } marsia-sidebar relative transition-all duration-500 ease-out flex flex-col`}
+        } marsia-sidebar relative transition-all duration-500 ease-out flex flex-col ${
+          isMobile ? "marsia-sidebar-mobile" : ""
+        } ${isMobile && !sidebarOpen ? "marsia-sidebar-mobile-closed" : ""}`}
       >
         {/* Ambient glow effect */}
         <div className="absolute inset-0 bg-gradient-to-b from-[#00f2ff]/5 via-transparent to-[#a855f7]/5 pointer-events-none" />
@@ -198,10 +219,33 @@ export default function AdminLayout({ children }) {
         <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-[#a855f7]/10 to-transparent pointer-events-none" />
       </aside>
 
+      {isMobile && sidebarOpen ? (
+        <button
+          type="button"
+          aria-label="Fermer le menu"
+          className="marsia-sidebar-backdrop"
+          onClick={() => setSidebarOpen(false)}
+        />
+      ) : null}
+
       {/* Contenu principal - MarsIA Background */}
       <main className="flex-1 overflow-auto marsia-main-content">
         {/* Scanline overlay */}
         <div className="marsia-scanlines pointer-events-none" />
+        {isMobile ? (
+          <button
+            type="button"
+            onClick={() => setSidebarOpen((prev) => !prev)}
+            className="marsia-mobile-toggle"
+            aria-label={sidebarOpen ? "Fermer le menu" : "Ouvrir le menu"}
+          >
+            {sidebarOpen ? (
+              <X className="h-5 w-5 text-[#0a0c11]" strokeWidth={2.5} />
+            ) : (
+              <Menu className="h-5 w-5 text-[#0a0c11]" strokeWidth={2.5} />
+            )}
+          </button>
+        ) : null}
         {children}
       </main>
     </div>

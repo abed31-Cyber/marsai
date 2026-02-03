@@ -89,11 +89,7 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
     });
   }, [members, validAssignments, totalFilms]);
 
-  const totalAssigned = useMemo(() => validAssignments.length, [validAssignments]);
-  const totalCapacity = useMemo(
-    () => membersWithStats.length * totalFilms,
-    [membersWithStats.length, totalFilms]
-  );
+  const assignedUniqueCount = assignedFilmIds.size;
 
   const fetchData = async () => {
     setLoading(true);
@@ -508,7 +504,7 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
                 Total assigné
               </span>
               <span className="text-sm font-semibold text-[#00f2ff]">
-                {totalAssigned}/{totalCapacity} films
+                {assignedUniqueCount}/{totalFilms} films
               </span>
             </div>
           </div>
