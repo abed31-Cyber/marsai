@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
+import { Mail,LockKeyhole  } from 'lucide-react';
 
 export default function Login() {
   const [loading, setLoading] = useState(false);
@@ -89,7 +90,7 @@ export default function Login() {
               Adresse e-mail
             </label>
             <div className="flex items-center gap-3 rounded-2xl border border-black/10 bg-[#F2F2F2] px-4 py-3">
-              <span className="h-7 w-7 rounded-full bg-white" />
+            <Mail/>
               <input
                 type="email"
                 name="email"
@@ -105,7 +106,7 @@ export default function Login() {
               Mot de passe
             </label>
             <div className="flex items-center gap-3 rounded-2xl border border-black/10 bg-[#F2F2F2] px-4 py-3">
-              <span className="h-7 w-7 rounded-full bg-white" />
+            <LockKeyhole />
               <input
                 type="password"
                 name="password"
