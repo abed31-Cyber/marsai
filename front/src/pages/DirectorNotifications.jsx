@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import useNotifications from "../hooks/useNotifications";
 import NotificationToasts from "../component/NotificationToasts";
@@ -50,8 +51,13 @@ const StatCard = ({ value, label, meta }) => (
 );
 
 export default function DirectorNotifications() {
+  const storedUserId =
+    typeof window !== "undefined" ? localStorage.getItem("marsai_user_id") : null;
   const userId =
-    new URLSearchParams(window.location.search).get("user_id") || "1";
+    new URLSearchParams(window.location.search).get("user_id") ||
+    storedUserId ||
+    "";
+  const [directorProfile, setDirectorProfile] = useState(null);
 
   const {
     notifications,
@@ -65,6 +71,26 @@ export default function DirectorNotifications() {
     markAllRead,
     dismissToast,
   } = useNotifications({ userId });
+
+  useEffect(() => {
+    const loadProfile = async () => {
+      if (!userId) {
+        setDirectorProfile(null);
+        return;
+      }
+      try {
+        const response = await fetch(
+          `/api/director-profiles/${encodeURIComponent(userId)}`
+        );
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const payload = await response.json();
+        setDirectorProfile(payload || null);
+      } catch {
+        setDirectorProfile(null);
+      }
+    };
+    loadProfile();
+  }, [userId]);
 
   return (
     <div className="min-h-screen w-full bg-white text-[#1E1E1E]">
@@ -123,9 +149,25 @@ export default function DirectorNotifications() {
               >
                 Actualiser
               </button>
-              <span className="rounded-full bg-white px-4 py-2 text-xs font-extrabold uppercase tracking-[0.18em] text-[#1E1E1E] shadow-sm">
-                User {userId}
-              </span>
+              <Link
+                to={`/director${userId ? `?user_id=${encodeURIComponent(userId)}` : ""}`}
+                className="flex items-center gap-3 rounded-full bg-white px-4 py-2 shadow-sm transition hover:bg-[#F8FAFC]"
+              >
+                <div className="h-9 w-9 overflow-hidden rounded-full bg-[#E2E8F0]">
+                  {directorProfile?.avatar_url ? (
+                    <img
+                      src={directorProfile.avatar_url}
+                      alt=""
+                      className="h-full w-full object-cover"
+                    />
+                  ) : null}
+                </div>
+                <span className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#1E1E1E]">
+                  {(directorProfile?.first_name || directorProfile?.last_name)
+                    ? `${directorProfile?.first_name ?? ""} ${directorProfile?.last_name ?? ""}`.trim()
+                    : "Realisateur"}
+                </span>
+              </Link>
             </div>
           </header>
 

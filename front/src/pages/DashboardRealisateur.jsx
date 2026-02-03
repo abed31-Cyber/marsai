@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import {Film, Play, Globe} from "lucide-react"
+import useNotifications from "../hooks/useNotifications";
+import NotificationToasts from "../component/NotificationToasts";
 
 const normalizeStatus = (value) =>
   String(value ?? "")
@@ -25,6 +27,37 @@ const formatDate = (value) => {
   });
 };
 
+const formatDateTime = (value) => {
+  if (!value) return "—";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "—";
+  return date.toLocaleString("fr-FR", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+};
+
+const TYPE_META = {
+  INFO: {
+    label: "Info",
+    badge: "bg-[#D1FAE4] text-[#15803D]",
+    border: "border-[#C7F3DE]",
+  },
+  WARNING: {
+    label: "Moderation",
+    badge: "bg-[#FFEEEC] text-[#FF5845]",
+    border: "border-[#FFD6D1]",
+  },
+  ERROR: {
+    label: "Alerte",
+    badge: "bg-[#FEE2E2] text-[#B91C1C]",
+    border: "border-[#FBCACA]",
+  },
+};
+
 export default function DashboardRealisateur() {
   const [films, setFilms] = useState([]);
   const [profile, setProfile] = useState(null);
@@ -40,6 +73,17 @@ export default function DashboardRealisateur() {
     typeof window !== "undefined" ? localStorage.getItem("marsai_user_id") : null;
   const userId =
     new URLSearchParams(window.location.search).get("user_id") || storedUserId;
+
+  const {
+    notifications,
+    toasts: notificationToasts,
+    loading: notificationsLoading,
+    error: notificationsError,
+    unreadCount,
+    markRead,
+    markAllRead,
+    dismissToast,
+  } = useNotifications({ userId });
 
   const fetchFilms = async () => {
     if (!userId) return;
@@ -183,7 +227,8 @@ export default function DashboardRealisateur() {
   }, [films]);
 
   return (
-    <div className="min-h-screen bg-white text-[#1E1E1E]">
+    <>
+      <div className="min-h-screen bg-white text-[#1E1E1E]">
       <section className="flex w-full items-center justify-center border-b border-[#D8D8D8] bg-white px-6 py-4">
         <div className="flex w-full max-w-[1160px] items-center justify-between">
           <div className="text-sm font-bold uppercase tracking-[0.21em] text-[#94A3B8]">
@@ -276,6 +321,111 @@ export default function DashboardRealisateur() {
               </div>
             </div>
           </div>
+
+          <section className="rounded-[24px] border border-[#D5DAE1] bg-white px-10 py-10 shadow-[0_4px_10px_rgba(0,0,0,0.05)]">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <div className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#64748B]">
+                  Notifications
+                </div>
+                <h2 className="mt-2 text-2xl font-extrabold uppercase text-[#282828]">
+                  Alertes &amp; suivis
+                </h2>
+                <div className="mt-2 text-[10px] font-bold uppercase tracking-[0.18em] text-[#64748B]">
+                  {unreadCount} non lues
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={markAllRead}
+                  className="rounded-full border border-[#1E1E1E] px-5 py-2 text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#1E1E1E] transition hover:bg-[#1E1E1E] hover:text-white"
+                >
+                  Tout marquer lu
+                </button>
+                <Link
+                  to={`/director/notifications?user_id=${encodeURIComponent(
+                    userId || ""
+                  )}`}
+                  className="rounded-full bg-[#246BAD] px-5 py-2 text-[10px] font-extrabold uppercase tracking-[0.18em] text-white"
+                >
+                  Voir toutes
+                </Link>
+              </div>
+            </div>
+
+            <div className="mt-6 space-y-4">
+              {notificationsLoading ? (
+                <div className="rounded-2xl border border-dashed border-[#D5DAE1] px-5 py-6 text-sm text-[#64748B]">
+                  Chargement des notifications...
+                </div>
+              ) : null}
+
+              {notificationsError ? (
+                <div className="rounded-2xl border border-red-200 bg-red-50 px-5 py-6 text-sm text-red-700">
+                  {notificationsError}
+                </div>
+              ) : null}
+
+              {!notificationsLoading &&
+              !notificationsError &&
+              notifications.length === 0 ? (
+                <div className="rounded-2xl border border-dashed border-[#D5DAE1] px-5 py-6 text-sm text-[#64748B]">
+                  Aucune notification pour le moment.
+                </div>
+              ) : null}
+
+              {notifications.slice(0, 3).map((notif) => {
+                const meta = TYPE_META[notif.type] || TYPE_META.INFO;
+                const isRead = Boolean(notif.read_at);
+                return (
+                  <div
+                    key={notif.id}
+                    className={`flex flex-col gap-4 rounded-2xl border ${meta.border} bg-white px-5 py-5 shadow-[0_6px_16px_rgba(0,0,0,0.06)]`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-4">
+                      <div className="flex items-center gap-3">
+                        <span
+                          className={`rounded-full px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.18em] ${meta.badge}`}
+                        >
+                          {meta.label}
+                        </span>
+                        <span
+                          className={`text-[10px] font-extrabold uppercase tracking-[0.18em] ${
+                            isRead ? "text-[#94A3B8]" : "text-[#1E1E1E]"
+                          }`}
+                        >
+                          {isRead ? "Lu" : "Nouveau"}
+                        </span>
+                      </div>
+                      <span className="text-xs text-[#64748B]">
+                        {formatDateTime(notif.created_at)}
+                      </span>
+                    </div>
+                    <div>
+                      <div className="text-base font-semibold text-[#1E1E1E]">
+                        {notif.title}
+                      </div>
+                      <p className="mt-2 text-sm text-[#4B5563]">
+                        {notif.content}
+                      </p>
+                    </div>
+                    {!isRead ? (
+                      <div>
+                        <button
+                          type="button"
+                          onClick={() => markRead(notif.id)}
+                          className="rounded-full border border-[#1E1E1E] px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#1E1E1E] transition hover:bg-[#1E1E1E] hover:text-white"
+                        >
+                          Marquer comme lu
+                        </button>
+                      </div>
+                    ) : null}
+                  </div>
+                );
+              })}
+            </div>
+          </section>
 
           <section className="rounded-[24px] border border-[#D5DAE1] bg-white px-10 py-10 shadow-[0_4px_10px_rgba(0,0,0,0.05)]">
             <div className="flex flex-wrap items-center justify-between gap-4">
@@ -535,5 +685,7 @@ export default function DashboardRealisateur() {
         </div>
       </section>
     </div>
+    <NotificationToasts toasts={notificationToasts} onDismiss={dismissToast} />
+    </>
   );
 }

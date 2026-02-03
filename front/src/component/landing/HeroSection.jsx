@@ -1,0 +1,105 @@
+import React from "react";
+import { ArrowRight, Info } from "lucide-react";
+import MarsBackground from "./MarsBackground";
+import affichemarsAi from "../../../image/affichemarsAi.png";
+
+export default function HeroSection() {
+  return (
+    <section className="relative w-full min-h-screen flex flex-col justify-center overflow-hidden bg-[#050505] text-white font-sans">
+      
+      {/* --- ZONE D'ARRIÈRE-PLAN HYBRIDE --- */}
+      
+      {/* LAYER 1 : L'Image statique de Marseille */}
+      <div className="absolute inset-0 z-0">
+        <img 
+          src={affichemarsAi} 
+          alt="Marseille Futuriste" 
+          className="w-full h-full object-cover scale-105" // scale-105 pour un léger effet de zoom si tu animes plus tard
+        />
+      </div>
+
+      {/* LAYER 2 : Le Dégradé Sombre (CRUCIAL pour la lisibilité) */}
+      {/* Il est plus sombre en bas pour que le texte et les boutons ressortent bien */}
+      <div className="absolute inset-0 z-[1] bg-gradient-to-t from-[#050505] via-[#050505]/80 to-[#050505]/50" />
+
+      {/* LAYER 3 (Optionnel) : L'animation Three.js pour le mouvement */}
+      {/* On utilise mix-blend-screen et une faible opacité pour que les particules s'ajoutent à l'image sans la cacher */}
+      <div className="absolute inset-0 z-[2] opacity-40 mix-blend-screen pointer-events-none">
+         <MarsBackground />
+      </div>
+
+
+      {/* --- CONTENU PRINCIPAL (Rien ne change ici) --- */}
+      <div className="relative z-10 container mx-auto px-6 pt-20 flex flex-col items-center text-center">
+        
+        {/* Petit Tag au dessus */}
+        <div className="mb-8 inline-flex items-center gap-2 px-4 py-2 rounded-full border border-orange-500/30 bg-orange-500/10 backdrop-blur-sm shadow-[0_0_15px_rgba(249,115,22,0.2)]">
+          <span className="w-2 h-2 rounded-full bg-orange-500 animate-pulse" />
+          <span className="text-xs font-mono text-orange-400 tracking-widest uppercase">
+            Festival Mars.A.I • Édition 2026
+          </span>
+        </div>
+
+        {/* Titre */}
+        <h1 className="text-5xl md:text-7xl lg:text-8xl font-black tracking-tighter mb-6 leading-[1.1] drop-shadow-2xl">
+          IMAGINEZ DES FUTURS <br />
+          <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 via-pink-500 to-purple-500">
+            SOUHAITABLES
+          </span>
+        </h1>
+
+        {/* Sous-titre */}
+        <p className="text-lg md:text-xl text-slate-200 font-medium tracking-wide max-w-3xl mb-10 leading-relaxed drop-shadow-md">
+          Le 1er festival mondial dédié à la narration générative. <br/>
+          Explorez les frontières entre l'humain et la machine au cœur de Marseille.
+        </p>
+
+        {/* Boutons */}
+        <div className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
+          <button className="w-full sm:w-auto px-8 py-4 bg-orange-500 text-white font-bold rounded-full hover:bg-orange-600 hover:shadow-[0_0_20px_rgba(249,115,22,0.4)] transition-all duration-300 flex items-center justify-center gap-2">
+            <span>Devenir Partenaire</span>
+            <ArrowRight className="w-5 h-5" />
+          </button>
+          
+          <button className="w-full sm:w-auto px-8 py-4 bg-black/30 border border-white/20 backdrop-blur-md rounded-full text-white font-medium hover:bg-white/10 hover:border-white/40 transition-all duration-300 flex items-center justify-center gap-2">
+            <Info className="w-5 h-5" />
+            <span>En savoir plus</span>
+          </button>
+        </div>
+
+      </div>
+
+      {/* --- Bandeau du bas (Adapté pour plus de contraste) --- */}
+      <div className="relative z-10 w-full mt-auto border-t border-white/10 bg-black/60 backdrop-blur-xl">
+        <div className="container mx-auto px-6 py-10">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
+            {/* Carte 1 */}
+            <div className="flex flex-col gap-2 p-4 rounded-xl hover:bg-white/5 transition-colors">
+              <h3 className="text-orange-400 font-mono text-sm uppercase">/// Durée</h3>
+              <p className="text-2xl font-bold text-white">2 JOURS</p>
+              <p className="text-xs text-slate-300">De conférences & projections</p>
+            </div>
+             {/* Carte 2 */}
+             <div className="flex flex-col gap-2 p-4 rounded-xl hover:bg-white/5 transition-colors">
+              <h3 className="text-cyan-400 font-mono text-sm uppercase">/// Accès</h3>
+              <p className="text-2xl font-bold text-white">GRATUIT</p>
+              <p className="text-xs text-slate-300">Sur inscription uniquement</p>
+            </div>
+             {/* Carte 3 */}
+             <div className="flex flex-col gap-2 p-4 rounded-xl hover:bg-white/5 transition-colors">
+              <h3 className="text-purple-400 font-mono text-sm uppercase">/// Public</h3>
+              <p className="text-2xl font-bold text-white">POUR TOUS</p>
+              <p className="text-xs text-slate-300">Professionnels & Curieux</p>
+            </div>
+             {/* Carte 4 */}
+             <div className="flex flex-col gap-2 p-4 rounded-xl hover:bg-white/5 transition-colors">
+              <h3 className="text-pink-400 font-mono text-sm uppercase">/// Vision</h3>
+              <p className="text-2xl font-bold text-white">EXPERTISE</p>
+              <p className="text-xs text-slate-300">Leaders de l'industrie IA</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
