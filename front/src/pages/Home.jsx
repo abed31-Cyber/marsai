@@ -4,6 +4,7 @@ import ConceptSection from "../component/landing/ConceptSection";
 import CompetitionPreview from "../component/landing/CompetitionPreview";
 import ProjectGoals from "../component/landing/ProjectGoals";
 import SelectionFormat from "../component/landing/SelectionFormat";
+import AgendaPreview from "../component/landing/AgendaPreview"; 
 // Plus tard, on importera les autres sections ici :
 // Plus tard, on importera les autres sections ici :  
 // import ConceptSection from "../components/landing/ConceptSection";
@@ -21,8 +22,9 @@ export default function Home() {
       <CompetitionPreview />
       <ProjectGoals />
       <SelectionFormat />
+      <AgendaPreview />
       {/* <ProgrammingSection /> */}
       {/* <Footer /> */}
     </main>
   );
-}
+} 
