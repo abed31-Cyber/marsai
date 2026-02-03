@@ -68,7 +68,7 @@ export default function Dashboard() {
               bloomIntensity={0.8}
               noiseIntensity={0.02}
               scanOnClick={true}
-              className="w-full h-full"
+              className="absolute inset-0"
             />
           </div>
 
