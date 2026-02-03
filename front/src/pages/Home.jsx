@@ -1,6 +1,9 @@
 import React from "react";
 import HeroSection from "../component/landing/HeroSection";
+import ConceptSection from "../component/landing/ConceptSection";
+import CompetitionPreview from "../component/landing/CompetitionPreview";
 // Plus tard, on importera les autres sections ici :
+// Plus tard, on importera les autres sections ici :  
 // import ConceptSection from "../components/landing/ConceptSection";
 // import Navbar from "../components/layout/Navbar";
 
@@ -12,7 +15,8 @@ export default function Home() {
       <HeroSection />
 
       {/* Les futures sections viendront s'empiler ici : */}
-      {/* <ConceptSection /> */}
+      <ConceptSection />
+      <CompetitionPreview />
       {/* <ProgrammingSection /> */}
       {/* <Footer /> */}
     </main>
