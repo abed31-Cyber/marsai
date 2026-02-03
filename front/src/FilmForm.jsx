@@ -1,7 +1,8 @@
 import { useForm } from "react-hook-form";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
-import { coconut } from 'lucide-react';
+import { Info } from "lucide-react";
+import Tooltip from "./component/sharedComponent/Tooltip.jsx";
 
 export default function FilmSubmissionForm() {
   const { register, handleSubmit, watch, setValue, formState: { errors } } = useForm({
@@ -215,7 +216,7 @@ export default function FilmSubmissionForm() {
 
     loadProfile();
   }, []);
-
+  
   // onSubmit is already defined above as an async function that sends the form via fetch
 
   const aiTools = [
@@ -431,8 +432,16 @@ export default function FilmSubmissionForm() {
             </div>
           </div>
 
+
+
           <div>
-            <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="music_credits">Droits d’auteurs musique*</label>
+            <label
+              className="flex items-center gap-1 text-xs uppercase font-semibold text-gray-500 mb-1"
+              htmlFor="music_credits"
+            >
+              Droits d’auteurs musique*
+              <Tooltip text="Si vous utilisez une musique dans votre film, il vous faut en être l’ayant droit ou avoir acquis l’autorisation d’usage auprès de l’auteur ou de ses ayants droit. Une preuve pourra vous être demandée par notre équipe. De nombreuses musiques sont par ailleurs libres de droit, par exemple la bibliothèque audio de YouTube. En suivant, merci d'indiquer les crédits musicaux, licences ou banques de sons utilisées" />
+            </label>
 
             <textarea
               {...register("music_credits", { required: "Ce champ est requis" })}
@@ -441,6 +450,7 @@ export default function FilmSubmissionForm() {
               className="w-full rounded-md border border-gray-300 bg-gray-100 py-3 px-4 text-sm placeholder-gray-400 resize-none focus:outline-none focus:ring-2 focus:ring-indigo-600"
               placeholder="Crédits musicaux, licences, banques de sons..."
             />
+
             {errors.music_credits && <p className="text-red-300 text-xs mt-1">{errors.music_credits.message}</p>}
           </div>
         </fieldset>
@@ -471,63 +481,82 @@ export default function FilmSubmissionForm() {
             />
           </div>
 
-          <div>
-            <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="poster">Affiche officielle (Poster)</label>
-            <div className="w-full h-30 rounded-md border border-dashed border-gray-300 bg-gray-100 flex items-center justify-center cursor-pointer hover:border-indigo-600 transition relative overflow-hidden">
-              <input
-                {...register("poster",{
-                    required: !isEditMode && "Le poster est obligatoire"
-                })}
-                id="poster"
-                type="file"
-                accept="image/*"
-                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-              />
-              <svg xmlns="http://www.w3.org/2000/svg" className="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
-                <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-                <circle cx="8.5" cy="8.5" r="1.5" />
-                <polyline points="21 15 16 10 5 21" />
-              </svg>
-            </div>
-          </div>
+  <div>
+    <label
+      className="block text-xs uppercase font-semibold text-gray-500 mb-1"
+      htmlFor="poster"
+    >
+      Affiche officielle * (Poster)
+    </label>
 
-          <div className="space-y-3">
-            <label className="block text-xs uppercase font-semibold text-gray-500 mb-1">Sous-titres</label>
-            <div className="flex flex-col md:flex-row md:items-center gap-3 text-xs text-gray-600">
-              <label className="flex items-center gap-2">
-                <input
-                  type="radio"
-                  value="upload"
-                  {...register("subtitles_source")}
-                  defaultChecked
-                  className="h-4 w-4 text-indigo-600 focus:ring-indigo-600"
-                />
-                Upload .SRT
-              </label>
+    <div className="sm:w-[280px] sm:h-[180px] rounded-md border border-dashed border-gray-300 bg-gray-100 flex items-center justify-center cursor-pointer hover:border-indigo-600 transition relative overflow-hidden">
+      <input
+        {...register("poster")}
+        id="poster"
+        type="file"
+        accept="image/*"
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          if (file) {
+            setPosterPreview(URL.createObjectURL(file));
+          }
+        }}
+        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+      />
+      {posterPreview ? (
+        <img src={posterPreview} alt="Affiche preview" className="object-cover w-full h-full" />
+      ) : (
+        <div className="text-xs text-gray-500 pointer-events-none">Cliquez pour uploader une affiche (PNG, JPG)</div>
+      )}
+    </div>
+  </div>
 
-            </div>
+  <div className="space-y-3">
+    <label className="block text-xs uppercase font-semibold text-gray-500 mb-1">Sous-titres</label>
 
-            {subtitlesSource !== "mediawen" && (
-              <input
-                {...register("subtitles")}
-                id="subtitles"
-                type="file"
-                accept=".srt"
-                className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm file:mr-4 file:rounded-md file:border-0 file:bg-gray-200 file:px-4 file:py-2 file:text-xs file:font-semibold"
-              />
-            )}
+    <div className="flex flex-col md:flex-row md:items-center gap-3 text-xs text-gray-600">
+      <label className="flex items-center gap-2">
+        <input
+          type="radio"
+          value="upload"
+          {...register("subtitles_source")}
+          defaultChecked
+          className="h-4 w-4 text-indigo-600 focus:ring-indigo-600"
+        />
+        Upload .SRT
+      </label>
+      <label className="flex items-center gap-2">
+        <input
+          type="radio"
+          value="mediawen"
+          {...register("subtitles_source")}
+          className="h-4 w-4 text-indigo-600 focus:ring-indigo-600"
+        />
+        Mediawen
+      </label>
+    </div>
 
-            {subtitlesSource === "mediawen" && (
-              <input
-                {...register("subtitles_mediawen_ref")}
-                id="subtitles_mediawen_ref"
-                type="text"
-                className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
-                placeholder="Lien ou référence Mediawen"
-              />
-            )}
-          </div>
-        </fieldset>
+    {subtitlesSource !== "mediawen" && (
+      <input
+        {...register("subtitles")}
+        id="subtitles"
+        type="file"
+        accept=".srt"
+        className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm file:mr-4 file:rounded-md file:border-0 file:bg-gray-200 file:px-4 file:py-2 file:text-xs file:font-semibold"
+      />
+    )}
+
+    {subtitlesSource === "mediawen" && (
+      <input
+        {...register("subtitles_mediawen_ref")}
+        id="subtitles_mediawen_ref"
+        type="text"
+        className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
+        placeholder="Lien ou référence Mediawen"
+      />
+    )}
+  </div>
+</fieldset>
 
 
         <p className="font-semibold tracking-wide uppercase text-xs mb-4 text-[#FF5845] drop-shadow-sm -700">03. DÉCLARATION TECHNOLOGIQUE</p>
