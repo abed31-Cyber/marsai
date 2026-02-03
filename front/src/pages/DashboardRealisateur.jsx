@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
+import {Film, Play, Globe} from "lucide-react"
 
 const normalizeStatus = (value) =>
   String(value ?? "")
@@ -220,7 +221,7 @@ export default function DashboardRealisateur() {
           <div className="grid gap-6 lg:grid-cols-3">
             <div className="rounded-[24px] border border-[#D5DAE1] bg-white px-8 py-8 shadow-[0_4px_10px_rgba(0,0,0,0.05)]">
               <div className="flex items-center justify-between">
-                <div className="flex h-12 w-12 items-center justify-center rounded-[10px] bg-[#F1F5F9]" />
+                   <Film />
                 <div className="text-xs font-bold uppercase tracking-[0.16em] text-[#64748B]">
                   Films
                 </div>
@@ -243,7 +244,7 @@ export default function DashboardRealisateur() {
               className="rounded-[24px] bg-[#246BAD] px-8 py-8 text-left text-white shadow-[0_4px_10px_rgba(0,0,0,0.05)]"
             >
               <div className="flex items-center justify-between">
-                <div className="flex h-12 w-12 items-center justify-center rounded-[10px] bg-[#5589BD]" />
+                  <Play/>          
                 <div className="text-xs font-bold uppercase tracking-[0.16em] text-[#CCCCCC]">
                   Action
                 </div>
@@ -260,7 +261,7 @@ export default function DashboardRealisateur() {
 
             <div className="rounded-[24px] border border-[#D5DAE1] bg-white px-8 py-8 shadow-[0_4px_10px_rgba(0,0,0,0.05)]">
               <div className="flex items-center justify-between">
-                <div className="flex h-14 w-14 items-center justify-center rounded-[10px] bg-[#FFF7F6]" />
+                  <Globe/>
                 <div className="text-xs font-bold uppercase tracking-[0.16em] text-[#64748B]">
                   Statut
                 </div>
