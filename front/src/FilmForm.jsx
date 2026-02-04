@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { Info } from "lucide-react";
 import Tooltip from "./component/sharedComponent/Tooltip.jsx";
+import toast from "react-hot-toast";
 
 export default function FilmSubmissionForm() {
   const { register, handleSubmit, watch, setValue, formState: { errors } } = useForm({
@@ -22,7 +23,40 @@ export default function FilmSubmissionForm() {
   const onSubmit = async (data) => {
     try {
       setSubmitStatus(""); // reset status
+// ✅ Validation globale "champs obligatoires"
+    const missing =
+      !data.title?.trim() ||
+      !data.title_en?.trim() ||
+      !data.year ||
+      !data.duration_seconds ||
+      !data.country?.trim() ||
+      !data.original_language?.trim() ||
+      !data.synopsis?.trim() ||
+      !data.synopsis_en?.trim() ||
+      !data.music_credits?.trim() ||
+      !data.ai_classification?.trim() ||
+      !data.ai_stack?.trim() ||
+      !data.ai_methodology?.trim() ||
+      !data.director_first_name?.trim() ||
+      !data.director_last_name?.trim() ||
+      !data.director_email?.trim() ||
+      !data.director_social_links?.trim() ||
+      !data.rights_confirmed ||
+      !data.rules_acceptation ||
+      // poster obligatoire uniquement en création (pas forcément en edit)
+      (!isEditMode && (!data.poster || !data.poster.length));
 
+    // Optionnel : exiger une vidéo ou un lien youtube
+    // (tu peux enlever si pas demandé par le cahier des charges)
+    const hasVideoFile = data.video && data.video.length;
+    const hasYoutube = data.video_url && String(data.video_url).trim().length > 0;
+    const videoMissing = !hasVideoFile && !hasYoutube;
+
+    if (missing || videoMissing) {
+      toast.error("Vous devez remplir tous les champs obligatoires");
+      setSubmitStatus("Vous devez remplir tous les champs obligatoires");
+      return;
+    }
       const formData = new FormData();
       const appendIfPresent = (key, value) => {
         if (value === undefined || value === null || value === "") return;
@@ -148,7 +182,7 @@ export default function FilmSubmissionForm() {
       const result = await res.json();
       console.log("Film envoyé:", result);
 
-      setSubmitStatus(isEditMode ? "✅ Film modifie avec succes !" : "🎉 Film soumis avec succès !");
+      setSubmitStatus(isEditMode ? "Film modifie avec succes !" : "Film soumis avec succès !");
       navigate("/director");
     } catch (err) {
       console.error("Erreur fetch:", err);

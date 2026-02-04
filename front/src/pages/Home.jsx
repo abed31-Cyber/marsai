@@ -6,7 +6,7 @@ import HeroSection from "../component/landing/HeroSection";
 
 export default function Home() {
   return (
-    <main className="bg-[#050505] min-h-screen text-white">
+     <main className="font-system bg-[#050505] min-h-screen text-white">
       {/* On ajoutera la Navbar ici plus tard */}
       
       <HeroSection />

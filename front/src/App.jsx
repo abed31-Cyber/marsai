@@ -20,6 +20,7 @@ import SelectionPeriodPage from "./component/admin/SelectionPeriodPage";
 
 export default function App() {
   return (
+      <div className="font-jakarta">
     <BrowserRouter>
       <Routes>
         {/* --- ROUTE PRINCIPALE (VITRINE) --- */}
@@ -55,5 +56,6 @@ export default function App() {
         <Route path="/director/notifications" element={<DirectorNotifications />} />
       </Routes>
     </BrowserRouter>
+    </div>
   )
 }
