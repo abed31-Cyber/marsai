@@ -153,6 +153,7 @@ export default function FilmSubmissionForm() {
   const [directorProfile, setDirectorProfile] = useState(null);
   const [musicCredits, setMusicCredits] = useState([]);
   const [musicInput, setMusicInput] = useState("");
+  const [posterPreview, setPosterPreview] = useState("");
   const [aiStackQuery, setAiStackQuery] = useState("");
   const [aiStackOpen, setAiStackOpen] = useState(false);
   const [aiStackSelected, setAiStackSelected] = useState([]);
