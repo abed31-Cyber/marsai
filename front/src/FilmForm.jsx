@@ -967,7 +967,7 @@ export default function FilmSubmissionForm() {
                 id="director_phone"
                 type="tel"
                 className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
-                placeholder="+33 6 12 34 56 78"
+                placeholder="+33 x xx xx xx xx"
               />
             </div>
           </div>
@@ -983,6 +983,16 @@ export default function FilmSubmissionForm() {
                   type="url"
                   className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
                   placeholder="https://instagram.com/..."
+                />
+              </div>
+               <div>
+                <label className="block text-[11px] uppercase font-semibold text-gray-400 mb-1" htmlFor="director_social_x">X (Twitter)</label>
+                <input
+                  {...register("director_social_x")}
+                  id="director_social_x"
+                  type="url"
+                  className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                  placeholder="https://x.com/..."
                 />
               </div>
               <div>
