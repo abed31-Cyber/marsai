@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { Mail,LockKeyhole  } from 'lucide-react';
+import { loginSchema } from "./validation/schemas.js";
 
 export default function Login() {
   const [loading, setLoading] = useState(false);
@@ -18,39 +19,41 @@ export default function Login() {
       password: String(form.get("password") || "").trim(),
     };
 
-    if (!payload.email || !payload.password) {
-      setStatus("Merci de renseigner email et mot de passe.");
+    const parsed = loginSchema.safeParse(payload);
+    if (!parsed.success) {
+      setStatus(parsed.error.issues[0]?.message || "Merci de renseigner email et mot de passe.");
       setLoading(false);
       return;
     }
 
     try {
+      const safePayload = parsed.data;
       const response = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(safePayload),
       });
 
       const rawText = await response.text();
-      let parsed = null;
+      let parsedBody = null;
       if (rawText) {
         try {
-          parsed = JSON.parse(rawText);
+          parsedBody = JSON.parse(rawText);
         } catch {
-          parsed = null;
+          parsedBody = null;
         }
       }
 
       if (!response.ok) {
         const message =
-          parsed?.error ||
-          parsed?.message ||
+          parsedBody?.error ||
+          parsedBody?.message ||
           rawText ||
           `HTTP ${response.status}`;
         throw new Error(message);
       }
 
-      const data = parsed || {};
+      const data = parsedBody || {};
       if (data?.id) {
         localStorage.setItem("marsai_user_id", String(data.id));
       }

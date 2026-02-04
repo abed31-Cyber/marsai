@@ -18,7 +18,7 @@ const migration = {
         allowNull: false,
       },
       role: {
-        type: Sequelize.ENUM('admin', 'comite', 'director', 'jury', 'visitor'),
+        type: Sequelize.ENUM('admin', 'comite', 'director'),
         allowNull: false,
       },
       created_at: {
