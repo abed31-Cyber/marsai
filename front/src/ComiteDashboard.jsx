@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
-import {Film,ShieldUser} from "lucide-react"
+import { Film, ShieldUser } from "lucide-react"
 
 const normalizeStatus = (value) =>
   String(value ?? "")
@@ -63,7 +63,7 @@ const NAV_ITEMS = [
 ];
 
 const images = {
-  
+
 }
 
 const StatCard = ({
@@ -76,7 +76,7 @@ const StatCard = ({
   progress,
   progressTone,
   dark,
-  
+
 }) => (
   <div
     className={`flex flex-col gap-4 rounded-[24px] border border-[#D5DAE1] px-8 py-6 shadow-[0_4px_10px_rgba(0,0,0,0.05)] ${dark ? "bg-[#282828] text-white" : "bg-white text-[#1E1E1E]"
@@ -84,10 +84,8 @@ const StatCard = ({
   >
     <div className="flex items-center justify-between">
       <div className={`flex h-12 w-12 items-center justify-center rounded-[10px] ${iconTone}`}>
-        <span className="h-6 w-6 rounded bg-white/30" />
-        <img src="test.png" alt="" />
-      
-      </div>
+        <Film size={70}  />
+        </div>
       {pillText ? (
         <div
           className={`rounded-full px-4 py-2 text-[11px] font-extrabold uppercase tracking-[0.16em] ${pillTone || "bg-[#F1F5F9] text-[#246BAD]"
@@ -225,7 +223,7 @@ export default function ComiteDashboard() {
     localStorage.removeItem("marsai_user_role");
     navigate("/login");
   };
-  const Submit = () =>{
+  const Submit = () => {
     navigate("/admin/dashboard")
   }
 
@@ -246,8 +244,8 @@ export default function ComiteDashboard() {
                   type="button"
                   onClick={() => handleNavClick(item)}
                   className={`flex items-center gap-5 rounded-[20px] px-7 py-5 text-left text-xs font-extrabold uppercase tracking-[0.2em] transition ${isActive
-                      ? "bg-[#246BAD] text-white"
-                      : "text-[#64748B] hover:bg-white/5"
+                    ? "bg-[#246BAD] text-white"
+                    : "text-[#64748B] hover:bg-white/5"
                     }`}
                 >
                   {/* <span
@@ -256,7 +254,7 @@ export default function ComiteDashboard() {
                   >
                     <span className="h-4 w-4 rounded-[4px] border border-white/60" />
                   </span> */}
-                  <Film/>
+                  <Film />
                   {item.label}
                 </button>
               );
@@ -281,7 +279,7 @@ export default function ComiteDashboard() {
                   <p className="text-sm font-extrabold text-[#246BAD]">comite@email.com</p>
                 </div>
                 {/* <div className="h-10 w-10 rounded-lg bg-[#E2E8F0]" /> */}
-                <ShieldUser size={50}/>
+                <ShieldUser size={50} />
                 <button
                   type="button"
                   onClick={handleLogout}
@@ -318,6 +316,7 @@ export default function ComiteDashboard() {
               <div className="grid gap-8 md:grid-cols-2">
                 <StatCard
                   iconTone="bg-[#F1F5F9]"
+                  icon={Film}
                   pillTone="bg-[#F1F5F9] text-[#246BAD]"
                   pillText={`Objectif : ${total || 0}`}
                   value={completed}
@@ -325,17 +324,17 @@ export default function ComiteDashboard() {
                   meta={`${progress}% complete`}
                   progress={progress}
                   progressTone="bg-[#246BAD]"
-                  
+
                 />
-                
-                  <StatCard
-                    iconTone="bg-[#FFEEEC]"
-                    value={`${completed}/${total || 0}`}
-                    label="Membres du comite ayant finalise leur lot"
-                    meta={completed === total ? "Deliberation terminee" : "En cours de deliberation"}
-                    progress={progress}
-                    progressTone="bg-[#FF5845]"
-                  />
+
+                <StatCard
+                  iconTone="bg-[#FFEEEC]"
+                  value={`${completed}/${total || 0}`}
+                  label="Membres du comite ayant finalise leur lot"
+                  meta={completed === total ? "Deliberation terminee" : "En cours de deliberation"}
+                  progress={progress}
+                  progressTone="bg-[#FF5845]"
+                />
               </div>
 
               <div className="grid gap-8 md:grid-cols-2">
@@ -404,8 +403,8 @@ export default function ComiteDashboard() {
                         }
                       }}
                       className={`rounded-full px-5 py-2 text-xs font-extrabold uppercase tracking-[0.2em] ${activeTab === tab.key
-                          ? "bg-[#246BAD] text-white"
-                          : "bg-[#F1F5F9] text-[#64748B]"
+                        ? "bg-[#246BAD] text-white"
+                        : "bg-[#F1F5F9] text-[#64748B]"
                         }`}
                     >
                       {tab.label}

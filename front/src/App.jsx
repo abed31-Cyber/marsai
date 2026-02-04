@@ -17,6 +17,7 @@ import Home from "./pages/Home";
 // Imports des composants Admin redesignés
 import Dashboard from "./component/admin/Dashboard";
 import SelectionPeriodPage from "./component/admin/SelectionPeriodPage";
+import Explore from "./pages/Explore";
 
 export default function App() {
   return (
@@ -36,6 +37,7 @@ export default function App() {
         {/* Routes Opérationnelles */}
         <Route path="/FilmForm" element={<FilmForm />} />
         <Route path="/comite" element={<ComiteDashboard />} />
+        <Route path="Ex" element={<Explore/>}/>
 
         {/* --- ESPACE ADMIN --- */}
         <Route path="/admin/dashboard" element={<Dashboard />} />

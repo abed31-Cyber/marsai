@@ -57,7 +57,7 @@ export default function Register() {
           parsed = JSON.parse(rawText);
         } catch {
           parsed = null;
-        }
+        } 
       }
 
       if (!response.ok) {
