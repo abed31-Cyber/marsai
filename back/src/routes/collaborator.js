@@ -45,6 +45,7 @@ router.post('/', async (req, res) => {
       fullname,
       profession,
       email,
+      mobilephone
     })
 
     res.status(201).json(collaborator)
