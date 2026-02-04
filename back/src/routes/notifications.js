@@ -1,13 +1,29 @@
 import express from 'express';
 import { Notification } from '../models/index.js';
+import validateRequest from '../middleware/validate.js';
+import { z, idParam, safeText, safeLongText } from '../validation/common.js';
 
 const router = express.Router();
 
+const querySchema = z.object({ user_id: idParam }).strict();
+const notifTypeSchema = z.preprocess(
+  (value) => (typeof value === 'string' ? value.trim().toUpperCase() : value),
+  z.enum(['INFO', 'WARNING', 'ERROR'])
+);
+const notificationBodySchema = z
+  .object({
+    user_id: idParam,
+    type: notifTypeSchema,
+    title: safeText(120),
+    content: safeLongText(2000),
+  })
+  .strict();
+const notificationIdParams = z.object({ id: idParam }).strict();
+
 // GET /api/notifications?user_id=1 -> notifications d'un user
-router.get('/', async (req, res) => {
+router.get('/', validateRequest({ query: querySchema }), async (req, res) => {
   try {
     const { user_id } = req.query;
-    if (!user_id) return res.status(400).json({ error: 'VALIDATION_ERROR', message: 'user_id query param required' });
 
     const notifications = await Notification.findAll({
       where: { user_id },
@@ -21,16 +37,9 @@ router.get('/', async (req, res) => {
 });
 
 // POST /api/notifications -> créer une notif
-router.post('/', async (req, res) => {
+router.post('/', validateRequest({ body: notificationBodySchema }), async (req, res) => {
   try {
     const { user_id, type, title, content } = req.body;
-
-    if (!user_id || !type || !title || !content) {
-      return res.status(400).json({
-        error: 'VALIDATION_ERROR',
-        message: 'user_id, type, title, content required',
-      });
-    }
 
     const notif = await Notification.create({
       user_id,
@@ -48,7 +57,7 @@ router.post('/', async (req, res) => {
 });
 
 // PATCH /api/notifications/:id/read -> marquer comme lu
-router.patch('/:id/read', async (req, res) => {
+router.patch('/:id/read', validateRequest({ params: notificationIdParams }), async (req, res) => {
   try {
     const notif = await Notification.findByPk(req.params.id);
     if (!notif) return res.status(404).json({ error: 'NOT_FOUND' });

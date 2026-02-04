@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Users, Zap, Settings, RefreshCw, UserPlus, Hash } from "lucide-react";
+import { manualAssignSchema } from "../../validation/schemas.js";
 
 const DEFAULT_MEMBER_COLOR = "#64748b";
 const COMPLETED_COLOR = "#22f2a2";
@@ -16,6 +17,14 @@ const toDisplayName = (user) => {
   if (user.email) return user.email.split("@")[0];
   return `Membre ${user.id ?? ""}`.trim();
 };
+
+const parseIdList = (value) =>
+  String(value || "")
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean)
+    .map((item) => Number(item))
+    .filter((item) => Number.isFinite(item));
 
 const ProgressBar = ({ percent, tone }) => (
   <div className="h-2 w-full rounded-full bg-white/5 overflow-hidden">
@@ -178,17 +187,22 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
     setError("");
     setMessage("");
     try {
-      const count = Number(manualCount);
-      if (!Number.isFinite(count) || count <= 0) {
-        throw new Error("Nombre de films invalide.");
+      const parsed = manualAssignSchema.safeParse({
+        memberId: manualMember,
+        count: manualCount,
+        filmIdsRaw: manualFilmIds,
+      });
+      if (!parsed.success) {
+        throw new Error(parsed.error.issues?.[0]?.message || "Données invalides.");
       }
-      const hasManualList = manualFilmIds.trim().length > 0;
-      const parsedIds = manualFilmIds
-        .split(",")
-        .map((value) => value.trim())
-        .filter(Boolean)
-        .map((value) => Number(value))
-        .filter((value) => Number.isFinite(value));
+
+      const { memberId, count, filmIdsRaw } = parsed.data;
+      const hasManualList = Boolean(filmIdsRaw);
+      const parsedIds = hasManualList ? parseIdList(filmIdsRaw) : [];
+
+      if (!members.some((member) => Number(member.id) === memberId)) {
+        throw new Error("Membre invalide.");
+      }
 
       if (hasManualList && !parsedIds.length) {
         throw new Error("Liste d'IDs invalide.");
@@ -216,7 +230,7 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
           "x-user-id": adminId || "1",
         },
         body: JSON.stringify({
-          comite_member_id: Number(manualMember),
+          comite_member_id: memberId,
           film_ids: filmIds,
         }),
       });

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { User,Mail,Lock,Earth,School,Calendar,FileUser,ArrowLeft } from 'lucide-react';
+import { registerSchema } from "./validation/schemas.js";
 
 export default function Register() {
   const [loading, setLoading] = useState(false);
@@ -25,51 +26,46 @@ export default function Register() {
       bio: String(form.get("bio") || "").trim(),
     };
 
-    if (
-      !payload.first_name ||
-      !payload.last_name ||
-      !payload.email ||
-      !payload.password ||
-      !payload.country ||
-      !payload.school ||
-      !payload.birth_date ||
-      !payload.bio
-    ) {
+    const parsed = registerSchema.safeParse(payload);
+    if (!parsed.success) {
       setStatus({
         type: "error",
-        message: "Merci de remplir tous les champs obligatoires.",
+        message:
+          parsed.error.issues[0]?.message ||
+          "Merci de remplir tous les champs obligatoires.",
       });
       setLoading(false);
       return;
     }
 
     try {
+      const safePayload = parsed.data;
       const response = await fetch("/api/director-profiles", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(safePayload),
       });
 
       const rawText = await response.text();
-      let parsed = null;
+      let parsedBody = null;
       if (rawText) {
         try {
-          parsed = JSON.parse(rawText);
+          parsedBody = JSON.parse(rawText);
         } catch {
-          parsed = null;
+          parsedBody = null;
         }
       }
 
       if (!response.ok) {
         const message =
-          parsed?.error ||
-          parsed?.message ||
+          parsedBody?.error ||
+          parsedBody?.message ||
           rawText ||
           `HTTP ${response.status}`;
         throw new Error(message);
       }
 
-      const data = parsed || {};
+      const data = parsedBody || {};
       if (data?.user?.id) {
         localStorage.setItem("marsai_user_id", String(data.user.id));
       }
@@ -119,7 +115,7 @@ export default function Register() {
             Rejoindre Mars.A.I
           </h1>
           <div className="flex items-center gap-4 text-xs font-bold uppercase tracking-[0.24em] text-[#484848]">
-           <img src="test.png" alt="" srcset="" />
+           <img src="test.png" alt="" />
             <span>Inscrivez-vous pour soumettre vos films</span>
           </div>
 

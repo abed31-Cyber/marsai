@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router";
 import {Film, Play, Globe} from "lucide-react"
 import useNotifications from "../hooks/useNotifications";
 import NotificationToasts from "../component/NotificationToasts";
+import { emailUpdateSchema, profileUpdateSchema } from "../validation/schemas.js";
 
 const normalizeStatus = (value) =>
   String(value ?? "")
@@ -38,6 +39,15 @@ const formatDateTime = (value) => {
     hour: "2-digit",
     minute: "2-digit",
   });
+};
+
+const normalizeDateInput = (value) => {
+  if (!value) return "";
+  const raw = String(value).trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+  const parsed = new Date(raw);
+  if (Number.isNaN(parsed.getTime())) return raw;
+  return parsed.toISOString().slice(0, 10);
 };
 
 const TYPE_META = {
@@ -163,15 +173,42 @@ export default function DashboardRealisateur() {
     if (!userId || !profile) return;
     setProfileSaving(true);
     setProfileStatus("");
+
+    const emailResult = emailUpdateSchema.safeParse({ email: userEmail });
+    if (!emailResult.success) {
+      setProfileStatus(emailResult.error.issues?.[0]?.message || "Email invalide");
+      setProfileSaving(false);
+      return;
+    }
+
+    const profileResult = profileUpdateSchema.safeParse({
+      first_name: profile.first_name,
+      last_name: profile.last_name,
+      country: profile.country,
+      school: profile.school,
+      social_links: profile.social_links,
+      birth_date: normalizeDateInput(profile.birth_date),
+      bio: profile.bio,
+    });
+
+    if (!profileResult.success) {
+      setProfileStatus(profileResult.error.issues?.[0]?.message || "Profil invalide");
+      setProfileSaving(false);
+      return;
+    }
+
+    const safeEmail = emailResult.data.email;
+    const safeProfile = profileResult.data;
+
     try {
-      if (userEmail) {
+      if (safeEmail) {
         const emailResponse = await fetch(`/api/users/${encodeURIComponent(userId)}`, {
           method: "PATCH",
           headers: {
             "Content-Type": "application/json",
             "x-user-id": userId,
           },
-          body: JSON.stringify({ email: userEmail }),
+          body: JSON.stringify({ email: safeEmail }),
         });
         if (!emailResponse.ok) {
           const raw = await emailResponse.text();
@@ -180,13 +217,17 @@ export default function DashboardRealisateur() {
       }
 
       const formData = new FormData();
-      formData.append("first_name", profile.first_name || "");
-      formData.append("last_name", profile.last_name || "");
-      formData.append("country", profile.country || "");
-      formData.append("school", profile.school || "");
-      formData.append("social_links", profile.social_links || "");
-      formData.append("birth_date", profile.birth_date || "");
-      formData.append("bio", profile.bio || "");
+      const appendIfPresent = (key, value) => {
+        if (value === undefined || value === null || value === "") return;
+        formData.append(key, value);
+      };
+      appendIfPresent("first_name", safeProfile.first_name);
+      appendIfPresent("last_name", safeProfile.last_name);
+      appendIfPresent("country", safeProfile.country);
+      appendIfPresent("school", safeProfile.school);
+      appendIfPresent("social_links", safeProfile.social_links);
+      appendIfPresent("birth_date", safeProfile.birth_date);
+      appendIfPresent("bio", safeProfile.bio);
       if (avatarFile) {
         formData.append("avatar", avatarFile);
       }

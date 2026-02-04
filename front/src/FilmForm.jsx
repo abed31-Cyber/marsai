@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { Info } from "lucide-react";
 import Tooltip from "./component/sharedComponent/Tooltip.jsx";
+import { filmFormSchema } from "./validation/schemas.js";
 
 const AI_TOOL_OPTIONS = [
   "ChatGPT",
@@ -141,10 +142,11 @@ const normalizeAiClassification = (value) => {
 };
 
 export default function FilmSubmissionForm() {
-  const { register, handleSubmit, watch, setValue, getValues, formState: { errors } } = useForm({
+  const { register, handleSubmit, watch, setValue, getValues, setError, formState: { errors } } = useForm({
     defaultValues: { subtitles_source: "upload" },
   });
   const [submitStatus, setSubmitStatus] = useState("");
+  const [submitIssues, setSubmitIssues] = useState([]);
   const navigate = useNavigate();
   const subtitlesSource = watch("subtitles_source", "upload");
   const searchParams = new URLSearchParams(window.location.search);
@@ -237,6 +239,50 @@ export default function FilmSubmissionForm() {
   const onSubmit = async (data) => {
     try {
       setSubmitStatus(""); // reset status
+      setSubmitIssues([]);
+
+      const normalizedAiTools = Array.isArray(data.ai_tools)
+        ? data.ai_tools
+        : data.ai_tools
+        ? [data.ai_tools]
+        : [];
+      const computedLanguage =
+        (data.language && String(data.language).trim()) ||
+        (data.original_language && String(data.original_language).trim()) ||
+        "Français";
+
+      const parsed = filmFormSchema.safeParse({
+        ...data,
+        language: computedLanguage,
+        ai_tools: normalizedAiTools,
+      });
+
+      if (!parsed.success) {
+        const issues = parsed.error.issues || [];
+        issues.forEach((issue) => {
+          const field = issue.path?.[0];
+          if (field) {
+            setError(field, { type: "manual", message: issue.message });
+          }
+        });
+        setSubmitIssues(
+          issues.map((issue) => issue.message || "Champ invalide")
+        );
+        setSubmitStatus("Veuillez corriger les champs en erreur.");
+        const firstField = issues[0]?.path?.[0];
+        if (firstField && typeof document !== "undefined") {
+          const el =
+            document.querySelector(`[name="${firstField}"]`) ||
+            document.getElementById(firstField);
+          if (el?.scrollIntoView) {
+            el.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+          if (el?.focus) el.focus();
+        }
+        return;
+      }
+
+      const safe = parsed.data;
 
       const formData = new FormData();
       const appendIfPresent = (key, value) => {
@@ -272,39 +318,35 @@ export default function FilmSubmissionForm() {
 
 
       // Ajout des champs texte
-      appendIfPresent("title", data.title);
-      appendIfPresent("title_en", data.title_en);
-      appendIfPresent("synopsis", data.synopsis);
-      appendIfPresent("synopsis_en", data.synopsis_en);
-      appendIfPresent("year", data.year);
-      appendIfPresent("duration_seconds", data.duration_seconds);
-      appendIfPresent("country", data.country);
-      appendIfPresent("language", data.language);
-      appendIfPresent("original_language", data.original_language);
-      appendIfPresent("video_url", data.video_url);
-      appendIfPresent("music_credits", data.music_credits);
-      appendIfPresent("director_first_name", data.director_first_name);
-      appendIfPresent("director_last_name", data.director_last_name);
-      appendIfPresent("director_email", data.director_email);
-      appendIfPresent("director_phone", data.director_phone);
-      appendIfPresent("director_social_links", data.director_social_links);
-      appendIfPresent("ai_classification", data.ai_classification);
-      appendIfPresent("ai_stack", data.ai_stack);
-      appendIfPresent("ai_methodology", data.ai_methodology);
-      appendIfPresent("subtitles_source", data.subtitles_source);
-      appendIfPresent("subtitles_mediawen_ref", data.subtitles_mediawen_ref);
+      appendIfPresent("title", safe.title);
+      appendIfPresent("title_en", safe.title_en);
+      appendIfPresent("synopsis", safe.synopsis);
+      appendIfPresent("synopsis_en", safe.synopsis_en);
+      appendIfPresent("year", safe.year);
+      appendIfPresent("duration_seconds", safe.duration_seconds);
+      appendIfPresent("country", safe.country);
+      appendIfPresent("language", safe.language);
+      appendIfPresent("original_language", safe.original_language);
+      appendIfPresent("video_url", safe.video_url);
+      appendIfPresent("music_credits", safe.music_credits);
+      appendIfPresent("director_first_name", safe.director_first_name);
+      appendIfPresent("director_last_name", safe.director_last_name);
+      appendIfPresent("director_email", safe.director_email);
+      appendIfPresent("director_phone", safe.director_phone);
+      appendIfPresent("director_social_links", safe.director_social_links);
+      appendIfPresent("ai_classification", safe.ai_classification);
+      appendIfPresent("ai_stack", safe.ai_stack);
+      appendIfPresent("ai_methodology", safe.ai_methodology);
+      appendIfPresent("subtitles_source", safe.subtitles_source);
+      appendIfPresent("subtitles_mediawen_ref", safe.subtitles_mediawen_ref);
 
 
 
       // IA tools → on les concatène en string si plusieurs coché
-      if (data.ai_tools) {
-        if (Array.isArray(data.ai_tools)) {
-          data.ai_tools.forEach((tool) =>
+      if (normalizedAiTools.length) {
+        normalizedAiTools.forEach((tool) =>
             formData.append("ai_tools", tool)
-          );
-        } else {
-          formData.append("ai_tools", data.ai_tools);
-        }
+        );
       }
 
       // Fichiers
@@ -317,22 +359,18 @@ export default function FilmSubmissionForm() {
       if (data.subtitles && data.subtitles.length) {
         formData.append("subtitles", data.subtitles[0]);
       }
-      if (avatarFile) {
-        formData.append("avatar", avatarFile);
-      }
-
       // Champs boolean
       formData.append(
         "rights_confirmed",
-        data.rights_confirmed ? "true" : "false"
+        safe.rights_confirmed ? "true" : "false"
       );
       formData.append(
         "promo_consent",
-        data.promo_consent ? "true" : "false"
+        safe.promo_consent ? "true" : "false"
       );
       formData.append(
         "rules_acceptation",
-        data.rules_acceptation ? "true" : "false"
+        safe.rules_acceptation ? "true" : "false"
       );
 
 
@@ -364,6 +402,7 @@ export default function FilmSubmissionForm() {
       console.log("Film envoyé:", result);
 
       setSubmitStatus(isEditMode ? "✅ Film modifie avec succes !" : "🎉 Film soumis avec succès !");
+      setSubmitIssues([]);
       navigate("/director");
     } catch (err) {
       console.error("Erreur fetch:", err);
@@ -456,7 +495,6 @@ export default function FilmSubmissionForm() {
       } catch {
         setDirectorProfile(null);
       }
-      setAvatarFile(null);
     };
 
     loadProfile();
@@ -539,6 +577,16 @@ export default function FilmSubmissionForm() {
         className="max-w-5xl mx-auto space-y-8"
         noValidate
       >
+        {submitIssues.length ? (
+          <div className="rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+            <p className="font-semibold">Champs à corriger :</p>
+            <ul className="mt-2 list-disc pl-5">
+              {submitIssues.map((message, index) => (
+                <li key={`${index}-${message}`}>{message}</li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
         <p className="font-semibold tracking-wide text-[#FF5845] drop-shadow-sm -700 text-sm mb-4">01. IDENTITÉ DU FILM</p>
         {/* 01. Identité du film */}
         <fieldset className="bg-white rounded-lg shadow-md p-8 space-y-6">
