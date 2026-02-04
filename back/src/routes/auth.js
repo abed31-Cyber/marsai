@@ -1,14 +1,20 @@
 import express from 'express';
 import { User } from '../models/index.js';
+import validateRequest from '../middleware/validate.js';
+import { z, safeEmail, safeText } from '../validation/common.js';
 
 const router = express.Router();
 
-router.post('/login', async (req, res) => {
+const loginSchema = z
+  .object({
+    email: safeEmail,
+    password: safeText(128),
+  })
+  .strict();
+
+router.post('/login', validateRequest({ body: loginSchema }), async (req, res) => {
   try {
     const { email, password } = req.body;
-    if (!email || !password) {
-      return res.status(400).json({ error: 'email and password are required' });
-    }
 
     const user = await User.findOne({ where: { email } });
     if (!user || user.password !== password) {

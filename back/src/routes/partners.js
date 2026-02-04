@@ -1,7 +1,27 @@
 import express from 'express';
 import { Partner } from '../models/index.js';
+import validateRequest from '../middleware/validate.js';
+import { z, idParam, safeText, safeUrl, idParamOptional } from '../validation/common.js';
 
 const router = express.Router();
+
+const partnerIdParams = z.object({ id: idParam }).strict();
+const partnerCreateSchema = z
+  .object({
+    name: safeText(120),
+    logo_url: safeUrl,
+    website_url: safeUrl,
+    prices_id: idParamOptional,
+  })
+  .strict();
+const partnerUpdateSchema = z
+  .object({
+    name: safeText(120).optional(),
+    logo_url: safeUrl.optional(),
+    website_url: safeUrl.optional(),
+    prices_id: idParamOptional,
+  })
+  .strict();
 
 // GET /api/partners  -> liste des partenaires
 router.get('/', async (req, res) => {
@@ -14,7 +34,7 @@ router.get('/', async (req, res) => {
 });
 
 // GET /api/partners/:id -> un partenaire
-router.get('/:id', async (req, res) => {
+router.get('/:id', validateRequest({ params: partnerIdParams }), async (req, res) => {
   try {
     const partner = await Partner.findByPk(req.params.id);
     if (!partner) return res.status(404).json({ error: 'NOT_FOUND' });
@@ -25,13 +45,9 @@ router.get('/:id', async (req, res) => {
 });
 
 // POST /api/partners -> créer un partenaire
-router.post('/', async (req, res) => {
+router.post('/', validateRequest({ body: partnerCreateSchema }), async (req, res) => {
   try {
     const { name, logo_url, website_url, prices_id = null } = req.body;
-
-    if (!name || !logo_url || !website_url) {
-      return res.status(400).json({ error: 'VALIDATION_ERROR', message: 'name, logo_url, website_url required' });
-    }
 
     const partner = await Partner.create({ name, logo_url, website_url, prices_id });
     res.status(201).json(partner);
@@ -41,7 +57,7 @@ router.post('/', async (req, res) => {
 });
 
 // PUT /api/partners/:id -> modifier
-router.put('/:id', async (req, res) => {
+router.put('/:id', validateRequest({ params: partnerIdParams, body: partnerUpdateSchema }), async (req, res) => {
   try {
     const partner = await Partner.findByPk(req.params.id);
     if (!partner) return res.status(404).json({ error: 'NOT_FOUND' });
@@ -62,7 +78,7 @@ router.put('/:id', async (req, res) => {
 });
 
 // DELETE /api/partners/:id -> supprimer
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', validateRequest({ params: partnerIdParams }), async (req, res) => {
   try {
     const partner = await Partner.findByPk(req.params.id);
     if (!partner) return res.status(404).json({ error: 'NOT_FOUND' });
