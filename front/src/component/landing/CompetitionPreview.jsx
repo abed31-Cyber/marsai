@@ -47,7 +47,7 @@ export default function CompetitionPreview() {
             <div className="flex items-center gap-2 mb-2">
               <Play className="w-4 h-4 text-orange-500 fill-orange-500" />
               <span className="text-orange-500 font-mono text-sm tracking-widest uppercase">
-                Sélection Officielle
+                APERÇU SÉLECTION 
               </span>
             </div>
             <h2 className="text-4xl md:text-5xl font-black uppercase tracking-tighter text-white">
@@ -56,10 +56,11 @@ export default function CompetitionPreview() {
                 Compétition
               </span>
             </h2>
+            <p>Découvrez une sélection d'oeuvres pionnères qui explorent les nouvelles frontières de l'imaginaire assisté par l'intelligence artificielle.</p>
           </div>
 
           <button className="hidden md:flex items-center gap-2 text-sm font-medium text-slate-300 hover:text-white transition-colors group">
-            <span>Voir toute la sélection</span>
+            <span>VOIR TOUTE LA SÉLECTION</span>
             <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform text-orange-500" />
           </button>
         </div>

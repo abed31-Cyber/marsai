@@ -20,11 +20,11 @@ export default function Home() {
       <HeroSection />
 
       {/* Les futures sections viendront s'empiler ici : */}
-      <ConceptSection />
       <CompetitionPreview />
       <ProjectGoals />
       <SelectionFormat />
       <AgendaPreview />
+      <ConceptSection />
       <PartnersSection />
       {/* <ProgrammingSection /> */}
       <Footer />
