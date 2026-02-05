@@ -4,23 +4,31 @@ import path from 'path';
 const root = process.cwd();
 const frPath = path.join(root, 'src', 'locales', 'fr.json');
 const enPath = path.join(root, 'src', 'locales', 'en.json');
-const baseUrl = process.env.LIBRETRANSLATE_URL || 'http://localhost:5000';
-const apiKey = process.env.LIBRETRANSLATE_API_KEY || '';
+const baseUrl = process.env.BERGAMOT_URL || 'http://localhost:8081';
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-const waitForLibreTranslate = async (attempts = 30, delayMs = 2000) => {
-  const url = `${baseUrl.replace(/\/+$/, '')}/languages`;
+const waitForBergamot = async (attempts = 30, delayMs = 2000) => {
+  const url = `${baseUrl.replace(/\/+$/, '')}/v1/translate`;
+  const payload = {
+    from: 'fr',
+    to: 'en',
+    text: 'Bonjour',
+  };
   for (let i = 0; i < attempts; i += 1) {
     try {
-      const res = await fetch(url);
-      if (res.ok) return;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (res.ok || res.status >= 400) return;
     } catch {
       // ignore and retry
     }
     await sleep(delayMs);
   }
-  throw new Error(`LibreTranslate not reachable at ${baseUrl}`);
+  throw new Error(`Bergamot service not reachable at ${baseUrl}`);
 };
 
 const readJson = (file, fallback = {}) => {
@@ -36,19 +44,16 @@ const shouldTranslate = (key, frValue, enValue) => {
   if (typeof frValue !== 'string') return false;
   if (!frValue.trim()) return false;
   if (enValue && enValue !== '__TODO__' && enValue !== frValue && enValue !== key) return false;
-  if (frValue === key && key.includes('.')) return false;
   return true;
 };
 
 const translateText = async (text) => {
-  const url = `${baseUrl.replace(/\/+$/, '')}/translate`;
+  const url = `${baseUrl.replace(/\/+$/, '')}/v1/translate`;
   const payload = {
-    q: text,
-    source: 'fr',
-    target: 'en',
-    format: 'text',
+    text,
+    from: 'fr',
+    to: 'en',
   };
-  if (apiKey) payload.api_key = apiKey;
 
   const res = await fetch(url, {
     method: 'POST',
@@ -60,7 +65,7 @@ const translateText = async (text) => {
     throw new Error(`Translate failed (${res.status}): ${body}`);
   }
   const data = await res.json();
-  return data.translatedText || text;
+  return data.result || data.text || data.translatedText || text;
 };
 
 const translateObject = async (frObj, enObj, pathParts = []) => {
@@ -92,11 +97,11 @@ const translateObject = async (frObj, enObj, pathParts = []) => {
 };
 
 const main = async () => {
-  await waitForLibreTranslate();
+  await waitForBergamot();
   const fr = readJson(frPath, {});
   const enExisting = readJson(enPath, {});
   const translated = await translateObject(fr, enExisting);
-  fs.writeFileSync(enPath, `${JSON.stringify(translated, null, 2)}\\n`, 'utf8');
+  fs.writeFileSync(enPath, `${JSON.stringify(translated, null, 2)}\n`, 'utf8');
   console.log('i18n:translate done');
 };
 
