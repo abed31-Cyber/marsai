@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
+import { User,Mail,Lock,Earth,School,Calendar,FileUser,ArrowLeft } from 'lucide-react';
+import { registerSchema } from "./validation/schemas.js";
 
 export default function Register() {
   const [loading, setLoading] = useState(false);
@@ -24,51 +26,46 @@ export default function Register() {
       bio: String(form.get("bio") || "").trim(),
     };
 
-    if (
-      !payload.first_name ||
-      !payload.last_name ||
-      !payload.email ||
-      !payload.password ||
-      !payload.country ||
-      !payload.school ||
-      !payload.birth_date ||
-      !payload.bio
-    ) {
+    const parsed = registerSchema.safeParse(payload);
+    if (!parsed.success) {
       setStatus({
         type: "error",
-        message: "Merci de remplir tous les champs obligatoires.",
+        message:
+          parsed.error.issues[0]?.message ||
+          "Merci de remplir tous les champs obligatoires.",
       });
       setLoading(false);
       return;
     }
 
     try {
+      const safePayload = parsed.data;
       const response = await fetch("/api/director-profiles", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(safePayload),
       });
 
       const rawText = await response.text();
-      let parsed = null;
+      let parsedBody = null;
       if (rawText) {
         try {
-          parsed = JSON.parse(rawText);
+          parsedBody = JSON.parse(rawText);
         } catch {
-          parsed = null;
+          parsedBody = null;
         }
       }
 
       if (!response.ok) {
         const message =
-          parsed?.error ||
-          parsed?.message ||
+          parsedBody?.error ||
+          parsedBody?.message ||
           rawText ||
           `HTTP ${response.status}`;
         throw new Error(message);
       }
 
-      const data = parsed || {};
+      const data = parsedBody || {};
       if (data?.user?.id) {
         localStorage.setItem("marsai_user_id", String(data.user.id));
       }
@@ -88,6 +85,10 @@ export default function Register() {
     }
   };
 
+  const submit = () =>{
+    navigate("/")
+  }
+
   return (
     <div className="min-h-screen bg-white text-[#1F1F1F]">
       <nav className="mx-auto flex w-full max-w-[1280px] items-center justify-between px-8 py-10">
@@ -102,9 +103,7 @@ export default function Register() {
         </div>
 
         <div className="flex items-center gap-4">
-          <button className="rounded-full bg-[#246BAD] px-6 py-2 text-xs font-extrabold uppercase tracking-[0.12em] text-white">
-            Soumettre
-          </button>
+         
           <div className="h-10 w-10 rounded-full bg-[#E2E8F0]" />
           <div className="h-10 w-10 rounded-full bg-[#CBD5E1]" />
         </div>
@@ -116,7 +115,7 @@ export default function Register() {
             Rejoindre Mars.A.I
           </h1>
           <div className="flex items-center gap-4 text-xs font-bold uppercase tracking-[0.24em] text-[#484848]">
-            <span className="h-10 w-10 rounded-full bg-white shadow-sm" />
+           <img src="test.png" alt="" />
             <span>Inscrivez-vous pour soumettre vos films</span>
           </div>
 
@@ -130,7 +129,7 @@ export default function Register() {
                   Nom
                 </label>
                 <div className="flex items-center gap-3 rounded-2xl border border-black/10 bg-[#F2F2F2] px-4 py-3">
-                  <span className="h-7 w-7 rounded-full bg-white" />
+                  <User/>
                   <input
                     type="text"
                     name="last_name"
@@ -145,7 +144,7 @@ export default function Register() {
                   Prénom
                 </label>
                 <div className="flex items-center gap-3 rounded-2xl border border-black/10 bg-[#F2F2F2] px-4 py-3">
-                  <span className="h-7 w-7 rounded-full bg-white" />
+                  <User/>
                   <input
                     type="text"
                     name="first_name"
@@ -162,7 +161,7 @@ export default function Register() {
                 Adresse e-mail
               </label>
               <div className="flex items-center gap-3 rounded-2xl border border-black/10 bg-[#F2F2F2] px-4 py-3">
-                <span className="h-7 w-7 rounded-full bg-white" />
+                <Mail/>
                 <input
                   type="email"
                   name="email"
@@ -178,7 +177,7 @@ export default function Register() {
                 Mot de passe
               </label>
               <div className="flex items-center gap-3 rounded-2xl border border-black/10 bg-[#F2F2F2] px-4 py-3">
-                <span className="h-7 w-7 rounded-full bg-white" />
+               <Lock/>
                 <input
                   type="password"
                   name="password"
@@ -194,7 +193,7 @@ export default function Register() {
                 Pays
               </label>
               <div className="flex items-center gap-3 rounded-2xl border border-black/10 bg-[#F2F2F2] px-4 py-3">
-                <span className="h-7 w-7 rounded-full bg-white" />
+                <Earth/>
                 <input
                   type="text"
                   name="country"
@@ -210,7 +209,7 @@ export default function Register() {
                 Ecole
               </label>
               <div className="flex items-center gap-3 rounded-2xl border border-black/10 bg-[#F2F2F2] px-4 py-3">
-                <span className="h-7 w-7 rounded-full bg-white" />
+                <School/>
                 <input
                   type="text"
                   name="school"
@@ -220,28 +219,12 @@ export default function Register() {
                 />
               </div>
             </div>
-
-            <div className="space-y-2">
-              <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#64748B]">
-                Réseau social
-              </label>
-              <div className="flex items-center gap-3 rounded-2xl border border-black/10 bg-[#F2F2F2] px-4 py-3">
-                <span className="h-7 w-7 rounded-full bg-white" />
-                <input
-                  type="text"
-                  name="social_links"
-                  placeholder="http://x.com"
-                  className="w-full bg-transparent text-sm font-semibold uppercase tracking-[0.12em] text-[#282828] placeholder:text-[#A0A0A0] focus:outline-none"
-                />
-              </div>
-            </div>
-
             <div className="space-y-2">
               <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#64748B]">
                 Date de naissance
               </label>
               <div className="flex items-center gap-3 rounded-2xl border border-black/10 bg-[#F2F2F2] px-4 py-3">
-                <span className="h-7 w-7 rounded-full bg-white" />
+                <Calendar/>
                 <input
                   type="date"
                   name="birth_date"
@@ -256,7 +239,7 @@ export default function Register() {
                 Bio
               </label>
               <div className="flex items-center gap-3 rounded-2xl border border-black/10 bg-[#F2F2F2] px-4 py-3">
-                <span className="h-7 w-7 rounded-full bg-white" />
+                <FileUser/>
                 <input
                   type="text"
                   name="bio"
@@ -293,8 +276,12 @@ export default function Register() {
           </form>
 
           <div className="flex items-center gap-3 text-base font-bold uppercase tracking-[0.06em] text-[#246BAD]">
-            <span className="h-10 w-10 rounded-full bg-white shadow-sm" />
+            <form
+            onClick={submit}
+            className="flex place-content-around">
+            <ArrowLeft/>
             Retour accueil
+          </form>
           </div>
         </div>
       </section>

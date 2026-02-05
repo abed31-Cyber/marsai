@@ -5,6 +5,18 @@ import authMiddleware from '../middleware/auth.js';
 import uploadMiddleware from '../middleware/upload.js';
 import multer from 'multer';
 import path from 'path';
+import validateRequest from '../middleware/validate.js';
+import {
+  z,
+  safeText,
+  safeTextOptional,
+  safeLongTextOptional,
+  safeEmail,
+  safeUrlOptional,
+  safePhoneOptional,
+  booleanLikeOptional,
+  idParam,
+} from '../validation/common.js';
 const { Film, User } = db;
 
 const router = express.Router();
@@ -45,6 +57,46 @@ const toBoolean = (value) => {
   return false;
 };
 
+const filmIdParams = z.object({ id: idParam }).strict();
+const filmUserParams = z.object({ id: idParam }).strict();
+
+const filmCreateSchema = z
+  .object({
+    title: safeText(200),
+    year: z.coerce.number().int().min(1900).max(2100),
+    duration_seconds: z.coerce.number().int().min(1).max(36000),
+  })
+  .strict();
+
+const filmPatchSchema = z
+  .object({
+    title: safeTextOptional(200),
+    title_en: safeTextOptional(200),
+    synopsis: safeLongTextOptional(3000),
+    synopsis_en: safeLongTextOptional(3000),
+    year: z.coerce.number().int().min(1900).max(2100).optional(),
+    duration_seconds: z.coerce.number().int().min(1).max(36000).optional(),
+    country: safeTextOptional(80),
+    language: safeTextOptional(80),
+    original_language: safeTextOptional(80),
+    video_url: safeUrlOptional,
+    music_credits: safeLongTextOptional(2000),
+    director_first_name: safeTextOptional(80),
+    director_last_name: safeTextOptional(80),
+    director_email: safeEmail.optional(),
+    director_phone: safePhoneOptional,
+    director_social_links: safeLongTextOptional(1000),
+    ai_classification: safeTextOptional(80),
+    ai_stack: safeLongTextOptional(1500),
+    ai_methodology: safeLongTextOptional(2000),
+    subtitles_source: safeTextOptional(40),
+    subtitles_mediawen_ref: safeTextOptional(300),
+    rights_confirmed: booleanLikeOptional,
+    promo_consent: booleanLikeOptional,
+    rules_acceptation: booleanLikeOptional,
+  })
+  .strict();
+
 // -----------------------
 // Routes CRUD
 // -----------------------
@@ -59,7 +111,7 @@ router.get('/', async (req, res) => {
   }
 });
 
-router.get('/user/:id', async (req, res) => {
+router.get('/user/:id', validateRequest({ params: filmUserParams }), async (req, res) => {
   try {
     const film = await Film.findAll(
       {where:{user_id:req.params.id}
@@ -72,7 +124,7 @@ router.get('/user/:id', async (req, res) => {
 });
 
 // GET film by ID
-router.get('/:id', async (req, res) => {
+router.get('/:id', validateRequest({ params: filmIdParams }), async (req, res) => {
   try {
     const film = await Film.findByPk(req.params.id);
     if (!film) return res.status(404).json({ message: 'Film not found' });
@@ -84,23 +136,14 @@ router.get('/:id', async (req, res) => {
 
 
 // POST create a film + upload vidéo
-router.post('/', upload.single('video'), async (req, res) => {
+router.post('/', upload.single('video'), validateRequest({ body: filmCreateSchema }), async (req, res) => {
   try {
     const { title, year, duration_seconds } = req.body;
-
-    if (!title || !year || !duration_seconds) {
-      return res.status(400).json({
-        error: 'title, year and duration_seconds are required',
-      });
-    }
 
     // Ajouter le chemin du fichier uploadé
     const video_url = req.file ? req.file.path : null;
 
-    const film = await Film.create({
-      ...req.body,
-      video_url,
-    });
+    const film = await Film.create({ title, year, duration_seconds, video_url });
 
     res.status(201).json(film);
   } catch (error) {
@@ -109,7 +152,12 @@ router.post('/', upload.single('video'), async (req, res) => {
 });
 
 // PUT update film
-router.patch('/:id', authMiddleware, uploadMiddleware, async (req, res) => {
+router.patch(
+  '/:id',
+  authMiddleware,
+  uploadMiddleware,
+  validateRequest({ params: filmIdParams, body: filmPatchSchema }),
+  async (req, res) => {
   try {
     const userId = req.user?.id;
     if (!userId) {
@@ -125,43 +173,17 @@ router.patch('/:id', authMiddleware, uploadMiddleware, async (req, res) => {
       return res.status(403).json({ error: 'FORBIDDEN', message: 'not owner' });
     }
 
-    const updates = {};
-    const fields = [
-      'title',
-      'title_en',
-      'synopsis',
-      'synopsis_en',
-      'year',
-      'duration_seconds',
-      'country',
-      'language',
-      'original_language',
-      'video_url',
-      'music_credits',
-      'director_first_name',
-      'director_last_name',
-      'director_email',
-      'director_phone',
-      'director_social_links',
-      'ai_classification',
-      'ai_stack',
-      'ai_methodology',
-      'subtitles_source',
-      'subtitles_mediawen_ref',
-      'rights_confirmed',
-      'promo_consent',
-      'rules_acceptation',
-    ];
+    const updates = { ...req.body };
 
-    fields.forEach((field) => {
-      if (req.body?.[field] !== undefined) {
-        if (['rights_confirmed', 'promo_consent', 'rules_acceptation'].includes(field)) {
-          updates[field] = toBoolean(req.body[field]);
-        } else {
-          updates[field] = req.body[field];
-        }
-      }
-    });
+    if (updates.rights_confirmed !== undefined) {
+      updates.rights_confirmed = toBoolean(updates.rights_confirmed);
+    }
+    if (updates.promo_consent !== undefined) {
+      updates.promo_consent = toBoolean(updates.promo_consent);
+    }
+    if (updates.rules_acceptation !== undefined) {
+      updates.rules_acceptation = toBoolean(updates.rules_acceptation);
+    }
 
     if (req.files?.poster?.[0]) {
       updates.poster_url = `/uploads/${req.files.poster[0].filename}`;
@@ -183,7 +205,7 @@ router.patch('/:id', authMiddleware, uploadMiddleware, async (req, res) => {
 });
 
 // DELETE film
-router.delete('/:id', authMiddleware, async (req, res) => {
+router.delete('/:id', authMiddleware, validateRequest({ params: filmIdParams }), async (req, res) => {
   try {
     const userId = req.user?.id;
     if (!userId) {

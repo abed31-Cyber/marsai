@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
+import {Film,ShieldUser} from "lucide-react"
 
 const normalizeStatus = (value) =>
   String(value ?? "")
@@ -61,6 +62,10 @@ const NAV_ITEMS = [
   { key: "refused", label: "Refuses", tab: "refused" },
 ];
 
+const images = {
+  
+}
+
 const StatCard = ({
   iconTone,
   pillTone,
@@ -71,21 +76,22 @@ const StatCard = ({
   progress,
   progressTone,
   dark,
+  
 }) => (
   <div
-    className={`flex flex-col gap-4 rounded-[24px] border border-[#D5DAE1] px-8 py-6 shadow-[0_4px_10px_rgba(0,0,0,0.05)] ${
-      dark ? "bg-[#282828] text-white" : "bg-white text-[#1E1E1E]"
-    }`}
+    className={`flex flex-col gap-4 rounded-[24px] border border-[#D5DAE1] px-8 py-6 shadow-[0_4px_10px_rgba(0,0,0,0.05)] ${dark ? "bg-[#282828] text-white" : "bg-white text-[#1E1E1E]"
+      }`}
   >
     <div className="flex items-center justify-between">
       <div className={`flex h-12 w-12 items-center justify-center rounded-[10px] ${iconTone}`}>
         <span className="h-6 w-6 rounded bg-white/30" />
+        <img src="test.png" alt="" />
+      
       </div>
       {pillText ? (
         <div
-          className={`rounded-full px-4 py-2 text-[11px] font-extrabold uppercase tracking-[0.16em] ${
-            pillTone || "bg-[#F1F5F9] text-[#246BAD]"
-          }`}
+          className={`rounded-full px-4 py-2 text-[11px] font-extrabold uppercase tracking-[0.16em] ${pillTone || "bg-[#F1F5F9] text-[#246BAD]"
+            }`}
         >
           {pillText}
         </div>
@@ -219,6 +225,9 @@ export default function ComiteDashboard() {
     localStorage.removeItem("marsai_user_role");
     navigate("/login");
   };
+  const Submit = () =>{
+    navigate("/admin/dashboard")
+  }
 
   return (
     <div className="min-h-screen w-full bg-white text-[#1E1E1E]">
@@ -236,19 +245,18 @@ export default function ComiteDashboard() {
                   key={item.label}
                   type="button"
                   onClick={() => handleNavClick(item)}
-                  className={`flex items-center gap-5 rounded-[20px] px-7 py-5 text-left text-xs font-extrabold uppercase tracking-[0.2em] transition ${
-                    isActive
+                  className={`flex items-center gap-5 rounded-[20px] px-7 py-5 text-left text-xs font-extrabold uppercase tracking-[0.2em] transition ${isActive
                       ? "bg-[#246BAD] text-white"
                       : "text-[#64748B] hover:bg-white/5"
-                  }`}
-                >
-                  <span
-                    className={`flex h-10 w-10 items-center justify-center rounded-[10px] ${
-                      isActive ? "bg-white/20" : "bg-white/10"
                     }`}
+                >
+                  {/* <span
+                    className={`flex h-10 w-10 items-center justify-center rounded-[10px] ${isActive ? "bg-white/20" : "bg-white/10"
+                      }`}
                   >
                     <span className="h-4 w-4 rounded-[4px] border border-white/60" />
-                  </span>
+                  </span> */}
+                  <Film/>
                   {item.label}
                 </button>
               );
@@ -272,7 +280,8 @@ export default function ComiteDashboard() {
                   </p>
                   <p className="text-sm font-extrabold text-[#246BAD]">comite@email.com</p>
                 </div>
-                <div className="h-10 w-10 rounded-lg bg-[#E2E8F0]" />
+                {/* <div className="h-10 w-10 rounded-lg bg-[#E2E8F0]" /> */}
+                <ShieldUser size={50}/>
                 <button
                   type="button"
                   onClick={handleLogout}
@@ -298,6 +307,14 @@ export default function ComiteDashboard() {
                 </p>
               </div>
 
+
+              <button
+                type="button"
+                onClick={Submit}
+                className="rounded-full border border-slate-300 px-4 py-2 text-[40px] font-extrabold uppercase tracking-[0.2em] text-slate-500 hover:border-slate-400 hover:text-slate-600">
+                Demander un film
+              </button>
+
               <div className="grid gap-8 md:grid-cols-2">
                 <StatCard
                   iconTone="bg-[#F1F5F9]"
@@ -308,15 +325,17 @@ export default function ComiteDashboard() {
                   meta={`${progress}% complete`}
                   progress={progress}
                   progressTone="bg-[#246BAD]"
+                  
                 />
-                <StatCard
-                  iconTone="bg-[#FFEEEC]"
-                  value={`${completed}/${total || 0}`}
-                  label="Membres du comite ayant finalise leur lot"
-                  meta={completed === total ? "Deliberation terminee" : "En cours de deliberation"}
-                  progress={progress}
-                  progressTone="bg-[#FF5845]"
-                />
+                
+                  <StatCard
+                    iconTone="bg-[#FFEEEC]"
+                    value={`${completed}/${total || 0}`}
+                    label="Membres du comite ayant finalise leur lot"
+                    meta={completed === total ? "Deliberation terminee" : "En cours de deliberation"}
+                    progress={progress}
+                    progressTone="bg-[#FF5845]"
+                  />
               </div>
 
               <div className="grid gap-8 md:grid-cols-2">
@@ -384,11 +403,10 @@ export default function ComiteDashboard() {
                           setActiveNav("remaining");
                         }
                       }}
-                      className={`rounded-full px-5 py-2 text-xs font-extrabold uppercase tracking-[0.2em] ${
-                        activeTab === tab.key
+                      className={`rounded-full px-5 py-2 text-xs font-extrabold uppercase tracking-[0.2em] ${activeTab === tab.key
                           ? "bg-[#246BAD] text-white"
                           : "bg-[#F1F5F9] text-[#64748B]"
-                      }`}
+                        }`}
                     >
                       {tab.label}
                     </button>
@@ -431,9 +449,8 @@ export default function ComiteDashboard() {
                           </p>
                         </div>
                         <span
-                          className={`rounded-full px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.2em] ${
-                            STATUS_META[getStatusGroup(film)].badge
-                          }`}
+                          className={`rounded-full px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.2em] ${STATUS_META[getStatusGroup(film)].badge
+                            }`}
                         >
                           {STATUS_META[getStatusGroup(film)].label}
                         </span>

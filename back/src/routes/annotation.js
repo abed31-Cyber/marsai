@@ -1,7 +1,21 @@
 import express from 'express'
 import { Annotation } from '../models/index.js'
+import validateRequest from '../middleware/validate.js'
+import { z, idParam, safeLongText, safeLongTextOptional } from '../validation/common.js'
 
 const router = express.Router()
+
+const annotationIdParams = z.object({ id: idParam }).strict()
+const annotationCreateSchema = z
+  .object({
+    content: safeLongText(2000),
+  })
+  .strict()
+const annotationUpdateSchema = z
+  .object({
+    content: safeLongTextOptional(2000),
+  })
+  .strict()
 
 // GET all annotations
 router.get('/', async (req, res) => {
@@ -14,7 +28,7 @@ router.get('/', async (req, res) => {
 })
 
 // POST create an annotation
-router.post('/', async (req, res) => {
+router.post('/', validateRequest({ body: annotationCreateSchema }), async (req, res) => {
   try {
     const annotation = await Annotation.create(req.body)
     res.status(201).json(annotation)
@@ -24,7 +38,7 @@ router.post('/', async (req, res) => {
 })
 
 // PUT update an annotation
-router.put('/:id', async (req, res) => {
+router.put('/:id', validateRequest({ params: annotationIdParams, body: annotationUpdateSchema }), async (req, res) => {
   try {
     const annotation = await Annotation.findByPk(req.params.id)
 
@@ -40,7 +54,7 @@ router.put('/:id', async (req, res) => {
 })
 
 // DELETE an annotation
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', validateRequest({ params: annotationIdParams }), async (req, res) => {
   try {
     const annotation = await Annotation.findByPk(req.params.id)
 

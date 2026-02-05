@@ -15,7 +15,47 @@ const storage = multer.diskStorage({
   },
 });
 
-const upload = multer({ storage });
+const imageExt = new Set(['.jpg', '.jpeg', '.png', '.webp']);
+const videoExt = new Set(['.mp4', '.mov', '.avi', '.mkv']);
+const subtitleExt = new Set(['.srt']);
+
+const imageMime = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const videoMime = new Set([
+  'video/mp4',
+  'video/quicktime',
+  'video/x-msvideo',
+  'video/x-matroska',
+]);
+const subtitleMime = new Set(['application/x-subrip', 'text/plain', 'application/octet-stream']);
+
+const fileFilter = (req, file, cb) => {
+  const ext = path.extname(file.originalname || '').toLowerCase();
+  const type = file.mimetype;
+  const field = file.fieldname;
+
+  if (field === 'poster' || field === 'avatar' || field === 'gallery') {
+    if (imageExt.has(ext) && imageMime.has(type)) return cb(null, true);
+    return cb(new Error('Invalid image file type'), false);
+  }
+
+  if (field === 'video') {
+    if (videoExt.has(ext) && videoMime.has(type)) return cb(null, true);
+    return cb(new Error('Invalid video file type'), false);
+  }
+
+  if (field === 'subtitles') {
+    if (subtitleExt.has(ext) && subtitleMime.has(type)) return cb(null, true);
+    return cb(new Error('Invalid subtitle file type'), false);
+  }
+
+  return cb(new Error('Invalid upload field'), false);
+};
+
+const upload = multer({
+  storage,
+  fileFilter,
+  limits: { fileSize: 200 * 1024 * 1024 },
+});
 
 export default upload.fields([
   { name: 'poster', maxCount: 1 },

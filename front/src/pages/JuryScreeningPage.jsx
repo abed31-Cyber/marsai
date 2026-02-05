@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import ReactPlayer from "react-player";
+import { comiteStatusSchema, listNameSchema, safeId } from "../validation/schemas.js";
 
 const normalizeStatus = (value) =>
   String(value ?? "")
@@ -159,24 +160,33 @@ export default function JuryScreeningPage() {
   const assignFilmToList = async (listId, listMeta) => {
     if (!selectedFilm) return;
     setError("");
+    const listIdResult = safeId.safeParse(listId);
+    const filmIdResult = safeId.safeParse(selectedFilm.id);
+    if (!listIdResult.success || !filmIdResult.success) {
+      setError("Liste invalide.");
+      return;
+    }
+    const safeListId = listIdResult.data;
+    const safeFilmId = filmIdResult.data;
     try {
-      const response = await fetch(`/api/comite-lists/${listId}/films`, {
+      const response = await fetch(`/api/comite-lists/${safeListId}/films`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           "x-user-id": userId,
         },
-        body: JSON.stringify({ film_id: selectedFilm.id }),
+        body: JSON.stringify({ film_id: safeFilmId }),
       });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
-      const resolvedList = listMeta || lists.find((item) => item.id === listId);
+      const resolvedList =
+        listMeta || lists.find((item) => item.id === safeListId);
       setFilms((prev) =>
         prev.map((film) =>
-          film.id === selectedFilm.id
+          film.id === safeFilmId
             ? {
                 ...film,
-                tri_list_id: listId,
+                tri_list_id: safeListId,
                 tri_list_name: resolvedList?.name ?? null,
                 tri_list_is_default: resolvedList?.is_default ?? false,
                 selection_status: "TO_DISCUSS",
@@ -198,9 +208,17 @@ export default function JuryScreeningPage() {
   const handleRemoveFromList = async () => {
     if (!selectedFilm?.tri_list_id) return;
     setError("");
+    const listIdResult = safeId.safeParse(selectedFilm.tri_list_id);
+    const filmIdResult = safeId.safeParse(selectedFilm.id);
+    if (!listIdResult.success || !filmIdResult.success) {
+      setError("Liste invalide.");
+      return;
+    }
+    const safeListId = listIdResult.data;
+    const safeFilmId = filmIdResult.data;
     try {
       const response = await fetch(
-        `/api/comite-lists/${selectedFilm.tri_list_id}/films/${selectedFilm.id}`,
+        `/api/comite-lists/${safeListId}/films/${safeFilmId}`,
         {
           method: "DELETE",
           headers: { "x-user-id": userId },
@@ -228,8 +246,12 @@ export default function JuryScreeningPage() {
   };
 
   const handleCreateList = async () => {
-    const name = newListName.trim();
-    if (!name) return;
+    const nameResult = listNameSchema.safeParse({ name: newListName });
+    if (!nameResult.success) {
+      setError(nameResult.error.issues?.[0]?.message || "Nom de liste invalide.");
+      return;
+    }
+    const name = nameResult.data.name;
     setError("");
     try {
       const response = await fetch(`/api/comite-lists`, {
@@ -263,8 +285,14 @@ export default function JuryScreeningPage() {
 
   const handleDeleteList = async (listId) => {
     setError("");
+    const listIdResult = safeId.safeParse(listId);
+    if (!listIdResult.success) {
+      setError("Liste invalide.");
+      return;
+    }
+    const safeListId = listIdResult.data;
     try {
-      const response = await fetch(`/api/comite-lists/${listId}`, {
+      const response = await fetch(`/api/comite-lists/${safeListId}`, {
         method: "DELETE",
         headers: { "x-user-id": userId },
       });
@@ -273,7 +301,7 @@ export default function JuryScreeningPage() {
       const currentDefault = lists.find((list) => list.is_default);
       setFilms((prev) =>
         prev.map((film) =>
-          film.tri_list_id === listId
+          film.tri_list_id === safeListId
             ? {
                 ...film,
                 tri_list_id: currentDefault?.id ?? null,
@@ -294,26 +322,38 @@ export default function JuryScreeningPage() {
   const handleUpdateStatus = async (status) => {
     if (!selectedFilm) return;
     setError("");
+    const statusResult = comiteStatusSchema.safeParse({ status });
+    if (!statusResult.success) {
+      setError(statusResult.error.issues?.[0]?.message || "Statut invalide.");
+      return;
+    }
+    const filmIdResult = safeId.safeParse(selectedFilm.id);
+    if (!filmIdResult.success) {
+      setError("Film invalide.");
+      return;
+    }
+    const safeStatus = statusResult.data.status;
+    const safeFilmId = filmIdResult.data;
     try {
       const response = await fetch(
-        `/api/comite-films/${selectedFilm.id}/status`,
+        `/api/comite-films/${safeFilmId}/status`,
         {
           method: "PATCH",
           headers: {
             "Content-Type": "application/json",
             "x-user-id": userId,
           },
-          body: JSON.stringify({ status }),
+          body: JSON.stringify({ status: safeStatus }),
         }
       );
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
       setFilms((prev) =>
         prev.map((film) =>
-          film.id === selectedFilm.id
+          film.id === safeFilmId
             ? {
                 ...film,
-                selection_status: status.toUpperCase(),
+                selection_status: safeStatus.toUpperCase(),
                 tri_list_id: null,
                 tri_list_name: null,
                 tri_list_is_default: false,

@@ -1,14 +1,152 @@
 import { useForm } from "react-hook-form";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { Info } from "lucide-react";
 import Tooltip from "./component/sharedComponent/Tooltip.jsx";
+import { filmFormSchema } from "./validation/schemas.js";
+
+const AI_TOOL_OPTIONS = [
+  "ChatGPT",
+  "Claude",
+  "Midjourney",
+  "DALL-E-3",
+  "Runway Gen-2",
+  "Pika Labs",
+  "Luma Dream Machine",
+  "Suno AI",
+  "Eleven Labs",
+  "Stable Diffusion",
+  "Krea.AI",
+];
+
+const parseDelimitedList = (value) => {
+  if (!value) return [];
+  const trimmed = String(value).trim();
+  if (!trimmed) return [];
+  try {
+    const parsed = JSON.parse(trimmed);
+    if (Array.isArray(parsed)) {
+      return parsed.map((item) => String(item).trim()).filter(Boolean);
+    }
+  } catch {
+    // ignore JSON parse failures
+  }
+  return trimmed
+    .split(/[\n,;]+/)
+    .map((item) => item.trim())
+    .filter(Boolean);
+};
+
+const formatListAsLines = (values) => values.filter(Boolean).join("\n");
+
+const uniqueList = (values) => {
+  const seen = new Set();
+  const result = [];
+  values.forEach((item) => {
+    const normalized = String(item).trim();
+    if (!normalized) return;
+    const key = normalized.toLowerCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+    result.push(normalized);
+  });
+  return result;
+};
+
+const emptySocialLinks = {
+  instagram: "",
+  tiktok: "",
+  facebook: "",
+  linkedin: "",
+};
+
+const parseSocialLinks = (value) => {
+  if (!value) return { ...emptySocialLinks };
+  const trimmed = String(value).trim();
+  if (!trimmed) return { ...emptySocialLinks };
+
+  try {
+    const parsed = JSON.parse(trimmed);
+    if (parsed && typeof parsed === "object") {
+      return {
+        instagram: String(parsed.instagram || "").trim(),
+        tiktok: String(parsed.tiktok || "").trim(),
+        facebook: String(parsed.facebook || "").trim(),
+        linkedin: String(parsed.linkedin || "").trim(),
+      };
+    }
+  } catch {
+    // ignore JSON parse failures
+  }
+
+  const result = { ...emptySocialLinks };
+  const tokens = trimmed
+    .split(/[\n,;]+/)
+    .map((item) => item.trim())
+    .filter(Boolean);
+
+  tokens.forEach((token) => {
+    const isLabelToken = token.includes(":") && !/^https?:/i.test(token);
+    const [labelRaw, ...rest] = isLabelToken ? token.split(":") : [token];
+    const labeledValue = isLabelToken && rest.length ? rest.join(":").trim() : null;
+    const label = labelRaw.toLowerCase();
+    const valueToUse = labeledValue || token;
+    const lowerValue = valueToUse.toLowerCase();
+
+    if (label.includes("insta") || lowerValue.includes("instagram") || lowerValue.includes("insta")) {
+      if (!result.instagram) result.instagram = valueToUse;
+      return;
+    }
+    if (label.includes("tiktok") || lowerValue.includes("tiktok")) {
+      if (!result.tiktok) result.tiktok = valueToUse;
+      return;
+    }
+    if (label.includes("facebook") || lowerValue.includes("facebook") || lowerValue.includes("fb.com")) {
+      if (!result.facebook) result.facebook = valueToUse;
+      return;
+    }
+    if (label.includes("linkedin") || lowerValue.includes("linkedin")) {
+      if (!result.linkedin) result.linkedin = valueToUse;
+      return;
+    }
+
+    if (!result.instagram) result.instagram = valueToUse;
+    else if (!result.tiktok) result.tiktok = valueToUse;
+    else if (!result.facebook) result.facebook = valueToUse;
+    else if (!result.linkedin) result.linkedin = valueToUse;
+  });
+
+  return result;
+};
+
+const formatSocialLinks = ({ instagram, tiktok, facebook, linkedin }) => {
+  const rows = [
+    { label: "Instagram", value: instagram },
+    { label: "TikTok", value: tiktok },
+    { label: "Facebook", value: facebook },
+    { label: "LinkedIn", value: linkedin },
+  ]
+    .map((item) => ({ ...item, value: String(item.value || "").trim() }))
+    .filter((item) => item.value);
+
+  return rows.map((item) => `${item.label}: ${item.value}`).join("\n");
+};
+
+const normalizeAiClassification = (value) => {
+  const trimmed = String(value || "").trim();
+  if (!trimmed) return "";
+  const normalized = trimmed.toLowerCase().replace(/\s+/g, " ");
+  if (normalized === "hybride") return "Hybride";
+  if (normalized === "100% ia" || normalized === "100%ia") return "100% IA";
+  return trimmed;
+};
 
 export default function FilmSubmissionForm() {
-  const { register, handleSubmit, watch, setValue, formState: { errors } } = useForm({
+  const { register, handleSubmit, watch, setValue, getValues, setError, formState: { errors } } = useForm({
     defaultValues: { subtitles_source: "upload" },
   });
   const [submitStatus, setSubmitStatus] = useState("");
+  const [submitIssues, setSubmitIssues] = useState([]);
   const navigate = useNavigate();
   const subtitlesSource = watch("subtitles_source", "upload");
   const searchParams = new URLSearchParams(window.location.search);
@@ -58,11 +196,136 @@ export default function FilmSubmissionForm() {
 
   const handleRemoveCollaborator = (id) => {
     setCollaborators((prev) => prev.filter((c) => c.id !== id));
+  const [musicCredits, setMusicCredits] = useState([]);
+  const [musicInput, setMusicInput] = useState("");
+  const [posterPreview, setPosterPreview] = useState("");
+  const [aiStackQuery, setAiStackQuery] = useState("");
+  const [aiStackOpen, setAiStackOpen] = useState(false);
+  const [aiStackSelected, setAiStackSelected] = useState([]);
+
+  const directorSocialInstagram = watch("director_social_instagram");
+  const directorSocialTiktok = watch("director_social_tiktok");
+  const directorSocialFacebook = watch("director_social_facebook");
+  const directorSocialLinkedin = watch("director_social_linkedin");
+
+  const aiToolOptions = useMemo(
+    () => Array.from(new Set(AI_TOOL_OPTIONS)),
+    []
+  );
+
+  const filteredAiTools = useMemo(() => {
+    const normalizedQuery = aiStackQuery.trim().toLowerCase();
+    return aiToolOptions.filter((tool) => {
+      if (aiStackSelected.includes(tool)) return false;
+      if (!normalizedQuery) return true;
+      return tool.toLowerCase().includes(normalizedQuery);
+    });
+  }, [aiStackQuery, aiStackSelected, aiToolOptions]);
+
+  useEffect(() => {
+    const combined = formatSocialLinks({
+      instagram: directorSocialInstagram || "",
+      tiktok: directorSocialTiktok || "",
+      facebook: directorSocialFacebook || "",
+      linkedin: directorSocialLinkedin || "",
+    });
+    setValue("director_social_links", combined, { shouldValidate: true });
+  }, [
+    directorSocialInstagram,
+    directorSocialTiktok,
+    directorSocialFacebook,
+    directorSocialLinkedin,
+    setValue,
+  ]);
+
+  useEffect(() => {
+    const combined = formatListAsLines(musicCredits);
+    setValue("music_credits", combined, { shouldValidate: true });
+  }, [musicCredits, setValue]);
+
+  useEffect(() => {
+    const combined = aiStackSelected.join(", ");
+    setValue("ai_stack", combined, { shouldValidate: true });
+    setValue("ai_tools", aiStackSelected);
+  }, [aiStackSelected, setValue]);
+
+  const addMusicCredit = (value) => {
+    const cleaned = String(value || "").trim();
+    if (!cleaned) return;
+    const exists = musicCredits.some(
+      (item) => item.toLowerCase() === cleaned.toLowerCase()
+    );
+    if (exists) return;
+    setMusicCredits((prev) => [...prev, cleaned]);
+    setMusicInput("");
+  };
+
+  const removeMusicCredit = (value) => {
+    setMusicCredits((prev) => prev.filter((item) => item !== value));
+  };
+
+  const addAiStackTool = (tool) => {
+    const cleaned = String(tool || "").trim();
+    if (!cleaned) return;
+    const exists = aiStackSelected.some(
+      (item) => item.toLowerCase() === cleaned.toLowerCase()
+    );
+    if (exists) return;
+    setAiStackSelected((prev) => [...prev, cleaned]);
+    setAiStackQuery("");
+  };
+
+  const removeAiStackTool = (tool) => {
+    setAiStackSelected((prev) => prev.filter((item) => item !== tool));
   };
 
   const onSubmit = async (data) => {
     try {
       setSubmitStatus(""); // reset status
+      setSubmitIssues([]);
+
+      const normalizedAiTools = Array.isArray(data.ai_tools)
+        ? data.ai_tools
+        : data.ai_tools
+        ? [data.ai_tools]
+        : [];
+      const computedLanguage =
+        (data.language && String(data.language).trim()) ||
+        (data.original_language && String(data.original_language).trim()) ||
+        "Français";
+
+      const parsed = filmFormSchema.safeParse({
+        ...data,
+        language: computedLanguage,
+        ai_tools: normalizedAiTools,
+      });
+
+      if (!parsed.success) {
+        const issues = parsed.error.issues || [];
+        issues.forEach((issue) => {
+          const field = issue.path?.[0];
+          if (field) {
+            setError(field, { type: "manual", message: issue.message });
+          }
+        });
+        setSubmitIssues(
+          issues.map((issue) => issue.message || "Champ invalide")
+        );
+        setSubmitStatus("Veuillez corriger les champs en erreur.");
+        const firstField = issues[0]?.path?.[0];
+        if (firstField && typeof document !== "undefined") {
+          const el =
+            document.querySelector(`[name="${firstField}"]`) ||
+            document.getElementById(firstField);
+          if (el?.scrollIntoView) {
+            el.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+          if (el?.focus) el.focus();
+        }
+        return;
+      }
+
+      const safe = parsed.data;
 
       const formData = new FormData();
       const appendIfPresent = (key, value) => {
@@ -98,41 +361,37 @@ export default function FilmSubmissionForm() {
 
 
       // Ajout des champs texte
-      appendIfPresent("title", data.title);
-      appendIfPresent("title_en", data.title_en);
-      appendIfPresent("synopsis", data.synopsis);
-      appendIfPresent("synopsis_en", data.synopsis_en);
-      appendIfPresent("year", data.year);
-      appendIfPresent("duration_seconds", data.duration_seconds);
-      appendIfPresent("country", data.country);
-      appendIfPresent("language", data.language);
-      appendIfPresent("original_language", data.original_language);
-      appendIfPresent("video_url", data.video_url);
-      appendIfPresent("music_credits", data.music_credits);
-      appendIfPresent("director_first_name", data.director_first_name);
-      appendIfPresent("director_last_name", data.director_last_name);
-      appendIfPresent("director_email", data.director_email);
-      appendIfPresent("director_phone", data.director_phone);
-      appendIfPresent("director_social_links", data.director_social_links);
-      appendIfPresent("ai_classification", data.ai_classification);
-      appendIfPresent("ai_stack", data.ai_stack);
-      appendIfPresent("ai_methodology", data.ai_methodology);
-      appendIfPresent("subtitles_source", data.subtitles_source);
-      appendIfPresent("subtitles_mediawen_ref", data.subtitles_mediawen_ref);
+      appendIfPresent("title", safe.title);
+      appendIfPresent("title_en", safe.title_en);
+      appendIfPresent("synopsis", safe.synopsis);
+      appendIfPresent("synopsis_en", safe.synopsis_en);
+      appendIfPresent("year", safe.year);
+      appendIfPresent("duration_seconds", safe.duration_seconds);
+      appendIfPresent("country", safe.country);
+      appendIfPresent("language", safe.language);
+      appendIfPresent("original_language", safe.original_language);
+      appendIfPresent("video_url", safe.video_url);
+      appendIfPresent("music_credits", safe.music_credits);
+      appendIfPresent("director_first_name", safe.director_first_name);
+      appendIfPresent("director_last_name", safe.director_last_name);
+      appendIfPresent("director_email", safe.director_email);
+      appendIfPresent("director_phone", safe.director_phone);
+      appendIfPresent("director_social_links", safe.director_social_links);
+      appendIfPresent("ai_classification", safe.ai_classification);
+      appendIfPresent("ai_stack", safe.ai_stack);
+      appendIfPresent("ai_methodology", safe.ai_methodology);
+      appendIfPresent("subtitles_source", safe.subtitles_source);
+      appendIfPresent("subtitles_mediawen_ref", safe.subtitles_mediawen_ref);
 
       // Ajouter les collaborateurs en JSON
       formData.append("collaborators", JSON.stringify(collaborators));
 
 
       // IA tools → on les concatène en string si plusieurs coché
-      if (data.ai_tools) {
-        if (Array.isArray(data.ai_tools)) {
-          data.ai_tools.forEach((tool) =>
+      if (normalizedAiTools.length) {
+        normalizedAiTools.forEach((tool) =>
             formData.append("ai_tools", tool)
-          );
-        } else {
-          formData.append("ai_tools", data.ai_tools);
-        }
+        );
       }
 
       // Fichiers
@@ -145,22 +404,18 @@ export default function FilmSubmissionForm() {
       if (data.subtitles && data.subtitles.length) {
         formData.append("subtitles", data.subtitles[0]);
       }
-      if (avatarFile) {
-        formData.append("avatar", avatarFile);
-      }
-
       // Champs boolean
       formData.append(
         "rights_confirmed",
-        data.rights_confirmed ? "true" : "false"
+        safe.rights_confirmed ? "true" : "false"
       );
       formData.append(
         "promo_consent",
-        data.promo_consent ? "true" : "false"
+        safe.promo_consent ? "true" : "false"
       );
       formData.append(
         "rules_acceptation",
-        data.rules_acceptation ? "true" : "false"
+        safe.rules_acceptation ? "true" : "false"
       );
 
 
@@ -192,6 +447,7 @@ export default function FilmSubmissionForm() {
       console.log("Film envoyé:", result);
 
       setSubmitStatus(isEditMode ? "✅ Film modifie avec succes !" : "🎉 Film soumis avec succès !");
+      setSubmitIssues([]);
       navigate("/director");
     } catch (err) {
       console.error("Erreur fetch:", err);
@@ -222,9 +478,7 @@ export default function FilmSubmissionForm() {
         setValue("director_last_name", film.director_last_name ?? "");
         setValue("director_email", film.director_email ?? "");
         setValue("director_phone", film.director_phone ?? "");
-        setValue("director_social_links", film.director_social_links ?? "");
-        setValue("ai_classification", film.ai_classification ?? "");
-        setValue("ai_stack", film.ai_stack ?? "");
+        setValue("ai_classification", normalizeAiClassification(film.ai_classification));
         setValue("ai_methodology", film.ai_methodology ?? "");
         setValue("subtitles_source", film.subtitles_source ?? "upload");
         setValue("subtitles_mediawen_ref", film.subtitles_mediawen_ref ?? "");
@@ -238,6 +492,17 @@ export default function FilmSubmissionForm() {
         if (film.collaborators) {
           setCollaborators(film.collaborators);
         }
+        const parsedSocial = parseSocialLinks(film.director_social_links);
+        setValue("director_social_instagram", parsedSocial.instagram);
+        setValue("director_social_tiktok", parsedSocial.tiktok);
+        setValue("director_social_facebook", parsedSocial.facebook);
+        setValue("director_social_linkedin", parsedSocial.linkedin);
+
+        const parsedMusic = uniqueList(parseDelimitedList(film.music_credits));
+        setMusicCredits(parsedMusic);
+
+        const parsedAiStack = uniqueList(parseDelimitedList(film.ai_stack || film.ai_tool_name));
+        setAiStackSelected(parsedAiStack);
       } catch (err) {
         setSubmitStatus("❌ " + (err.message || "Erreur chargement film"));
       }
@@ -253,14 +518,33 @@ export default function FilmSubmissionForm() {
         new URLSearchParams(window.location.search).get("user_id") || storedUserId;
       if (!userId) return;
       try {
-        const response = await fetch(`/api/director-profiles/${userId}`);
-        if (!response.ok) return;
-        const payload = await response.json();
+        const [profileResponse, userResponse] = await Promise.all([
+          fetch(`/api/director-profiles/${userId}`),
+          fetch(`/api/users/${userId}`),
+        ]);
+        if (!profileResponse.ok) return;
+        const payload = await profileResponse.json();
+        const userPayload = userResponse.ok ? await userResponse.json() : null;
         setDirectorProfile(payload || null);
+
+        if (!isEditMode) {
+          const maybeSetValue = (field, value) => {
+            if (!value) return;
+            const current = getValues(field);
+            if (!current) setValue(field, value);
+          };
+          maybeSetValue("director_first_name", payload?.first_name);
+          maybeSetValue("director_last_name", payload?.last_name);
+          maybeSetValue("director_email", userPayload?.email);
+          const parsedSocial = parseSocialLinks(payload?.social_links);
+          maybeSetValue("director_social_instagram", parsedSocial.instagram);
+          maybeSetValue("director_social_tiktok", parsedSocial.tiktok);
+          maybeSetValue("director_social_facebook", parsedSocial.facebook);
+          maybeSetValue("director_social_linkedin", parsedSocial.linkedin);
+        }
       } catch {
         setDirectorProfile(null);
       }
-      setAvatarFile(null);
     };
 
     loadProfile();
@@ -268,20 +552,7 @@ export default function FilmSubmissionForm() {
 
   // onSubmit is already defined above as an async function that sends the form via fetch
 
-  const aiTools = [
-    "ChatGPT",
-    "Claude",
-    "Midjourney",
-    "DALL-E-3",
-    "Runway Gen-2",
-    "Pika Labs",
-    "Luma Dream Machine",
-    "Suno AI",
-    "Eleven Labs",
-    "Stable Diffusion",
-    "Krea.AI",
-    "ChatGPT",
-  ];
+  // onSubmit is already defined above as an async function that sends the form via fetch
 
   return (
     <div className="min-h-screen bg-gray-100 p-8 font-sans text-gray-900">
@@ -358,6 +629,16 @@ export default function FilmSubmissionForm() {
         className="max-w-5xl mx-auto space-y-8"
         noValidate
       >
+        {submitIssues.length ? (
+          <div className="rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+            <p className="font-semibold">Champs à corriger :</p>
+            <ul className="mt-2 list-disc pl-5">
+              {submitIssues.map((message, index) => (
+                <li key={`${index}-${message}`}>{message}</li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
         <p className="font-semibold tracking-wide text-[#FF5845] drop-shadow-sm -700 text-sm mb-4">01. IDENTITÉ DU FILM</p>
         {/* 01. Identité du film */}
         <fieldset className="bg-white rounded-lg shadow-md p-8 space-y-6">
@@ -501,6 +782,40 @@ export default function FilmSubmissionForm() {
 
 
 
+            <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="music_credits">Droits d’auteurs musique / banques de sons*</label>
+            <div className="w-full rounded-md border border-gray-300 bg-gray-100 px-3 py-2 text-sm focus-within:ring-2 focus-within:ring-indigo-600">
+              <div className="flex flex-wrap gap-2">
+                {musicCredits.map((credit) => (
+                  <span key={credit} className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-3 py-1 text-xs font-semibold text-gray-700">
+                    {credit}
+                    <button
+                      type="button"
+                      onClick={() => removeMusicCredit(credit)}
+                      className="text-gray-400 hover:text-gray-700"
+                      aria-label={`Retirer ${credit}`}
+                    >
+                      ×
+                    </button>
+                  </span>
+                ))}
+                <input
+                  id="music_credits"
+                  type="text"
+                  value={musicInput}
+                  onChange={(event) => setMusicInput(event.target.value)}
+                  onBlur={() => addMusicCredit(musicInput)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") {
+                      event.preventDefault();
+                      addMusicCredit(musicInput);
+                    }
+                  }}
+                  className="min-w-[200px] flex-1 bg-transparent py-1 text-sm text-gray-700 placeholder-gray-400 focus:outline-none"
+                  placeholder="Ajoutez un crédit puis Entrée"
+                />
+              </div>
+            </div>
+            <input type="hidden" {...register("music_credits", { required: "Ce champ est requis" })} />
             {errors.music_credits && <p className="text-red-300 text-xs mt-1">{errors.music_credits.message}</p>}
           </div>
         </fieldset>
@@ -626,53 +941,101 @@ Editeur de sous-titres intuitif et sécurisé." />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
               <label className="block text-xs uppercase font-semibold text-gray-400 mb-1 mt-6" htmlFor="ai_classification">Classification IA*</label>
-              <input
-                {...register("ai_classification", { required: "Ce champ est requis" })}
-                id="ai_classification"
-                type="text"
-                className="w-full rounded-md border border-gray-700 bg-gray-800 py-2 px-3 text-sm placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-600"
-                placeholder="Ex: Génératif partiel"
-              />
+              <div className="space-y-2 text-xs text-gray-300">
+                <label className="flex items-center gap-2">
+                  <input
+                    type="radio"
+                    value="Hybride"
+                    {...register("ai_classification", { required: "Ce champ est requis" })}
+                    className="h-4 w-4 text-indigo-600 focus:ring-indigo-600"
+                  />
+                  Hybride
+                </label>
+                <label className="flex items-center gap-2">
+                  <input
+                    type="radio"
+                    value="100% IA"
+                    {...register("ai_classification", { required: "Ce champ est requis" })}
+                    className="h-4 w-4 text-indigo-600 focus:ring-indigo-600"
+                  />
+                  100% IA
+                </label>
+              </div>
               {errors.ai_classification && <p className="text-red-400 text-xs mt-1">{errors.ai_classification.message}</p>}
             </div>
 
             <div>
               <label className="block text-xs uppercase font-semibold text-gray-400 mb-1 mt-6" htmlFor="ai_stack">Stack IA*</label>
-              <input
-                {...register("ai_stack", { required: "Ce champ est requis" })}
-                id="ai_stack"
-                type="text"
-                className="w-full rounded-md border border-gray-700 bg-gray-800 py-2 px-3 text-sm placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-600"
-                placeholder="Outils, modèles, librairies..."
-              />
+              <div className="relative">
+                <input
+                  id="ai_stack"
+                  type="text"
+                  value={aiStackQuery}
+                  onChange={(event) => setAiStackQuery(event.target.value)}
+                  onFocus={() => setAiStackOpen(true)}
+                  onBlur={() => setTimeout(() => setAiStackOpen(false), 150)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") {
+                      event.preventDefault();
+                      if (filteredAiTools.length) {
+                        addAiStackTool(filteredAiTools[0]);
+                      }
+                    }
+                    if (event.key === "Escape") {
+                      setAiStackOpen(false);
+                    }
+                  }}
+                  className="w-full rounded-md border border-gray-700 bg-gray-800 py-2 px-3 text-sm text-gray-200 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                  placeholder="Rechercher un outil IA"
+                />
+                {aiStackOpen && filteredAiTools.length > 0 && (
+                  <ul className="absolute z-10 mt-1 max-h-48 w-full overflow-auto rounded-md border border-gray-700 bg-gray-800 text-sm text-gray-200">
+                    {filteredAiTools.map((tool) => (
+                      <li key={tool}>
+                        <button
+                          type="button"
+                          onMouseDown={(event) => event.preventDefault()}
+                          onClick={() => addAiStackTool(tool)}
+                          className="w-full px-3 py-2 text-left hover:bg-gray-700"
+                        >
+                          {tool}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {aiStackSelected.map((tool) => (
+                  <span key={tool} className="inline-flex items-center gap-2 rounded-md border border-gray-700 bg-gray-800 px-3 py-2 text-xs uppercase tracking-wide text-gray-200">
+                    {tool}
+                    <button
+                      type="button"
+                      onClick={() => removeAiStackTool(tool)}
+                      className="text-gray-400 hover:text-white"
+                      aria-label={`Retirer ${tool}`}
+                    >
+                      ×
+                    </button>
+                  </span>
+                ))}
+              </div>
+              <input type="hidden" {...register("ai_stack", { required: "Ce champ est requis" })} />
+              <input type="hidden" {...register("ai_tools")} />
               {errors.ai_stack && <p className="text-red-400 text-xs mt-1">{errors.ai_stack.message}</p>}
             </div>
 
             <div>
               <label className="block text-xs uppercase font-semibold text-gray-400 mb-1 mt-6" htmlFor="ai_methodology">Méthodologie IA*</label>
-              <input
+              <textarea
                 {...register("ai_methodology", { required: "Ce champ est requis" })}
                 id="ai_methodology"
-                type="text"
+                rows={3}
                 className="w-full rounded-md border border-gray-700 bg-gray-800 py-2 px-3 text-sm placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-600"
                 placeholder="Workflow, étapes, prompts..."
               />
               {errors.ai_methodology && <p className="text-red-400 text-xs mt-1">{errors.ai_methodology.message}</p>}
             </div>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 mt-4">
-            {aiTools.map((tool, index) => (
-              <label key={index} className="flex items-center gap-2 cursor-pointer rounded-md border border-gray-700 px-3 py-2 text-xs uppercase tracking-wide hover:border-indigo-600">
-                <input
-                  type="checkbox"
-                  {...register("ai_tools")}
-                  value={tool}
-                  className="h-4 w-4 rounded border-gray-600 bg-gray-800 text-indigo-600 focus:ring-indigo-500"
-                />
-                {tool}
-              </label>
-            ))}
           </div>
         </fieldset>
 
@@ -813,6 +1176,15 @@ Editeur de sous-titres intuitif et sécurisé." />
                 <p className="text-xs text-gray-500 mb-1">Téléphone</p>
                 <p className="text-sm text-gray-700">{collab.mobilephone}</p>
               </div>
+            <div className="flex-1">
+              <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="director_phone">Téléphone*</label>
+              <input
+                {...register("director_phone")}
+                id="director_phone"
+                type="tel"
+                className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                placeholder="+33 x xx xx xx xx"
+              />
             </div>
             
             <button
@@ -843,6 +1215,64 @@ Editeur de sous-titres intuitif et sécurisé." />
   )}
 </fieldset>
 
+          <div>
+            <label className="block text-xs uppercase font-semibold text-gray-500 mb-3">Liens réseaux sociaux*</label>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-[11px] uppercase font-semibold text-gray-400 mb-1" htmlFor="director_social_instagram">Instagram</label>
+                <input
+                  {...register("director_social_instagram")}
+                  id="director_social_instagram"
+                  type="url"
+                  className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                  placeholder="https://instagram.com/..."
+                />
+              </div>
+               <div>
+                <label className="block text-[11px] uppercase font-semibold text-gray-400 mb-1" htmlFor="director_social_x">X (Twitter)</label>
+                <input
+                  {...register("director_social_x")}
+                  id="director_social_x"
+                  type="url"
+                  className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                  placeholder="https://x.com/..."
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] uppercase font-semibold text-gray-400 mb-1" htmlFor="director_social_tiktok">TikTok</label>
+                <input
+                  {...register("director_social_tiktok")}
+                  id="director_social_tiktok"
+                  type="url"
+                  className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                  placeholder="https://tiktok.com/@..."
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] uppercase font-semibold text-gray-400 mb-1" htmlFor="director_social_facebook">Facebook</label>
+                <input
+                  {...register("director_social_facebook")}
+                  id="director_social_facebook"
+                  type="url"
+                  className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                  placeholder="https://facebook.com/..."
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] uppercase font-semibold text-gray-400 mb-1" htmlFor="director_social_linkedin">LinkedIn</label>
+                <input
+                  {...register("director_social_linkedin")}
+                  id="director_social_linkedin"
+                  type="url"
+                  className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                  placeholder="https://linkedin.com/in/..."
+                />
+              </div>
+            </div>
+            <input type="hidden" {...register("director_social_links", { required: "Champ obligatoire" })} />
+            {errors.director_social_links && <p className="text-red-300 text-xs mt-2">{errors.director_social_links.message}</p>}
+          </div>
+        </fieldset>
 
 
 

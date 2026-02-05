@@ -1,4 +1,3 @@
-import { usestate } from "react";
 import { Info } from "lucide-react";
 
 export default function Tooltip({ text }) {

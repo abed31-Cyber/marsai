@@ -1,7 +1,18 @@
 import express from 'express';
 import { Prices } from '../models/index.js';
+import validateRequest from '../middleware/validate.js';
+import { z, idParam } from '../validation/common.js';
 
 const router = express.Router();
+
+const priceSchema = z
+  .object({
+    film_id: idParam,
+    partner_id: idParam,
+    price: z.enum(['low', 'normal', 'premium']),
+  })
+  .strict();
+const priceIdParams = z.object({ id: idParam }).strict();
 
 // GET all prices
 router.get('/', async (req, res) => {
@@ -14,7 +25,7 @@ router.get('/', async (req, res) => {
 });
 
 // POST create a price
-router.post('/', async (req, res) => {
+router.post('/', validateRequest({ body: priceSchema }), async (req, res) => {
   try {
     const price = await Prices.create(req.body);
     res.status(201).json(price);
@@ -24,7 +35,7 @@ router.post('/', async (req, res) => {
 });
 
 // PUT update a price
-router.put('/:id', async (req, res) => {
+router.put('/:id', validateRequest({ params: priceIdParams, body: priceSchema }), async (req, res) => {
   try {
     const price = await Prices.findByPk(req.params.id);
     if (!price) {
@@ -39,7 +50,7 @@ router.put('/:id', async (req, res) => {
 });
 
 // DELETE a price
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', validateRequest({ params: priceIdParams }), async (req, res) => {
   try {
     const price = await Prices.findByPk(req.params.id);
     if (!price) {
