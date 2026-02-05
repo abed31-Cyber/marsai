@@ -785,8 +785,7 @@ export default function FilmSubmissionForm() {
                 />
               </div>
             </div>
-            <input type="hidden" {...register("music_credits", { required: "Ce champ est requis" })} />
-            {errors.music_credits && <p className="text-red-300 text-xs mt-1">{errors.music_credits.message}</p>}
+            <input type="hidden" {...register("music_credits", { required: true})} />            
           </div>
         </fieldset>
 
@@ -911,7 +910,7 @@ export default function FilmSubmissionForm() {
                   <input
                     type="radio"
                     value="Hybride"
-                    {...register("ai_classification", { required: "Ce champ est requis" })}
+                    {...register("ai_classification", { required: true })}
                     className="h-4 w-4 text-indigo-600 focus:ring-indigo-600"
                   />
                   Hybride
@@ -985,7 +984,7 @@ export default function FilmSubmissionForm() {
                   </span>
                 ))}
               </div>
-              <input type="hidden" {...register("ai_stack", { required: "Ce champ est requis" })} />
+              <input type="hidden" {...register("ai_stack", { required: true })} />
               <input type="hidden" {...register("ai_tools")} />
               {errors.ai_stack && <p className="text-red-400 text-xs mt-1">{errors.ai_stack.message}</p>}
             </div>
@@ -993,7 +992,7 @@ export default function FilmSubmissionForm() {
             <div>
               <label className="block text-xs uppercase font-semibold text-gray-400 mb-1 mt-6" htmlFor="ai_methodology">Méthodologie IA*</label>
               <textarea
-                {...register("ai_methodology", { required: "Ce champ est requis" })}
+                {...register("ai_methodology", { required: true })}
                 id="ai_methodology"
                 rows={3}
                 className="w-full rounded-md border border-gray-700 bg-gray-800 py-2 px-3 text-sm placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-600"
@@ -1122,7 +1121,7 @@ export default function FilmSubmissionForm() {
                 />
               </div>
             </div>
-            <input type="hidden" {...register("director_social_links", { required: "Champ obligatoire" })} />
+            <input type="hidden" {...register("director_social_links", { required: true })} />
             {errors.director_social_links && <p className="text-red-300 text-xs mt-2">{errors.director_social_links.message}</p>}
           </div>
         </fieldset>
