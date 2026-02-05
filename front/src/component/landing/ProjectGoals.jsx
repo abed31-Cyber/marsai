@@ -5,15 +5,15 @@ export default function ProjectGoals() {
   const goals = [
     {
       title: "L'HUMAIN AU CENTRE",
-      description: "L'IA n'est pas une fin, mais un moyen. Nous célébrons les créateurs qui utilisent l'algorithme pour amplifier leur vision, pas pour la remplacer.",
+      description: "Mettre l'humain au cœur de la création d'oeuvres générées par IA pour ne pas perdre l'émotion.",
       icon: User,
       color: "#f97316", // Orange
       border: "border-orange-500/20",
       glow: "group-hover:shadow-[0_0_30px_rgba(249,115,22,0.2)]"
     },
     {
-      title: "SOUVERAINETÉ CRÉATIVE",
-      description: "Reprendre le contrôle sur les outils génératifs. Comprendre le code pour ne pas être codé. Un festival pour les bâtisseurs de nouveaux imaginaires.",
+      title: "CHALLENGE CRÉATIF",
+      description: "Challenger la créativité des participants grâce à un format très court de 60 secondes.",
       icon: Zap,
       color: "#00f2ff", // Cyan
       border: "border-cyan-500/20",
@@ -21,7 +21,7 @@ export default function ProjectGoals() {
     },
     {
       title: "FUTURS SOUHAITABLES",
-      description: "Sortir de la dystopie cyberpunk classique. Proposer des récits solarpunk, optimistes et constructifs pour l'avenir de l'humanité.",
+      description: "Mettre à profit la puissance de l'IA pour illustrer un thème: Imaginez des futurs souhaitables.",
       icon: Rocket,
       color: "#a855f7", // Violet
       border: "border-purple-500/20",

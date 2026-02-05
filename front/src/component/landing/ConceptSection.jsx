@@ -44,14 +44,17 @@ export default function ConceptSection() {
         {/* --- Header de Section --- */}
         <div className="mb-16">
           <span className="text-[#00f2ff] font-mono text-sm tracking-widest uppercase mb-2 block">
-            /// Le Challenge
+            LE CONCEPT
           </span>
           <h2 className="text-4xl md:text-6xl font-black uppercase tracking-tighter text-white">
-            L'Art de la <br />
+            CHIFFRES <br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-white to-slate-500">
-              Contrainte
+              PROJETÉS
             </span>
           </h2>
+          <p className="text-slate-400 text-lg leading-relaxed mt-4">
+            Fruit du Mobile Film Festival et de son expertise, et porté par la Plateforme, Mars.A.I vise une portée mondiale : plus de 120 pays attendus, plus de 600 films en compétition, et une communauté créative au cœur du festival.
+          </p>
         </div>
 
         {/* --- Grille des Cartes --- */}
