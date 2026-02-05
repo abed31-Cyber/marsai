@@ -153,6 +153,49 @@ export default function FilmSubmissionForm() {
   const filmId = searchParams.get("film_id");
   const isEditMode = Boolean(filmId);
   const [directorProfile, setDirectorProfile] = useState(null);
+  const [avatarFile, setAvatarFile] = useState(null);
+  const [posterPreview, setPosterPreview] = useState(null);
+  const [extraPosterPreviews, setExtraPosterPreviews] = useState([]);
+  const [collaborators, setCollaborators] = useState([]);
+  const [showCollaboratorForm, setShowCollaboratorForm] = useState(false);
+  const [newCollaborator, setNewCollaborator] = useState({
+    civility: "",
+    fullname: "",
+    profession: "",
+    email: "",
+    mobilephone: ""
+  });
+
+  const handleAddCollaborator = () => {
+    if (
+      !newCollaborator.civility ||
+      !newCollaborator.fullname ||
+      !newCollaborator.profession ||
+      !newCollaborator.email ||
+      !newCollaborator.mobilephone
+    ) {
+      alert("Veuillez remplir tous les champs du collaborateur");
+      return;
+    }
+
+    setCollaborators((prev) => [
+      ...prev,
+      { ...newCollaborator, id: Date.now() },
+    ]);
+
+    setNewCollaborator({
+      civility: "",
+      fullname: "",
+      profession: "",
+      email: "",
+      mobilephone: "",
+    });
+
+    setShowCollaboratorForm(false);
+  };
+
+  const handleRemoveCollaborator = (id) => {
+    setCollaborators((prev) => prev.filter((c) => c.id !== id));
   const [musicCredits, setMusicCredits] = useState([]);
   const [musicInput, setMusicInput] = useState("");
   const [posterPreview, setPosterPreview] = useState("");
@@ -340,6 +383,8 @@ export default function FilmSubmissionForm() {
       appendIfPresent("subtitles_source", safe.subtitles_source);
       appendIfPresent("subtitles_mediawen_ref", safe.subtitles_mediawen_ref);
 
+      // Ajouter les collaborateurs en JSON
+      formData.append("collaborators", JSON.stringify(collaborators));
 
 
       // IA tools → on les concatène en string si plusieurs coché
@@ -442,6 +487,11 @@ export default function FilmSubmissionForm() {
         setValue("rules_acceptation", Boolean(film.rules_acceptation));
         setValue("promo_consent", Boolean(film.promo_consent));
 
+
+        // Charger les collaborateurs si présents
+        if (film.collaborators) {
+          setCollaborators(film.collaborators);
+        }
         const parsedSocial = parseSocialLinks(film.director_social_links);
         setValue("director_social_instagram", parsedSocial.instagram);
         setValue("director_social_tiktok", parsedSocial.tiktok);
@@ -498,7 +548,9 @@ export default function FilmSubmissionForm() {
     };
 
     loadProfile();
-  }, [getValues, isEditMode, setValue]);
+  }, []);
+
+  // onSubmit is already defined above as an async function that sends the form via fetch
 
   // onSubmit is already defined above as an async function that sends the form via fetch
 
@@ -660,29 +712,27 @@ export default function FilmSubmissionForm() {
             </div>
 
             <div className="flex-1">
-              <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="original_language">Langue de la version originale*</label>
+              <label
+                className="block text-xs font-semibold text-gray-500 mb-1"
+                htmlFor="language"
+              >
+                LANGUE DE DIFFUSION*
+              </label>
               <input
-                {...register("original_language", { required: "La langue originale est requise" })}
-                id="original_language"
+                {...register("language", { required: "La langue de diffusion est requise" })}
+                id="language"
                 type="text"
-                className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600"
                 placeholder="Français"
               />
-              {errors.original_language && <p className="text-red-300 text-xs mt-1">{errors.original_language.message}</p>}
+              {errors.language && (
+                <p className="text-red-300 text-xs mt-1">{errors.language.message}</p>
+              )}
             </div>
+
           </div>
 
-          {/* <div>
-            <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="language">Langue* (interface / soumission)</label>
-            <input
-              {...register("language", { required: "La langue est requise" })}
-              id="language"
-              type="text"
-              className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
-              placeholder="Français"
-            />
-            {errors.language && <p className="text-red-300 text-xs mt-1">{errors.language.message}</p>}
-          </div> */}
+
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
             <div>
@@ -713,6 +763,25 @@ export default function FilmSubmissionForm() {
 
 
           <div>
+            <label
+              className="flex items-center gap-1 text-xs font-semibold text-gray-500 mb-1" // ← uppercase retiré
+              htmlFor="music_credits"
+            >
+              DROITS D'AUTEUR MUSIQUE*
+              <Tooltip text="Si vous utilisez une musique dans votre film, il vous faut en être l’ayant droit ou avoir acquis l’autorisation d’usage auprès de l’auteur ou de ses ayants droit. Une preuve pourra vous être demandée par notre équipe. De nombreuses musiques sont par ailleurs libres de droit, par exemple la bibliothèque audio de YouTube. En suivant, merci d'indiquer les crédits musicaux, licences ou banques de sons utilisées" />
+            </label>
+
+            <textarea
+              {...register("music_credits", { required: "Ce champ est requis" })}
+              id="music_credits"
+              rows={3}
+              className="w-full rounded-md border border-gray-300 bg-gray-100 py-3 px-4 text-sm placeholder-gray-400 resize-none focus:outline-none focus:ring-2 focus:ring-indigo-600"
+              placeholder="Crédits musicaux, licences, banques de sons..."
+
+            />
+
+
+
             <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="music_credits">Droits d’auteurs musique / banques de sons*</label>
             <div className="w-full rounded-md border border-gray-300 bg-gray-100 px-3 py-2 text-sm focus-within:ring-2 focus-within:ring-indigo-600">
               <div className="flex flex-wrap gap-2">
@@ -777,82 +846,87 @@ export default function FilmSubmissionForm() {
             />
           </div>
 
-  <div>
-    <label
-      className="block text-xs uppercase font-semibold text-gray-500 mb-1"
-      htmlFor="poster"
-    >
-      Affiche officielle * (Poster)
-    </label>
+          <div>
+            <label
+              className="block text-xs uppercase font-semibold text-gray-500 mb-1"
+              htmlFor="poster"
+            >
+              Affiche officielle * (Poster)
+            </label>
 
-    <div className="sm:w-[280px] sm:h-[180px] rounded-md border border-dashed border-gray-300 bg-gray-100 flex items-center justify-center cursor-pointer hover:border-indigo-600 transition relative overflow-hidden">
-      <input
-        {...register("poster")}
-        id="poster"
-        type="file"
-        accept="image/*"
-        onChange={(e) => {
-          const file = e.target.files?.[0];
-          if (file) {
-            setPosterPreview(URL.createObjectURL(file));
-          }
-        }}
-        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-      />
-      {posterPreview ? (
-        <img src={posterPreview} alt="Affiche preview" className="object-cover w-full h-full" />
-      ) : (
-        <div className="text-xs text-gray-500 pointer-events-none">Cliquez pour uploader une affiche (PNG, JPG)</div>
-      )}
-    </div>
-  </div>
+            <div className="sm:w-[300px] sm:h-[250px] rounded-md border border-dashed border-gray-300 bg-gray-100 flex items-center justify-center cursor-pointer hover:border-indigo-600 transition relative overflow-hidden">
+              <input
+                {...register("poster")}
+                id="poster"
+                type="file"
+                accept="image/*"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) {
+                    setPosterPreview(URL.createObjectURL(file));
+                  }
+                }}
+                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+              />
+              {posterPreview ? (
+                <img src={posterPreview} alt="Affiche preview" className="object-cover w-full h-full" />
+              ) : (
+                <div className="text-xs text-gray-500 pointer-events-none">uploader l'affiche du film (PNG, JPG)</div>
+              )}
+            </div>
+          </div>
 
-  <div className="space-y-3">
-    <label className="block text-xs uppercase font-semibold text-gray-500 mb-1">Sous-titres</label>
+          <div className="space-y-3">
+            <label className="block text-xs uppercase font-semibold text-gray-500 mb-1">Sous-titres</label>
 
-    <div className="flex flex-col md:flex-row md:items-center gap-3 text-xs text-gray-600">
-      <label className="flex items-center gap-2">
-        <input
-          type="radio"
-          value="upload"
-          {...register("subtitles_source")}
-          defaultChecked
-          className="h-4 w-4 text-indigo-600 focus:ring-indigo-600"
-        />
-        Upload .SRT
-      </label>
-      <label className="flex items-center gap-2">
-        <input
-          type="radio"
-          value="mediawen"
-          {...register("subtitles_source")}
-          className="h-4 w-4 text-indigo-600 focus:ring-indigo-600"
-        />
-        Mediawen
-      </label>
-    </div>
+            <div className="flex flex-col md:flex-row md:items-center gap-3 text-xs text-gray-600">
+              <label className="flex items-center gap-2">
+                <input
+                  type="radio"
+                  value="upload"
+                  {...register("subtitles_source")}
+                  defaultChecked
+                  className="h-4 w-4 text-indigo-600 focus:ring-indigo-600"
+                />
+                Upload .SRT
+              </label>
+              <label className="flex items-center gap-2">
+                <input
+                  type="radio"
+                  value="mediawen"
+                  {...register("subtitles_source")}
+                  className="h-4 w-4 text-indigo-600 focus:ring-indigo-600"
+                />
+                Mediawen
+                <Tooltip text=" Mediawen utilise la transcription par
 
-    {subtitlesSource !== "mediawen" && (
-      <input
-        {...register("subtitles")}
-        id="subtitles"
-        type="file"
-        accept=".srt"
-        className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm file:mr-4 file:rounded-md file:border-0 file:bg-gray-200 file:px-4 file:py-2 file:text-xs file:font-semibold"
-      />
-    )}
+L'IA et reconnaissance vocale (STT). 
 
-    {subtitlesSource === "mediawen" && (
-      <input
-        {...register("subtitles_mediawen_ref")}
-        id="subtitles_mediawen_ref"
-        type="text"
-        className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
-        placeholder="Lien ou référence Mediawen"
-      />
-    )}
-  </div>
-</fieldset>
+Editeur de sous-titres intuitif et sécurisé." />
+              </label>
+            </div>
+
+            {subtitlesSource !== "mediawen" && (
+              <input
+                {...register("subtitles")}
+                id="subtitles"
+                type="file"
+                accept=".srt"
+                className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm file:mr-4 file:rounded-md file:border-0 file:bg-gray-200 file:px-4 file:py-2 file:text-xs file:font-semibold"
+              />
+            )}
+
+            {subtitlesSource === "mediawen" && (
+              <input
+                {...register("subtitles_mediawen_ref")}
+                id="subtitles_mediawen_ref"
+                type="text"
+                className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                placeholder="Lien ou référence Mediawen"
+              />
+            )}
+          </div>
+        </fieldset>
 
 
         <p className="font-semibold tracking-wide uppercase text-xs mb-4 text-[#FF5845] drop-shadow-sm -700">03. DÉCLARATION TECHNOLOGIQUE</p>
@@ -965,49 +1039,143 @@ export default function FilmSubmissionForm() {
           </div>
         </fieldset>
 
-        <p className="font-semibold tracking-wide mb-4 text-[#FF5845] drop-shadow-sm-700">04. COORDONNÉES DU RÉALISATEUR</p>
-        {/* 04. Coordonnées du réalisateur */}
-        <fieldset className="bg-white rounded-lg shadow-md p-8 space-y-6">
+        <p className="font-semibold tracking-wide mb-4 text-[#FF5845] drop-shadow-sm text-sm uppercase">
+          04. Composition de l'équipe
+        </p>
 
-          <div className="flex flex-col md:flex-row md:space-x-8 gap-4">
-            <div className="flex-1">
-              <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="director_first_name">Prénom*</label>
-              <input
-                {...register("director_first_name", { required: "Champ obligatoire" })}
-                id="director_first_name"
-                type="text"
-                className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
-                placeholder="Jean"
-              />
-              {errors.director_first_name && <p className="text-red-300 text-xs mt-1">{errors.director_first_name.message}</p>}
-            </div>
-
-            <div className="flex-1">
-              <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="director_last_name">Nom*</label>
-              <input
-                {...register("director_last_name", { required: "Champ obligatoire" })}
-                id="director_last_name"
-                type="text"
-                className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
-                placeholder="Dupont"
-              />
-              {errors.director_last_name && <p className="text-red-300 text-xs mt-1">{errors.director_last_name.message}</p>}
-            </div>
+        <fieldset className="bg-white rounded-2xl shadow-md border border-gray-200 p-6 space-y-6">
+ 
+  {/* Formulaire compact */}
+  <div className="bg-gray-50 rounded-xl p-5">
+    <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+      {/* Civilité */}
+      <div className="flex flex-col gap-1.5">
+        <label className="text-xs font-semibold text-gray-600">
+          Civilité*
+        </label>
+        <div className="relative">
+          <select
+            value={newCollaborator.civility}
+            onChange={(e) => setNewCollaborator({ ...newCollaborator, civility: e.target.value })}
+            className="w-full rounded-lg border border-gray-300 bg-white py-2.5 px-3 text-sm text-gray-800 appearance-none focus:outline-none focus:border-purple-400 focus:ring-1 focus:ring-purple-400 transition-all"
+          >
+            <option value="">--</option>
+            <option value="M.">M.</option>
+            <option value="Mme">Mme</option>
+          
+          </select>
+          <div className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none">
+            <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+            </svg>
           </div>
+        </div>
+      </div>
 
-          <div className="flex flex-col md:flex-row md:space-x-8 gap-4">
-            <div className="flex-1">
-              <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="director_email">Email*</label>
-              <input
-                {...register("director_email", { required: "Champ obligatoire" })}
-                id="director_email"
-                type="email"
-                className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
-                placeholder="jean.dupont@email.com"
-              />
-              {errors.director_email && <p className="text-red-300 text-xs mt-1">{errors.director_email.message}</p>}
-            </div>
+      {/* Prénom et Nom */}
+      <div className="flex flex-col gap-1.5">
+        <label className="text-xs font-semibold text-gray-600">
+          Prénom et nom*
+        </label>
+        <input
+          type="text"
+          value={newCollaborator.fullname}
+          onChange={(e) => setNewCollaborator({ ...newCollaborator, fullname: e.target.value })}
+          placeholder="Jean Dupont"
+          className="w-full rounded-lg border border-gray-300 bg-white py-2.5 px-3 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:border-purple-400 focus:ring-1 focus:ring-purple-400 transition-all"
+        />
+      </div>
 
+      {/* Profession */}
+      <div className="flex flex-col gap-1.5">
+        <label className="text-xs font-semibold text-gray-600">
+          Profession*
+        </label>
+        <input
+          type="text"
+          value={newCollaborator.profession}
+          onChange={(e) => setNewCollaborator({ ...newCollaborator, profession: e.target.value })}
+          placeholder="Réalisateur"
+          className="w-full rounded-lg border border-gray-300 bg-white py-2.5 px-3 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:border-purple-400 focus:ring-1 focus:ring-purple-400 transition-all"
+        />
+      </div>
+
+      {/* Email */}
+      <div className="flex flex-col gap-1.5">
+        <label className="text-xs font-semibold text-gray-600">
+          Email*
+        </label>
+        <input
+          type="email"
+          value={newCollaborator.email}
+          onChange={(e) => setNewCollaborator({ ...newCollaborator, email: e.target.value })}
+          placeholder="exemple@email.com"
+          className="w-full rounded-lg border border-gray-300 bg-white py-2.5 px-3 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:border-purple-400 focus:ring-1 focus:ring-purple-400 transition-all"
+        />
+      </div>
+
+      {/* Téléphone */}
+      <div className="flex flex-col gap-1.5">
+        <label className="text-xs font-semibold text-gray-600">
+          Téléphone*
+        </label>
+        <input
+          type="tel"
+          value={newCollaborator.mobilephone}
+          onChange={(e) => setNewCollaborator({ ...newCollaborator, mobilephone: e.target.value })}
+          placeholder="+33 6 12 34 56 78"
+          className="w-full rounded-lg border border-gray-300 bg-white py-2.5 px-3 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:border-purple-400 focus:ring-1 focus:ring-purple-400 transition-all"
+        />
+      </div>
+    </div>
+
+    {/* Bouton Ajouter en bas du formulaire */}
+    <div className="flex justify-end mt-4">
+      <button
+        type="button"
+        onClick={handleAddCollaborator}
+        className="flex items-center gap-2 px-5 py-2.5 bg-gray-900 text-white rounded-lg shadow-sm hover:bg-gray-800 transition-all duration-200 text-xs font-bold"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+          <path fillRule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clipRule="evenodd" />
+        </svg>
+        Ajouter un collaborateur
+      </button>
+    </div>
+  </div>
+
+  {/* Liste des collaborateurs */}
+  {collaborators.length > 0 && (
+    <div className="space-y-3">
+      <h4 className="text-sm font-bold text-gray-700 px-1">Collaborateurs ajoutés :</h4>
+      
+      {collaborators.map((collab, index) => (
+        <div 
+          key={collab.id} 
+          className="group bg-white border border-gray-300 hover:border-purple-400 rounded-lg p-4 transition-all duration-200 hover:shadow-sm"
+        >
+          <div className="flex items-center justify-between gap-4">
+            <div className="grid grid-cols-5 gap-4 flex-1">
+              <div>
+                <p className="text-xs text-gray-500 mb-1">Civilité</p>
+                <p className="text-sm font-semibold text-gray-900">{collab.civility}</p>
+              </div>
+              <div>
+                <p className="text-xs text-gray-500 mb-1">Nom</p>
+                <p className="text-sm font-semibold text-gray-900">{collab.fullname}</p>
+              </div>
+              <div>
+                <p className="text-xs text-gray-500 mb-1">Profession</p>
+                <p className="text-sm text-gray-700">{collab.profession}</p>
+              </div>
+              <div>
+                <p className="text-xs text-gray-500 mb-1">Email</p>
+                <p className="text-sm text-gray-700">{collab.email}</p>
+              </div>
+              <div>
+                <p className="text-xs text-gray-500 mb-1">Téléphone</p>
+                <p className="text-sm text-gray-700">{collab.mobilephone}</p>
+              </div>
             <div className="flex-1">
               <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="director_phone">Téléphone*</label>
               <input
@@ -1018,7 +1186,34 @@ export default function FilmSubmissionForm() {
                 placeholder="+33 x xx xx xx xx"
               />
             </div>
+            
+            <button
+              type="button"
+              onClick={() => handleRemoveCollaborator(collab.id)}
+              className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all duration-200"
+              title="Supprimer"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                <path fillRule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clipRule="evenodd" />
+              </svg>
+            </button>
           </div>
+        </div>
+      ))}
+    </div>
+  )}
+
+  {/* Message si aucun collaborateur */}
+  {collaborators.length === 0 && (
+    <div className="text-center py-8 bg-gray-50 rounded-lg border border-dashed border-gray-300">
+      <svg xmlns="http://www.w3.org/2000/svg" className="mx-auto h-10 w-10 text-gray-400 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+      </svg>
+      <p className="text-sm font-medium text-gray-600">Aucun collaborateur ajouté</p>
+      <p className="text-xs text-gray-500 mt-1">Remplissez le formulaire et cliquez sur "Ajouter un collaborateur"</p>
+    </div>
+  )}
+</fieldset>
 
           <div>
             <label className="block text-xs uppercase font-semibold text-gray-500 mb-3">Liens réseaux sociaux*</label>
@@ -1105,6 +1300,7 @@ export default function FilmSubmissionForm() {
               className="mt-0.5 h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600"
             />
             <span>J&apos;accepte le règlement du festival*.</span>
+            
           </label>
           {errors.rules_acceptation && (
             <p className="text-red-300 text-xs ">{errors.rules_acceptation.message}</p>

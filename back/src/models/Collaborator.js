@@ -29,6 +29,10 @@ const createCollaborator = (sequelize) => {
         type: DataTypes.STRING,
         allowNull: false,
       },
+      mobilephone: {
+        type: DataTypes.STRING,
+        allowNull: false,
+      },
     },
     {
       tableName: 'collaborators',
