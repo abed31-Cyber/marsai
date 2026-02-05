@@ -1,4 +1,5 @@
 import { BrowserRouter, Route, Routes } from "react-router";
+import { useTranslation } from "react-i18next";
 // import { useEffect, useState } from "react"; // Plus besoin si on enlève le test API local
 
 import Register from "./Register";
@@ -17,10 +18,14 @@ import Home from "./pages/Home";
 // Imports des composants Admin redesignés
 import Dashboard from "./component/admin/Dashboard";
 import SelectionPeriodPage from "./component/admin/SelectionPeriodPage";
+import LanguageSwitch from "./component/layout/LanguageSwitch";
 
 export default function App() {
+  useTranslation();
+
   return (
     <BrowserRouter>
+      <LanguageSwitch />
       <Routes>
         {/* --- ROUTE PRINCIPALE (VITRINE) --- */}
         {/* Pointe maintenant vers src/pages/Home.jsx avec le HeroSection */}

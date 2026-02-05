@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import './GridScan.css';
 
 // Vertex shader
-const vert = `
+import { t } from "@i18n";const vert = `
 varying vec2 vUv;
 void main(){
   vUv = uv;
@@ -356,8 +356,8 @@ export const GridScan = ({
         leaveTimer = null;
       }
       const rect = el.getBoundingClientRect();
-      const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      const ny = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
+      const nx = (e.clientX - rect.left) / rect.width * 2 - 1;
+      const ny = -((e.clientY - rect.top) / rect.height * 2 - 1);
       lookTarget.current.set(nx, ny);
     };
 
@@ -547,10 +547,10 @@ export const GridScan = ({
       {/* Status indicator */}
       <div className="gridscan__status">
         <span className="gridscan__status-dot" />
-        <span>Mission Control Active</span>
+        <span>{t("Mission Control Active")}</span>
       </div>
-    </div>
-  );
+    </div>);
+
 };
 
 export default GridScan;
