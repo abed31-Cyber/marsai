@@ -186,7 +186,6 @@
   "Durée* (secondes)": "Duration* (seconds)",
   "Pays d’origine*": "Country of origin*",
   "France": "France",
-  "Langue de la version originale*": "Language of original version*",
   "Français": "French",
   "Description / Synopsis* (FR)": "Description / Synopsis* (FR)",
   "Résumé du film...": "Film summary...",
@@ -366,5 +365,6 @@
   "Contact": "Contact",
   "© 2025 Mars.AI": "© 2025 Mars.AI",
   "zola": "zola",
-  "bonjour page test": "hello test page"
+  "bonjour page test": "hello test page",
+  "Langue de la version originale*": "Language of original version*"
 }

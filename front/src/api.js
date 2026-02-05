@@ -2,7 +2,7 @@ import axios from 'axios';
 import i18n from './i18n';
 
 const api = axios.create({
-  // VITE_API_TARGET est défini dans ton docker-compose (http://localhost:3000)
+  // VITE_API_TARGET est défini dans ton docker-compose (http://api:3000)
   baseURL: import.meta.env.VITE_API_TARGET,
 });
 
