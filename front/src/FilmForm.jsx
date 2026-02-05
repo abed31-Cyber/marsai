@@ -22,7 +22,7 @@ export default function FilmSubmissionForm() {
   const [showCollaboratorForm, setShowCollaboratorForm] = useState(false);
   const [newCollaborator, setNewCollaborator] = useState({
     civility: "",
-    full_name: "",
+    fullname: "",
     profession: "",
     email: "",
     mobilephone: ""
@@ -31,7 +31,7 @@ export default function FilmSubmissionForm() {
   const handleAddCollaborator = () => {
     if (
       !newCollaborator.civility ||
-      !newCollaborator.full_name ||
+      !newCollaborator.fullname ||
       !newCollaborator.profession ||
       !newCollaborator.email ||
       !newCollaborator.mobilephone
@@ -47,7 +47,7 @@ export default function FilmSubmissionForm() {
 
     setNewCollaborator({
       civility: "",
-      full_name: "",
+      fullname: "",
       profession: "",
       email: "",
       mobilephone: "",
@@ -716,8 +716,8 @@ Editeur de sous-titres intuitif et sécurisé." />
         </label>
         <input
           type="text"
-          value={newCollaborator.full_name}
-          onChange={(e) => setNewCollaborator({ ...newCollaborator, full_name: e.target.value })}
+          value={newCollaborator.fullname}
+          onChange={(e) => setNewCollaborator({ ...newCollaborator, fullname: e.target.value })}
           placeholder="Jean Dupont"
           className="w-full rounded-lg border border-gray-300 bg-white py-2.5 px-3 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:border-purple-400 focus:ring-1 focus:ring-purple-400 transition-all"
         />
@@ -799,7 +799,7 @@ Editeur de sous-titres intuitif et sécurisé." />
               </div>
               <div>
                 <p className="text-xs text-gray-500 mb-1">Nom</p>
-                <p className="text-sm font-semibold text-gray-900">{collab.full_name}</p>
+                <p className="text-sm font-semibold text-gray-900">{collab.fullname}</p>
               </div>
               <div>
                 <p className="text-xs text-gray-500 mb-1">Profession</p>

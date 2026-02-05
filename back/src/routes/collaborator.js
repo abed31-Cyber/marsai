@@ -31,7 +31,7 @@ router.get('/:id', async (req, res) => {
 // POST create a new collaborator
 router.post('/', async (req, res) => {
   try {
-    const { civility, fullname, profession, email } = req.body
+    const { civility, fullname, profession, email, mobilephone } = req.body
 
     // Validation simple
     if (!fullname || !email) {
