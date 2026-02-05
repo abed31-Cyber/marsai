@@ -1,6 +1,6 @@
 import { useForm } from "react-hook-form";
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import Tooltip from "./component/sharedComponent/Tooltip.jsx";
 import { filmFormSchema } from "./validation/schemas.js";
 
