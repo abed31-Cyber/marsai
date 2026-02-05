@@ -1,7 +1,6 @@
 import { useForm } from "react-hook-form";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
-import { Info } from "lucide-react";
 import Tooltip from "./component/sharedComponent/Tooltip.jsx";
 import { filmFormSchema } from "./validation/schemas.js";
 import { t } from "@i18n";
@@ -58,7 +57,8 @@ const emptySocialLinks = {
   instagram: "",
   tiktok: "",
   facebook: "",
-  linkedin: ""
+  linkedin: "",
+  x: "",
 };
 
 const parseSocialLinks = (value) => {
@@ -73,7 +73,8 @@ const parseSocialLinks = (value) => {
         instagram: String(parsed.instagram || "").trim(),
         tiktok: String(parsed.tiktok || "").trim(),
         facebook: String(parsed.facebook || "").trim(),
-        linkedin: String(parsed.linkedin || "").trim()
+        linkedin: String(parsed.linkedin || "").trim(),
+        x: String(parsed.x || parsed.twitter || "").trim(),
       };
     }
   } catch {
@@ -106,29 +107,40 @@ const parseSocialLinks = (value) => {
       if (!result.facebook) result.facebook = valueToUse;
       return;
     }
+    if (
+      label === "x" ||
+      label.includes("twitter") ||
+      lowerValue.includes("twitter.com") ||
+      lowerValue.includes("x.com")
+    ) {
+      if (!result.x) result.x = valueToUse;
+      return;
+    }
     if (label.includes("linkedin") || lowerValue.includes("linkedin")) {
       if (!result.linkedin) result.linkedin = valueToUse;
       return;
     }
 
-    if (!result.instagram) result.instagram = valueToUse;else
-    if (!result.tiktok) result.tiktok = valueToUse;else
-    if (!result.facebook) result.facebook = valueToUse;else
-    if (!result.linkedin) result.linkedin = valueToUse;
+    if (!result.instagram) result.instagram = valueToUse;
+    else if (!result.tiktok) result.tiktok = valueToUse;
+    else if (!result.facebook) result.facebook = valueToUse;
+    else if (!result.linkedin) result.linkedin = valueToUse;
+    else if (!result.x) result.x = valueToUse;
   });
 
   return result;
 };
 
-const formatSocialLinks = ({ instagram, tiktok, facebook, linkedin }) => {
+const formatSocialLinks = ({ instagram, tiktok, facebook, linkedin, x }) => {
   const rows = [
-  { label: "Instagram", value: instagram },
-  { label: "TikTok", value: tiktok },
-  { label: "Facebook", value: facebook },
-  { label: "LinkedIn", value: linkedin }].
-
-  map((item) => ({ ...item, value: String(item.value || "").trim() })).
-  filter((item) => item.value);
+    { label: "Instagram", value: instagram },
+    { label: "TikTok", value: tiktok },
+    { label: "Facebook", value: facebook },
+    { label: "LinkedIn", value: linkedin },
+    { label: "X", value: x },
+  ]
+    .map((item) => ({ ...item, value: String(item.value || "").trim() }))
+    .filter((item) => item.value);
 
   return rows.map((item) => `${item.label}: ${item.value}`).join("\n");
 };
@@ -154,14 +166,54 @@ export default function FilmSubmissionForm() {
   const filmId = searchParams.get("film_id");
   const isEditMode = Boolean(filmId);
   const [directorProfile, setDirectorProfile] = useState(null);
+  const [posterPreview, setPosterPreview] = useState(null);
+  const [collaborators, setCollaborators] = useState([]);
+  const [newCollaborator, setNewCollaborator] = useState({
+    civility: "",
+    fullname: "",
+    profession: "",
+    email: "",
+    mobilephone: ""
+  });
   const [musicCredits, setMusicCredits] = useState([]);
   const [musicInput, setMusicInput] = useState("");
-  const [posterPreview, setPosterPreview] = useState("");
   const [aiStackQuery, setAiStackQuery] = useState("");
   const [aiStackOpen, setAiStackOpen] = useState(false);
   const [aiStackSelected, setAiStackSelected] = useState([]);
 
+  const handleAddCollaborator = () => {
+    if (
+      !newCollaborator.civility ||
+      !newCollaborator.fullname ||
+      !newCollaborator.profession ||
+      !newCollaborator.email ||
+      !newCollaborator.mobilephone
+    ) {
+      alert("Veuillez remplir tous les champs du collaborateur");
+      return;
+    }
+
+    setCollaborators((prev) => [
+      ...prev,
+      { ...newCollaborator, id: Date.now() },
+    ]);
+
+    setNewCollaborator({
+      civility: "",
+      fullname: "",
+      profession: "",
+      email: "",
+      mobilephone: "",
+    });
+
+  };
+
+  const handleRemoveCollaborator = (id) => {
+    setCollaborators((prev) => prev.filter((c) => c.id !== id));
+  };
+
   const directorSocialInstagram = watch("director_social_instagram");
+  const directorSocialX = watch("director_social_x");
   const directorSocialTiktok = watch("director_social_tiktok");
   const directorSocialFacebook = watch("director_social_facebook");
   const directorSocialLinkedin = watch("director_social_linkedin");
@@ -183,18 +235,20 @@ export default function FilmSubmissionForm() {
   useEffect(() => {
     const combined = formatSocialLinks({
       instagram: directorSocialInstagram || "",
+      x: directorSocialX || "",
       tiktok: directorSocialTiktok || "",
       facebook: directorSocialFacebook || "",
       linkedin: directorSocialLinkedin || ""
     });
     setValue("director_social_links", combined, { shouldValidate: true });
   }, [
-  directorSocialInstagram,
-  directorSocialTiktok,
-  directorSocialFacebook,
-  directorSocialLinkedin,
-  setValue]
-  );
+    directorSocialInstagram,
+    directorSocialX,
+    directorSocialTiktok,
+    directorSocialFacebook,
+    directorSocialLinkedin,
+    setValue,
+  ]);
 
   useEffect(() => {
     const combined = formatListAsLines(musicCredits);
@@ -290,34 +344,6 @@ export default function FilmSubmissionForm() {
         if (value === undefined || value === null || value === "") return;
         formData.append(key, value);
       };
-      const handleMainPosterChange = (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-
-        setPosterPreview(URL.createObjectURL(file));
-      };
-
-      const handleExtraPostersChange = (e, index) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-
-        const updated = [...extraPosterPreviews];
-        updated[index] = URL.createObjectURL(file);
-        setExtraPosterPreviews(updated);
-      };
-
-      const removeMainPoster = () => {
-        setPosterPreview(null);
-        setValue("poster", null);
-      };
-
-      const removeExtraPoster = (index) => {
-        const updated = [...extraPosterPreviews];
-        updated[index] = null;
-        setExtraPosterPreviews(updated);
-      };
-
-
       // Ajout des champs texte
       appendIfPresent("title", safe.title);
       appendIfPresent("title_en", safe.title_en);
@@ -341,6 +367,8 @@ export default function FilmSubmissionForm() {
       appendIfPresent("subtitles_source", safe.subtitles_source);
       appendIfPresent("subtitles_mediawen_ref", safe.subtitles_mediawen_ref);
 
+      // Ajouter les collaborateurs en JSON
+      formData.append("collaborators", JSON.stringify(collaborators));
 
 
       // IA tools → on les concatène en string si plusieurs coché
@@ -443,8 +471,14 @@ export default function FilmSubmissionForm() {
         setValue("rules_acceptation", Boolean(film.rules_acceptation));
         setValue("promo_consent", Boolean(film.promo_consent));
 
+
+        // Charger les collaborateurs si présents
+        if (film.collaborators) {
+          setCollaborators(film.collaborators);
+        }
         const parsedSocial = parseSocialLinks(film.director_social_links);
         setValue("director_social_instagram", parsedSocial.instagram);
+        setValue("director_social_x", parsedSocial.x);
         setValue("director_social_tiktok", parsedSocial.tiktok);
         setValue("director_social_facebook", parsedSocial.facebook);
         setValue("director_social_linkedin", parsedSocial.linkedin);
@@ -489,6 +523,7 @@ export default function FilmSubmissionForm() {
           maybeSetValue("director_email", userPayload?.email);
           const parsedSocial = parseSocialLinks(payload?.social_links);
           maybeSetValue("director_social_instagram", parsedSocial.instagram);
+          maybeSetValue("director_social_x", parsedSocial.x);
           maybeSetValue("director_social_tiktok", parsedSocial.tiktok);
           maybeSetValue("director_social_facebook", parsedSocial.facebook);
           maybeSetValue("director_social_linkedin", parsedSocial.linkedin);
@@ -499,9 +534,7 @@ export default function FilmSubmissionForm() {
     };
 
     loadProfile();
-  }, [getValues, isEditMode, setValue]);
-
-  // onSubmit is already defined above as an async function that sends the form via fetch
+  }, []);
 
   return (
     <div className="min-h-screen bg-gray-100 p-8 font-sans text-gray-900">
@@ -661,7 +694,31 @@ export default function FilmSubmissionForm() {
             </div>
 
             <div className="flex-1">
-              <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="original_language">{t("Langue de la version originale*")}</label>
+              <label
+                className="block text-xs font-semibold text-gray-500 mb-1"
+                htmlFor="language"
+              >
+                LANGUE DE DIFFUSION*
+              </label>
+              <input
+                {...register("language", { required: "La langue de diffusion est requise" })}
+                id="language"
+                type="text"
+                className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                placeholder="Français"
+              />
+              {errors.language && (
+                <p className="text-red-300 text-xs mt-1">{errors.language.message}</p>
+              )}
+            </div>
+
+            <div className="flex-1">
+              <label
+                className="block text-xs font-semibold text-gray-500 mb-1"
+                htmlFor="original_language"
+              >
+                LANGUE ORIGINALE*
+              </label>
               <input
                 {...register("original_language", { required: "La langue originale est requise" })}
                 id="original_language"
@@ -671,6 +728,7 @@ export default function FilmSubmissionForm() {
 
               {errors.original_language && <p className="text-red-300 text-xs mt-1">{errors.original_language.message}</p>}
             </div>
+
           </div>
 
           {/* <div>
@@ -684,6 +742,7 @@ export default function FilmSubmissionForm() {
               />
               {errors.language && <p className="text-red-300 text-xs mt-1">{errors.language.message}</p>}
              </div> */}
+
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
             <div>
@@ -715,6 +774,11 @@ export default function FilmSubmissionForm() {
 
           <div>
             <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="music_credits">{t("Droits d\u2019auteurs musique / banques de sons*")}</label>
+            
+              DROITS D'AUTEUR MUSIQUE*
+              <Tooltip text="Si vous utilisez une musique dans votre film, il vous faut en être l’ayant droit ou avoir acquis l’autorisation d’usage auprès de l’auteur ou de ses ayants droit. Une preuve pourra vous être demandée par notre équipe. De nombreuses musiques sont par ailleurs libres de droit, par exemple la bibliothèque audio de YouTube. En suivant, merci d'indiquer les crédits musicaux, licences ou banques de sons utilisées" />
+            </label>
+
             <div className="w-full rounded-md border border-gray-300 bg-gray-100 px-3 py-2 text-sm focus-within:ring-2 focus-within:ring-indigo-600">
               <div className="flex flex-wrap gap-2">
                 {musicCredits.map((credit) =>
@@ -982,6 +1046,7 @@ export default function FilmSubmissionForm() {
 
               {errors.director_first_name && <p className="text-red-300 text-xs mt-1">{errors.director_first_name.message}</p>}
             </div>
+          </div>
 
             <div className="flex-1">
               <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="director_last_name">{t("Nom*")}</label>
@@ -994,7 +1059,32 @@ export default function FilmSubmissionForm() {
 
               {errors.director_last_name && <p className="text-red-300 text-xs mt-1">{errors.director_last_name.message}</p>}
             </div>
+          {/* Formulaire compact */}
+          <div className="bg-gray-50 rounded-xl p-5">
+    <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+      {/* Civilité */}
+      <div className="flex flex-col gap-1.5">
+        <label className="text-xs font-semibold text-gray-600">
+          Civilité*
+        </label>
+        <div className="relative">
+          <select
+            value={newCollaborator.civility}
+            onChange={(e) => setNewCollaborator({ ...newCollaborator, civility: e.target.value })}
+            className="w-full rounded-lg border border-gray-300 bg-white py-2.5 px-3 text-sm text-gray-800 appearance-none focus:outline-none focus:border-purple-400 focus:ring-1 focus:ring-purple-400 transition-all"
+          >
+            <option value="">--</option>
+            <option value="M.">M.</option>
+            <option value="Mme">Mme</option>
+          
+          </select>
+          <div className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none">
+            <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+            </svg>
           </div>
+        </div>
+      </div>
 
           <div className="flex flex-col md:flex-row md:space-x-8 gap-4">
             <div className="flex-1">
@@ -1018,9 +1108,138 @@ export default function FilmSubmissionForm() {
                 className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
                 placeholder={t("+33 x xx xx xx xx")} />
 
-            </div>
-          </div>
+      {/* Prénom et Nom */}
+      <div className="flex flex-col gap-1.5">
+        <label className="text-xs font-semibold text-gray-600">
+          Prénom et nom*
+        </label>
+        <input
+          type="text"
+          value={newCollaborator.fullname}
+          onChange={(e) => setNewCollaborator({ ...newCollaborator, fullname: e.target.value })}
+          placeholder="Jean Dupont"
+          className="w-full rounded-lg border border-gray-300 bg-white py-2.5 px-3 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:border-purple-400 focus:ring-1 focus:ring-purple-400 transition-all"
+        />
+      </div>
 
+      {/* Profession */}
+      <div className="flex flex-col gap-1.5">
+        <label className="text-xs font-semibold text-gray-600">
+          Profession*
+        </label>
+        <input
+          type="text"
+          value={newCollaborator.profession}
+          onChange={(e) => setNewCollaborator({ ...newCollaborator, profession: e.target.value })}
+          placeholder="Réalisateur"
+          className="w-full rounded-lg border border-gray-300 bg-white py-2.5 px-3 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:border-purple-400 focus:ring-1 focus:ring-purple-400 transition-all"
+        />
+      </div>
+
+      {/* Email */}
+      <div className="flex flex-col gap-1.5">
+        <label className="text-xs font-semibold text-gray-600">
+          Email*
+        </label>
+        <input
+          type="email"
+          value={newCollaborator.email}
+          onChange={(e) => setNewCollaborator({ ...newCollaborator, email: e.target.value })}
+          placeholder="exemple@email.com"
+          className="w-full rounded-lg border border-gray-300 bg-white py-2.5 px-3 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:border-purple-400 focus:ring-1 focus:ring-purple-400 transition-all"
+        />
+      </div>
+
+      {/* Téléphone */}
+      <div className="flex flex-col gap-1.5">
+        <label className="text-xs font-semibold text-gray-600">
+          Téléphone*
+        </label>
+        <input
+          type="tel"
+          value={newCollaborator.mobilephone}
+          onChange={(e) => setNewCollaborator({ ...newCollaborator, mobilephone: e.target.value })}
+          placeholder="+33 6 12 34 56 78"
+          className="w-full rounded-lg border border-gray-300 bg-white py-2.5 px-3 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:border-purple-400 focus:ring-1 focus:ring-purple-400 transition-all"
+        />
+      </div>
+    </div>
+
+    {/* Bouton Ajouter en bas du formulaire */}
+    <div className="flex justify-end mt-4">
+      <button
+        type="button"
+        onClick={handleAddCollaborator}
+        className="flex items-center gap-2 px-5 py-2.5 bg-gray-900 text-white rounded-lg shadow-sm hover:bg-gray-800 transition-all duration-200 text-xs font-bold"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+          <path fillRule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clipRule="evenodd" />
+        </svg>
+        Ajouter un collaborateur
+      </button>
+    </div>
+  </div>
+
+  {/* Liste des collaborateurs */}
+  {collaborators.length > 0 && (
+    <div className="space-y-3">
+      <h4 className="text-sm font-bold text-gray-700 px-1">Collaborateurs ajoutés :</h4>
+      
+      {collaborators.map((collab) => (
+        <div 
+          key={collab.id} 
+          className="group bg-white border border-gray-300 hover:border-purple-400 rounded-lg p-4 transition-all duration-200 hover:shadow-sm"
+        >
+          <div className="flex items-center justify-between gap-4">
+            <div className="grid grid-cols-5 gap-4 flex-1">
+              <div>
+                <p className="text-xs text-gray-500 mb-1">Civilité</p>
+                <p className="text-sm font-semibold text-gray-900">{collab.civility}</p>
+              </div>
+              <div>
+                <p className="text-xs text-gray-500 mb-1">Nom</p>
+                <p className="text-sm font-semibold text-gray-900">{collab.fullname}</p>
+              </div>
+              <div>
+                <p className="text-xs text-gray-500 mb-1">Profession</p>
+                <p className="text-sm text-gray-700">{collab.profession}</p>
+              </div>
+              <div>
+                <p className="text-xs text-gray-500 mb-1">Email</p>
+                <p className="text-sm text-gray-700">{collab.email}</p>
+              </div>
+              <div>
+                <p className="text-xs text-gray-500 mb-1">Téléphone</p>
+                <p className="text-sm text-gray-700">{collab.mobilephone}</p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => handleRemoveCollaborator(collab.id)}
+              className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all duration-200"
+              title="Supprimer"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                <path fillRule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clipRule="evenodd" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      ))}
+    </div>
+  )}
+
+  {/* Message si aucun collaborateur */}
+  {collaborators.length === 0 && (
+    <div className="text-center py-8 bg-gray-50 rounded-lg border border-dashed border-gray-300">
+      <svg xmlns="http://www.w3.org/2000/svg" className="mx-auto h-10 w-10 text-gray-400 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+      </svg>
+      <p className="text-sm font-medium text-gray-600">Aucun collaborateur ajouté</p>
+      <p className="text-xs text-gray-500 mt-1">Remplissez le formulaire et cliquez sur "Ajouter un collaborateur"</p>
+    </div>
+  )}
           <div>
             <label className="block text-xs uppercase font-semibold text-gray-500 mb-3">{t("Liens r\xE9seaux sociaux*")}</label>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

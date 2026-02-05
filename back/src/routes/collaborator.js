@@ -51,13 +51,14 @@ router.get('/:id', validateRequest({ params: collaboratorIdParams }), async (req
 // POST create a new collaborator
 router.post('/', validateRequest({ body: collaboratorCreateSchema }), async (req, res) => {
   try {
-    const { civility, fullname, profession, email } = req.body
+    const { civility, fullname, profession, email, mobilephone } = req.body
 
     const collaborator = await Collaborator.create({
       civility,
       fullname,
       profession,
       email,
+      mobilephone
     })
 
     res.status(201).json(collaborator)
