@@ -2,6 +2,7 @@ import React from "react";
 import { ArrowRight, Info } from "lucide-react";
 import MarsBackground from "./MarsBackground";
 import affichemarsAi from "../../../image/affichemarsAi.png";
+import { t } from "@i18n";
 
 export default function HeroSection() {
   return (
@@ -11,9 +12,9 @@ export default function HeroSection() {
       
       {/* LAYER 1 : L'Image statique de Marseille */}
       <div className="absolute inset-0 z-0">
-        <img 
-          src={affichemarsAi} 
-          alt="Marseille Futuriste" 
+        <img
+          src={affichemarsAi}
+          alt={t("Marseille Futuriste")}
           className="w-full h-full object-cover scale-105" // scale-105 pour un léger effet de zoom si tu animes plus tard
         />
       </div>
@@ -36,34 +37,34 @@ export default function HeroSection() {
         <div className="mb-8 inline-flex items-center gap-2 px-4 py-2 rounded-full border border-orange-500/30 bg-orange-500/10 backdrop-blur-sm shadow-[0_0_15px_rgba(249,115,22,0.2)]">
           <span className="w-2 h-2 rounded-full bg-orange-500 animate-pulse" />
           <span className="text-xs font-mono text-orange-400 tracking-widest uppercase">
-            Festival Mars.A.I • Édition 2026
+            {t("hero.tag")}
           </span>
         </div>
 
         {/* Titre */}
         <h1 className="text-5xl md:text-7xl lg:text-8xl font-black tracking-tighter mb-6 leading-[1.1] drop-shadow-2xl">
-          IMAGINEZ DES FUTURS <br />
+          {t("hero.titleLine1")} <br />
           <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 via-pink-500 to-purple-500">
-            SOUHAITABLES
+            {t("hero.titleLine2")}
           </span>
         </h1>
 
         {/* Sous-titre */}
         <p className="text-lg md:text-xl text-slate-200 font-medium tracking-wide max-w-3xl mb-10 leading-relaxed drop-shadow-md">
-          Le 1er festival mondial dédié à la narration générative. <br/>
-          Explorez les frontières entre l'humain et la machine au cœur de Marseille.
+          {t("hero.subtitleLine1")} <br />
+          {t("hero.subtitleLine2")}
         </p>
 
         {/* Boutons */}
         <div className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
           <button className="w-full sm:w-auto px-8 py-4 bg-orange-500 text-white font-bold rounded-full hover:bg-orange-600 hover:shadow-[0_0_20px_rgba(249,115,22,0.4)] transition-all duration-300 flex items-center justify-center gap-2">
-            <span>Devenir Partenaire</span>
+            <span>{t("hero.ctaPartner")}</span>
             <ArrowRight className="w-5 h-5" />
           </button>
           
           <button className="w-full sm:w-auto px-8 py-4 bg-black/30 border border-white/20 backdrop-blur-md rounded-full text-white font-medium hover:bg-white/10 hover:border-white/40 transition-all duration-300 flex items-center justify-center gap-2">
             <Info className="w-5 h-5" />
-            <span>En savoir plus</span>
+            <span>{t("hero.ctaInfo")}</span>
           </button>
         </div>
 
@@ -75,31 +76,31 @@ export default function HeroSection() {
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
             {/* Carte 1 */}
             <div className="flex flex-col gap-2 p-4 rounded-xl hover:bg-white/5 transition-colors">
-              <h3 className="text-orange-400 font-mono text-sm uppercase">/// Durée</h3>
-              <p className="text-2xl font-bold text-white">2 JOURS</p>
-              <p className="text-xs text-slate-300">De conférences & projections</p>
+              <h3 className="text-orange-400 font-mono text-sm uppercase">{t("hero.stats.durationLabel")}</h3>
+              <p className="text-2xl font-bold text-white">{t("hero.stats.durationValue")}</p>
+              <p className="text-xs text-slate-300">{t("hero.stats.durationDesc")}</p>
             </div>
              {/* Carte 2 */}
              <div className="flex flex-col gap-2 p-4 rounded-xl hover:bg-white/5 transition-colors">
-              <h3 className="text-cyan-400 font-mono text-sm uppercase">/// Accès</h3>
-              <p className="text-2xl font-bold text-white">GRATUIT</p>
-              <p className="text-xs text-slate-300">Sur inscription uniquement</p>
+              <h3 className="text-cyan-400 font-mono text-sm uppercase">{t("hero.stats.accessLabel")}</h3>
+              <p className="text-2xl font-bold text-white">{t("hero.stats.accessValue")}</p>
+              <p className="text-xs text-slate-300">{t("hero.stats.accessDesc")}</p>
             </div>
              {/* Carte 3 */}
              <div className="flex flex-col gap-2 p-4 rounded-xl hover:bg-white/5 transition-colors">
-              <h3 className="text-purple-400 font-mono text-sm uppercase">/// Public</h3>
-              <p className="text-2xl font-bold text-white">POUR TOUS</p>
-              <p className="text-xs text-slate-300">Professionnels & Curieux</p>
+              <h3 className="text-purple-400 font-mono text-sm uppercase">{t("hero.stats.audienceLabel")}</h3>
+              <p className="text-2xl font-bold text-white">{t("hero.stats.audienceValue")}</p>
+              <p className="text-xs text-slate-300">{t("hero.stats.audienceDesc")}</p>
             </div>
              {/* Carte 4 */}
              <div className="flex flex-col gap-2 p-4 rounded-xl hover:bg-white/5 transition-colors">
-              <h3 className="text-pink-400 font-mono text-sm uppercase">/// Vision</h3>
-              <p className="text-2xl font-bold text-white">EXPERTISE</p>
-              <p className="text-xs text-slate-300">Leaders de l'industrie IA</p>
+              <h3 className="text-pink-400 font-mono text-sm uppercase">{t("hero.stats.visionLabel")}</h3>
+              <p className="text-2xl font-bold text-white">{t("hero.stats.visionValue")}</p>
+              <p className="text-xs text-slate-300">{t("hero.stats.visionDesc")}</p>
             </div>
           </div>
         </div>
       </div>
-    </section>
-  );
+    </section>);
+
 }
