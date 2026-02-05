@@ -59,26 +59,28 @@ services:
     environment:
       CHOKIDAR_USEPOLLING: "true"
       NPM_CONFIG_PRODUCTION: "false"
-      LIBRETRANSLATE_URL: "http://libretranslate:5000"
-      VITE_API_TARGET: "http://localhost:3000"
+      BERGAMOT_URL: "http://bergamot:8080"
+      VITE_API_TARGET: "http://api:3000"
     ports:
       - "5173:5173"
     volumes:
       - ./front:/app/front
       - /app/front/node_modules
     depends_on:
-      - libretranslate
+      - bergamot
     command: sh -c "npm install --include=dev && npm run i18n:extract && npm run i18n:translate && npm run dev -- --host 0.0.0.0"
 
-  libretranslate:
-    image: libretranslate/libretranslate:latest
-    container_name: marsai_translate
+  bergamot:
+    image: mozilla/translation-service:latest
+    container_name: marsai_bergamot
     restart: unless-stopped
     environment:
-      LT_DISABLE_WEB_UI: "true"
-      LT_LOAD_ONLY: "fr,en"
+      PORT: 8080
+      NUM_WORKERS: 1
+    volumes:
+      - ./bergamot-models:/models
     ports:
-      - "5001:5000"
+      - "8081:8080"
 
 volumes:
   db_data:
