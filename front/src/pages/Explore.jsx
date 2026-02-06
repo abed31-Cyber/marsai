@@ -6,6 +6,8 @@ export default function Explore() {
     const [tableau, setTableau] = useState([])
     const [film, setFilm] = useState([])
     const [nombre, setNombre] = useState("")
+    const [chat, setChat] = useState([])
+    const [ia, setIa] = useState("")
 
     const fetfilm = async () => {
 
@@ -53,6 +55,30 @@ export default function Explore() {
             })
         }
     }
+    const fetchat = async () => {
+
+        try {
+            const response = await fetch("/api/films/film/" + ia, {
+                method: "GET",
+                headers: { "Content-Type": "application/json" },
+
+            });
+
+            if (!response.ok) {
+                throw new Error('Erreur${response.status}')
+            }
+            const test = await response.json();
+            setChat(test)
+            console.log(test)
+
+        } catch (err) {
+            setStatus({
+                type: "error",
+                message: err.message || "Erreur lors de la récuperation.",
+            })
+        }
+    }
+
     const clique = (event) => {
         event.preventDefault();
 
@@ -61,15 +87,22 @@ export default function Explore() {
         setNombre(id);
         console.log(id)
     }
-    
-    useEffect(()=>{
+    const cliquage = () => {
+        setIa("chatgpt")
+        console.log("rhahim")
+    }
+    useEffect(() => {
         fetfilm();
-    },[nombre])
+    }, [nombre])
+    useEffect(() => {
+        fetchat();
+    }, [ia])
 
     useEffect(() => {
 
         fetfilm();
         fetPost();
+        fetchat();
 
     }, []
     )
@@ -84,13 +117,23 @@ export default function Explore() {
             </div>
         )
     })
-
+    const test = chat.map((film) => {
+        return (
+            <div className="grid-rows-5">
+                <div>
+                    <h2 className="text-blue-500">{film.title}</h2>
+                    <h1 className="text-red-500">{film.synopsis}</h1>
+                    <img src={film.poster_url} alt="" />
+                </div>
+            </div>
+        )
+    })
 
     return (
         <div >
             <form
                 onSubmit={clique}
-                className="rounded-full  flex justify-center">
+                className="rounded-full  flex justify-center mt-20 ">
 
                 <input
                     className="rounded-full border"
@@ -99,11 +142,21 @@ export default function Explore() {
                 />
 
 
-                <button>Valider</button>
+                <button
+                    className="text-amber-50">Valider</button>
             </form>
+
+            <button
+                className="bg-amber-50 flex justify-center"
+                onClick={cliquage}
+            >ChatGPT</button>
+
             {/* {olala} */}
-            <h2>ferfgetrsgtredghserhssssssssstyrrrrrrrrrrrrrrrrrr</h2>
-            <p>{film.title}</p>
+            {test}
+
+
+            <h2 className="text-red-600">ferfgetrsgtredghserhssssssssstyrrrrrrrrrrrrrrrrrr</h2>
+            <p className="text-blue-500">{film.title}</p>
             <img src={film.poster_url} alt="" />
 
         </div>
