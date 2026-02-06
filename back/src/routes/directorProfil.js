@@ -130,10 +130,10 @@ router.patch(
   validateRequest({ params: directorIdParams, body: directorUpdateSchema }),
   async (req, res) => {
   try {
-    const userId = req.params.user_id
-    const authId = req.user?.id
+    const userId = Number(req.params.user_id)
+    const authId = Number(req.user?.id)
 
-    if (!authId) {
+    if (!Number.isFinite(authId) || authId <= 0) {
       return res.status(401).json({ error: 'UNAUTHORIZED', message: 'user_id required' })
     }
 
