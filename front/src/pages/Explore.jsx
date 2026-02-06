@@ -102,7 +102,7 @@ export default function Explore() {
                 <button>Valider</button>
             </form>
             {/* {olala} */}
-            <h2>ferfgetrsgtredghserhssssssssstyrrrrrrrrrrrrrrrrrr</h2>
+            <h2 className="text-red-600">ferfgetrsgtredghserhssssssssstyrrrrrrrrrrrrrrrrrr</h2>
             <p>{film.title}</p>
             <img src={film.poster_url} alt="" />
 
