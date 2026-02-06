@@ -8,6 +8,7 @@ import ComiteDistributionPanel from "./ComiteDistributionPanel";
 import GridScan from "./components/GridScan";
 import BlurText from "../reactbits/BlurText";
 import { Film, Clock, Users, Handshake, Zap } from "lucide-react";
+import { t } from "@i18n";
 
 export default function Dashboard() {
   const [stats, setStats] = useState(null);
@@ -19,7 +20,7 @@ export default function Dashboard() {
     totalUsers: 342,
     newUsersThisMonth: 28,
     totalPartners: 15,
-    newsletters: 8,
+    newsletters: 8
   };
 
   useEffect(() => {
@@ -49,14 +50,14 @@ export default function Dashboard() {
               </h1>
             </div>
             <p className="text-slate-500 font-mono text-sm pl-[3.25rem]">
-              :: ADMIN_CONSOLE // v2.4.0 // MARS_PROTOCOL
+              {t(":: ADMIN_CONSOLE // v2.4.0 // MARS_PROTOCOL")}
             </p>
           </div>
 
           {/* GridScan Visualization Container */}
           <div className="relative w-full h-[250px] lg:h-[300px] mb-8 rounded-2xl overflow-hidden border border-white/10 bg-[#0a0a0a] shadow-2xl">
             <div className="absolute top-4 left-4 z-10 px-3 py-1 bg-black/50 backdrop-blur border border-white/10 rounded-full text-xs font-mono text-cyan-400">
-              ● FLUX DE DONNÉES EN TEMPS RÉEL
+              {t("\u25CF FLUX DE DONN\xC9ES EN TEMPS R\xC9EL")}
             </div>
             <GridScan
               sensitivity={0.4}
@@ -68,50 +69,50 @@ export default function Dashboard() {
               bloomIntensity={0.8}
               noiseIntensity={0.02}
               scanOnClick={true}
-              className="absolute inset-0"
-            />
+              className="absolute inset-0" />
+
           </div>
 
           {/* Stats Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-            {loading ? (
-              [...Array(4)].map((_, i) => (
-                <div key={i} className="h-40 rounded-2xl bg-white/5 animate-pulse border border-white/5" />
-              ))
-            ) : (
-              <>
+            {loading ?
+            [...Array(4)].map((_, i) =>
+            <div key={i} className="h-40 rounded-2xl bg-white/5 animate-pulse border border-white/5" />
+            ) :
+
+            <>
                 <StatsCard
-                  icon={Film}
-                  label="Soumissions Totales"
-                  value={stats.totalFilms}
-                  trend="+12%"
-                  trendUp={true}
-                  color="cyan"
-                />
+                icon={Film}
+                label="Soumissions Totales"
+                value={stats.totalFilms}
+                trend="+12%"
+                trendUp={true}
+                color="cyan" />
+
                 <StatsCard
-                  icon={Clock}
-                  label="En Attente"
-                  value={stats.filmsEnAttente}
-                  trend="Urgent"
-                  trendUp={false}
-                  color="orange"
-                />
+                icon={Clock}
+                label="En Attente"
+                value={stats.filmsEnAttente}
+                trend="Urgent"
+                trendUp={false}
+                color="orange" />
+
                 <StatsCard
-                  icon={Users}
-                  label="Utilisateurs"
-                  value={stats.totalUsers}
-                  trend="+28"
-                  trendUp={true}
-                  color="green"
-                />
+                icon={Users}
+                label="Utilisateurs"
+                value={stats.totalUsers}
+                trend="+28"
+                trendUp={true}
+                color="green" />
+
                 <StatsCard
-                  icon={Handshake}
-                  label="Partenaires"
-                  value={stats.totalPartners}
-                  color="purple"
-                />
+                icon={Handshake}
+                label="Partenaires"
+                value={stats.totalPartners}
+                color="purple" />
+
               </>
-            )}
+            }
           </div>
 
           {/* Main Dashboard Grid */}
@@ -133,6 +134,6 @@ export default function Dashboard() {
           </div>
         </div>
       </div>
-    </AdminLayout>
-  );
+    </AdminLayout>);
+
 }

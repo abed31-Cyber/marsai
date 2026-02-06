@@ -37,6 +37,17 @@ const buildModerationNotification = (film, actionLabel) => {
   return { title, content, type: 'WARNING' };
 };
 
+const buildComiteCommentNotification = ({ film, comment, comiteMemberId }) => {
+  const title = 'Nouveau commentaire du comite';
+  const name = safeString(film?.title, 'Votre film');
+  const memberLabel = comiteMemberId ? `Membre ${comiteMemberId}` : 'Un membre du comite';
+  const trimmedComment = safeString(comment);
+  const preview =
+    trimmedComment.length > 240 ? `${trimmedComment.slice(0, 237).trim()}...` : trimmedComment;
+  const content = `${memberLabel} a laisse un commentaire sur votre film "${name}" (ID ${film?.id}). "${preview}"`;
+  return { title, content, type: 'INFO' };
+};
+
 const getDirectorEmail = async (film) => {
   if (film?.director_email) return film.director_email;
   if (film?.user_id) {
@@ -118,6 +129,32 @@ const notifySelectionOfficial = async (film) => {
 
 const notifyModerationAction = async (film, actionLabel) => {
   const notification = buildModerationNotification(film, actionLabel);
+  const creation = await createNotificationIfMissing({
+    userId: film?.user_id,
+    type: notification.type,
+    title: notification.title,
+    content: notification.content,
+  });
+
+  if (creation.created) {
+    const email = await getDirectorEmail(film);
+    await sendEmail({
+      to: email,
+      subject: notification.title,
+      text: notification.content,
+    });
+  }
+
+  return creation;
+};
+
+export const notifyDirectorComment = async ({ film, comment, comiteMemberId }) => {
+  const normalizedComment = safeString(comment);
+  if (!film || !normalizedComment) {
+    return { skipped: true, reason: 'missing_data' };
+  }
+
+  const notification = buildComiteCommentNotification({ film, comment: normalizedComment, comiteMemberId });
   const creation = await createNotificationIfMissing({
     userId: film?.user_id,
     type: notification.type,
