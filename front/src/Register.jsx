@@ -38,7 +38,7 @@ export default function Register() {
     }
 
     try {
-      const response = await fetch("/api/auth/register", {
+      const response = await fetch("/api/director-profiles", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(parsed.data),
@@ -48,7 +48,18 @@ export default function Register() {
            setStatus({ type: "success", message: "Compte créé avec succès !" });
            setTimeout(() => navigate("/login"), 2000);
       } else {
-           throw new Error("Erreur lors de l'inscription");
+           let errorMessage = "Erreur lors de l'inscription";
+           try {
+             const errorPayload = await response.json();
+             if (errorPayload?.error) {
+               errorMessage = errorPayload.error;
+             } else if (errorPayload?.message) {
+               errorMessage = errorPayload.message;
+             }
+           } catch {
+             // Ignore JSON parsing error and keep default message.
+           }
+           throw new Error(errorMessage);
       }
 
     } catch (err) {
