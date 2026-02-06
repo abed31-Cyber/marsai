@@ -53,6 +53,12 @@ export default function JuryScreeningPage() {
   const [activeTab, setActiveTab] = useState("A_VOIR"); // A_VOIR | NOTES | TOUS
   const [selectedId, setSelectedId] = useState(null);
   const [score, setScore] = useState(0);
+  const [publicComment, setPublicComment] = useState("");
+  const [privateAnnotation, setPrivateAnnotation] = useState("");
+  const [reviewLoading, setReviewLoading] = useState(false);
+  const [reviewSaving, setReviewSaving] = useState(false);
+  const [reviewError, setReviewError] = useState("");
+  const [reviewStatus, setReviewStatus] = useState("");
   const [films, setFilms] = useState([]);
   const [lists, setLists] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -157,6 +163,50 @@ export default function JuryScreeningPage() {
     () => lists.filter((list) => !list.is_default),
     [lists]
   );
+
+  useEffect(() => {
+    if (!selectedFilm?.id) {
+      setScore(0);
+      setPublicComment("");
+      setPrivateAnnotation("");
+      setReviewLoading(false);
+      setReviewSaving(false);
+      setReviewError("");
+      setReviewStatus("");
+      return;
+    }
+
+    let ignore = false;
+    const loadReview = async () => {
+      setReviewLoading(true);
+      setReviewError("");
+      setReviewStatus("");
+      try {
+        const response = await fetch(
+          `/api/comite-films/${selectedFilm.id}/review`,
+          {
+            headers: { "x-user-id": userId }
+          }
+        );
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const payload = await response.json();
+        if (ignore) return;
+        setScore(Number.isFinite(payload?.score) ? payload.score : 0);
+        setPublicComment(payload?.comment ?? "");
+        setPrivateAnnotation(payload?.annotation ?? "");
+      } catch (err) {
+        if (ignore) return;
+        setReviewError(err.message || t("Erreur lors du chargement de l'évaluation"));
+      } finally {
+        if (!ignore) setReviewLoading(false);
+      }
+    };
+
+    loadReview();
+    return () => {
+      ignore = true;
+    };
+  }, [selectedFilm?.id, userId]);
 
   const assignFilmToList = async (listId, listMeta) => {
     if (!selectedFilm) return;
@@ -364,6 +414,45 @@ export default function JuryScreeningPage() {
       );
     } catch (err) {
       setError(err.message || "Erreur lors de la mise à jour du statut");
+    }
+  };
+
+  const handleSaveReview = async () => {
+    if (!selectedFilm) return;
+    setReviewSaving(true);
+    setReviewError("");
+    setReviewStatus("");
+
+    const trimmedComment = publicComment.trim();
+    const trimmedAnnotation = privateAnnotation.trim();
+    const payload = {
+      score,
+      comment: trimmedComment ? trimmedComment : null,
+      annotation: trimmedAnnotation ? trimmedAnnotation : null,
+    };
+
+    try {
+      const response = await fetch(
+        `/api/comite-films/${selectedFilm.id}/review`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            "x-user-id": userId
+          },
+          body: JSON.stringify(payload)
+        }
+      );
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const data = await response.json();
+      setScore(Number.isFinite(data?.score) ? data.score : 0);
+      setPublicComment(data?.comment ?? "");
+      setPrivateAnnotation(data?.annotation ?? "");
+      setReviewStatus(t("Évaluation enregistrée"));
+    } catch (err) {
+      setReviewError(err.message || t("Erreur lors de l'enregistrement de l'évaluation"));
+    } finally {
+      setReviewSaving(false);
     }
   };
 
@@ -643,6 +732,7 @@ export default function JuryScreeningPage() {
                   step="1"
                   value={score}
                   onChange={(e) => setScore(Number(e.target.value))}
+                  disabled={reviewSaving}
                   className="w-full accent-blue-600"
                   aria-label={t("Note de 0 \xE0 10")} />
 
@@ -653,10 +743,62 @@ export default function JuryScreeningPage() {
                 </div>
               </div>
 
+              <div className="mt-8 grid gap-6 lg:grid-cols-2">
+                <div>
+                  <label className="text-xs font-extrabold uppercase tracking-[0.3em] text-slate-400">
+                    {t("Commentaire public")}
+                  </label>
+                  <textarea
+                    rows={4}
+                    value={publicComment}
+                    onChange={(event) => setPublicComment(event.target.value)}
+                    disabled={reviewSaving}
+                    maxLength={2000}
+                    className="mt-3 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-slate-300 disabled:opacity-70"
+                    placeholder={t("Votre commentaire pour le réalisateur (optionnel)")}
+                  />
+                  <p className="mt-2 text-xs font-semibold text-slate-500">
+                    {t("Visible par le réalisateur")}
+                  </p>
+                </div>
+
+                <div>
+                  <label className="text-xs font-extrabold uppercase tracking-[0.3em] text-slate-400">
+                    {t("Annotation privée")}
+                  </label>
+                  <textarea
+                    rows={4}
+                    value={privateAnnotation}
+                    onChange={(event) => setPrivateAnnotation(event.target.value)}
+                    disabled={reviewSaving}
+                    maxLength={2000}
+                    className="mt-3 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-slate-300 disabled:opacity-70"
+                    placeholder={t("Votre commentaire privé (optionnel)")}
+                  />
+                  <p className="mt-2 text-xs font-semibold text-slate-500">
+                    {t("Visible uniquement par vous")}
+                  </p>
+                </div>
+              </div>
+
+              {reviewError ?
+              <div className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-xs font-semibold text-red-600">
+                  {reviewError}
+                </div> :
+              null}
+
+              {reviewStatus ?
+              <div className="mt-4 rounded-xl bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-600">
+                  {reviewStatus}
+                </div> :
+              null}
+
               <div className="mt-7 flex flex-wrap justify-center gap-6">
                 <button
                   type="button"
-                  className="min-w-[190px] rounded-xl bg-blue-600 px-6 py-4 text-sm font-extrabold uppercase tracking-wide text-white shadow-[0_10px_18px_rgba(0,0,0,0.10)] active:translate-y-[1px]">
+                  onClick={handleSaveReview}
+                  disabled={reviewSaving || !selectedFilm}
+                  className="min-w-[190px] rounded-xl bg-blue-600 px-6 py-4 text-sm font-extrabold uppercase tracking-wide text-white shadow-[0_10px_18px_rgba(0,0,0,0.10)] active:translate-y-[1px] disabled:cursor-not-allowed disabled:opacity-70">
                   {t("VALIDER")} 
                   <br /> {t("MA")} <br /> {t("NOTE")}
                 </button>
