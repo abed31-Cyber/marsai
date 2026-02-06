@@ -156,6 +156,24 @@ router.get('/:id', validateRequest({ params: filmIdParams }), async (req, res) =
   }
 });
 
+router.get('/film/:title', async (req, res) => {
+const params = req.params
+  try {
+    const film = await Film.findAll({
+      where:{
+        ai_tool_name: params.title
+      }
+    })
+    
+    if (!film) {
+      return res.status(404).json({ message: 'il faut tester' });
+    }
+    
+    res.status(200).json(film);
+  } catch (error) {
+    // res.status(500).json({ error: error.message });
+  }
+});
 
 // POST create a film + upload vidéo
 router.post('/', upload.single('video'), validateRequest({ body: filmCreateSchema }), async (req, res) => {
