@@ -13,6 +13,7 @@ import createComiteListItem from './ComiteListItem.js';
 import createDirectorProfil from './DirectorProfil.js';
 import createFilm from './Film.js';
 import createFilmAssignment from './FilmAssignment.js';
+import createFilmRating from './FilmRating.js';
 import createJuryProfile from './JuryProfile.js';
 import createNewsletter from './Newsletter.js';
 import createNotification from './Notifications.js';
@@ -62,6 +63,7 @@ const Comments = createComments(sequelize);
 const DirectorProfil = createDirectorProfil(sequelize);
 const Film = createFilm(sequelize);
 const FilmAssignment = createFilmAssignment(sequelize);
+const FilmRating = createFilmRating(sequelize);
 const JuryProfile = createJuryProfile(sequelize);
 const Newsletter = createNewsletter(sequelize);
 const Notification = createNotification(sequelize);
@@ -83,6 +85,7 @@ const db = {
   DirectorProfil,
   Film,
   FilmAssignment,
+  FilmRating,
   JuryProfile,
   Newsletter,
   Notification,
@@ -107,6 +110,7 @@ export {
   DirectorProfil,
   Film,
   FilmAssignment,
+  FilmRating,
   JuryProfile,
   Newsletter,
   Notification,
