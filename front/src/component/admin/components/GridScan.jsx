@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import './GridScan.css';
 
 // Vertex shader
-const vert = `
+import { t } from "@i18n";const vert = `
 varying vec2 vUv;
 void main(){
   vUv = uv;
@@ -356,8 +356,8 @@ export const GridScan = ({
         leaveTimer = null;
       }
       const rect = el.getBoundingClientRect();
-      const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      const ny = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
+      const nx = (e.clientX - rect.left) / rect.width * 2 - 1;
+      const ny = -((e.clientY - rect.top) / rect.height * 2 - 1);
       lookTarget.current.set(nx, ny);
     };
 
@@ -403,8 +403,16 @@ export const GridScan = ({
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     rendererRef.current = renderer;
+    renderer.domElement.style.width = '100%';
+    renderer.domElement.style.height = '100%';
+    renderer.domElement.style.display = 'block';
+    renderer.domElement.style.position = 'absolute';
+    renderer.domElement.style.inset = '0';
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(container.clientWidth, container.clientHeight);
+    const initialRect = container.getBoundingClientRect();
+    const initialWidth = Math.max(1, Math.ceil(initialRect.width));
+    const initialHeight = Math.max(1, Math.ceil(initialRect.height));
+    renderer.setSize(initialWidth, initialHeight, false);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.NoToneMapping;
     renderer.autoClear = false;
@@ -412,7 +420,7 @@ export const GridScan = ({
     container.appendChild(renderer.domElement);
 
     const uniforms = {
-      iResolution: { value: new THREE.Vector3(container.clientWidth, container.clientHeight, renderer.getPixelRatio()) },
+      iResolution: { value: new THREE.Vector3(initialWidth, initialHeight, renderer.getPixelRatio()) },
       iTime: { value: 0 },
       uSkew: { value: new THREE.Vector2(0, 0) },
       uTilt: { value: 0 },
@@ -451,11 +459,21 @@ export const GridScan = ({
     const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material);
     scene.add(quad);
 
-    const onResize = () => {
-      renderer.setSize(container.clientWidth, container.clientHeight);
-      material.uniforms.iResolution.value.set(container.clientWidth, container.clientHeight, renderer.getPixelRatio());
+    const resize = () => {
+      const rect = container.getBoundingClientRect();
+      const width = Math.max(1, Math.ceil(rect.width));
+      const height = Math.max(1, Math.ceil(rect.height));
+      if (!width || !height) return;
+      renderer.setSize(width, height, false);
+      material.uniforms.iResolution.value.set(width, height, renderer.getPixelRatio());
     };
-    window.addEventListener('resize', onResize);
+    resize();
+    window.addEventListener('resize', resize);
+    let resizeObserver = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(() => resize());
+      resizeObserver.observe(container);
+    }
 
     let last = performance.now();
     const tick = () => {
@@ -485,7 +503,8 @@ export const GridScan = ({
 
     return () => {
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
-      window.removeEventListener('resize', onResize);
+      window.removeEventListener('resize', resize);
+      if (resizeObserver) resizeObserver.disconnect();
       material.dispose();
       quad.geometry.dispose();
       renderer.dispose();
@@ -528,10 +547,10 @@ export const GridScan = ({
       {/* Status indicator */}
       <div className="gridscan__status">
         <span className="gridscan__status-dot" />
-        <span>Mission Control Active</span>
+        <span>{t("Mission Control Active")}</span>
       </div>
-    </div>
-  );
+    </div>);
+
 };
 
 export default GridScan;

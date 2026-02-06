@@ -1,8 +1,25 @@
 import express from 'express';
 import { User } from '../models/index.js';
 import authMiddleware from '../middleware/auth.js';
+import validateRequest from '../middleware/validate.js';
+import { z, safeEmail, safeText, idParam } from '../validation/common.js';
 
 const router = express.Router();
+
+const roleSchema = z.enum(['admin', 'director', 'comite', 'jury']);
+const userIdParams = z.object({ id: idParam }).strict();
+const createUserSchema = z
+  .object({
+    email: safeEmail,
+    password: safeText(128),
+    role: roleSchema,
+  })
+  .strict();
+const updateEmailSchema = z
+  .object({
+    email: safeEmail,
+  })
+  .strict();
 
 // GET all users
 router.get('/', async function (req, res, next) {
@@ -15,13 +32,10 @@ router.get('/', async function (req, res, next) {
 });
 
 // POST create a new user.
-router.post('/', async function (req, res, next) {
+router.post('/', validateRequest({ body: createUserSchema }), async function (req, res, next) {
   try {
 
     const { email, password, role } = req.body;
-    if (!email || !password || !role) {
-      return res.status(400).json({ error: 'email, password, and role are required' });
-    }
     const newUser = await User.create({ email, password, role });
     res.status(201).json(newUser);
   } catch (error) {
@@ -31,7 +45,7 @@ router.post('/', async function (req, res, next) {
 });
 
 // GET user by ID
-router.get('/:id', async function (req, res, next) {
+router.get('/:id', validateRequest({ params: userIdParams }), async function (req, res, next) {
   try {
     const user = await User.findByPk(req.params.id, {
       attributes: ['id', 'email', 'role', 'created_at', 'updated_at'],
@@ -44,15 +58,16 @@ router.get('/:id', async function (req, res, next) {
 });
 
 // PATCH update user email
-router.patch('/:id', authMiddleware, async function (req, res, next) {
+router.patch(
+  '/:id',
+  authMiddleware,
+  validateRequest({ params: userIdParams, body: updateEmailSchema }),
+  async function (req, res, next) {
   try {
     const authId = req.user?.id;
-    const userId = Number(req.params.id);
+    const userId = req.params.id;
     if (!authId) {
       return res.status(401).json({ error: 'UNAUTHORIZED', message: 'user_id required' });
-    }
-    if (!Number.isFinite(userId)) {
-      return res.status(400).json({ error: 'VALIDATION_ERROR', message: 'invalid id' });
     }
 
     if (authId !== userId) {
@@ -62,10 +77,7 @@ router.patch('/:id', authMiddleware, async function (req, res, next) {
       }
     }
 
-    const email = String(req.body?.email ?? '').trim();
-    if (!email) {
-      return res.status(400).json({ error: 'VALIDATION_ERROR', message: 'email required' });
-    }
+    const { email } = req.body;
 
     const existing = await User.findOne({ where: { email } });
     if (existing && existing.id !== userId) {

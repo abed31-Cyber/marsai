@@ -1,5 +1,5 @@
 import express from 'express'
-import { DirectorProfil } from '../models/index.js'
+import { DirectorProfil } from '../src/models/index.js'
 
 const router = express.Router()
 

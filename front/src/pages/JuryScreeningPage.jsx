@@ -1,29 +1,31 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import ReactPlayer from "react-player";
+import { comiteStatusSchema, listNameSchema, safeId } from "../validation/schemas.js";
+import { t } from "@i18n";
 
 const normalizeStatus = (value) =>
-  String(value ?? "")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[_-]+/g, " ")
-    .replace(/\s+/g, " ")
-    .trim()
-    .toLowerCase();
+String(value ?? "").
+normalize("NFD").
+replace(/[\u0300-\u036f]/g, "").
+replace(/[_-]+/g, " ").
+replace(/\s+/g, " ").
+trim().
+toLowerCase();
 
 const NOT_SEEN_STATUSES = new Set([
-  "pending",
-  "submitted",
-  "not seen",
-  "non visionnee",
-  "non visionne",
-]);
+"pending",
+"submitted",
+"not seen",
+"non visionnee",
+"non visionne"]
+);
 const TO_DISCUSS_STATUSES = new Set([
-  "to discuss",
-  "to_discuss",
-  "a discuter",
-  "discussion",
-]);
+"to discuss",
+"to_discuss",
+"a discuter",
+"discussion"]
+);
 const SELECTED_STATUSES = new Set(["selected", "selectionne", "selectionnee"]);
 const REFUSED_STATUSES = new Set(["rejected", "refused", "refuse", "refusee"]);
 
@@ -38,14 +40,14 @@ const getStatusGroup = (film) => {
 };
 
 const groupFilms = (films) =>
-  films.reduce(
-    (acc, film) => {
-      const group = getStatusGroup(film);
-      acc[group].push(film);
-      return acc;
-    },
-    { notSeen: [], toDiscuss: [], selected: [], refused: [] }
-  );
+films.reduce(
+  (acc, film) => {
+    const group = getStatusGroup(film);
+    acc[group].push(film);
+    return acc;
+  },
+  { notSeen: [], toDiscuss: [], selected: [], refused: [] }
+);
 
 export default function JuryScreeningPage() {
   const [activeTab, setActiveTab] = useState("A_VOIR"); // A_VOIR | NOTES | TOUS
@@ -64,12 +66,12 @@ export default function JuryScreeningPage() {
 
   const searchParams = new URLSearchParams(window.location.search);
   const storedUserId =
-    typeof window !== "undefined" ? localStorage.getItem("marsai_user_id") : null;
+  typeof window !== "undefined" ? localStorage.getItem("marsai_user_id") : null;
   const userId = searchParams.get("user_id") || storedUserId || "2";
   const filmIdParamRaw = searchParams.get("film_id");
-  const filmIdParam = Number.isFinite(Number(filmIdParamRaw))
-    ? Number(filmIdParamRaw)
-    : null;
+  const filmIdParam = Number.isFinite(Number(filmIdParamRaw)) ?
+  Number(filmIdParamRaw) :
+  null;
 
   const fetchLists = async () => {
     const response = await fetch(
@@ -129,16 +131,16 @@ export default function JuryScreeningPage() {
 
   const visibleFilms = useMemo(() => {
     const base =
-      activeTab === "A_VOIR"
-        ? remainingFilms
-        : activeTab === "NOTES"
-        ? completedFilms
-        : films;
+    activeTab === "A_VOIR" ?
+    remainingFilms :
+    activeTab === "NOTES" ?
+    completedFilms :
+    films;
 
     if (!search) return base;
     const query = search.trim().toLowerCase();
     return base.filter((film) =>
-      String(film.title ?? "").toLowerCase().includes(query)
+    String(film.title ?? "").toLowerCase().includes(query)
     );
   }, [activeTab, remainingFilms, completedFilms, films, search]);
 
@@ -159,30 +161,39 @@ export default function JuryScreeningPage() {
   const assignFilmToList = async (listId, listMeta) => {
     if (!selectedFilm) return;
     setError("");
+    const listIdResult = safeId.safeParse(listId);
+    const filmIdResult = safeId.safeParse(selectedFilm.id);
+    if (!listIdResult.success || !filmIdResult.success) {
+      setError("Liste invalide.");
+      return;
+    }
+    const safeListId = listIdResult.data;
+    const safeFilmId = filmIdResult.data;
     try {
-      const response = await fetch(`/api/comite-lists/${listId}/films`, {
+      const response = await fetch(`/api/comite-lists/${safeListId}/films`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "x-user-id": userId,
+          "x-user-id": userId
         },
-        body: JSON.stringify({ film_id: selectedFilm.id }),
+        body: JSON.stringify({ film_id: safeFilmId })
       });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
-      const resolvedList = listMeta || lists.find((item) => item.id === listId);
+      const resolvedList =
+      listMeta || lists.find((item) => item.id === safeListId);
       setFilms((prev) =>
-        prev.map((film) =>
-          film.id === selectedFilm.id
-            ? {
-                ...film,
-                tri_list_id: listId,
-                tri_list_name: resolvedList?.name ?? null,
-                tri_list_is_default: resolvedList?.is_default ?? false,
-                selection_status: "TO_DISCUSS",
-              }
-            : film
-        )
+      prev.map((film) =>
+      film.id === safeFilmId ?
+      {
+        ...film,
+        tri_list_id: safeListId,
+        tri_list_name: resolvedList?.name ?? null,
+        tri_list_is_default: resolvedList?.is_default ?? false,
+        selection_status: "TO_DISCUSS"
+      } :
+      film
+      )
       );
       await fetchLists();
       setListModalOpen(false);
@@ -198,28 +209,36 @@ export default function JuryScreeningPage() {
   const handleRemoveFromList = async () => {
     if (!selectedFilm?.tri_list_id) return;
     setError("");
+    const listIdResult = safeId.safeParse(selectedFilm.tri_list_id);
+    const filmIdResult = safeId.safeParse(selectedFilm.id);
+    if (!listIdResult.success || !filmIdResult.success) {
+      setError("Liste invalide.");
+      return;
+    }
+    const safeListId = listIdResult.data;
+    const safeFilmId = filmIdResult.data;
     try {
       const response = await fetch(
-        `/api/comite-lists/${selectedFilm.tri_list_id}/films/${selectedFilm.id}`,
+        `/api/comite-lists/${safeListId}/films/${safeFilmId}`,
         {
           method: "DELETE",
-          headers: { "x-user-id": userId },
+          headers: { "x-user-id": userId }
         }
       );
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
       setFilms((prev) =>
-        prev.map((film) =>
-          film.id === selectedFilm.id
-            ? {
-                ...film,
-                tri_list_id: defaultList?.id ?? null,
-                tri_list_name: defaultList?.name ?? null,
-                tri_list_is_default: defaultList?.is_default ?? false,
-                selection_status: "TO_DISCUSS",
-              }
-            : film
-        )
+      prev.map((film) =>
+      film.id === selectedFilm.id ?
+      {
+        ...film,
+        tri_list_id: defaultList?.id ?? null,
+        tri_list_name: defaultList?.name ?? null,
+        tri_list_is_default: defaultList?.is_default ?? false,
+        selection_status: "TO_DISCUSS"
+      } :
+      film
+      )
       );
       await fetchLists();
     } catch (err) {
@@ -228,17 +247,21 @@ export default function JuryScreeningPage() {
   };
 
   const handleCreateList = async () => {
-    const name = newListName.trim();
-    if (!name) return;
+    const nameResult = listNameSchema.safeParse({ name: newListName });
+    if (!nameResult.success) {
+      setError(nameResult.error.issues?.[0]?.message || "Nom de liste invalide.");
+      return;
+    }
+    const name = nameResult.data.name;
     setError("");
     try {
       const response = await fetch(`/api/comite-lists`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "x-user-id": userId,
+          "x-user-id": userId
         },
-        body: JSON.stringify({ name }),
+        body: JSON.stringify({ name })
       });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const payload = await response.json();
@@ -263,26 +286,32 @@ export default function JuryScreeningPage() {
 
   const handleDeleteList = async (listId) => {
     setError("");
+    const listIdResult = safeId.safeParse(listId);
+    if (!listIdResult.success) {
+      setError("Liste invalide.");
+      return;
+    }
+    const safeListId = listIdResult.data;
     try {
-      const response = await fetch(`/api/comite-lists/${listId}`, {
+      const response = await fetch(`/api/comite-lists/${safeListId}`, {
         method: "DELETE",
-        headers: { "x-user-id": userId },
+        headers: { "x-user-id": userId }
       });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
       const currentDefault = lists.find((list) => list.is_default);
       setFilms((prev) =>
-        prev.map((film) =>
-          film.tri_list_id === listId
-            ? {
-                ...film,
-                tri_list_id: currentDefault?.id ?? null,
-                tri_list_name: currentDefault?.name ?? null,
-                tri_list_is_default: currentDefault?.is_default ?? false,
-                selection_status: "TO_DISCUSS",
-              }
-            : film
-        )
+      prev.map((film) =>
+      film.tri_list_id === safeListId ?
+      {
+        ...film,
+        tri_list_id: currentDefault?.id ?? null,
+        tri_list_name: currentDefault?.name ?? null,
+        tri_list_is_default: currentDefault?.is_default ?? false,
+        selection_status: "TO_DISCUSS"
+      } :
+      film
+      )
       );
 
       await fetchLists();
@@ -294,32 +323,44 @@ export default function JuryScreeningPage() {
   const handleUpdateStatus = async (status) => {
     if (!selectedFilm) return;
     setError("");
+    const statusResult = comiteStatusSchema.safeParse({ status });
+    if (!statusResult.success) {
+      setError(statusResult.error.issues?.[0]?.message || "Statut invalide.");
+      return;
+    }
+    const filmIdResult = safeId.safeParse(selectedFilm.id);
+    if (!filmIdResult.success) {
+      setError("Film invalide.");
+      return;
+    }
+    const safeStatus = statusResult.data.status;
+    const safeFilmId = filmIdResult.data;
     try {
       const response = await fetch(
-        `/api/comite-films/${selectedFilm.id}/status`,
+        `/api/comite-films/${safeFilmId}/status`,
         {
           method: "PATCH",
           headers: {
             "Content-Type": "application/json",
-            "x-user-id": userId,
+            "x-user-id": userId
           },
-          body: JSON.stringify({ status }),
+          body: JSON.stringify({ status: safeStatus })
         }
       );
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
       setFilms((prev) =>
-        prev.map((film) =>
-          film.id === selectedFilm.id
-            ? {
-                ...film,
-                selection_status: status.toUpperCase(),
-                tri_list_id: null,
-                tri_list_name: null,
-                tri_list_is_default: false,
-              }
-            : film
-        )
+      prev.map((film) =>
+      film.id === safeFilmId ?
+      {
+        ...film,
+        selection_status: safeStatus.toUpperCase(),
+        tri_list_id: null,
+        tri_list_name: null,
+        tri_list_is_default: false
+      } :
+      film
+      )
       );
     } catch (err) {
       setError(err.message || "Erreur lors de la mise à jour du statut");
@@ -346,35 +387,35 @@ export default function JuryScreeningPage() {
           <button
             type="button"
             onClick={() =>
-              navigate(`/comite?user_id=${encodeURIComponent(userId)}`)
+            navigate(`/comite?user_id=${encodeURIComponent(userId)}`)
             }
-            className="group inline-flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm font-semibold text-slate-600 shadow-sm ring-1 ring-slate-200 hover:bg-slate-50"
-          >
+            className="group inline-flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm font-semibold text-slate-600 shadow-sm ring-1 ring-slate-200 hover:bg-slate-50">
+
             <span className="grid h-8 w-8 place-items-center rounded-lg bg-slate-50 ring-1 ring-slate-200 group-hover:bg-white">
               <ChevronLeftIcon className="h-4 w-4" />
             </span>
-            <span className="hidden sm:inline tracking-widest">RETOUR</span>
+            <span className="hidden sm:inline tracking-widest">{t("RETOUR")}</span>
           </button>
 
           <div className="flex items-center">
             <span className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-extrabold tracking-widest text-white shadow-sm">
-              MARS.AI
+              {t("MARS.AI")}
             </span>
           </div>
 
           <div className="flex items-center gap-3">
             <div className="text-right">
-              <div className="text-sm font-extrabold tracking-wide">MEMBRE {userId}</div>
+              <div className="text-sm font-extrabold tracking-wide">{t("MEMBRE")} {userId}</div>
               <div className="text-[11px] font-bold uppercase tracking-widest text-red-500">
-                COMITÉ
+                {t("COMIT\xC9")}
               </div>
             </div>
             <div className="h-10 w-10 overflow-hidden rounded-full ring-2 ring-slate-200">
               <img
-                alt="avatar"
+                alt={t("avatar")}
                 className="h-full w-full object-cover"
-                src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=70"
-              />
+                src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=70" />
+
             </div>
           </div>
         </header>
@@ -383,10 +424,10 @@ export default function JuryScreeningPage() {
           <aside className="rounded-2xl bg-slate-50 p-4 ring-1 ring-slate-200">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-extrabold uppercase tracking-widest text-slate-500">
-                FILE DE VISIONNAGE
+                {t("FILE DE VISIONNAGE")}
               </h2>
               <span className="rounded-full bg-red-500 px-3 py-1 text-xs font-extrabold text-white">
-                {filmCountLabel} FILMS
+                {filmCountLabel} {t("FILMS")}
               </span>
             </div>
 
@@ -395,98 +436,98 @@ export default function JuryScreeningPage() {
                 <SearchIcon className="h-4 w-4 text-slate-400" />
                 <input
                   className="w-full bg-transparent text-sm outline-none placeholder:text-slate-400"
-                  placeholder="RECHERCHER UN FILM..."
+                  placeholder={t("RECHERCHER UN FILM...")}
                   value={search}
-                  onChange={(event) => setSearch(event.target.value)}
-                />
+                  onChange={(event) => setSearch(event.target.value)} />
+
               </div>
             </div>
 
             <div className="mt-4 flex gap-2 rounded-xl bg-white p-1 ring-1 ring-slate-200">
               <TabButton
                 active={activeTab === "A_VOIR"}
-                onClick={() => setActiveTab("A_VOIR")}
-              >
-                À ÉVALUER
+                onClick={() => setActiveTab("A_VOIR")}>
+                {t("\xC0 \xC9VALUER")}
+              
               </TabButton>
               <TabButton
                 active={activeTab === "NOTES"}
-                onClick={() => setActiveTab("NOTES")}
-              >
-                DÉCIDÉS
+                onClick={() => setActiveTab("NOTES")}>
+                {t("D\xC9CID\xC9S")}
+              
               </TabButton>
               <TabButton
                 active={activeTab === "TOUS"}
-                onClick={() => setActiveTab("TOUS")}
-              >
-                TOUS
+                onClick={() => setActiveTab("TOUS")}>
+                {t("TOUS")}
+              
               </TabButton>
             </div>
 
-            {loading ? (
-              <div className="mt-4 text-xs uppercase tracking-widest text-slate-400">
-                Chargement...
-              </div>
-            ) : null}
+            {loading ?
+            <div className="mt-4 text-xs uppercase tracking-widest text-slate-400">
+                {t("Chargement...")}
+              </div> :
+            null}
 
-            {error ? (
-              <div className="mt-4 rounded-xl bg-red-50 px-3 py-2 text-xs font-semibold text-red-600">
+            {error ?
+            <div className="mt-4 rounded-xl bg-red-50 px-3 py-2 text-xs font-semibold text-red-600">
                 {error}
-              </div>
-            ) : null}
+              </div> :
+            null}
 
             <div className="mt-4 space-y-3">
-              {visibleFilms.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-slate-200 bg-white px-4 py-6 text-xs text-slate-400">
-                  Aucun film disponible pour cet onglet.
-                </div>
-              ) : (
-                visibleFilms.map((film) => {
-                  const isSelected = film.id === selectedId;
-                  return (
-                    <button
-                      key={film.id ?? film.title}
-                      type="button"
-                      onClick={() => setSelectedId(film.id)}
-                      className={[
-                        "w-full rounded-2xl p-3 text-left ring-1 transition",
-                        isSelected
-                          ? "bg-blue-600 text-white ring-blue-600"
-                          : "bg-white text-slate-900 ring-slate-200 hover:bg-slate-50",
-                      ].join(" ")}
-                    >
+              {visibleFilms.length === 0 ?
+              <div className="rounded-xl border border-dashed border-slate-200 bg-white px-4 py-6 text-xs text-slate-400">
+                  {t("Aucun film disponible pour cet onglet.")}
+                </div> :
+
+              visibleFilms.map((film) => {
+                const isSelected = film.id === selectedId;
+                return (
+                  <button
+                    key={film.id ?? film.title}
+                    type="button"
+                    onClick={() => setSelectedId(film.id)}
+                    className={[
+                    "w-full rounded-2xl p-3 text-left ring-1 transition",
+                    isSelected ?
+                    "bg-blue-600 text-white ring-blue-600" :
+                    "bg-white text-slate-900 ring-slate-200 hover:bg-slate-50"].
+                    join(" ")}>
+
                       <div className="flex items-center gap-3">
                         <div className="h-14 w-14 overflow-hidden rounded-xl bg-slate-200 ring-1 ring-black/5">
-                          {film.poster_url ? (
-                            <img
-                              src={film.poster_url}
-                              alt=""
-                              className="h-full w-full object-cover"
-                            />
-                          ) : (
-                            <div className="flex h-full w-full items-center justify-center text-xs text-slate-400">
-                              N/A
+                          {film.poster_url ?
+                        <img
+                          src={film.poster_url}
+                          alt=""
+                          className="h-full w-full object-cover" /> :
+
+
+                        <div className="flex h-full w-full items-center justify-center text-xs text-slate-400">
+                              {t("N/A")}
                             </div>
-                          )}
+                        }
                         </div>
                         <div className="min-w-0">
                           <div className="truncate text-sm font-extrabold">
-                            {film.title || "Film sans titre"}
+                            {film.title || t("Film sans titre")}
                           </div>
                           <div
-                            className={[
-                              "mt-1 text-[11px] font-bold uppercase tracking-widest",
-                              isSelected ? "text-white/80" : "text-slate-500",
-                            ].join(" ")}
-                          >
-                            {film.tri_list_name ? `Liste : ${film.tri_list_name}` : "Sans liste"}
+                          className={[
+                          "mt-1 text-[11px] font-bold uppercase tracking-widest",
+                          isSelected ? "text-white/80" : "text-slate-500"].
+                          join(" ")}>
+
+                            {film.tri_list_name ? `Liste : ${film.tri_list_name}` : t("Sans liste")}
                           </div>
                         </div>
                       </div>
-                    </button>
-                  );
-                })
-              )}
+                    </button>);
+
+              })
+              }
             </div>
           </aside>
 
@@ -500,12 +541,12 @@ export default function JuryScreeningPage() {
                 </div>
 
                 <h1 className="mt-5 text-3xl font-extrabold tracking-tight sm:text-4xl">
-                  PRÊT POUR LES <br className="hidden sm:block" />
-                  DÉLIBÉRATIONS ?
+                  {t("PR\xCAT POUR LES")} <br className="hidden sm:block" />
+                  {t("D\xC9LIB\xC9RATIONS ?")}
                 </h1>
                 <p className="mt-3 max-w-xl text-sm font-medium text-slate-500">
-                  Sélectionnez un film dans la file d'attente à gauche pour commencer
-                  le visionnage et attribuer une note.
+                  {t("S\xE9lectionnez un film dans la file d'attente \xE0 gauche pour commencer\n                  le visionnage et attribuer une note.")}
+                
                 </p>
 
                 <div className="mt-6 flex w-full max-w-2xl items-center justify-between px-4">
@@ -513,10 +554,10 @@ export default function JuryScreeningPage() {
                   <div className="h-10 w-px bg-slate-200" />
                   <div className="text-center">
                     <div className="text-3xl font-extrabold tracking-tight text-red-500">
-                      15 JUIN 2026
+                      {t("15 JUIN 2026")}
                     </div>
                     <div className="mt-1 text-xs font-extrabold uppercase tracking-[0.25em] text-slate-400">
-                      CLÔTURE
+                      {t("CL\xD4TURE")}
                     </div>
                   </div>
                 </div>
@@ -529,39 +570,39 @@ export default function JuryScreeningPage() {
                 onPointerDown={handlePressStart}
                 onPointerUp={handlePressEnd}
                 onPointerLeave={handlePressEnd}
-                onPointerCancel={handlePressEnd}
-              >
-                {videoUrl ? (
-                  <ReactPlayer
-                    url={videoUrl}
-                    width="100%"
-                    height="100%"
-                    controls
-                    playbackRate={playbackRate}
-                    className="absolute inset-0"
-                  />
-                ) : (
-                  <img
-                    alt="video"
-                    className="absolute inset-0 h-full w-full object-cover"
-                    src="https://images.unsplash.com/photo-1529421306624-4f0c9b7b6222?auto=format&fit=crop&w=1600&q=70"
-                  />
-                )}
+                onPointerCancel={handlePressEnd}>
+
+                {videoUrl ?
+                <ReactPlayer
+                  url={videoUrl}
+                  width="100%"
+                  height="100%"
+                  controls
+                  playbackRate={playbackRate}
+                  className="absolute inset-0" /> :
+
+
+                <img
+                  alt={t("video")}
+                  className="absolute inset-0 h-full w-full object-cover"
+                  src="https://images.unsplash.com/photo-1529421306624-4f0c9b7b6222?auto=format&fit=crop&w=1600&q=70" />
+
+                }
                 <div className="absolute inset-0 bg-gradient-to-t from-black/15 via-transparent to-transparent" />
 
-                {isFast ? (
-                  <div className="absolute left-4 top-4 rounded-full bg-black/70 px-3 py-1 text-xs font-bold uppercase tracking-widest text-white">
-                    x2
-                  </div>
-                ) : null}
+                {isFast ?
+                <div className="absolute left-4 top-4 rounded-full bg-black/70 px-3 py-1 text-xs font-bold uppercase tracking-widest text-white">
+                    {t("x2")}
+                  </div> :
+                null}
 
-                {!videoUrl ? (
-                  <div className="absolute inset-0 grid place-items-center">
+                {!videoUrl ?
+                <div className="absolute inset-0 grid place-items-center">
                     <div className="grid h-16 w-24 place-items-center rounded-2xl bg-red-500/90 shadow-[0_12px_24px_rgba(0,0,0,0.18)] ring-1 ring-white/30">
                       <TrianglePlay className="h-7 w-7 text-white" />
                     </div>
-                  </div>
-                ) : null}
+                  </div> :
+                null}
               </div>
             </section>
 
@@ -569,29 +610,29 @@ export default function JuryScreeningPage() {
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <h2 className="text-3xl font-extrabold tracking-tight">
-                    {selectedFilm?.title || "Film sans titre"}
+                    {selectedFilm?.title || t("Film sans titre")}
                   </h2>
                   <div className="mt-2 inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-widest text-blue-600">
                     <GlobeIcon className="h-4 w-4" />
-                    {selectedFilm?.director_last_name
-                      ? `${selectedFilm.director_first_name ?? ""} ${
-                          selectedFilm.director_last_name
-                        }`
-                      : "Équipe de réalisation"}
+                    {selectedFilm?.director_last_name ?
+                    `${selectedFilm.director_first_name ?? ""} ${
+                    selectedFilm.director_last_name}` : t("\xC9quipe de r\xE9alisation")
+
+                    }
                   </div>
                 </div>
 
                 <div className="flex items-baseline gap-1">
                   <div className="text-6xl font-extrabold leading-none">{score}</div>
-                  <div className="text-lg font-bold text-slate-500">/10</div>
+                  <div className="text-lg font-bold text-slate-500">{t("/10")}</div>
                 </div>
               </div>
 
               <div className="mt-6">
                 <div className="text-xs font-extrabold uppercase tracking-[0.3em] text-slate-400">
-                  VOTRE ÉVALUATION
+                  {t("VOTRE \xC9VALUATION")}
                 </div>
-                <div className="mt-2 text-sm font-bold text-slate-700">Qualité globale</div>
+                <div className="mt-2 text-sm font-bold text-slate-700">{t("Qualit\xE9 globale")}</div>
               </div>
 
               <div className="mt-6">
@@ -603,28 +644,28 @@ export default function JuryScreeningPage() {
                   value={score}
                   onChange={(e) => setScore(Number(e.target.value))}
                   className="w-full accent-blue-600"
-                  aria-label="Note de 0 à 10"
-                />
+                  aria-label={t("Note de 0 \xE0 10")} />
+
                 <div className="mt-2 flex justify-between px-0.5 text-xs font-bold text-slate-500">
-                  {Array.from({ length: 11 }, (_, i) => (
-                    <span key={i}>{i}</span>
-                  ))}
+                  {Array.from({ length: 11 }, (_, i) =>
+                  <span key={i}>{i}</span>
+                  )}
                 </div>
               </div>
 
               <div className="mt-7 flex flex-wrap justify-center gap-6">
                 <button
                   type="button"
-                  className="min-w-[190px] rounded-xl bg-blue-600 px-6 py-4 text-sm font-extrabold uppercase tracking-wide text-white shadow-[0_10px_18px_rgba(0,0,0,0.10)] active:translate-y-[1px]"
-                >
-                  VALIDER <br /> MA <br /> NOTE
+                  className="min-w-[190px] rounded-xl bg-blue-600 px-6 py-4 text-sm font-extrabold uppercase tracking-wide text-white shadow-[0_10px_18px_rgba(0,0,0,0.10)] active:translate-y-[1px]">
+                  {t("VALIDER")} 
+                  <br /> {t("MA")} <br /> {t("NOTE")}
                 </button>
 
                 <button
                   type="button"
-                  className="min-w-[190px] rounded-xl bg-slate-900 px-6 py-4 text-sm font-extrabold uppercase tracking-wide text-white shadow-[0_10px_18px_rgba(0,0,0,0.10)] active:translate-y-[1px]"
-                >
-                  VISIONNER <br /> LE <br /> SUIVANT
+                  className="min-w-[190px] rounded-xl bg-slate-900 px-6 py-4 text-sm font-extrabold uppercase tracking-wide text-white shadow-[0_10px_18px_rgba(0,0,0,0.10)] active:translate-y-[1px]">
+                  {t("VISIONNER")} 
+                  <br /> {t("LE")} <br /> {t("SUIVANT")}
                 </button>
               </div>
             </section>
@@ -635,7 +676,7 @@ export default function JuryScreeningPage() {
                   <UserIcon className="h-5 w-5 text-violet-500" />
                 </div>
                 <h3 className="text-sm font-extrabold uppercase tracking-widest text-slate-700">
-                  SÉLECTIONNER OU TRIER
+                  {t("S\xC9LECTIONNER OU TRIER")}
                 </h3>
               </div>
 
@@ -643,129 +684,129 @@ export default function JuryScreeningPage() {
                 <button
                   type="button"
                   onClick={() => handleUpdateStatus("selected")}
-                  className="rounded-xl bg-emerald-500 px-6 py-3 text-sm font-extrabold uppercase tracking-wide text-white shadow-sm active:translate-y-[1px]"
-                >
-                  SÉLECTIONNER
+                  className="rounded-xl bg-emerald-500 px-6 py-3 text-sm font-extrabold uppercase tracking-wide text-white shadow-sm active:translate-y-[1px]">
+                  {t("S\xC9LECTIONNER")}
+                
                 </button>
 
                 <button
                   type="button"
                   onClick={() => handleUpdateStatus("refused")}
-                  className="rounded-xl bg-red-500 px-6 py-3 text-sm font-extrabold uppercase tracking-wide text-white shadow-sm active:translate-y-[1px]"
-                >
-                  REFUSER
+                  className="rounded-xl bg-red-500 px-6 py-3 text-sm font-extrabold uppercase tracking-wide text-white shadow-sm active:translate-y-[1px]">
+                  {t("REFUSER")}
+                
                 </button>
 
-                {customLists.map((list) => (
-                  <button
-                    key={list.id}
-                    type="button"
-                    onClick={() => handleAssignList(list.id)}
-                    className="rounded-xl bg-slate-800 px-5 py-3 text-xs font-extrabold uppercase tracking-wide text-white shadow-sm active:translate-y-[1px]"
-                  >
+                {customLists.map((list) =>
+                <button
+                  key={list.id}
+                  type="button"
+                  onClick={() => handleAssignList(list.id)}
+                  className="rounded-xl bg-slate-800 px-5 py-3 text-xs font-extrabold uppercase tracking-wide text-white shadow-sm active:translate-y-[1px]">
+
                     {list.name}
                   </button>
-                ))}
+                )}
 
                 <button
                   type="button"
                   onClick={() => setListModalOpen(true)}
-                  className="rounded-xl border border-slate-300 bg-white px-5 py-3 text-xs font-extrabold uppercase tracking-wide text-slate-700 shadow-sm active:translate-y-[1px]"
-                >
-                  + Nouvelle liste
+                  className="rounded-xl border border-slate-300 bg-white px-5 py-3 text-xs font-extrabold uppercase tracking-wide text-slate-700 shadow-sm active:translate-y-[1px]">
+                  {t("+ Nouvelle liste")}
+                
                 </button>
               </div>
 
-              {selectedFilm?.tri_list_id && !selectedFilm?.tri_list_is_default ? (
-                <button
-                  type="button"
-                  onClick={handleRemoveFromList}
-                  className="mt-4 text-xs font-semibold uppercase tracking-widest text-slate-500 hover:text-slate-700"
-                >
-                  Retirer de cette liste (retour à "À discuter")
-                </button>
-              ) : null}
+              {selectedFilm?.tri_list_id && !selectedFilm?.tri_list_is_default ?
+              <button
+                type="button"
+                onClick={handleRemoveFromList}
+                className="mt-4 text-xs font-semibold uppercase tracking-widest text-slate-500 hover:text-slate-700">
+                  {t("Retirer de cette liste (retour \xE0 \"\xC0 discuter\")")}
+                
+              </button> :
+              null}
             </section>
           </main>
         </div>
       </div>
 
-      {listModalOpen ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+      {listModalOpen ?
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-xl">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <h3 className="text-lg font-bold">Listes de tri</h3>
+                <h3 className="text-lg font-bold">{t("Listes de tri")}</h3>
                 <p className="mt-1 text-sm text-slate-500">
-                  Placez le film dans une liste personnalisée ou revenez à la liste "À discuter".
+                  {t("Placez le film dans une liste personnalis\xE9e ou revenez \xE0 la liste \"\xC0 discuter\".")}
                 </p>
               </div>
               <button
-                type="button"
-                onClick={() => setListModalOpen(false)}
-                className="rounded-full border border-slate-200 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-slate-500"
-              >
-                Fermer
-              </button>
+              type="button"
+              onClick={() => setListModalOpen(false)}
+              className="rounded-full border border-slate-200 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-slate-500">
+                {t("Fermer")}
+              
+            </button>
             </div>
 
             <div className="mt-6 space-y-3">
-              {lists.map((list) => (
-                <div
-                  key={list.id}
-                  className="flex items-center justify-between rounded-xl border border-slate-200 px-4 py-3"
-                >
+              {lists.map((list) =>
+            <div
+              key={list.id}
+              className="flex items-center justify-between rounded-xl border border-slate-200 px-4 py-3">
+
                   <button
-                    type="button"
-                    onClick={() => handleAssignList(list.id)}
-                    className="text-left"
-                  >
+                type="button"
+                onClick={() => handleAssignList(list.id)}
+                className="text-left">
+
                     <div className="text-sm font-semibold">
-                      {list.name} {list.is_default ? "(par défaut)" : ""}
+                      {list.name} {list.is_default ? t("(par d\xE9faut)") : ""}
                     </div>
                     <div className="text-[11px] uppercase tracking-[0.2em] text-slate-400">
-                      {list.film_count ?? 0} film{(list.film_count ?? 0) > 1 ? "s" : ""}
+                      {list.film_count ?? 0} {t("film")}{(list.film_count ?? 0) > 1 ? t("s") : ""}
                     </div>
                   </button>
-                  {!list.is_default ? (
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteList(list.id)}
-                      className="text-xs font-semibold uppercase tracking-widest text-red-500"
-                    >
-                      Supprimer
-                    </button>
-                  ) : null}
+                  {!list.is_default ?
+              <button
+                type="button"
+                onClick={() => handleDeleteList(list.id)}
+                className="text-xs font-semibold uppercase tracking-widest text-red-500">
+                      {t("Supprimer")}
+                    
+              </button> :
+              null}
                 </div>
-              ))}
+            )}
             </div>
 
             <div className="mt-6">
               <label className="text-xs font-semibold uppercase tracking-widest text-slate-400">
-                Nouvelle liste
+                {t("Nouvelle liste")}
               </label>
               <div className="mt-2 flex gap-2">
                 <input
-                  type="text"
-                  value={newListName}
-                  onChange={(event) => setNewListName(event.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300"
-                  placeholder="Nom de la liste"
-                />
+                type="text"
+                value={newListName}
+                onChange={(event) => setNewListName(event.target.value)}
+                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300"
+                placeholder={t("Nom de la liste")} />
+
                 <button
-                  type="button"
-                  onClick={handleCreateList}
-                  className="rounded-xl bg-slate-900 px-4 py-3 text-xs font-extrabold uppercase tracking-widest text-white"
-                >
-                  Créer
-                </button>
+                type="button"
+                onClick={handleCreateList}
+                className="rounded-xl bg-slate-900 px-4 py-3 text-xs font-extrabold uppercase tracking-widest text-white">
+                  {t("Cr\xE9er")}
+                
+              </button>
               </div>
             </div>
           </div>
-        </div>
-      ) : null}
-    </div>
-  );
+        </div> :
+      null}
+    </div>);
+
 }
 
 function TabButton({ active, onClick, children }) {
@@ -774,15 +815,15 @@ function TabButton({ active, onClick, children }) {
       type="button"
       onClick={onClick}
       className={[
-        "w-full rounded-lg px-3 py-2 text-xs font-extrabold uppercase tracking-widest transition",
-        active
-          ? "bg-slate-100 text-blue-600 ring-1 ring-slate-200"
-          : "text-slate-500 hover:bg-slate-50",
-      ].join(" ")}
-    >
+      "w-full rounded-lg px-3 py-2 text-xs font-extrabold uppercase tracking-widest transition",
+      active ?
+      "bg-slate-100 text-blue-600 ring-1 ring-slate-200" :
+      "text-slate-500 hover:bg-slate-50"].
+      join(" ")}>
+
       {children}
-    </button>
-  );
+    </button>);
+
 }
 
 function StatBlock({ value, label }) {
@@ -792,16 +833,16 @@ function StatBlock({ value, label }) {
       <div className="mt-1 text-xs font-extrabold uppercase tracking-[0.3em] text-slate-400">
         {label}
       </div>
-    </div>
-  );
+    </div>);
+
 }
 
 function ChevronLeftIcon({ className = "" }) {
   return (
     <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="2">
       <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-    </svg>
-  );
+    </svg>);
+
 }
 
 function SearchIcon({ className = "" }) {
@@ -809,24 +850,24 @@ function SearchIcon({ className = "" }) {
     <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="2">
       <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.3-4.3" />
       <circle cx="11" cy="11" r="7" />
-    </svg>
-  );
+    </svg>);
+
 }
 
 function PlayIcon({ className = "" }) {
   return (
     <svg viewBox="0 0 24 24" className={className} fill="currentColor">
       <path d="M8 5v14l11-7-11-7z" />
-    </svg>
-  );
+    </svg>);
+
 }
 
 function TrianglePlay({ className = "" }) {
   return (
     <svg viewBox="0 0 24 24" className={className} fill="currentColor">
       <path d="M9 7.5v9l8-4.5-8-4.5z" />
-    </svg>
-  );
+    </svg>);
+
 }
 
 function GlobeIcon({ className = "" }) {
@@ -835,8 +876,8 @@ function GlobeIcon({ className = "" }) {
       <circle cx="12" cy="12" r="9" />
       <path strokeLinecap="round" strokeLinejoin="round" d="M3 12h18" />
       <path strokeLinecap="round" strokeLinejoin="round" d="M12 3c3 3 3 15 0 18c-3-3-3-15 0-18z" />
-    </svg>
-  );
+    </svg>);
+
 }
 
 function UserIcon({ className = "" }) {
@@ -844,6 +885,6 @@ function UserIcon({ className = "" }) {
     <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="2">
       <path strokeLinecap="round" strokeLinejoin="round" d="M20 21a8 8 0 10-16 0" />
       <circle cx="12" cy="8" r="4" />
-    </svg>
-  );
+    </svg>);
+
 }

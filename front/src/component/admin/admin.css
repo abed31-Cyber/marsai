@@ -813,6 +813,53 @@
   .marsia-section-title {
     font-size: 0.7rem;
   }
+
+  .marsia-sidebar.marsia-sidebar-mobile {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 280px !important;
+    transform: translateX(0);
+    z-index: 50;
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
+  }
+
+  .marsia-sidebar.marsia-sidebar-mobile-closed {
+    transform: translateX(-100%);
+  }
+
+  .marsia-sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 5, 5, 0.6);
+    z-index: 40;
+    border: none;
+  }
+
+  .marsia-mobile-toggle {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    z-index: 30;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: #00f2ff;
+    border: none;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+
+  .marsia-mobile-toggle:active {
+    transform: translateY(1px);
+  }
+
+  .marsia-main-content {
+    padding-top: 72px;
+  }
 }
 
 @media (max-width: 768px) {
