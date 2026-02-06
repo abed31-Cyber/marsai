@@ -56,6 +56,7 @@ function AppShell() {
           <Route path="/FilmForm" element={<FilmForm />} />
           <Route path="/comite" element={<ComiteDashboard />} />
           <Route path="Ex" element={<Explore />} />
+          <Route path="/films" element={<FilmsCatalog />} />
 
           {/* --- ESPACE ADMIN --- */}
           <Route path="/admin/dashboard" element={<Dashboard />} />
@@ -84,48 +85,6 @@ export default function App() {
 
   return (
     <BrowserRouter>
-      {/* Navbar et Background de ton travail, LanguageSwitch des autres */}
-      <div className="fixed top-24 right-6 z-[60]"> 
-           <LanguageSwitch />
-      </div>
-      <Navbar />
-      <SpaceBackground /> 
-      
-      <Routes>
-        {/* --- ROUTE PRINCIPALE (VITRINE) --- */}
-        {/* Pointe maintenant vers src/pages/Home.jsx avec le HeroSection */}
-        <Route path="/" element={<Home />} />
-
-        {/* Routes Publiques & Auth */}
-        <Route path="register" element={<Register />} />
-        <Route path="login" element={<Login />} />
-        
-        {/* Route de Test (Jury) */}
-        <Route path="test" element={<JuryScreeningPage />} />
-        
-        {/* Routes Opérationnelles */}
-        <Route path="/FilmForm" element={<FilmForm />} />
-        <Route path="/comite" element={<ComiteDashboard />} />
-        <Route path="Ex" element={<Explore/>}/>
-        <Route path="/films" element={<FilmsCatalog />} />
-
-        {/* --- ESPACE ADMIN --- */}
-        <Route path="/admin/dashboard" element={<Dashboard />} />
-        <Route path="/admin/selection-period" element={<SelectionPeriodPage />} />
-        <Route path="/admin/jury" element={<AdminJuryDistribution />} />
-        
-        {/* Placeholders Admin */}
-        <Route path="/admin/users" element={<AdminPlaceholder />} />
-        <Route path="/admin/newsletters" element={<AdminPlaceholder />} />
-        <Route path="/admin/films" element={<AdminPlaceholder />} />
-        <Route path="/admin/results" element={<AdminPlaceholder />} />
-        <Route path="/admin/events" element={<AdminPlaceholder />} />
-        <Route path="/admin/settings" element={<AdminPlaceholder />} />
-
-        {/* --- ESPACE RÉALISATEUR --- */}
-        <Route path="/director" element={<DashboardRealisateur />} />
-        <Route path="/director/notifications" element={<DirectorNotifications />} />
-      </Routes>
       <AppShell />
     </BrowserRouter>
   );
