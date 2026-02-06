@@ -6,8 +6,8 @@ export default function ConceptSection() {
   const features = [
     {
       id: 1,
-      title: "48H CHRONO",
-      description: "Un marathon créatif intense. Vous avez exactement 48 heures pour écrire, générer, monter et soumettre votre œuvre.",
+      title: "3000",
+      description: "Le nombre de visiteurs à Marseille lors du Festival. Un marathon créatif intense.",
       icon: Timer,
       color: "#00f2ff", // Cyan
       bgGlow: "rgba(0, 242, 255, 0.1)",
@@ -15,8 +15,8 @@ export default function ConceptSection() {
     },
     {
       id: 2,
-      title: "100% GEN AI",
-      description: "L'usage de l'IA générative est obligatoire pour au moins 80% des plans. Repoussez les limites des modèles actuels.",
+      title: "+60",
+      description: "Le nombre de professionnels de l'IA générative et personnalités mobilisé lorsq du festival.",
       icon: Sparkles,
       color: "#a855f7", // Violet
       bgGlow: "rgba(168, 85, 247, 0.1)",
@@ -24,8 +24,8 @@ export default function ConceptSection() {
     },
     {
       id: 3,
-      title: "THÈME IMPOSÉ",
-      description: "Le thème et une contrainte technique (\"L'objet clé\") seront révélés uniquement au lancement du compte à rebours.",
+      title: "+120",
+      description: "Plus de 120 pays représentés en selection lors du festival.",
       icon: Target,
       color: "#ec4899", // Rose
       bgGlow: "rgba(236, 72, 153, 0.1)",

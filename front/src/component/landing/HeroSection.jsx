@@ -1,18 +1,71 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { ArrowRight, Info, Sparkles, Clock, Ticket, Users, Eye } from "lucide-react";
 import MarsBackground from "./MarsBackground";
 import affichemarsAi from "../../../image/affichemarsAi.png";
+import body from "../../../image/body.png";   
+
 
 export default function HeroSection() {
+  const [timeLeft, setTimeLeft] = useState({
+    days: 0,
+    hours: 0,
+    minutes: 0,
+    seconds: 0
+  });
+
+  useEffect(() => {
+    // Date du festival : 18 Juin 2026
+    const targetDate = new Date("2026-06-18T00:00:00").getTime();
+
+    const calculateTimeLeft = () => {
+      const now = new Date().getTime();
+      const difference = targetDate - now;
+
+      if (difference <= 0) {
+        return null; // Le festival a commencé
+      }
+
+      return {
+        days: Math.floor(difference / (1000 * 60 * 60 * 24)),
+        hours: Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)),
+        minutes: Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60)),
+        seconds: Math.floor((difference % (1000 * 60)) / 1000)
+      };
+    };
+
+    // Initial call
+    const initialTime = calculateTimeLeft();
+    if (initialTime === null) {
+      setTimeLeft(null);
+    } else {
+      setTimeLeft(initialTime);
+      
+      const interval = setInterval(() => {
+        const time = calculateTimeLeft();
+        if (time === null) {
+          clearInterval(interval);
+          setTimeLeft(null);
+        } else {
+          setTimeLeft(time);
+        }
+      }, 1000);
+
+      return () => clearInterval(interval);
+    }
+  }, []);
+
   return (
-    <section className="relative w-full min-h-screen flex flex-col justify-center overflow-hidden bg-[#050505] text-white font-sans">
+       
+    
+    <section className="relative w-full min-h-screen flex flex-col justify-center overflow-hidden bg-transparent text-white font-sans">
 
       {/* --- ZONE D'ARRIÈRE-PLAN HYBRIDE --- */}
+  
 
       {/* LAYER 1 : L'Image statique de Marseille */}
-      <div className="absolute inset-0 z-0">
+      <div className="absolute inset-0 z-0 opacity-60 mix-blend-screen">
         <img
-          src={affichemarsAi}
+          src={body}
           alt="Marseille Futuriste"
           className="w-full h-full object-cover scale-105" // scale-105 pour un léger effet de zoom si tu animes plus tard
         />
@@ -20,7 +73,7 @@ export default function HeroSection() {
 
       {/* LAYER 2 : Le Dégradé Sombre (CRUCIAL pour la lisibilité) */}
       {/* Il est plus sombre en bas pour que le texte et les boutons ressortent bien */}
-      <div className="absolute inset-0 z-[1] bg-gradient-to-t from-[#050505] via-[#050505]/80 to-[#050505]/50" />
+      <div className="absolute inset-0 z-[1] bg-gradient-to-t from-[#050505] via-transparent to-transparent" />
 
       {/* LAYER 3 (Optionnel) : L'animation Three.js pour le mouvement */}
       {/* On utilise mix-blend-screen et une faible opacité pour que les particules s'ajoutent à l'image sans la cacher */}
@@ -58,8 +111,48 @@ export default function HeroSection() {
           2 jours d'immersion au coeur de Marseille.
         </p>
 
+        {/* --- COMPTE À REBOURS --- */}
+        <div className="mb-10 w-full flex justify-center">
+          {timeLeft === null ? (
+            <div className="text-2xl md:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-red-600 animate-pulse uppercase tracking-widest text-center">
+              Le festival commence maintenant !
+            </div>
+          ) : (
+            <div className="grid grid-cols-4 gap-4 sm:gap-8 bg-black/40 backdrop-blur-md border border-white/10 rounded-2xl px-6 py-4 shadow-[0_0_30px_rgba(0,0,0,0.5)]">
+              {/* Jours */}
+              <div className="flex flex-col items-center">
+                <span className="text-3xl md:text-4xl font-bold text-white tabular-nums tracking-tighter">
+                  {String(timeLeft.days).padStart(2, '0')}
+                </span>
+                <span className="text-[10px] md:text-xs font-mono text-slate-400 uppercase tracking-widest mt-1">Jours</span>
+              </div>
+              {/* Heures */}
+              <div className="flex flex-col items-center relatives">
+                <span className="text-3xl md:text-4xl font-bold text-white tabular-nums tracking-tighter">
+                  {String(timeLeft.hours).padStart(2, '0')}
+                </span>
+                <span className="text-[10px] md:text-xs font-mono text-slate-400 uppercase tracking-widest mt-1">Heures</span>
+              </div>
+              {/* Minutes */}
+              <div className="flex flex-col items-center">
+                <span className="text-3xl md:text-4xl font-bold text-white tabular-nums tracking-tighter">
+                  {String(timeLeft.minutes).padStart(2, '0')}
+                </span>
+                <span className="text-[10px] md:text-xs font-mono text-slate-400 uppercase tracking-widest mt-1">Min</span>
+              </div>
+              {/* Secondes */}
+              <div className="flex flex-col items-center">
+                <span className="text-3xl md:text-4xl font-bold text-orange-500 tabular-nums tracking-tighter w-12 text-center">
+                  {String(timeLeft.seconds).padStart(2, '0')}
+                </span>
+                <span className="text-[10px] md:text-xs font-mono text-orange-500/80 uppercase tracking-widest mt-1">Sec</span>
+              </div>
+            </div>
+          )}
+        </div>
+
         {/* Boutons */}
-        <div className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
+        <div className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto mb-16">
           <button className="w-full sm:w-auto px-8 py-4 bg-orange-500 text-white font-bold rounded-full hover:bg-orange-600 hover:shadow-[0_0_20px_rgba(249,115,22,0.4)] transition-all duration-300 flex items-center justify-center gap-2">
             <span>PARTICIPER MAINTENANT</span>
             <ArrowRight className="w-5 h-5" />

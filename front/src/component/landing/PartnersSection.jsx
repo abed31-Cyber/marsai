@@ -1,6 +1,7 @@
 import React from "react";
 import { Building2, Users, Trophy, MapPin } from "lucide-react";
 import laPlateformeImg from "../../../image/laplateforme.png";
+import laplateformeleslieu from "../../../image/laplateformeleslieu.png";
 
 export default function PartnersSection() {
   // Liste des partenaires (Noms textuels pour l'instant, à remplacer par des <img> plus tard)
@@ -26,7 +27,7 @@ export default function PartnersSection() {
                 rel="noopener noreferrer"
                 className="text-orange-500 font-mono text-sm tracking-widest uppercase mb-2 inline-flex items-center gap-2 hover:text-orange-400 transition-colors cursor-pointer"
               >
-                <MapPin className="w-4 h-4" /> Le Lieu
+                <MapPin className="w-4 h-4 animate-pulse" /> Le Lieu
               </a>
               <h2 className="text-4xl md:text-6xl font-black uppercase tracking-tighter text-white mb-6">
                 La <br />
@@ -56,7 +57,7 @@ export default function PartnersSection() {
             <div className="relative rounded-2xl overflow-hidden group">
               <div className="absolute inset-0 bg-orange-500/10 mix-blend-overlay z-10" />
               <img 
-                src={laPlateformeImg}
+                src={laplateformeleslieu}
                 alt="La Plateforme Marseille" 
                 className="w-full h-[400px] object-cover grayscale group-hover:grayscale-0 transition-all duration-700"
               />

@@ -10,6 +10,9 @@ import DirectorNotifications from "./pages/DirectorNotifications";
 import AdminJuryDistribution from "./pages/AdminJuryDistribution";
 import AdminPlaceholder from "./pages/AdminPlaceholder";
 import DashboardRealisateur from "./pages/DashboardRealisateur";
+import Navbar from "./component/layout/Navbar";
+import SpaceBackground from "./component/layout/SpaceBackground"; // Fond étoilé animé pour toute la vitrine  
+
 
 // Import de la Page d'Accueil (Vitrine)
 import Home from "./pages/Home";
@@ -21,6 +24,9 @@ import SelectionPeriodPage from "./component/admin/SelectionPeriodPage";
 export default function App() {
   return (
     <BrowserRouter>
+      <Navbar />
+    
+      <SpaceBackground /> {/* Fond étoilé animé pour toute la vitrine */}
       <Routes>
         {/* --- ROUTE PRINCIPALE (VITRINE) --- */}
         {/* Pointe maintenant vers src/pages/Home.jsx avec le HeroSection */}
