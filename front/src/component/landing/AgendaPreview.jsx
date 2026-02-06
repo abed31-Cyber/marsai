@@ -1,5 +1,6 @@
 import React from "react";
-import { Calendar, Clock, MapPin, ArrowUpRight, Mic, Video } from "lucide-react";
+import { Calendar, Clock, MapPin, ArrowUpRight, Mic, Video, Film, Trophy, Sparkles, MonitorPlay, Users } from "lucide-react";
+import { t } from "@i18n";
 
 export default function AgendaPreview() {
   return (
@@ -12,8 +13,8 @@ export default function AgendaPreview() {
         
         {/* Titre */}
         <div className="mb-16">
-          <span className="text-cyan-400 font-mono text-sm tracking-widest uppercase mb-2 block">
-            /// Programmation
+          <span className="text-cyan-400 font-mono text-sm tracking-widest uppercase mb-2 inline-flex items-center gap-2">
+            <Calendar className="w-4 h-4" /> {t("Programmation")}
           </span>
           <h2 className="text-3xl md:text-5xl font-black uppercase tracking-tighter text-white">
             {t("Deux Journ\xE9es")} <br />
@@ -35,16 +36,20 @@ export default function AgendaPreview() {
                 <div className="p-4 rounded-xl bg-cyan-900/10 text-cyan-400 group-hover:scale-105 transition-transform border border-cyan-500/10">
                   <Mic className="w-8 h-8" strokeWidth={1.5} />
                 </div>
-                <div>
-                  <h3 className="text-xl font-bold text-white mb-2">Tables Rondes & Talks</h3>
-                  <p className="text-slate-400 text-sm mb-4">
-                    Des échanges sans filtre sur l'éthique, le droit d'auteur et l'avenir des studios face à l'IA générative.
+                <div className="flex-1">
+                  <h3 className="text-2xl font-bold text-white mb-3 uppercase tracking-tight">{t("Tables Rondes & Talks")}</h3>
+                  <p className="text-slate-400 text-sm leading-relaxed mb-6 border-l-2 border-cyan-500/20 pl-4">
+                    {t("Des \xE9changes sans filtre sur l'\xE9thique, le droit d'auteur et l'avenir des studios face \xE0 l'IA g\xE9n\xE9rative. Confrontations d'id\xE9es et interrogations stimulantes.")}
                   </p>
-                  <ul className="space-y-2">
-                    <li className="flex items-center gap-2 text-xs font-mono text-slate-500">
-                      <Clock className="w-3 h-3" /> 10:00 - 12:30 • Grand Auditorium
-                    </li>
-                  </ul>
+                  
+                  <div className="space-y-3">
+                    <div className="bg-white/5 p-3 rounded-lg">
+                      <p className="text-xs font-bold text-cyan-200 uppercase mb-1 flex items-center gap-2">
+                        <Users className="w-3 h-3" /> {t("Publics Ciblés")}
+                      </p>
+                      <p className="text-xs text-slate-400">{t("Professionnels ICC & Étudiants")}</p>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -56,59 +61,89 @@ export default function AgendaPreview() {
                 <div className="p-4 rounded-xl bg-rose-900/10 text-rose-400 group-hover:scale-105 transition-transform border border-rose-500/10">
                   <Film className="w-8 h-8" strokeWidth={1.5} />
                 </div>
-                <div>
-                  <h3 className="text-xl font-bold text-white mb-2">Workshops Techniques</h3>
-                  <p className="text-slate-400 text-sm mb-4">
-                    Prenez le contrôle de ComfyUI, Runway et Pika. Sessions pratiques encadrées par des experts du prompt.
+                <div className="flex-1">
+                  <h3 className="text-2xl font-bold text-white mb-3 uppercase tracking-tight">{t("Projections")}</h3>
+                  <p className="text-slate-400 text-sm leading-relaxed mb-6 border-l-2 border-rose-500/20 pl-4">
+                    {t("Une sélection pointue des meilleures œuvres générées par IA. Le cinéma de demain, aujourd'hui sur grand écran.")}
                   </p>
-                  <ul className="space-y-2">
-                    <li className="flex items-center gap-2 text-xs font-mono text-slate-500">
-                      <Clock className="w-3 h-3" /> 14:00 - 18:00 • Labo Créatif
-                    </li>
-                  </ul>
+                  
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="flex flex-col gap-1 p-3 rounded-lg bg-black/40 border border-white/5">
+                      <span className="text-xs font-black text-rose-500 uppercase tracking-widest">{t("En Compétition")}</span>
+                      <span className="text-sm font-medium text-white">{t("Sélection Officielle")}</span>
+                    </div>
+                    <div className="flex flex-col gap-1 p-3 rounded-lg bg-black/40 border border-white/5">
+                      <span className="text-xs font-black text-slate-500 uppercase tracking-widest">{t("Hors Compétition")}</span>
+                      <span className="text-sm font-medium text-white">{t("Découvertes")}</span>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
 
           </div>
 
-          {/* COLONNE DROITE : MARS NIGHT HIGHLIGHT (5 cols) */}
-          <div className="lg:col-span-5">
-            <div className="relative h-full min-h-[400px] rounded-3xl overflow-hidden group border border-white/10">
-              
-              {/* Image de fond (Soirée) */}
-              <img 
-                src="https://images.unsplash.com/photo-1492684223066-81342ee5ff30?q=80&w=2670&auto=format&fit=crop" 
-                alt="Mars Night" 
-                className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-              />
-              
-              {/* Overlay Gradient */}
-              <div className="absolute inset-0 bg-gradient-to-t from-black via-purple-900/40 to-transparent mix-blend-multiply opacity-90" />
-              <div className="absolute inset-0 bg-gradient-to-b from-transparent to-black/90" />
+          {/* COLONNE DROITE */}
+          <div className="space-y-8">
 
-              {/* Contenu */}
-              <div className="absolute inset-0 p-8 flex flex-col justify-end">
-                <div className="mb-auto">
-                  <span className="inline-block px-3 py-1 rounded bg-red-600 text-white text-xs font-bold uppercase tracking-wider mb-4 animate-pulse shadow-[0_0_15px_rgba(220,38,38,0.5)]">
-                    Soirée de Clôture
-                  </span>
+            {/* Bloc 3: Workshops (Masterclasses) */}
+            <div className="group relative p-8 rounded-2xl bg-[#09090b] border border-white/5 hover:border-purple-500/30 transition-all duration-300">
+              <div className="absolute inset-0 bg-purple-950/5 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity" />
+              <div className="relative flex items-start gap-6">
+                <div className="p-4 rounded-xl bg-purple-900/10 text-purple-400 group-hover:scale-105 transition-transform border border-purple-500/10">
+                  <MonitorPlay className="w-8 h-8" strokeWidth={1.5} />
                 </div>
-
-                <h3 className="text-4xl font-black text-white mb-2 uppercase italic">
-                  Mars.A.I <br/> Night
-                </h3>
-                
-                <div className="flex items-center gap-2 text-slate-300 mb-6 font-mono text-sm">
-                  <Calendar className="w-4 h-4 text-purple-400" /> <span>15 JUIN</span>
-                  <span className="mx-2">|</span>
-                  <MapPin className="w-4 h-4 text-purple-400" /> <span>LE ROOFTOP</span>
+                <div className="flex-1">
+                  <h3 className="text-2xl font-bold text-white mb-3 uppercase tracking-tight">{t("Masterclasses")}</h3>
+                  <p className="text-slate-400 text-sm leading-relaxed mb-4 border-l-2 border-purple-500/20 pl-4">
+                   {t("Workshops pratiques pour maîtriser ComfyUI, Runway et Pika. Scénario, création et post-production assistée par IA.")}
+                  </p>
+                  <p className="flex items-center gap-2 text-xs font-mono text-purple-300">
+                    <Clock className="w-3 h-3" /> {t("14:00 - 18:00 • Labo Créatif")}
+                  </p>
                 </div>
+              </div>
+            </div>
 
-                <button className="w-full py-4 bg-white text-black font-bold rounded-xl hover:bg-purple-400 hover:text-white transition-all duration-300 flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(255,255,255,0.2)]">
-                  <span>Réserver ma place</span>
-                  <ArrowUpRight className="w-5 h-5" />
-                </button>
+            {/* Bloc 4: Demo Zone */}
+            <div className="group relative p-8 rounded-2xl bg-[#09090b] border border-white/5 hover:border-indigo-500/30 transition-all duration-300">
+              <div className="absolute inset-0 bg-indigo-950/5 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity" />
+              <div className="relative flex items-start gap-6">
+                <div className="p-4 rounded-xl bg-indigo-900/10 text-indigo-400 group-hover:scale-105 transition-transform border border-indigo-500/10">
+                  <Video className="w-8 h-8" strokeWidth={1.5} />
+                </div>
+                <div className="flex-1">
+                  <h3 className="text-2xl font-bold text-white mb-3 uppercase tracking-tight">{t("Demo Zone")}</h3>
+                  <p className="text-slate-400 text-sm leading-relaxed border-l-2 border-indigo-500/20 pl-4">
+                    {t("Découvrez les derniers outils en temps réel et testez les innovations hardware.")}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Bloc 5: Remise des Prix (NOUVEAU) */}
+            <div className="relative p-8 rounded-2xl bg-gradient-to-br from-[#09090b] to-amber-950/20 border border-amber-500/20 overflow-hidden group">
+              {/* Effets de lumière */}
+              <div className="absolute -top-10 -right-10 w-32 h-32 bg-amber-500/10 rounded-full blur-[50px] pointer-events-none" />
+              <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] opacity-10" />
+
+              <div className="relative flex items-center gap-6 z-10">
+                <div className="p-4 rounded-full bg-gradient-to-br from-amber-400 to-orange-600 text-black shadow-[0_0_20px_rgba(245,158,11,0.3)] group-hover:scale-110 transition-transform duration-500">
+                  <Trophy className="w-8 h-8" strokeWidth={2} />
+                </div>
+                <div className="flex-1">
+                  <div className="flex items-center gap-2 mb-1">
+                    <Sparkles className="w-4 h-4 text-amber-400 animate-pulse" />
+                    <span className="text-xs font-bold text-amber-500 uppercase tracking-widest">{t("Cérémonie de Clôture")}</span>
+                  </div>
+                  <h3 className="text-2xl font-black text-white mb-2 uppercase tracking-tight">
+                    {t("Remise des Mars d'Or")}
+                  </h3>
+                  <p className="text-amber-200/60 text-sm leading-relaxed">
+                    {t("En présence d'un jury international de cinéastes et créateurs de renom.")}
+                  </p>
+                </div>
+                <ArrowUpRight className="w-6 h-6 text-amber-500/50 group-hover:text-amber-400 group-hover:translate-x-1 group-hover:-translate-y-1 transition-all" />
               </div>
             </div>
 
@@ -119,7 +154,7 @@ export default function AgendaPreview() {
         {/* Note de bas de section */}
         <div className="mt-16 text-center border-t border-white/5 pt-8">
            <p className="text-slate-500 text-sm font-mono">
-          * Programme préliminaire, sujet à modifications. Restez connectés pour les annonces officielles et les surprises de dernière minute !
+          * {t("Programme préliminaire, sujet à modifications. Restez connectés pour les annonces officielles et les surprises de dernière minute !")}
            </p>
         </div>
 

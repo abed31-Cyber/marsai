@@ -29,13 +29,13 @@ export default function App() {
 
   return (
     <BrowserRouter>
-<<<<<<< HEAD
+      {/* Navbar et Background de ton travail, LanguageSwitch des autres */}
+      <div className="fixed top-24 right-6 z-[60]"> 
+           <LanguageSwitch />
+      </div>
       <Navbar />
-    
-      <SpaceBackground /> {/* Fond étoilé animé pour toute la vitrine */}
-=======
-      <LanguageSwitch />
->>>>>>> 8a52a2826c16eae7ed6aeae472c5cb4291b2f38b
+      <SpaceBackground /> 
+      
       <Routes>
         {/* --- ROUTE PRINCIPALE (VITRINE) --- */}
         {/* Pointe maintenant vers src/pages/Home.jsx avec le HeroSection */}

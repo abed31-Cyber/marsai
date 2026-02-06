@@ -1,6 +1,6 @@
 import React from "react";
-<<<<<<< HEAD
 import { Clock, Film, Users, Trophy, Cpu, ArrowRight } from "lucide-react";
+import { t } from "@i18n";
 
 export default function SelectionFormat() {
   const steps = [
@@ -8,7 +8,7 @@ export default function SelectionFormat() {
       id: "01",
       label: "2 MOIS",
       title: "APPEL À PROJETS",
-      desc: "Ouverture des soumissions internationales via la plateforme dédiée.",
+      desc: t("Ouverture des soumissions internationales via la plateforme dédiée."),
       icon: Clock,
       color: "#3b82f6" // Bleu
     },
@@ -16,7 +16,7 @@ export default function SelectionFormat() {
       id: "02",
       label: "50 FILMS",
       title: "SÉLECTION",
-      desc: "Le comité IA & Humain retient les œuvres les plus innovantes.",
+      desc: t("Le comité IA & Humain retient les œuvres les plus innovantes."),
       icon: Film,
       color: "#a855f7" // Violet
     },
@@ -24,7 +24,7 @@ export default function SelectionFormat() {
       id: "03",
       label: "WEB & RS",
       title: "DIFFUSION DIGITALE",
-      desc: "VISIBILÉ MONDIALE VIA LES RESEAUX SOCIAUX ET PLATEFORMES.",
+      desc: t("VISIBILÉ MONDIALE VIA LES RESEAUX SOCIAUX ET PLATEFORMES."),
       icon: Users,
       color: "#ec4899" // Rose
     },
@@ -32,51 +32,11 @@ export default function SelectionFormat() {
       id: "04",
       label: "FESTIVAL",
       title: "CÉRÉMONIE",
-      desc: "Projection grand format à Marseille et remise des Mars d'Or.",
+      desc: t("Projection grand format à Marseille et remise des Mars d'Or."),
       icon: Trophy,
       color: "#f97316" // Orange
     }
   ];
-=======
-import { Clock, Film, Users, Trophy } from "lucide-react";
-import { t } from "@i18n";
-
-export default function SelectionFormat() {
-  const steps = [
-  {
-    id: "01",
-    label: "2 MOIS",
-    title: "APPEL À FILMS",
-    desc: "Ouverture des soumissions internationales via la plateforme dédiée.",
-    icon: Clock,
-    color: "#3b82f6" // Bleu
-  },
-  {
-    id: "02",
-    label: "50 FILMS",
-    title: "SÉLECTION",
-    desc: "Le comité IA & Humain retient les œuvres les plus innovantes.",
-    icon: Film,
-    color: "#a855f7" // Violet
-  },
-  {
-    id: "03",
-    label: "MENTORAT",
-    title: "INCUBATION",
-    desc: "Les finalistes accèdent à 1 semaine de coaching avec nos experts.",
-    icon: Users,
-    color: "#ec4899" // Rose
-  },
-  {
-    id: "04",
-    label: "FESTIVAL",
-    title: "CÉRÉMONIE",
-    desc: "Projection grand format à Marseille et remise des Mars d'Or.",
-    icon: Trophy,
-    color: "#f97316" // Orange
-  }];
-
->>>>>>> 8a52a2826c16eae7ed6aeae472c5cb4291b2f38b
 
   return (
     <section className="relative w-full py-24 bg-[#050505] text-white overflow-hidden">
@@ -84,18 +44,13 @@ export default function SelectionFormat() {
         
         {/* Titre */}
         <div className="text-center mb-20">
-<<<<<<< HEAD
           <span className="text-[#00f2ff] font-mono text-sm tracking-widest uppercase mb-2 inline-flex items-center gap-2">
-            <Cpu className="w-4 h-4" /> Processus
-=======
-          <span className="text-[#00f2ff] font-mono text-sm tracking-widest uppercase mb-2 block">
-            {t("/// Processus")}
->>>>>>> 8a52a2826c16eae7ed6aeae472c5cb4291b2f38b
+            <Cpu className="w-4 h-4" /> {t("Processus")}
           </span>
           <h2 className="text-3xl md:text-5xl font-black uppercase tracking-tighter text-white">
             {t("Format de la")} <br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#00f2ff] to-[#3b82f6]">
-              {t("S\xE9lection")}
+              {t("Sélection")}
             </span>
           </h2>
         </div>
@@ -115,15 +70,15 @@ export default function SelectionFormat() {
                 <div key={index} className="relative flex flex-col items-center text-center group">
                   
                   {/* Point de connexion (Le "Node") */}
-                  <div
+                  <div 
                     className="relative z-10 w-24 h-24 rounded-full bg-[#09090b] border border-white/10 flex items-center justify-center mb-6 transition-all duration-500 group-hover:scale-110 group-hover:border-white/30"
                     style={{ boxShadow: `0 0 0 4px #050505` }} // Contour pour couper la ligne
                   >
                     {/* Cercle coloré intérieur */}
-                    <div
+                    <div 
                       className="absolute inset-2 rounded-full opacity-20 group-hover:opacity-40 transition-opacity duration-500"
-                      style={{ background: step.color }} />
-
+                      style={{ background: step.color }}
+                    />
                     <Icon className="w-8 h-8 relative z-20" style={{ color: step.color }} strokeWidth={1.5} />
                     
                     {/* Petit badge numéro */}
@@ -145,8 +100,8 @@ export default function SelectionFormat() {
                     </p>
                   </div>
 
-                </div>);
-
+                </div>
+              );
             })}
           </div>
         </div>
@@ -154,17 +109,12 @@ export default function SelectionFormat() {
         {/* Bouton Participer */}
         <div className="mt-16 flex justify-center w-full">
           <button className="w-full sm:w-auto px-8 py-4 bg-blue-500 text-white font-bold rounded-full hover:bg-orange-600 hover:shadow-[0_0_20px_rgba(249,115,22,0.4)] transition-all duration-300 flex items-center justify-center gap-2">
-            <span>PARTICIPER MAINTENANT</span>
+            <span>{t("PARTICIPER MAINTENANT")}</span>
             <ArrowRight className="w-5 h-5" />
           </button>
         </div>
       </div>
-<<<<<<< HEAD
    
     </section>
   );
-=======
-    </section>);
-
->>>>>>> 8a52a2826c16eae7ed6aeae472c5cb4291b2f38b
 }

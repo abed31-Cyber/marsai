@@ -4,10 +4,9 @@ import { t } from "@i18n";
 
 export default function ProjectGoals() {
   const goals = [
-<<<<<<< HEAD
     {
       title: "L'HUMAIN AU CENTRE",
-      description: "Mettre l'humain au cœur de la création d'oeuvres générées par IA pour ne pas perdre l'émotion.",
+      description: t("Mettre l'humain au cœur de la création d'oeuvres générées par IA pour ne pas perdre l'émotion."),
       icon: User,
       color: "#f97316", // Orange
       border: "border-orange-500/20",
@@ -15,7 +14,7 @@ export default function ProjectGoals() {
     },
     {
       title: "CHALLENGE CRÉATIF",
-      description: "Challenger la créativité des participants grâce à un format très court de 60 secondes.",
+      description: t("Challenger la créativité des participants grâce à un format très court de 60 secondes."),
       icon: Zap,
       color: "#00f2ff", // Cyan
       border: "border-cyan-500/20",
@@ -23,40 +22,13 @@ export default function ProjectGoals() {
     },
     {
       title: "FUTURS SOUHAITABLES",
-      description: "Mettre à profit la puissance de l'IA pour illustrer un thème: Imaginez des futurs souhaitables.",
+      description: t("Mettre à profit la puissance de l'IA pour illustrer un thème: Imaginez des futurs souhaitables."),
       icon: Rocket,
       color: "#a855f7", // Violet
       border: "border-purple-500/20",
       glow: "group-hover:shadow-[0_0_30px_rgba(168,85,247,0.2)]"
     }
   ];
-=======
-  {
-    title: "L'HUMAIN AU CENTRE",
-    description: "L'IA n'est pas une fin, mais un moyen. Nous célébrons les créateurs qui utilisent l'algorithme pour amplifier leur vision, pas pour la remplacer.",
-    icon: User,
-    color: "#f97316", // Orange
-    border: "border-orange-500/20",
-    glow: "group-hover:shadow-[0_0_30px_rgba(249,115,22,0.2)]"
-  },
-  {
-    title: "SOUVERAINETÉ CRÉATIVE",
-    description: "Reprendre le contrôle sur les outils génératifs. Comprendre le code pour ne pas être codé. Un festival pour les bâtisseurs de nouveaux imaginaires.",
-    icon: Zap,
-    color: "#00f2ff", // Cyan
-    border: "border-cyan-500/20",
-    glow: "group-hover:shadow-[0_0_30px_rgba(0,242,255,0.2)]"
-  },
-  {
-    title: "FUTURS SOUHAITABLES",
-    description: "Sortir de la dystopie cyberpunk classique. Proposer des récits solarpunk, optimistes et constructifs pour l'avenir de l'humanité.",
-    icon: Rocket,
-    color: "#a855f7", // Violet
-    border: "border-purple-500/20",
-    glow: "group-hover:shadow-[0_0_30px_rgba(168,85,247,0.2)]"
-  }];
-
->>>>>>> 8a52a2826c16eae7ed6aeae472c5cb4291b2f38b
 
   return (
     <section className="relative w-full py-24 bg-[#050505] text-white">
@@ -78,12 +50,12 @@ export default function ProjectGoals() {
           {goals.map((goal, index) => {
             const Icon = goal.icon;
             return (
-              <div
+              <div 
                 key={index}
-                className={`group p-8 rounded-2xl bg-[#09090b] border ${goal.border} hover:border-opacity-100 transition-all duration-300 hover:-translate-y-2 ${goal.glow}`}>
-
+                className={`group p-8 rounded-2xl bg-[#09090b] border ${goal.border} hover:border-opacity-100 transition-all duration-300 hover:-translate-y-2 ${goal.glow}`}
+              >
                 {/* Icône */}
-                <div
+                <div 
                   className="w-12 h-12 rounded-lg flex items-center justify-center mb-6 transition-transform duration-300 group-hover:scale-110"
                   style={{ backgroundColor: `${goal.color}15` }} // 15 = environ 10% opacité
                 >
@@ -97,12 +69,12 @@ export default function ProjectGoals() {
                 <p className="text-slate-400 text-sm leading-relaxed">
                   {goal.description}
                 </p>
-              </div>);
-
+              </div>
+            );
           })}
         </div>
 
       </div>
-    </section>);
-
+    </section>
+  );
 }
