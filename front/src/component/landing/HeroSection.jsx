@@ -2,8 +2,12 @@ import React, { useState, useEffect } from "react";
 import { ArrowRight, Info, Sparkles, Clock, Ticket, Users, Eye } from "lucide-react";
 import MarsBackground from "./MarsBackground";
 import affichemarsAi from "../../../image/affichemarsAi.png";
+<<<<<<< HEAD
 import body from "../../../image/body.png";   
 
+=======
+import { t } from "@i18n";
+>>>>>>> 8a52a2826c16eae7ed6aeae472c5cb4291b2f38b
 
 export default function HeroSection() {
   const [timeLeft, setTimeLeft] = useState({
@@ -63,10 +67,17 @@ export default function HeroSection() {
   
 
       {/* LAYER 1 : L'Image statique de Marseille */}
+<<<<<<< HEAD
       <div className="absolute inset-0 z-0 opacity-60 mix-blend-screen">
         <img
           src={body}
           alt="Marseille Futuriste"
+=======
+      <div className="absolute inset-0 z-0">
+        <img
+          src={affichemarsAi}
+          alt={t("Marseille Futuriste")}
+>>>>>>> 8a52a2826c16eae7ed6aeae472c5cb4291b2f38b
           className="w-full h-full object-cover scale-105" // scale-105 pour un léger effet de zoom si tu animes plus tard
         />
       </div>
@@ -86,15 +97,23 @@ export default function HeroSection() {
       <div className="relative z-10 container mx-auto px-6 pt-20 flex flex-col items-center text-center">
 
         {/* Petit Tag au dessus */}
+<<<<<<< HEAD
         <div className="mb-8 inline-flex items-center gap-2 px-4 py-2 rounded-full border border-red-500/30 bg-red-500/10 backdrop-blur-sm shadow-[0_0_15px_rgba(249,115,22,0.2)]">
           <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
           <Sparkles className="w-4 h-4 text-red-400" />
           <span className="text-xs font-mono text-red-400 tracking-widest uppercase">
             FESTIVAL INTERNATIONAL DU FILM IA
+=======
+        <div className="mb-8 inline-flex items-center gap-2 px-4 py-2 rounded-full border border-orange-500/30 bg-orange-500/10 backdrop-blur-sm shadow-[0_0_15px_rgba(249,115,22,0.2)]">
+          <span className="w-2 h-2 rounded-full bg-orange-500 animate-pulse" />
+          <span className="text-xs font-mono text-orange-400 tracking-widest uppercase">
+            {t("hero.tag")}
+>>>>>>> 8a52a2826c16eae7ed6aeae472c5cb4291b2f38b
           </span>
         </div>
 
         {/* Titre */}
+<<<<<<< HEAD
         <h1
           className="font-black tracking-tighter mb-6 leading-[1.1] drop-shadow-2xl"
           style={{ fontSize: 'clamp(3rem, 6vw, 8rem)' }}
@@ -102,13 +121,24 @@ export default function HeroSection() {
           IMAGINEZ DES <br></br>FUTURS <br />
           <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-400 via-pink-500 to-purple-500">
             SOUHAITABLES
+=======
+        <h1 className="text-5xl md:text-7xl lg:text-8xl font-black tracking-tighter mb-6 leading-[1.1] drop-shadow-2xl">
+          {t("hero.titleLine1")} <br />
+          <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 via-pink-500 to-purple-500">
+            {t("hero.titleLine2")}
+>>>>>>> 8a52a2826c16eae7ed6aeae472c5cb4291b2f38b
           </span>
         </h1>
 
         {/* Sous-titre */}
         <p className="text-lg md:text-xl text-slate-200 font-medium tracking-wide max-w-3xl mb-10 leading-relaxed drop-shadow-md">
+<<<<<<< HEAD
           Le festival de courts-métrage de 60 secondes réalisés par IA. <br />
           2 jours d'immersion au coeur de Marseille.
+=======
+          {t("hero.subtitleLine1")} <br />
+          {t("hero.subtitleLine2")}
+>>>>>>> 8a52a2826c16eae7ed6aeae472c5cb4291b2f38b
         </p>
 
         {/* --- COMPTE À REBOURS --- */}
@@ -154,13 +184,17 @@ export default function HeroSection() {
         {/* Boutons */}
         <div className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto mb-16">
           <button className="w-full sm:w-auto px-8 py-4 bg-orange-500 text-white font-bold rounded-full hover:bg-orange-600 hover:shadow-[0_0_20px_rgba(249,115,22,0.4)] transition-all duration-300 flex items-center justify-center gap-2">
+<<<<<<< HEAD
             <span>PARTICIPER MAINTENANT</span>
+=======
+            <span>{t("hero.ctaPartner")}</span>
+>>>>>>> 8a52a2826c16eae7ed6aeae472c5cb4291b2f38b
             <ArrowRight className="w-5 h-5" />
           </button>
 
           <button className="w-full sm:w-auto px-8 py-4 bg-black/30 border border-white/20 backdrop-blur-md rounded-full text-white font-medium hover:bg-white/10 hover:border-white/40 transition-all duration-300 flex items-center justify-center gap-2">
             <Info className="w-5 h-5" />
-            <span>En savoir plus</span>
+            <span>{t("hero.ctaInfo")}</span>
           </button>
         </div>
 
@@ -181,6 +215,7 @@ export default function HeroSection() {
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
             {/* Carte 1 */}
             <div className="flex flex-col gap-2 p-4 rounded-xl hover:bg-white/5 transition-colors">
+<<<<<<< HEAD
               <h3 className="text-red-400 font-mono text-sm uppercase flex items-center gap-2">
                 <Clock className="w-4 h-4" /> Durée
               </h3>
@@ -216,10 +251,33 @@ export default function HeroSection() {
               </h3>
               <p className="text-2xl font-bold text-white">EXPERTISE</p>
               <p className="text-xs text-slate-300">RENCONTREZ LES LEADERS <br></br>MONDIAUX DE L'IA</p>
+=======
+              <h3 className="text-orange-400 font-mono text-sm uppercase">{t("hero.stats.durationLabel")}</h3>
+              <p className="text-2xl font-bold text-white">{t("hero.stats.durationValue")}</p>
+              <p className="text-xs text-slate-300">{t("hero.stats.durationDesc")}</p>
+            </div>
+             {/* Carte 2 */}
+             <div className="flex flex-col gap-2 p-4 rounded-xl hover:bg-white/5 transition-colors">
+              <h3 className="text-cyan-400 font-mono text-sm uppercase">{t("hero.stats.accessLabel")}</h3>
+              <p className="text-2xl font-bold text-white">{t("hero.stats.accessValue")}</p>
+              <p className="text-xs text-slate-300">{t("hero.stats.accessDesc")}</p>
+            </div>
+             {/* Carte 3 */}
+             <div className="flex flex-col gap-2 p-4 rounded-xl hover:bg-white/5 transition-colors">
+              <h3 className="text-purple-400 font-mono text-sm uppercase">{t("hero.stats.audienceLabel")}</h3>
+              <p className="text-2xl font-bold text-white">{t("hero.stats.audienceValue")}</p>
+              <p className="text-xs text-slate-300">{t("hero.stats.audienceDesc")}</p>
+            </div>
+             {/* Carte 4 */}
+             <div className="flex flex-col gap-2 p-4 rounded-xl hover:bg-white/5 transition-colors">
+              <h3 className="text-pink-400 font-mono text-sm uppercase">{t("hero.stats.visionLabel")}</h3>
+              <p className="text-2xl font-bold text-white">{t("hero.stats.visionValue")}</p>
+              <p className="text-xs text-slate-300">{t("hero.stats.visionDesc")}</p>
+>>>>>>> 8a52a2826c16eae7ed6aeae472c5cb4291b2f38b
             </div>
           </div>
         </div>
       </div>
-    </section>
-  );
+    </section>);
+
 }

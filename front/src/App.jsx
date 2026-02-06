@@ -1,4 +1,5 @@
 import { BrowserRouter, Route, Routes } from "react-router";
+import { useTranslation } from "react-i18next";
 // import { useEffect, useState } from "react"; // Plus besoin si on enlève le test API local
 
 import Register from "./Register";
@@ -20,13 +21,21 @@ import Home from "./pages/Home";
 // Imports des composants Admin redesignés
 import Dashboard from "./component/admin/Dashboard";
 import SelectionPeriodPage from "./component/admin/SelectionPeriodPage";
+import Explore from "./pages/Explore";
+import LanguageSwitch from "./component/layout/LanguageSwitch";
 
 export default function App() {
+  useTranslation();
+
   return (
     <BrowserRouter>
+<<<<<<< HEAD
       <Navbar />
     
       <SpaceBackground /> {/* Fond étoilé animé pour toute la vitrine */}
+=======
+      <LanguageSwitch />
+>>>>>>> 8a52a2826c16eae7ed6aeae472c5cb4291b2f38b
       <Routes>
         {/* --- ROUTE PRINCIPALE (VITRINE) --- */}
         {/* Pointe maintenant vers src/pages/Home.jsx avec le HeroSection */}
@@ -42,6 +51,7 @@ export default function App() {
         {/* Routes Opérationnelles */}
         <Route path="/FilmForm" element={<FilmForm />} />
         <Route path="/comite" element={<ComiteDashboard />} />
+        <Route path="Ex" element={<Explore/>}/>
 
         {/* --- ESPACE ADMIN --- */}
         <Route path="/admin/dashboard" element={<Dashboard />} />
