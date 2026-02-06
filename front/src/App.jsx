@@ -13,6 +13,7 @@ import AdminPlaceholder from "./pages/AdminPlaceholder";
 import DashboardRealisateur from "./pages/DashboardRealisateur";
 import Navbar from "./component/layout/Navbar";
 import SpaceBackground from "./component/layout/SpaceBackground"; // Fond étoilé animé pour toute la vitrine  
+import FilmsCatalog from "./pages/FilmsCatalog";
 
 
 // Import de la Page d'Accueil (Vitrine)
@@ -52,6 +53,7 @@ export default function App() {
         <Route path="/FilmForm" element={<FilmForm />} />
         <Route path="/comite" element={<ComiteDashboard />} />
         <Route path="Ex" element={<Explore/>}/>
+        <Route path="/films" element={<FilmsCatalog />} />
 
         {/* --- ESPACE ADMIN --- */}
         <Route path="/admin/dashboard" element={<Dashboard />} />
