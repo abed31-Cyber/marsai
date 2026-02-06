@@ -1,6 +1,8 @@
 import React, { useRef } from "react";
 import { Play, Star, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { t } from "@i18n";
+import { Link } from "react-router";
+import FilmsCatalog from "../../pages/FilmsCatalog";
 
 export default function CompetitionPreview() {
   const scrollRef = useRef(null);
@@ -58,7 +60,10 @@ export default function CompetitionPreview() {
             <div className="flex items-center gap-2 mb-2">
               <Play className="w-4 h-4 text-orange-500 fill-orange-500" />
               <span className="text-orange-500 font-mono text-sm tracking-widest uppercase">
-                {t("Sélection Officielle")}
+                <Link className="text-orange-500 hover:text-orange-400 transition-colors"
+              
+              to="/films">{t("Selection Officielle")}</Link>
+               
               </span>
             </div>
             <h2 className="text-4xl md:text-5xl font-black uppercase tracking-tighter text-white">

@@ -5,8 +5,6 @@ import authMiddleware from '../middleware/auth.js';
 import uploadMiddleware from '../middleware/upload.js';
 import multer from 'multer';
 import path from 'path';
-import { where } from 'sequelize';
-import { title } from 'process';
 import validateRequest from '../middleware/validate.js';
 import {
   z,
@@ -19,7 +17,7 @@ import {
   booleanLikeOptional,
   idParam,
 } from '../validation/common.js';
-const { Film, User } = db;
+const { Film, User, Collaborator } = db;
 
 const router = express.Router();
 
@@ -125,7 +123,7 @@ router.get('/user/:id', validateRequest({ params: filmUserParams }), async (req,
   }
 });
 
-router.get('/:title', async (req, res) => {
+router.get('/by-title/:title', async (req, res) => {
 const params = req.params
   try {
     const film = await Film.findAll({
@@ -134,13 +132,13 @@ const params = req.params
       }
     })
     
-    if (!film) {
+    if (!film || !film.length) {
       return res.status(404).json({ message: 'il faut tester' });
     }
     
     res.status(200).json(film);
   } catch (error) {
-    // res.status(500).json({ error: error.message });
+    res.status(500).json({ error: error.message });
   }
 });
 
@@ -150,7 +148,15 @@ router.get('/:id', validateRequest({ params: filmIdParams }), async (req, res) =
   try {
     const film = await Film.findByPk(req.params.id);
     if (!film) return res.status(404).json({ message: 'Film not found' });
-    res.status(200).json(film);
+    const collaborators = await Collaborator.findAll({
+      where: { film_id: req.params.id },
+      order: [['id', 'ASC']],
+    });
+
+    res.status(200).json({
+      ...film.toJSON(),
+      collaborators,
+    });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }

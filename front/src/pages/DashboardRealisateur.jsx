@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router";
 import { Film, Play, Globe } from "lucide-react";
 import useNotifications from "../hooks/useNotifications";
 import NotificationToasts from "../component/NotificationToasts";
+import toast from "react-hot-toast";
 import { emailUpdateSchema, profileUpdateSchema } from "../validation/schemas.js";
 import { t } from "@i18n";
 
@@ -106,7 +107,9 @@ export default function DashboardRealisateur() {
       const payload = await response.json();
       setFilms(payload || []);
     } catch (err) {
-      setError(err.message || "Erreur lors du chargement");
+      const msg = err.message || "Erreur lors du chargement";
+      setError(msg);
+      toast.error(`Erreur lors du chargement(${msg})`);
     } finally {
       setLoading(false);
     }
@@ -144,21 +147,32 @@ export default function DashboardRealisateur() {
     fetchUser();
   }, [userId]);
 
-  const handleDelete = async (filmId) => {
+    const handleDelete = async (filmId) => {
     if (!filmId) return;
     if (!confirm("Supprimer ce film ?")) return;
+
+    const toastId = toast.loading("Suppression en cours...");
+
     setError("");
     try {
       const response = await fetch(`/api/films/${filmId}`, {
         method: "DELETE",
         headers: { "x-user-id": userId || "" }
       });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      if (!response.ok) {
+        const raw = await response.text();
+        throw new Error(raw || `HTTP ${response.status}`);
+      }
+
       setFilms((prev) => prev.filter((film) => film.id !== filmId));
+      toast.success("Film supprimé ", { id: toastId });
     } catch (err) {
-      setError(err.message || "Erreur lors de la suppression");
+      const msg = err.message || "Erreur lors de la suppression";
+      setError(msg);
+      toast.error(`Erreur lors de la suppression (${msg})`, { id: toastId });
     }
   };
+
 
   const handleLogout = () => {
     localStorage.removeItem("marsai_user_id");
@@ -198,6 +212,7 @@ export default function DashboardRealisateur() {
       return;
     }
 
+    const toastId = toast.loading("Mise à jour du profil...");
     const safeEmail = emailResult.data.email;
     const safeProfile = profileResult.data;
 
@@ -250,9 +265,12 @@ export default function DashboardRealisateur() {
       const payload = await response.json();
       setProfile(payload || profile);
       setProfileStatus("Profil mis a jour.");
+      toast.success("Profil mis à jour ", { id: toastId });
       setAvatarFile(null);
     } catch (err) {
-      setProfileStatus(err.message || "Erreur mise a jour");
+      const msg = err.message || "Erreur mise a jour";
+      setProfileStatus(msg);
+      toast.error(`Erreur mise a jour (${msg})`, { id: toastId });
     } finally {
       setProfileSaving(false);
     }

@@ -6,13 +6,28 @@ import { useNavigate } from "react-router";
 export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const location = useLocation();
+
+  const syncAuthState = () => {
+    if (typeof window === "undefined") return;
+    setIsAuthenticated(Boolean(window.localStorage.getItem("marsai_user_id")));
+  };
 
   // Gestion du scroll
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 50);
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  useEffect(() => {
+    syncAuthState();
+  }, [location.pathname]);
+
+  useEffect(() => {
+    window.addEventListener("storage", syncAuthState);
+    return () => window.removeEventListener("storage", syncAuthState);
   }, []);
 
   // Bloquer le scroll du body quand le menu est ouvert
@@ -68,14 +83,17 @@ export default function Navbar() {
           <div className="flex items-center gap-6">
 
             {/* Call to Action (Toujours visible pour la conversion) */}
-            <Link
-              to="/register"
-              className={`hidden md:flex items-center gap-2 text-sm font-bold transition-all duration-300 ${isMenuOpen ? "opacity-0 translate-x-10" : "opacity-100"
+            {!isAuthenticated ? (
+              <Link
+                to="/register"
+                className={`hidden md:flex items-center gap-2 text-sm font-bold transition-all duration-300 ${
+                  isMenuOpen ? "opacity-0 translate-x-10" : "opacity-100"
                 } px-5 py-2.5 rounded-full bg-orange-500 hover:bg-orange-600 text-white shadow-[0_0_20px_rgba(249,115,22,0.3)]`}
-            >
-              <Rocket className="w-4 h-4" />
-              <span>S'inscrire</span>
-            </Link>
+              >
+                <Rocket className="w-4 h-4" />
+                <span>S'inscrire</span>
+              </Link>
+            ) : null}
 
             {/* LE BOUTON BURGER (Design Moderne) */}
             <button
@@ -140,22 +158,24 @@ export default function Navbar() {
 
             {/* Col Droite : Infos Pratiques (Visible Desktop) */}
             <div className={`hidden lg:flex flex-col justify-center items-start pl-20 border-l border-white/5 transition-all duration-1000 delay-300 ${isMenuOpen ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-10'}`}>
-              <div className="mb-12">
-                <h4 className="text-sm font-mono text-slate-500 uppercase tracking-widest mb-4">Prochain Événement</h4>
-                <p className="text-3xl font-bold text-white mb-2">15 & 16 Juin 2026</p>
-                <p className="text-xl text-slate-400">La Plateforme, Marseille</p>
-              </div>
+               <div className="mb-12">
+                 <h4 className="text-sm font-mono text-slate-500 uppercase tracking-widest mb-4">Prochain Événement</h4>
+                 <p className="text-3xl font-bold text-white mb-2">15 & 16 Juin 2026</p>
+                 <p className="text-xl text-slate-400">La Plateforme, Marseille</p>
+               </div>
 
-              <div className="flex flex-col gap-4 w-full max-w-sm">
-                <Link to="/login" onClick={() => setIsMenuOpen(false)} className="py-4 border-b border-white/10 text-white hover:text-orange-500 hover:border-orange-500 transition-colors flex justify-between items-center group">
-                  <span className="font-bold text-xl">Se connecter</span>
-                  <ArrowRight className="opacity-0 group-hover:opacity-100 transition-opacity" />
-                </Link>
-                <Link to="/register" onClick={() => setIsMenuOpen(false)} className="py-4 border-b border-white/10 text-white hover:text-orange-500 hover:border-orange-500 transition-colors flex justify-between items-center group">
-                  <span className="font-bold text-xl">Créer un compte</span>
-                  <ArrowRight className="opacity-0 group-hover:opacity-100 transition-opacity" />
-                </Link>
-              </div>
+               <div className="flex flex-col gap-4 w-full max-w-sm">
+                 <Link to="/login" onClick={() => setIsMenuOpen(false)} className="py-4 border-b border-white/10 text-white hover:text-orange-500 hover:border-orange-500 transition-colors flex justify-between items-center group">
+                   <span className="font-bold text-xl">Se connecter</span>
+                   <ArrowRight className="opacity-0 group-hover:opacity-100 transition-opacity" />
+                 </Link>
+                 {!isAuthenticated ? (
+                   <Link to="/register" onClick={() => setIsMenuOpen(false)} className="py-4 border-b border-white/10 text-white hover:text-orange-500 hover:border-orange-500 transition-colors flex justify-between items-center group">
+                     <span className="font-bold text-xl">Créer un compte</span>
+                     <ArrowRight className="opacity-0 group-hover:opacity-100 transition-opacity" />
+                   </Link>
+                 ) : null}
+               </div>
             </div>
 
           </div>

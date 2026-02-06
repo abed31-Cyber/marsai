@@ -17,7 +17,7 @@ const getActiveLabel = (pathname) => {
 
 export default function AdminPlaceholder() {
   const location = useLocation();
-  const activeLabel = getActiveLabel(location.pathname);
+  const activeLabel = t(getActiveLabel(location.pathname));
 
   return (
     <div className="min-h-screen w-full bg-white text-[#1E1E1E]">
@@ -47,7 +47,7 @@ export default function AdminPlaceholder() {
 
                     <span className="h-4 w-4 rounded-[4px] border border-white/60" />
                   </span>
-                  {item.label}
+                  {t(item.label)}
                 </Link>);
 
             })}

@@ -63,12 +63,22 @@ export default function Login() {
       if (data?.id) {
         localStorage.setItem("marsai_user_id", String(data.id));
       }
-      
-      // Adaptation simple : si role, on stocke et on redirige
-      if (data?.role) {
-           navigate("/admin/dashboard");
+
+      const role = typeof data?.role === "string" ? data.role.toLowerCase() : "";
+      if (role) {
+        localStorage.setItem("marsai_user_role", role);
       } else {
-           navigate("/");
+        localStorage.removeItem("marsai_user_role");
+      }
+
+      if (role === "admin") {
+        navigate("/admin/dashboard");
+      } else if (role === "director") {
+        navigate("/director");
+      } else if (role === "comite" || role === "jury") {
+        navigate("/comite");
+      } else {
+        navigate("/");
       }
 
     } catch (err) {
