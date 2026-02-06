@@ -11,6 +11,9 @@ import DirectorNotifications from "./pages/DirectorNotifications";
 import AdminJuryDistribution from "./pages/AdminJuryDistribution";
 import AdminPlaceholder from "./pages/AdminPlaceholder";
 import DashboardRealisateur from "./pages/DashboardRealisateur";
+import Navbar from "./component/layout/Navbar";
+import SpaceBackground from "./component/layout/SpaceBackground"; // Fond étoilé animé pour toute la vitrine  
+
 
 // Import de la Page d'Accueil (Vitrine)
 import Home from "./pages/Home";
@@ -18,6 +21,7 @@ import Home from "./pages/Home";
 // Imports des composants Admin redesignés
 import Dashboard from "./component/admin/Dashboard";
 import SelectionPeriodPage from "./component/admin/SelectionPeriodPage";
+import Explore from "./pages/Explore";
 import LanguageSwitch from "./component/layout/LanguageSwitch";
 
 export default function App() {
@@ -25,7 +29,13 @@ export default function App() {
 
   return (
     <BrowserRouter>
-      <LanguageSwitch />
+      {/* Navbar et Background de ton travail, LanguageSwitch des autres */}
+      <div className="fixed top-24 right-6 z-[60]"> 
+           <LanguageSwitch />
+      </div>
+      <Navbar />
+      <SpaceBackground /> 
+      
       <Routes>
         {/* --- ROUTE PRINCIPALE (VITRINE) --- */}
         {/* Pointe maintenant vers src/pages/Home.jsx avec le HeroSection */}
@@ -41,6 +51,7 @@ export default function App() {
         {/* Routes Opérationnelles */}
         <Route path="/FilmForm" element={<FilmForm />} />
         <Route path="/comite" element={<ComiteDashboard />} />
+        <Route path="Ex" element={<Explore/>}/>
 
         {/* --- ESPACE ADMIN --- */}
         <Route path="/admin/dashboard" element={<Dashboard />} />

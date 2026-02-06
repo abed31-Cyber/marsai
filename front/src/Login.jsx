@@ -1,8 +1,13 @@
-import { useState } from "react";
+import React, { useState } from "react";
+import { Mail, LockKeyhole } from "lucide-react";
+import { t } from "i18next";
 import { useNavigate } from "react-router";
-import { Mail, LockKeyhole } from 'lucide-react';
-import { loginSchema } from "./validation/schemas.js";
-import { t } from "@i18n";
+import { z } from "zod";
+
+const loginSchema = z.object({
+  email: z.string().email(),
+  password: z.string().min(1),
+});
 
 export default function Login() {
   const [loading, setLoading] = useState(false);
@@ -41,7 +46,7 @@ export default function Login() {
         try {
           parsedBody = JSON.parse(rawText);
         } catch {
-          parsedBody = null;
+             // ignore
         }
       }
 
@@ -58,17 +63,14 @@ export default function Login() {
       if (data?.id) {
         localStorage.setItem("marsai_user_id", String(data.id));
       }
+      
+      // Adaptation simple : si role, on stocke et on redirige
       if (data?.role) {
-        localStorage.setItem("marsai_user_role", String(data.role));
+           navigate("/admin/dashboard");
+      } else {
+           navigate("/");
       }
 
-      if (data?.role === "admin") {
-        navigate("/admin/dashboard");
-      } else if (data?.role === "comite" || data?.role === "jury") {
-        navigate("/comite");
-      } else {
-        navigate("/director");
-      }
     } catch (err) {
       setStatus(err.message || "Erreur lors de la connexion.");
     } finally {
@@ -77,65 +79,65 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-[#EFF0F4] px-6 py-16">
-      <div className="mx-auto flex w-full max-w-[520px] flex-col gap-6 rounded-[24px] border border-[#D5DAE1] bg-white p-8 shadow-[0_4px_10px_rgba(0,0,0,0.05)]">
+    <div className="min-h-screen flex items-center justify-center relative z-10">
+      <div className="w-full max-w-[520px] flex-col gap-6 rounded-[24px] border border-white/10 bg-black/60 backdrop-blur-xl p-8 shadow-[0_4px_30px_rgba(0,0,0,0.5)]">
         <div>
-          <p className="text-xs font-extrabold uppercase tracking-[0.24em] text-[#FF5845]">
+          <p className="text-xs font-extrabold uppercase tracking-[0.24em] text-red-500">
             {t("espace membre")}
           </p>
-          <h1 className="mt-2 text-3xl font-extrabold uppercase tracking-[0.06em] text-[#282828]">
+          <h1 className="mt-2 text-3xl font-extrabold uppercase tracking-[0.06em] text-white">
             {t("Connexion")}
           </h1>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#64748B]">
+            <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-slate-400">
               {t("Adresse e-mail")}
             </label>
-            <div className="flex items-center gap-3 rounded-2xl border border-black/10 bg-[#F2F2F2] px-4 py-3">
-            <Mail />
+            <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
+            <Mail className="text-slate-400"/>
               <input
                 type="email"
                 name="email"
                 placeholder={t("email@exemple.com")}
                 required
-                className="w-full bg-transparent text-sm font-semibold uppercase tracking-[0.12em] text-[#282828] placeholder:text-[#A0A0A0] focus:outline-none" />
-
+                className="w-full bg-transparent text-sm font-semibold uppercase tracking-[0.12em] text-white placeholder:text-slate-500 focus:outline-none"
+              />
             </div>
           </div>
 
           <div className="space-y-2">
-            <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#64748B]">
+            <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-slate-400">
               {t("Mot de passe")}
             </label>
-            <div className="flex items-center gap-3 rounded-2xl border border-black/10 bg-[#F2F2F2] px-4 py-3">
-            <LockKeyhole />
+            <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
+            <LockKeyhole className="text-slate-400"/>
               <input
                 type="password"
                 name="password"
                 placeholder={t("********")}
                 required
-                className="w-full bg-transparent text-sm font-semibold uppercase tracking-[0.12em] text-[#282828] placeholder:text-[#A0A0A0] focus:outline-none" />
-
+                className="w-full bg-transparent text-sm font-semibold uppercase tracking-[0.12em] text-white placeholder:text-slate-500 focus:outline-none"
+              />
             </div>
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="mt-4 flex w-full items-center justify-center rounded-2xl bg-[#246BAD] px-6 py-4 text-sm font-extrabold uppercase tracking-[0.12em] text-white">
-
+            className="mt-4 flex w-full items-center justify-center rounded-2xl bg-orange-600 px-6 py-4 text-sm font-extrabold uppercase tracking-[0.12em] text-white hover:bg-orange-700 transition-colors shadow-[0_0_20px_rgba(234,88,12,0.3)]"
+          >
             {loading ? t("Connexion...") : t("Se connecter")}
           </button>
 
-          {status ?
-          <div className="rounded-2xl bg-red-50 px-4 py-3 text-xs font-extrabold uppercase tracking-[0.12em] text-red-600">
+          {status ? (
+            <div className="rounded-2xl bg-red-500/20 px-4 py-3 text-xs font-extrabold uppercase tracking-[0.12em] text-red-400 border border-red-500/30">
               {status}
-            </div> :
-          null}
+            </div>
+          ) : null}
         </form>
       </div>
-    </div>);
-
+    </div>
+   );
 }
