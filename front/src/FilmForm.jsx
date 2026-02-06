@@ -180,6 +180,22 @@ export default function FilmSubmissionForm() {
   const [aiStackOpen, setAiStackOpen] = useState(false);
   const [aiStackSelected, setAiStackSelected] = useState([]);
 
+  const InscriptionForm = () => {
+    const [isOpen, setIsOpen] = useState (false);
+    const [agreed, setAgreed] = useState (false);
+
+    const handleSubmit= (e) => {
+      e.preventDefault();
+      if (!agreed) {
+       
+
+      }
+    }
+  }
+  
+
+
+
   const handleAddCollaborator = () => {
     if (
       !newCollaborator.civility ||
@@ -188,7 +204,7 @@ export default function FilmSubmissionForm() {
       !newCollaborator.email ||
       !newCollaborator.mobilephone
     ) {
-      alert("Veuillez remplir tous les champs du collaborateur");
+      
       return;
     }
 
@@ -1033,7 +1049,7 @@ Editeur de sous-titres intuitif et sécurisé." />
 
         <fieldset className="bg-white rounded-2xl shadow-md border border-gray-200 p-6 space-y-6">
           <div className="space-y-4">
-            <p className="text-xs uppercase font-semibold text-gray-500">Coordonnées du réalisateur</p>
+            <p className="text-xs[] font-semibold text-gray-500 ">Coordonnées du réalisateur</p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="director_first_name">Prénom*</label>
@@ -1171,7 +1187,7 @@ Editeur de sous-titres intuitif et sécurisé." />
       <button
         type="button"
         onClick={handleAddCollaborator}
-        className="flex items-center gap-2 px-5 py-2.5 bg-gray-900 text-white rounded-lg shadow-sm hover:bg-gray-800 transition-all duration-200 text-xs font-bold"
+        className="w-full flex items-center justify-center gap-2 px-5 py-2.5 bg-gray-900 text-white rounded-lg shadow-sm hover:bg-gray-800 transition-all duration-200 text-xs font-bold"
       >
         <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
           <path fillRule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clipRule="evenodd" />
@@ -1331,19 +1347,12 @@ Editeur de sous-titres intuitif et sécurisé." />
             <p className="text-red-300 text-xs ">{errors.rules_acceptation.message}</p>
           )}
 
-          <label className="flex items-start gap-3 text-xs text-gray-600">
-            <input
-              type="checkbox"
-              {...register("promo_consent")}
-              className="mt-0.5 h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600"
-            />
-            <span>J&apos;autorise l&apos;utilisation d&apos;extraits à des fins de promotion.</span>
-          </label>
+         
         </fieldset>
 
         {/* Footer */}
         <div className="text-center text-xs italic text-gray-600 mt-6">
-          En soumettant, vous certifiez détenir les droits d'auteur de cette œuvre.
+          En soumettant, vous certifiez détenir les droits d'auteur de cette œuvre et j'autorise l'utilisation d'extraits à des fins de promotion.
         </div>
 
         <button
