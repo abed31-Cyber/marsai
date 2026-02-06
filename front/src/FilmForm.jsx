@@ -182,6 +182,22 @@ export default function FilmSubmissionForm() {
   const [aiStackOpen, setAiStackOpen] = useState(false);
   const [aiStackSelected, setAiStackSelected] = useState([]);
 
+  const InscriptionForm = () => {
+    const [isOpen, setIsOpen] = useState (false);
+    const [agreed, setAgreed] = useState (false);
+
+    const handleSubmit= (e) => {
+      e.preventDefault();
+      if (!agreed) {
+       
+
+      }
+    }
+  }
+  
+
+
+
   const handleAddCollaborator = () => {
     if (
       !newCollaborator.civility ||
@@ -190,7 +206,7 @@ export default function FilmSubmissionForm() {
       !newCollaborator.email ||
       !newCollaborator.mobilephone
     ) {
-      alert("Veuillez remplir tous les champs du collaborateur");
+      
       return;
     }
 
@@ -1082,6 +1098,12 @@ export default function FilmSubmissionForm() {
                 className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
                 placeholder={t("Jean")} />
 
+        <fieldset className="bg-white rounded-2xl shadow-md border border-gray-200 p-6 space-y-6">
+          <div className="space-y-4">
+            <p className="text-xs[] font-semibold text-gray-500 ">Coordonnées du réalisateur</p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="director_first_name">Prénom*</label>
               {errors.director_first_name && <p className="text-red-300 text-xs mt-1">{errors.director_first_name.message}</p>}
             </div>
 
@@ -1220,6 +1242,20 @@ export default function FilmSubmissionForm() {
             </div>
           </div>
 
+    {/* Bouton Ajouter en bas du formulaire */}
+    <div className="flex justify-end mt-4">
+      <button
+        type="button"
+        onClick={handleAddCollaborator}
+        className="w-full flex items-center justify-center gap-2 px-5 py-2.5 bg-gray-900 text-white rounded-lg shadow-sm hover:bg-gray-800 transition-all duration-200 text-xs font-bold"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+          <path fillRule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clipRule="evenodd" />
+        </svg>
+        Ajouter un collaborateur
+      </button>
+    </div>
+  </div>
           {/* Liste des collaborateurs */}
           {collaborators.length > 0 && (
             <div className="space-y-3">
