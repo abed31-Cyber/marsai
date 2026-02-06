@@ -17,21 +17,21 @@ router.get('/', async (req, res) => {
 });
 
 /* GET film by ID */
-router.get('/:id', async (req, res) => {
-  try {
-    const film = await Film.findByPk(req.params.id, {
-      include: ['director', 'directorProfile']
-    });
+// router.get('/:id', async (req, res) => {
+//   try {
+//     const film = await Film.findByPk(req.params.id, {
+//       include: ['director', 'directorProfile']
+//     });
     
-    if (!film) {
-      return res.status(404).json({ message: 'Film non trouvé' });
-    }
+//     if (!film) {
+//       return res.status(404).json({ message: 'Film non trouvé' });
+//     }
     
-    res.status(200).json(film);
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-});
+//     res.status(200).json(film);
+//   } catch (error) {
+//     res.status(500).json({ error: error.message });
+//   }
+// });
 
 /* POST movie (soumission) */
 router.post('/', checkSelectionPeriod, async (req, res) => {
@@ -78,6 +78,23 @@ router.delete('/:id', checkSelectionPeriod, async (req, res) => {
     res.status(204).send();
   } catch (error) {
     res.status(500).json({ error: error.message });
+  }
+});
+
+
+
+router.get('/title', async (req, res) => {
+
+  try {
+    const film = await Film.findAll()
+    
+    if (!film) {
+      return res.status(404).json({ message: 'il faut tester' });
+    }
+    
+    res.status(200).json(film);
+  } catch (error) {
+    // res.status(500).json({ error: error.message });
   }
 });
 
