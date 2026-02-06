@@ -65,7 +65,7 @@ const NAV_ITEMS = [
 
 const images = {
 
-};
+}
 
 const StatCard = ({
   iconTone,
@@ -76,24 +76,22 @@ const StatCard = ({
   meta,
   progress,
   progressTone,
-  dark
+  dark,
 
-}) =>
-<div
-  className={`flex flex-col gap-4 rounded-[24px] border border-[#D5DAE1] px-8 py-6 shadow-[0_4px_10px_rgba(0,0,0,0.05)] ${dark ? "bg-[#282828] text-white" : "bg-white text-[#1E1E1E]"}`
-  }>
-
+}) => (
+  <div
+    className={`flex flex-col gap-4 rounded-[24px] border border-[#D5DAE1] px-8 py-6 shadow-[0_4px_10px_rgba(0,0,0,0.05)] ${dark ? "bg-[#282828] text-white" : "bg-white text-[#1E1E1E]"
+      }`}
+  >
     <div className="flex items-center justify-between">
       <div className={`flex h-12 w-12 items-center justify-center rounded-[10px] ${iconTone}`}>
-        <span className="h-6 w-6 rounded bg-white/30" />
-        <img src="test.png" alt="" />
-      
-      </div>
-      {pillText ?
-    <div
-      className={`rounded-full px-4 py-2 text-[11px] font-extrabold uppercase tracking-[0.16em] ${pillTone || "bg-[#F1F5F9] text-[#246BAD]"}`
-      }>
-
+        <Film size={70}  />
+        </div>
+      {pillText ? (
+        <div
+          className={`rounded-full px-4 py-2 text-[11px] font-extrabold uppercase tracking-[0.16em] ${pillTone || "bg-[#F1F5F9] text-[#246BAD]"
+            }`}
+        >
           {pillText}
         </div> :
     null}
@@ -319,6 +317,7 @@ export default function ComiteDashboard() {
               <div className="grid gap-8 md:grid-cols-2">
                 <StatCard
                   iconTone="bg-[#F1F5F9]"
+                  icon={Film}
                   pillTone="bg-[#F1F5F9] text-[#246BAD]"
                   pillText={`Objectif : ${total || 0}`}
                   value={completed}
