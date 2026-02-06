@@ -80,7 +80,7 @@ services:
     volumes:
       - ./bergamot-models:/models
     ports:
-      - "8081:8080"
+      - "8082:8080"
 
 volumes:
   db_data:
