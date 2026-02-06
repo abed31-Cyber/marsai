@@ -919,7 +919,7 @@ export default function FilmSubmissionForm() {
                   <input
                     type="radio"
                     value="100% IA"
-                    {...register("ai_classification", { required: "Ce champ est requis" })}
+                    {...register("ai_classification", { required: true })}
                     className="h-4 w-4 text-indigo-600 focus:ring-indigo-600"
                   />
                   100% IA
