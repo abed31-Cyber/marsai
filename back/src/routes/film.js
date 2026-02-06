@@ -16,6 +16,8 @@ import {
   safePhoneOptional,
   booleanLikeOptional,
   idParam,
+  stringArray,
+  jsonArray,
 } from '../validation/common.js';
 const { Film, User, Collaborator } = db;
 
@@ -94,6 +96,18 @@ const filmPatchSchema = z
     rights_confirmed: booleanLikeOptional,
     promo_consent: booleanLikeOptional,
     rules_acceptation: booleanLikeOptional,
+    ai_tools: stringArray(safeText(80)).optional(),
+    collaborators: jsonArray(
+      z
+        .object({
+          civility: safeTextOptional(20),
+          fullname: safeTextOptional(120),
+          profession: safeTextOptional(120),
+          email: safeEmail.optional(),
+          mobilephone: safePhoneOptional,
+        })
+        .strict()
+    ).optional(),
   })
   .strict();
 
@@ -148,10 +162,24 @@ router.get('/:id', validateRequest({ params: filmIdParams }), async (req, res) =
   try {
     const film = await Film.findByPk(req.params.id);
     if (!film) return res.status(404).json({ message: 'Film not found' });
-    const collaborators = await Collaborator.findAll({
-      where: { film_id: req.params.id },
-      order: [['id', 'ASC']],
-    });
+
+    let collaborators = [];
+    try {
+      const qi = db.sequelize.getQueryInterface();
+      const collaboratorTable = await qi.describeTable('collaborators');
+      const collaboratorAttributes = ['id', 'film_id', 'civility', 'fullname', 'profession', 'email'];
+      if (collaboratorTable?.mobilephone) {
+        collaboratorAttributes.push('mobilephone');
+      }
+
+      collaborators = await Collaborator.findAll({
+        where: { film_id: req.params.id },
+        attributes: collaboratorAttributes,
+        order: [['id', 'ASC']],
+      });
+    } catch {
+      collaborators = [];
+    }
 
     res.status(200).json({
       ...film.toJSON(),
@@ -220,6 +248,17 @@ router.patch(
     }
 
     const updates = { ...req.body };
+    const collaborators = Array.isArray(updates.collaborators) ? updates.collaborators : undefined;
+    const aiTools = Array.isArray(updates.ai_tools) ? updates.ai_tools : undefined;
+    delete updates.collaborators;
+    delete updates.ai_tools;
+
+    if (aiTools) {
+      const normalizedTools = aiTools
+        .map((tool) => String(tool || '').trim())
+        .filter(Boolean);
+      updates.ai_tool_name = normalizedTools.length ? normalizedTools.join(', ') : null;
+    }
 
     if (updates.rights_confirmed !== undefined) {
       updates.rights_confirmed = toBoolean(updates.rights_confirmed);
@@ -244,6 +283,41 @@ router.patch(
     updates.updated_at = new Date();
 
     await film.update(updates);
+
+    if (collaborators !== undefined) {
+      const qi = db.sequelize.getQueryInterface();
+      const collaboratorTable = await qi.describeTable('collaborators');
+      const hasMobilePhone = Boolean(collaboratorTable?.mobilephone);
+
+      await Collaborator.destroy({ where: { film_id: film.id } });
+
+      const rows = collaborators
+        .map((c) => {
+          const fullname = String(c?.fullname || '').trim();
+          const email = String(c?.email || '').trim();
+          if (!fullname || !email) return null;
+
+          const row = {
+            film_id: film.id,
+            civility: String(c?.civility || '').trim() || null,
+            fullname,
+            profession: String(c?.profession || '').trim() || null,
+            email,
+          };
+
+          if (hasMobilePhone) {
+            row.mobilephone = String(c?.mobilephone || '').trim() || '';
+          }
+
+          return row;
+        })
+        .filter(Boolean);
+
+      if (rows.length) {
+        await Collaborator.bulkCreate(rows);
+      }
+    }
+
     return res.status(200).json(film);
   } catch (error) {
     return res.status(400).json({ error: error.message });

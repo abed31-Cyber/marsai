@@ -54,6 +54,7 @@ function AppShell() {
 
           {/* Routes Opérationnelles */}
           <Route path="/FilmForm" element={<FilmForm />} />
+          <Route path="/FilmForm/:filmId" element={<FilmForm />} />
           <Route path="/comite" element={<ComiteDashboard />} />
           <Route path="Ex" element={<Explore />} />
           <Route path="/films" element={<FilmsCatalog />} />

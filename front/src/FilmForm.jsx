@@ -1,6 +1,6 @@
 import { useForm } from "react-hook-form";
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate, useParams } from "react-router";
 import Tooltip from "./component/sharedComponent/Tooltip.jsx";
 import toast from "react-hot-toast";
 import { filmFormSchema } from "./validation/schemas.js";
@@ -156,15 +156,28 @@ const normalizeAiClassification = (value) => {
 };
 
 export default function FilmSubmissionForm() {
-  const { register, handleSubmit, watch, setValue, getValues, setError, formState: { errors } } = useForm({
+  const { register, handleSubmit, watch, setValue, getValues, setError, reset, formState: { errors } } = useForm({
     defaultValues: { subtitles_source: "upload" }
   });
   const [submitStatus, setSubmitStatus] = useState("");
   const [submitIssues, setSubmitIssues] = useState([]);
   const navigate = useNavigate();
+  const location = useLocation();
+  const params = useParams();
+  const searchParams = useMemo(
+    () => new URLSearchParams(location.search),
+    [location.search]
+  );
   const subtitlesSource = watch("subtitles_source", "upload");
-  const searchParams = new URLSearchParams(window.location.search);
-  const filmId = searchParams.get("film_id");
+  const filmId =
+    searchParams.get("film_id") ||
+    searchParams.get("id") ||
+    params.filmId ||
+    "";
+  const userIdFromQuery =
+    searchParams.get("user_id") ||
+    searchParams.get("userId") ||
+    "";
   const isEditMode = Boolean(filmId);
   const [directorProfile, setDirectorProfile] = useState(null);
   const [posterPreview, setPosterPreview] = useState(null);
@@ -446,8 +459,7 @@ export default function FilmSubmissionForm() {
 
       // APPEL API
       const storedUserId = localStorage.getItem("marsai_user_id");
-      const userId =
-        new URLSearchParams(window.location.search).get("user_id") || storedUserId;
+      const userId = userIdFromQuery || storedUserId;
       if (!userId) {
         throw new Error("Veuillez vous inscrire avant de soumettre un film.");
       }
@@ -513,64 +525,111 @@ export default function FilmSubmissionForm() {
     const loadFilm = async () => {
       if (!isEditMode) return;
       try {
-        const response = await fetch(`/api/films/${filmId}`);
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const film = await response.json();
+        const normalizeFilmPayload = (payload) => {
+          if (Array.isArray(payload)) {
+            return payload.find((item) => String(item?.id) === String(filmId)) || null;
+          }
+          if (payload && typeof payload === "object") {
+            if (Array.isArray(payload.film)) {
+              return payload.film.find((item) => String(item?.id) === String(filmId)) || null;
+            }
+            if (payload.film && typeof payload.film === "object") {
+              return payload.film;
+            }
+            if (Array.isArray(payload.data)) {
+              return payload.data.find((item) => String(item?.id) === String(filmId)) || null;
+            }
+            if (payload.data && typeof payload.data === "object") {
+              return payload.data;
+            }
+            if ("id" in payload || "title" in payload) {
+              return payload;
+            }
+          }
+          return null;
+        };
 
-        setValue("title", film.title ?? "");
-        setValue("title_en", film.title_en ?? "");
-        setValue("synopsis", film.synopsis ?? "");
-        setValue("synopsis_en", film.synopsis_en ?? "");
-        setValue("year", film.year ?? "");
-        setValue("duration_seconds", film.duration_seconds ?? "");
-        setValue("country", film.country ?? "");
-        setValue("language", film.language ?? "");
-        setValue("original_language", film.original_language ?? "");
-        setValue("video_url", film.video_url ?? "");
-        setValue("music_credits", film.music_credits ?? "");
-        setValue("director_first_name", film.director_first_name ?? "");
-        setValue("director_last_name", film.director_last_name ?? "");
-        setValue("director_email", film.director_email ?? "");
-        setValue("director_phone", film.director_phone ?? "");
-        setValue("ai_classification", normalizeAiClassification(film.ai_classification));
-        setValue("ai_methodology", film.ai_methodology ?? "");
-        setValue("subtitles_source", film.subtitles_source ?? "upload");
-        setValue("subtitles_mediawen_ref", film.subtitles_mediawen_ref ?? "");
-
-        setValue("rights_confirmed", Boolean(film.rights_confirmed));
-        setValue("rules_acceptation", Boolean(film.rules_acceptation));
-        setValue("promo_consent", Boolean(film.promo_consent));
-
-
-        // Charger les collaborateurs si présents
-        if (film.collaborators) {
-          setCollaborators(film.collaborators);
+        let film = null;
+        const detailResponse = await fetch(`/api/films/${filmId}`);
+        if (detailResponse.ok) {
+          const detailPayload = await detailResponse.json();
+          film = normalizeFilmPayload(detailPayload);
         }
+
+        if (!film) {
+          const fallbackUserId = userIdFromQuery || localStorage.getItem("marsai_user_id");
+          if (fallbackUserId) {
+            const listResponse = await fetch(`/api/films/user/${encodeURIComponent(fallbackUserId)}`);
+            if (listResponse.ok) {
+              const listPayload = await listResponse.json();
+              film = normalizeFilmPayload(listPayload);
+            }
+          }
+        }
+
+        if (!film || typeof film !== "object") {
+          throw new Error("Film introuvable");
+        }
+
         const parsedSocial = parseSocialLinks(film.director_social_links);
-        setValue("director_social_instagram", parsedSocial.instagram);
-        setValue("director_social_x", parsedSocial.x);
-        setValue("director_social_tiktok", parsedSocial.tiktok);
-        setValue("director_social_facebook", parsedSocial.facebook);
-        setValue("director_social_linkedin", parsedSocial.linkedin);
-
         const parsedMusic = uniqueList(parseDelimitedList(film.music_credits));
-        setMusicCredits(parsedMusic);
-
         const parsedAiStack = uniqueList(parseDelimitedList(film.ai_stack || film.ai_tool_name));
+
+        reset({
+          title: film.title ?? "",
+          title_en: film.title_en ?? "",
+          synopsis: film.synopsis ?? "",
+          synopsis_en: film.synopsis_en ?? "",
+          year: film.year ?? "",
+          duration_seconds: film.duration_seconds ?? "",
+          country: film.country ?? "",
+          language: film.language ?? "",
+          original_language: film.original_language ?? "",
+          video_url: film.video_url ?? "",
+          music_credits: parsedMusic.join("\n"),
+          director_first_name: film.director_first_name ?? "",
+          director_last_name: film.director_last_name ?? "",
+          director_email: film.director_email ?? "",
+          director_phone: film.director_phone ?? "",
+          director_social_instagram: parsedSocial.instagram,
+          director_social_x: parsedSocial.x,
+          director_social_tiktok: parsedSocial.tiktok,
+          director_social_facebook: parsedSocial.facebook,
+          director_social_linkedin: parsedSocial.linkedin,
+          director_social_links: formatSocialLinks(parsedSocial),
+          ai_classification: normalizeAiClassification(film.ai_classification),
+          ai_stack: parsedAiStack.join(", "),
+          ai_tools: parsedAiStack,
+          ai_methodology: film.ai_methodology ?? "",
+          subtitles_source: film.subtitles_source ?? "upload",
+          subtitles_mediawen_ref: film.subtitles_mediawen_ref ?? "",
+          rights_confirmed: Boolean(film.rights_confirmed),
+          rules_acceptation: Boolean(film.rules_acceptation),
+          promo_consent: Boolean(film.promo_consent),
+        });
+
+        const safeCollaborators = Array.isArray(film.collaborators) ?
+          film.collaborators.map((collab, index) => ({
+            ...collab,
+            id: collab?.id ?? Date.now() + index
+          })) :
+          [];
+        setCollaborators(safeCollaborators);
+        setMusicCredits(parsedMusic);
         setAiStackSelected(parsedAiStack);
       } catch (err) {
         setSubmitStatus("❌ " + (err.message || "Erreur chargement film"));
+        toast.error("Impossible de préremplir ce film");
       }
     };
 
     loadFilm();
-  }, [filmId, isEditMode, setValue]);
+  }, [filmId, isEditMode, reset, userIdFromQuery]);
 
   useEffect(() => {
     const loadProfile = async () => {
       const storedUserId = localStorage.getItem("marsai_user_id");
-      const userId =
-        new URLSearchParams(window.location.search).get("user_id") || storedUserId;
+      const userId = userIdFromQuery || storedUserId;
       if (!userId) return;
       try {
         const [profileResponse, userResponse] = await Promise.all([
@@ -604,7 +663,7 @@ export default function FilmSubmissionForm() {
     };
 
     loadProfile();
-  }, []);
+  }, [getValues, isEditMode, setValue, userIdFromQuery]);
 
   return (
     <div className="min-h-screen bg-gray-100 p-8 font-sans text-gray-900">
