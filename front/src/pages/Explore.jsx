@@ -7,7 +7,7 @@ export default function Explore() {
     const [film, setFilm] = useState([])
     const [nombre, setNombre] = useState("")
     const [chat, setChat] = useState([])
-    const [ia,setIa] = useState("")
+    const [ia, setIa] = useState("")
 
     const fetfilm = async () => {
 
@@ -58,7 +58,7 @@ export default function Explore() {
     const fetchat = async () => {
 
         try {
-            const response = await fetch("/api/films/film/"+ia, {
+            const response = await fetch("/api/films/film/" + ia, {
                 method: "GET",
                 headers: { "Content-Type": "application/json" },
 
@@ -87,16 +87,16 @@ export default function Explore() {
         setNombre(id);
         console.log(id)
     }
-    const cliquage=() =>{
+    const cliquage = () => {
         setIa("chatgpt")
         console.log("rhahim")
     }
-    useEffect(()=>{
+    useEffect(() => {
         fetfilm();
-    },[nombre])
-    useEffect(()=>{
+    }, [nombre])
+    useEffect(() => {
         fetchat();
-    },[ia])
+    }, [ia])
 
     useEffect(() => {
 
@@ -117,7 +117,17 @@ export default function Explore() {
             </div>
         )
     })
-
+    const test = chat.map((film) => {
+        return (
+            <div className="grid-rows-5">
+                <div>
+                    <h2 className="text-blue-500">{film.title}</h2>
+                    <h1 className="text-red-500">{film.synopsis}</h1>
+                    <img src={film.poster_url} alt="" />
+                </div>
+            </div>
+        )
+    })
 
     return (
         <div >
@@ -132,18 +142,19 @@ export default function Explore() {
                 />
 
 
-                <button 
-                className="text-amber-50">Valider</button>
+                <button
+                    className="text-amber-50">Valider</button>
             </form>
 
-            <button 
-            className="bg-amber-50 flex justify-center"
-            onClick={cliquage}
+            <button
+                className="bg-amber-50 flex justify-center"
+                onClick={cliquage}
             >ChatGPT</button>
 
             {/* {olala} */}
+            {test}
 
-            
+
             <h2 className="text-red-600">ferfgetrsgtredghserhssssssssstyrrrrrrrrrrrrrrrrrr</h2>
             <p className="text-blue-500">{film.title}</p>
             <img src={film.poster_url} alt="" />
