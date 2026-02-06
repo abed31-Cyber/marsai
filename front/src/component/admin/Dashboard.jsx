@@ -46,7 +46,7 @@ export default function Dashboard() {
                 <Zap className="w-6 h-6 text-[#00f2ff]" strokeWidth={2} />
               </div>
               <h1 className="text-3xl lg:text-4xl font-black text-white uppercase tracking-widest leading-none">
-                <BlurText text="VUE D'ENSEMBLE" delay={50} animateBy="letters" />
+                <BlurText text={t("VUE D'ENSEMBLE")} delay={50} animateBy="letters" />
               </h1>
             </div>
             <p className="text-slate-500 font-mono text-sm pl-[3.25rem]">

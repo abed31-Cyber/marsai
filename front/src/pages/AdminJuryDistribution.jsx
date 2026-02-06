@@ -41,7 +41,7 @@ export default function AdminJuryDistribution() {
 
                   <span className="h-4 w-4 rounded-[4px] border border-white/60" />
                 </span>
-                {item.label}
+                {t(item.label)}
               </Link>);
             })}
           </nav>

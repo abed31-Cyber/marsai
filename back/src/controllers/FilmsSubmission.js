@@ -15,7 +15,7 @@ import {
   jsonArray,
 } from "../validation/common.js";
 
-const { Film, Collaborator, User } = db;
+const { Film, User } = db;
 
 const collaboratorSchema = z
   .object({
@@ -23,6 +23,7 @@ const collaboratorSchema = z
     fullname: safeText(120),
     profession: safeTextOptional(120),
     email: safeEmail,
+    mobilephone: safePhoneOptional,
   })
   .strict();
 
@@ -79,6 +80,11 @@ const toNullableString = (value) => {
   const str = String(value).trim();
   if (!str || str === "undefined" || str === "null") return null;
   return str;
+};
+
+const toSqlTime = (date = new Date()) => {
+  const pad = (value) => String(value).padStart(2, "0");
+  return `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
 };
 
 const extractYoutubeId = (rawUrl) => {
@@ -337,7 +343,8 @@ export const submitFilm = async (req, res) => {
       rights_confirmed: rightsConfirmed,
       promo_consent: promoConsent,
       rules_acceptation: rulesAccepted,
-      rules_accepted_at: rulesAccepted ? new Date() : null,
+      // Column is TIME in current schema.
+      rules_accepted_at: rulesAccepted ? toSqlTime() : null,
 
       ai_tool_name: aiTools.length ? aiTools.join(", ") : null,
       ai_classification: toNullableString(ai_classification),
@@ -353,13 +360,28 @@ export const submitFilm = async (req, res) => {
       updated_at: new Date()
     });
 
-    if (collaborators && Array.isArray(collaborators)) {
-      for (const c of collaborators) {
-        await Collaborator.create({
+    if (collaborators && Array.isArray(collaborators) && collaborators.length) {
+      const qi = db.sequelize.getQueryInterface();
+      const collaboratorTable = await qi.describeTable("collaborators");
+      const hasMobilePhone = Boolean(collaboratorTable?.mobilephone);
+
+      const rows = collaborators.map((c) => {
+        const row = {
           film_id: film.id,
-          ...c
-        });
-      }
+          civility: toNullableString(c.civility),
+          fullname: toNullableString(c.fullname),
+          profession: toNullableString(c.profession),
+          email: toNullableString(c.email),
+        };
+
+        if (hasMobilePhone) {
+          row.mobilephone = toNullableString(c.mobilephone) || "";
+        }
+
+        return row;
+      });
+
+      await qi.bulkInsert("collaborators", rows);
     }
 
     res.status(201).json({
@@ -369,6 +391,12 @@ export const submitFilm = async (req, res) => {
 
   } catch (error) {
     console.error(error);
-    res.status(500).json({ message: "Erreur soumission film" });
+    const sqlMessage = error?.parent?.sqlMessage || error?.original?.sqlMessage || null;
+    const detail = sqlMessage || error?.message || null;
+
+    res.status(500).json({
+      message: "Erreur soumission film",
+      ...(process.env.NODE_ENV !== "production" && detail ? { detail } : {}),
+    });
   }
 };

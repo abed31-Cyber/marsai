@@ -418,7 +418,14 @@ export default function FilmSubmissionForm() {
       appendIfPresent("subtitles_mediawen_ref", safe.subtitles_mediawen_ref);
 
       // Ajouter les collaborateurs en JSON
-      formData.append("collaborators", JSON.stringify(collaborators));
+      const safeCollaborators = collaborators.map((c) => ({
+        civility: c.civility,
+        fullname: c.fullname,
+        profession: c.profession,
+        email: c.email,
+        mobilephone: c.mobilephone,
+      }));
+      formData.append("collaborators", JSON.stringify(safeCollaborators));
 
 
       // IA tools → on les concatène en string si plusieurs coché
@@ -472,8 +479,32 @@ export default function FilmSubmissionForm() {
       );
 
       if (!res.ok) {
-        const errorText = await res.json();
-        throw new Error(errorText || "Erreur lors de l’envoi");
+        const raw = await res.text();
+        let errorPayload = null;
+        try {
+          errorPayload = raw ? JSON.parse(raw) : null;
+        } catch {
+          // ignore non-JSON error body
+        }
+
+        const detailIssues = Array.isArray(errorPayload?.details) ?
+        errorPayload.details.map((item) => `${item.path || "champ"}: ${item.message || "invalide"}`) :
+        [];
+        const fieldIssues = Array.isArray(errorPayload?.fields) ?
+        errorPayload.fields.map((field) => `Champ manquant: ${field}`) :
+        [];
+        const allIssues = [...detailIssues, ...fieldIssues];
+        if (allIssues.length) {
+          setSubmitIssues(allIssues);
+        }
+
+        const message =
+        errorPayload?.detail ||
+        errorPayload?.message ||
+        errorPayload?.error ||
+        raw ||
+        `HTTP ${res.status}`;
+        throw new Error(message);
       }
 
 
@@ -946,6 +977,8 @@ export default function FilmSubmissionForm() {
                   {...register("subtitles_source")}
                   className="h-4 w-4 text-indigo-600 focus:ring-indigo-600" />
         {t("Mediawen")}
+              <Tooltip text="Mediawen : Votre traducteur intelligent. Un outil professionnel pour générer automatiquement des sous-titres et traduire vos vidéos dans plus de 60 langues en quelques clics. Simple, rapide et précis." />
+
       
               </label>
     </div>

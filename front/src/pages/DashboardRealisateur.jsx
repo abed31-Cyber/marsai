@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router";
 import { Film, Play, Globe } from "lucide-react";
 import useNotifications from "../hooks/useNotifications";
 import NotificationToasts from "../component/NotificationToasts";
+import toast from "react-hot-toast";
 import { emailUpdateSchema, profileUpdateSchema } from "../validation/schemas.js";
 import { t } from "@i18n";
 
@@ -106,7 +107,7 @@ export default function DashboardRealisateur() {
       const payload = await response.json();
       setFilms(payload || []);
     } catch (err) {
-      setError(err.message || "Erreur lors du chargement");
+      const msg = err.message || "Erreur lors du chargement";
       setError(msg);
       toast.error(`Erreur lors du chargement(${msg})`);
     } finally {
@@ -158,7 +159,10 @@ export default function DashboardRealisateur() {
         method: "DELETE",
         headers: { "x-user-id": userId || "" }
       });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      if (!response.ok) {
+        const raw = await response.text();
+        throw new Error(raw || `HTTP ${response.status}`);
+      }
 
       setFilms((prev) => prev.filter((film) => film.id !== filmId));
       toast.success("Film supprimé ", { id: toastId });
@@ -182,8 +186,6 @@ export default function DashboardRealisateur() {
 
   const handleProfileSave = async () => {
     if (!userId || !profile) return;
-
-    const toastId = toast.loading("Mise à jour du profil...");
     setProfileSaving(true);
     setProfileStatus("");
 
@@ -210,6 +212,7 @@ export default function DashboardRealisateur() {
       return;
     }
 
+    const toastId = toast.loading("Mise à jour du profil...");
     const safeEmail = emailResult.data.email;
     const safeProfile = profileResult.data;
 
@@ -265,7 +268,7 @@ export default function DashboardRealisateur() {
       toast.success("Profil mis à jour ", { id: toastId });
       setAvatarFile(null);
     } catch (err) {
-      setProfileStatus(err.message || "Erreur mise a jour");
+      const msg = err.message || "Erreur mise a jour";
       setProfileStatus(msg);
       toast.error(`Erreur mise a jour (${msg})`, { id: toastId });
     } finally {
