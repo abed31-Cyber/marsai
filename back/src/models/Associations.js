@@ -6,6 +6,9 @@ const applyAssociations = (models) => {
     ComiteList,
     ComiteListItem,
     FilmAssignment,
+    Comments,
+    Annotation,
+    FilmRating,
   } = models;
 
   if (User && DirectorProfil) {
@@ -68,6 +71,36 @@ const applyAssociations = (models) => {
   if (FilmAssignment && Film) {
     Film.hasMany(FilmAssignment, { foreignKey: 'film_id', as: 'filmAssignments' });
     FilmAssignment.belongsTo(Film, { foreignKey: 'film_id', as: 'film' });
+  }
+
+  if (Film && Comments) {
+    Film.hasMany(Comments, { foreignKey: 'film_id', as: 'comments' });
+    Comments.belongsTo(Film, { foreignKey: 'film_id', as: 'film' });
+  }
+
+  if (User && Comments) {
+    User.hasMany(Comments, { foreignKey: 'jury_user_id', as: 'comments' });
+    Comments.belongsTo(User, { foreignKey: 'jury_user_id', as: 'juryUser' });
+  }
+
+  if (Film && Annotation) {
+    Film.hasMany(Annotation, { foreignKey: 'film_id', as: 'annotations' });
+    Annotation.belongsTo(Film, { foreignKey: 'film_id', as: 'film' });
+  }
+
+  if (User && Annotation) {
+    User.hasMany(Annotation, { foreignKey: 'comite_member_id', as: 'annotations' });
+    Annotation.belongsTo(User, { foreignKey: 'comite_member_id', as: 'comiteMember' });
+  }
+
+  if (Film && FilmRating) {
+    Film.hasMany(FilmRating, { foreignKey: 'film_id', as: 'ratings' });
+    FilmRating.belongsTo(Film, { foreignKey: 'film_id', as: 'film' });
+  }
+
+  if (User && FilmRating) {
+    User.hasMany(FilmRating, { foreignKey: 'comite_member_id', as: 'ratings' });
+    FilmRating.belongsTo(User, { foreignKey: 'comite_member_id', as: 'comiteMember' });
   }
 };
 
