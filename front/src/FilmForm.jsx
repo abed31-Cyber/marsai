@@ -2,6 +2,7 @@ import { useForm } from "react-hook-form";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import Tooltip from "./component/sharedComponent/Tooltip.jsx";
+import toast from "react-hot-toast";
 import { filmFormSchema } from "./validation/schemas.js";
 import { t } from "@i18n";
 
@@ -294,6 +295,28 @@ export default function FilmSubmissionForm() {
   const onSubmit = async (data) => {
     try {
       setSubmitStatus(""); // reset status
+// ✅ Validation globale "champs obligatoires"
+    const missing =
+      !data.title?.trim() ||
+      !data.title_en?.trim() ||
+      !data.year ||
+      !data.duration_seconds ||
+      !data.country?.trim() ||
+      !data.original_language?.trim() ||
+      !data.synopsis?.trim() ||
+      !data.synopsis_en?.trim() ||
+      !data.music_credits?.trim() ||
+      !data.ai_classification?.trim() ||
+      !data.ai_stack?.trim() ||
+      !data.ai_methodology?.trim() ||
+      !data.director_first_name?.trim() ||
+      !data.director_last_name?.trim() ||
+      !data.director_email?.trim() ||
+      !data.director_social_links?.trim() ||
+      !data.rights_confirmed ||
+      !data.rules_acceptation ||
+      // poster obligatoire uniquement en création (pas forcément en edit)
+      (!isEditMode && (!data.poster || !data.poster.length));
       setSubmitIssues([]);
 
       const normalizedAiTools = Array.isArray(data.ai_tools) ?
@@ -339,6 +362,17 @@ export default function FilmSubmissionForm() {
 
       const safe = parsed.data;
 
+    // Optionnel : exiger une vidéo ou un lien youtube
+    // (tu peux enlever si pas demandé par le cahier des charges)
+    const hasVideoFile = data.video && data.video.length;
+    const hasYoutube = data.video_url && String(data.video_url).trim().length > 0;
+    const videoMissing = !hasVideoFile && !hasYoutube;
+
+    if (missing || videoMissing) {
+      toast.error("Vous devez remplir tous les champs obligatoires");
+      setSubmitStatus("Vous devez remplir tous les champs obligatoires");
+      return;
+    }
       const formData = new FormData();
       const appendIfPresent = (key, value) => {
         if (value === undefined || value === null || value === "") return;
@@ -422,7 +456,7 @@ export default function FilmSubmissionForm() {
       );
 
       if (!res.ok) {
-        const errorText = await res.text();
+        const errorText = await res.json();
         throw new Error(errorText || "Erreur lors de l’envoi");
       }
 
@@ -430,7 +464,7 @@ export default function FilmSubmissionForm() {
       const result = await res.json();
       console.log("Film envoyé:", result);
 
-      setSubmitStatus(isEditMode ? "✅ Film modifie avec succes !" : "🎉 Film soumis avec succès !");
+      setSubmitStatus(isEditMode ? "Film modifie avec succes !" : "Film soumis avec succès !");
       setSubmitIssues([]);
       navigate("/director");
     } catch (err) {
@@ -438,6 +472,11 @@ export default function FilmSubmissionForm() {
       setSubmitStatus("❌ " + err.message);
     }
   };
+  const onInvalid = () => {
+  toast.error("Vous devez remplir tous les champs obligatoires");
+};
+
+ 
 
   useEffect(() => {
     const loadFilm = async () => {
@@ -607,7 +646,7 @@ export default function FilmSubmissionForm() {
 
       {/* Form */}
       <form
-        onSubmit={handleSubmit(onSubmit)}
+        onSubmit={handleSubmit(onSubmit, onInvalid)}
         className="max-w-5xl mx-auto space-y-8"
         noValidate>
 
@@ -629,7 +668,7 @@ export default function FilmSubmissionForm() {
             <div className="flex-1">
               <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="title">{t("Titre de l\u2019oeuvre* (FR)")}</label>
               <input
-                {...register("title", { required: "Le titre FR est requis" })}
+                {...register("title", { required: true })}
                 id="title"
                 type="text"
                 className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
@@ -641,7 +680,7 @@ export default function FilmSubmissionForm() {
             <div className="flex-1">
               <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="title_en">{t("Titre de l\u2019oeuvre* (EN)")}</label>
               <input
-                {...register("title_en", { required: "Le titre EN est requis" })}
+                {...register("title_en", { required: true })}
                 id="title_en"
                 type="text"
                 className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
@@ -655,7 +694,7 @@ export default function FilmSubmissionForm() {
             <div className="flex-1">
               <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="year">{t("Ann\xE9e*")}</label>
               <input
-                {...register("year", { required: "L'année est requise" })}
+                {...register("year", { required: true })}
                 id="year"
                 type="number"
                 min="1900"
@@ -669,7 +708,7 @@ export default function FilmSubmissionForm() {
             <div className="flex-1">
               <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="duration_seconds">{t("Dur\xE9e* (secondes)")}</label>
               <input
-                {...register("duration_seconds", { required: "La durée est requise" })}
+                {...register("duration_seconds", { required: true })}
                 id="duration_seconds"
                 type="number"
                 min="1"
@@ -684,7 +723,7 @@ export default function FilmSubmissionForm() {
             <div className="flex-1">
               <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="country">{t("Pays d\u2019origine*")}</label>
               <input
-                {...register("country", { required: "Le pays est requis" })}
+                {...register("country", { required: true })}
                 id="country"
                 type="text"
                 className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
@@ -720,7 +759,7 @@ export default function FilmSubmissionForm() {
                 LANGUE ORIGINALE*
               </label>
               <input
-                {...register("original_language", { required: "La langue originale est requise" })}
+                {...register("original_language", { required: true })}
                 id="original_language"
                 type="text"
                 className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
@@ -748,7 +787,7 @@ export default function FilmSubmissionForm() {
             <div>
               <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="synopsis">{t("Description / Synopsis* (FR)")}</label>
               <textarea
-                {...register("synopsis", { required: "Le synopsis FR est requis" })}
+                {...register("synopsis", { required: true })}
                 id="synopsis"
                 rows={4}
                 className="w-full rounded-md border border-gray-300 bg-gray-100 py-3 px-4 text-sm placeholder-gray-400 resize-none focus:outline-none focus:ring-2 focus:ring-indigo-600"
@@ -760,7 +799,7 @@ export default function FilmSubmissionForm() {
             <div>
               <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="synopsis_en">{t("Description / Synopsis* (EN)")}</label>
               <textarea
-                {...register("synopsis_en", { required: "Le synopsis EN est requis" })}
+                {...register("synopsis_en", { required: true })}
                 id="synopsis_en"
                 rows={4}
                 className="w-full rounded-md border border-gray-300 bg-gray-100 py-3 px-4 text-sm placeholder-gray-400 resize-none focus:outline-none focus:ring-2 focus:ring-indigo-600"
@@ -810,8 +849,7 @@ export default function FilmSubmissionForm() {
 
               </div>
             </div>
-            <input type="hidden" {...register("music_credits", { required: "Ce champ est requis" })} />
-            {errors.music_credits && <p className="text-red-300 text-xs mt-1">{errors.music_credits.message}</p>}
+            <input type="hidden" {...register("music_credits", { required: true})} />            
           </div>
         </fieldset>
 
@@ -936,7 +974,7 @@ export default function FilmSubmissionForm() {
                   <input
                     type="radio"
                     value="Hybride"
-                    {...register("ai_classification", { required: "Ce champ est requis" })}
+                    {...register("ai_classification", { required: true })}
                     className="h-4 w-4 text-indigo-600 focus:ring-indigo-600" />
                   {t("Hybride")}
                 
@@ -945,8 +983,9 @@ export default function FilmSubmissionForm() {
                   <input
                     type="radio"
                     value="100% IA"
-                    {...register("ai_classification", { required: "Ce champ est requis" })}
-                    className="h-4 w-4 text-indigo-600 focus:ring-indigo-600" />
+                    {...register("ai_classification", { required: true })}
+                    className="h-4 w-4 text-indigo-600 focus:ring-indigo-600"
+                  />
                   {t("100% IA")}
                 
                 </label>
@@ -1010,7 +1049,7 @@ export default function FilmSubmissionForm() {
                   </span>
                 )}
               </div>
-              <input type="hidden" {...register("ai_stack", { required: "Ce champ est requis" })} />
+              <input type="hidden" {...register("ai_stack", { required: true })} />
               <input type="hidden" {...register("ai_tools")} />
               {errors.ai_stack && <p className="text-red-400 text-xs mt-1">{errors.ai_stack.message}</p>}
             </div>
@@ -1018,7 +1057,7 @@ export default function FilmSubmissionForm() {
             <div>
               <label className="block text-xs uppercase font-semibold text-gray-400 mb-1 mt-6" htmlFor="ai_methodology">{t("M\xE9thodologie IA*")}</label>
               <textarea
-                {...register("ai_methodology", { required: "Ce champ est requis" })}
+                {...register("ai_methodology", { required: true })}
                 id="ai_methodology"
                 rows={3}
                 className="w-full rounded-md border border-gray-700 bg-gray-800 py-2 px-3 text-sm placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-600"
@@ -1037,7 +1076,7 @@ export default function FilmSubmissionForm() {
             <div className="flex-1">
               <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="director_first_name">{t("Pr\xE9nom*")}</label>
               <input
-                {...register("director_first_name", { required: "Champ obligatoire" })}
+                {...register("director_first_name", { required: true })}
                 id="director_first_name"
                 type="text"
                 className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
@@ -1049,7 +1088,7 @@ export default function FilmSubmissionForm() {
             <div className="flex-1">
               <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="director_last_name">{t("Nom*")}</label>
               <input
-                {...register("director_last_name", { required: "Champ obligatoire" })}
+                {...register("director_last_name", { required: true })}
                 id="director_last_name"
                 type="text"
                 className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
@@ -1063,7 +1102,7 @@ export default function FilmSubmissionForm() {
             <div className="flex-1">
               <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="director_email">{t("Email*")}</label>
               <input
-                {...register("director_email", { required: "Champ obligatoire" })}
+                {...register("director_email", { required: true })}
                 id="director_email"
                 type="email"
                 className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
@@ -1296,7 +1335,7 @@ export default function FilmSubmissionForm() {
 
               </div>
             </div>
-            <input type="hidden" {...register("director_social_links", { required: "Champ obligatoire" })} />
+            <input type="hidden" {...register("director_social_links", { required: true })} />
             {errors.director_social_links && <p className="text-red-300 text-xs mt-2">{errors.director_social_links.message}</p>}
           </div>
         </fieldset>
@@ -1310,9 +1349,9 @@ export default function FilmSubmissionForm() {
           <label className="flex items-start gap-3 text-xs text-gray-600 m-px">
             <input
               type="checkbox"
-              {...register("rights_confirmed", { required: "Champ obligatoire" })}
-              className="mt-0.5 h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600" />
-
+              {...register("rights_confirmed", { required: true })}
+              className="mt-0.5 h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600"
+            />
             <span>{t("Je certifie d\xE9tenir les droits d'auteur de cette \u0153uvre*.")}</span>
           </label>
           {errors.rights_confirmed &&
@@ -1325,9 +1364,9 @@ export default function FilmSubmissionForm() {
 
             <input
               type="checkbox"
-              {...register("rules_acceptation", { required: "Champ obligatoire" })}
-              className="mt-0.5 h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600" />
-
+              {...register("rules_acceptation", { required: true })}
+              className="mt-0.5 h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600"
+            />
             <span>{t("J'accepte le r\xE8glement du festival*.")}</span>
           </label>
           {errors.rules_acceptation &&
@@ -1360,6 +1399,6 @@ export default function FilmSubmissionForm() {
         <p className="mt-4 text-center font-semibold text-green-600">{submitStatus}</p>
         }
       </form>
-    </div>);
-
-}
+    </div>
+  );
+  }

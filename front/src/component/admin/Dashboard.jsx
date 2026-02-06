@@ -36,7 +36,7 @@ export default function Dashboard() {
 
   return (
     <AdminLayout>
-      <div className="min-h-screen bg-[#050505] text-slate-200 font-sans selection:bg-cyan-500/30">
+      <div className="font-system min-h-screen bg-[#050505] text-slate-200 selection:bg-cyan-500/30">
         
         {/* Header Section with BlurText */}
         <div className="px-6 pt-8 pb-6 lg:px-8 max-w-[1600px] mx-auto">

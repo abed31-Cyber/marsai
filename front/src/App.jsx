@@ -28,6 +28,7 @@ export default function App() {
   useTranslation();
 
   return (
+      <div className="font-jakarta">
     <BrowserRouter>
       {/* Navbar et Background de ton travail, LanguageSwitch des autres */}
       <div className="fixed top-24 right-6 z-[60]"> 
@@ -71,5 +72,6 @@ export default function App() {
         <Route path="/director/notifications" element={<DirectorNotifications />} />
       </Routes>
     </BrowserRouter>
+    </div>
   )
 }

@@ -107,6 +107,8 @@ export default function DashboardRealisateur() {
       setFilms(payload || []);
     } catch (err) {
       setError(err.message || "Erreur lors du chargement");
+      setError(msg);
+      toast.error(`Erreur lors du chargement(${msg})`);
     } finally {
       setLoading(false);
     }
@@ -144,9 +146,12 @@ export default function DashboardRealisateur() {
     fetchUser();
   }, [userId]);
 
-  const handleDelete = async (filmId) => {
+    const handleDelete = async (filmId) => {
     if (!filmId) return;
     if (!confirm("Supprimer ce film ?")) return;
+
+    const toastId = toast.loading("Suppression en cours...");
+
     setError("");
     try {
       const response = await fetch(`/api/films/${filmId}`, {
@@ -154,11 +159,16 @@ export default function DashboardRealisateur() {
         headers: { "x-user-id": userId || "" }
       });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
       setFilms((prev) => prev.filter((film) => film.id !== filmId));
+      toast.success("Film supprimé ", { id: toastId });
     } catch (err) {
-      setError(err.message || "Erreur lors de la suppression");
+      const msg = err.message || "Erreur lors de la suppression";
+      setError(msg);
+      toast.error(`Erreur lors de la suppression (${msg})`, { id: toastId });
     }
   };
+
 
   const handleLogout = () => {
     localStorage.removeItem("marsai_user_id");
@@ -172,6 +182,8 @@ export default function DashboardRealisateur() {
 
   const handleProfileSave = async () => {
     if (!userId || !profile) return;
+
+    const toastId = toast.loading("Mise à jour du profil...");
     setProfileSaving(true);
     setProfileStatus("");
 
@@ -250,9 +262,12 @@ export default function DashboardRealisateur() {
       const payload = await response.json();
       setProfile(payload || profile);
       setProfileStatus("Profil mis a jour.");
+      toast.success("Profil mis à jour ", { id: toastId });
       setAvatarFile(null);
     } catch (err) {
       setProfileStatus(err.message || "Erreur mise a jour");
+      setProfileStatus(msg);
+      toast.error(`Erreur mise a jour (${msg})`, { id: toastId });
     } finally {
       setProfileSaving(false);
     }
