@@ -1,7 +1,12 @@
 import express from 'express';
+<<<<<<< HEAD
+import db from '../models/index.js'
+import { Newsletter } = db
+=======
 import { Newsletter } from '../models/index.js';
 import validateRequest from '../middleware/validate.js';
 import { z, safeEmail, dateString } from '../validation/common.js';
+>>>>>>> dbf1e1e1d7135038b888ac41bfaafd02d0d7b319
 
 const router = express.Router();
 
@@ -35,6 +40,30 @@ router.post('/', validateRequest({ body: newsletterSchema }), async function (re
         next(error);
     }
 
+})
+
+router.post("/email", async(req, res)=>{
+    const { email } = req.body
+
+    if(!email)
+    {
+        return res.status(400).json({error: "Email required"})
+    }
+
+    try {
+        const [existing] = await Newsletter.findByPk({where:{email: req.params.id}})
+
+        if(existing > 0)
+        {
+            return res.status(400).json("Email already registered")
+        }
+
+        await Newsletter.query("INSERT INTO newsletters (email) VALUES (?)", [email])
+        res.status(400).json({message: "Email registred!"})
+    } catch(err) {
+        console.error(err)
+        res.status(500).json({error: "Server Error"})
+    }
 })
 
 export default router;
