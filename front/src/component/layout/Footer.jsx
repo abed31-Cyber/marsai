@@ -1,5 +1,6 @@
 import React from "react";
 import { Twitter, Instagram, Linkedin, Mail } from "lucide-react";
+import NewslettersLayout from "../newsletter/NewsletterLayout";
 
 /**
  *  Footer du site avec informations de contact, liens et newsletter.   
@@ -42,19 +43,7 @@ export default function Footer() {
           </div>
 
           {/* Col 3 : Newsletter */}
-          <div>
-            <h4 className="font-bold mb-6 text-sm uppercase tracking-wider">Restez informé</h4>
-            <div className="flex flex-col gap-3">
-              <input 
-                type="email" 
-                placeholder="Votre email" 
-                className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:border-orange-500 text-sm text-white"
-              />
-              <button className="w-full py-3 bg-orange-500 text-white font-bold rounded-lg hover:bg-orange-600 transition-colors text-sm">
-                S'inscrire
-              </button>
-            </div>
-          </div>
+          <NewslettersLayout/>
 
         </div>
 
