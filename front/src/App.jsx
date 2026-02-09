@@ -14,6 +14,8 @@ import DashboardRealisateur from "./pages/DashboardRealisateur";
 import Navbar from "./component/layout/Navbar";
 import SpaceBackground from "./component/layout/SpaceBackground"; // Fond étoilé animé pour toute la vitrine  
 import FilmsCatalog from "./pages/FilmsCatalog";
+import FilmDetail from "./pages/FilmDetail";    
+import Winners from "./pages/Winners";
 
 
 // Import de la Page d'Accueil (Vitrine)
@@ -54,7 +56,9 @@ export default function App() {
         <Route path="/comite" element={<ComiteDashboard />} />
         <Route path="Ex" element={<Explore/>}/>
         <Route path="/films" element={<FilmsCatalog />} />
-
+        {/* Route dynamique: id sera remplacé par le numéro du film*/}
+        <Route path="/film/:id" element={<FilmDetail />} />
+        <Route path="/winners" element={<Winners />} />
         {/* --- ESPACE ADMIN --- */}
         <Route path="/admin/dashboard" element={<Dashboard />} />
         <Route path="/admin/selection-period" element={<SelectionPeriodPage />} />
