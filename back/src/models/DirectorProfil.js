@@ -28,6 +28,10 @@ const createDirectorProfil = (sequelize) => {
         type: DataTypes.STRING,
         allowNull: false,
       },
+      phone: {
+        type: DataTypes.TEXT,
+        allowNull: false,
+      },
       school: {
         type: DataTypes.STRING,
         allowNull: false,
