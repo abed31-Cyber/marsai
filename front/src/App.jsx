@@ -14,6 +14,8 @@ import DashboardRealisateur from "./pages/DashboardRealisateur";
 import Navbar from "./component/layout/Navbar";
 import SpaceBackground from "./component/layout/SpaceBackground"; // Fond étoilé animé pour toute la vitrine  
 import FilmsCatalog from "./pages/FilmsCatalog";
+import FilmDetail from "./pages/FilmDetail";    
+import Winners from "./pages/Winners";
 
 
 // Import de la Page d'Accueil (Vitrine)
@@ -70,32 +72,31 @@ function AppShell() {
           {/* Pointe maintenant vers src/pages/Home.jsx avec le HeroSection */}
           <Route path="/" element={<Home />} />
 
-          {/* Routes Publiques & Auth */}
-          <Route path="register" element={<Register />} />
-          <Route path="login" element={<Login />} />
+        {/* Routes Publiques & Auth */}
+        <Route path="register" element={<Register />} />
+        <Route path="login" element={<Login />} />
+        
+        {/* Route de Test (Jury) */}
+        <Route path="test" element={<JuryScreeningPage />} />
+        
+        {/* Routes Opérationnelles */}
+        <Route path="/FilmForm" element={<FilmForm />} />
+        <Route path="/comite" element={<ComiteDashboard />} />
+        <Route path="Ex" element={<Explore/>}/>
+        <Route path="/films" element={<FilmsCatalog />} />
 
-          {/* Route de Test (Jury) */}
-          <Route path="test" element={<JuryScreeningPage />} />
-
-          {/* Routes Opérationnelles */}
-          <Route path="/FilmForm" element={<FilmForm />} />
-          <Route path="/FilmForm/:filmId" element={<FilmForm />} />
-          <Route path="/comite" element={<ComiteDashboard />} />
-          <Route path="Ex" element={<Explore />} />
-          <Route path="/films" element={<FilmsCatalog />} />
-
-          {/* --- ESPACE ADMIN --- */}
-          <Route path="/admin/dashboard" element={<Dashboard />} />
-          <Route path="/admin/selection-period" element={<SelectionPeriodPage />} />
-          <Route path="/admin/jury" element={<AdminJuryDistribution />} />
-
-          {/* Placeholders Admin */}
-          <Route path="/admin/users" element={<AdminPlaceholder />} />
-          <Route path="/admin/newsletters" element={<AdminPlaceholder />} />
-          <Route path="/admin/films" element={<AdminPlaceholder />} />
-          <Route path="/admin/results" element={<AdminPlaceholder />} />
-          <Route path="/admin/events" element={<AdminPlaceholder />} />
-          <Route path="/admin/settings" element={<AdminPlaceholder />} />
+        {/* --- ESPACE ADMIN --- */}
+        <Route path="/admin/dashboard" element={<Dashboard />} />
+        <Route path="/admin/selection-period" element={<SelectionPeriodPage />} />
+        <Route path="/admin/jury" element={<AdminJuryDistribution />} />
+        
+        {/* Placeholders Admin */}
+        <Route path="/admin/users" element={<AdminPlaceholder />} />
+        <Route path="/admin/newsletters" element={<AdminPlaceholder />} />
+        <Route path="/admin/films" element={<AdminPlaceholder />} />
+        <Route path="/admin/results" element={<AdminPlaceholder />} />
+        <Route path="/admin/events" element={<AdminPlaceholder />} />
+        <Route path="/admin/settings" element={<AdminPlaceholder />} />
 
           {/* --- ESPACE RÉALISATEUR --- */}
           <Route path="/director" element={<DashboardRealisateur />} />
