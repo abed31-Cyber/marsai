@@ -8,6 +8,7 @@ export default function Explore() {
     const [nombre, setNombre] = useState("")
     const [chat, setChat] = useState([])
     const [ia, setIa] = useState("")
+    const [, setStatus] = useState({ type: "", message: "" })
 
     const fetfilm = async () => {
 
