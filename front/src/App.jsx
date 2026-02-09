@@ -1,6 +1,6 @@
 import { BrowserRouter, Route, Routes, useLocation } from "react-router";
 import { useTranslation } from "react-i18next";
-// import { useEffect, useState } from "react"; // Plus besoin si on enlève le test API local
+import { useEffect } from "react";
 
 import Register from "./Register";
 import Login from "./Login";
@@ -25,11 +25,36 @@ import SelectionPeriodPage from "./component/admin/SelectionPeriodPage";
 import Explore from "./pages/Explore";
 import LanguageSwitch from "./component/layout/LanguageSwitch";
 
-const PUBLIC_CHROME_PATHS = new Set(["/", "/register", "/login", "/Ex"]);
+const PUBLIC_CHROME_PATHS = new Set(["/", "/register", "/login", "/Ex", "/ex"]);
 
 function AppShell() {
   const location = useLocation();
+  const { i18n, t } = useTranslation();
+  const normalizedPath = (location.pathname || "").toLowerCase();
   const isPublicChromePath = PUBLIC_CHROME_PATHS.has(location.pathname);
+
+  useEffect(() => {
+    if (normalizedPath !== "/ex") return undefined;
+
+    const applyLegacyTranslations = () => {
+      const translated = t("Valider");
+      const buttons = document.querySelectorAll("button");
+      buttons.forEach((button) => {
+        const label = button.textContent?.trim();
+        if (/^(Valider|Submit)$/i.test(label || "")) {
+          button.textContent = translated;
+        }
+      });
+    };
+
+    const timers = [0, 60, 180, 400].map((delay) =>
+      window.setTimeout(applyLegacyTranslations, delay)
+    );
+
+    return () => {
+      timers.forEach((timer) => window.clearTimeout(timer));
+    };
+  }, [normalizedPath, i18n.resolvedLanguage, t]);
 
   return (
     <div className="font-jakarta">
@@ -40,7 +65,7 @@ function AppShell() {
       {isPublicChromePath ? <SpaceBackground /> : null}
 
       <div className={isPublicChromePath ? "" : "pt-24"}>
-        <Routes>
+        <Routes key={i18n.resolvedLanguage || i18n.language}>
           {/* --- ROUTE PRINCIPALE (VITRINE) --- */}
           {/* Pointe maintenant vers src/pages/Home.jsx avec le HeroSection */}
           <Route path="/" element={<Home />} />
