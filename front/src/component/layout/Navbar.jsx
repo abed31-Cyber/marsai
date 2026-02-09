@@ -8,6 +8,12 @@ export default function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const location = useLocation();
+  const isDashboardPath =
+    location.pathname === "/comite" ||
+    location.pathname === "/test" ||
+    location.pathname.startsWith("/admin") ||
+    location.pathname.startsWith("/director");
+  const showRegisterCta = !isDashboardPath;
 
   const syncAuthState = () => {
     if (typeof window === "undefined") return;
@@ -83,7 +89,7 @@ export default function Navbar() {
           <div className="flex items-center gap-6">
 
             {/* Call to Action (Toujours visible pour la conversion) */}
-            {!isAuthenticated ? (
+            {showRegisterCta ? (
               <Link
                 to="/register"
                 className={`hidden md:flex items-center gap-2 text-sm font-bold transition-all duration-300 ${
@@ -169,7 +175,7 @@ export default function Navbar() {
                    <span className="font-bold text-xl">Se connecter</span>
                    <ArrowRight className="opacity-0 group-hover:opacity-100 transition-opacity" />
                  </Link>
-                 {!isAuthenticated ? (
+                 {showRegisterCta ? (
                    <Link to="/register" onClick={() => setIsMenuOpen(false)} className="py-4 border-b border-white/10 text-white hover:text-orange-500 hover:border-orange-500 transition-colors flex justify-between items-center group">
                      <span className="font-bold text-xl">Créer un compte</span>
                      <ArrowRight className="opacity-0 group-hover:opacity-100 transition-opacity" />
