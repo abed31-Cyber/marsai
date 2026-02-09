@@ -1,12 +1,7 @@
 import express from 'express';
-<<<<<<< HEAD
-import db from '../models/index.js'
-import { Newsletter } = db
-=======
 import { Newsletter } from '../models/index.js';
 import validateRequest from '../middleware/validate.js';
 import { z, safeEmail, dateString } from '../validation/common.js';
->>>>>>> dbf1e1e1d7135038b888ac41bfaafd02d0d7b319
 
 const router = express.Router();
 
