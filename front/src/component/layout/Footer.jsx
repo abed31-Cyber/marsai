@@ -44,23 +44,7 @@ export default function Footer() {
           </div>
 
           {/* Col 3 : Newsletter */}
-<<<<<<< HEAD
-          <NewslettersLayout/>
-=======
-          <div>
-            <h4 className="font-bold mb-6 text-sm uppercase tracking-wider">{t("Restez inform\xE9")}</h4>
-            <div className="flex flex-col gap-3">
-              <input
-                type="email"
-                placeholder={t("Votre email")}
-                className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:border-orange-500 text-sm text-white" />
-
-              <button className="w-full py-3 bg-orange-500 text-white font-bold rounded-lg hover:bg-orange-600 transition-colors text-sm">
-                {t("S'inscrire")}
-              </button>
-            </div>
-          </div>
->>>>>>> dbf1e1e1d7135038b888ac41bfaafd02d0d7b319
+          <NewslettersLayout />
 
         </div>
 
