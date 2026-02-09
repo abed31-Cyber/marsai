@@ -669,6 +669,19 @@ export default function DashboardRealisateur() {
                   />
                 </div>
               </div>
+                  <div className="grid gap-6 md:grid-cols-3">
+                <div className="space-y-2">
+                  <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#64748B]">
+                    N° Téléphone*
+                  </label>
+                  <input
+                    type="email"
+                    value={userPhone}
+                    onChange={(event) => setUserEmail(event.target.value)}
+                    className="w-full rounded-2xl border border-black/10 bg-[#F2F2F2] px-4 py-3 text-sm font-semibold uppercase tracking-[0.12em] text-[#282828] focus:outline-none"
+                  />
+                </div>
+              </div>
 
               <div className="space-y-2">
                 <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#64748B]">

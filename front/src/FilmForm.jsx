@@ -1352,7 +1352,7 @@ Editeur de sous-titres intuitif et sécurisé." />
 
         {/* Footer */}
         <div className="text-center text-xs italic text-gray-600 mt-6">
-          En soumettant, vous certifiez détenir les droits d'auteur de cette œuvre et j'autorise l'utilisation d'extraits à des fins de promotion.
+          En soumettant, vous certifiez détenir les droits d'auteur de cette œuvre et vous autorisez l'utilisation d'extraits à des fins de promotion.
         </div>
 
         <button
