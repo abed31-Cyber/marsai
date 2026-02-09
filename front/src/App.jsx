@@ -16,6 +16,10 @@ import SpaceBackground from "./component/layout/SpaceBackground"; // Fond étoil
 import FilmsCatalog from "./pages/FilmsCatalog";
 import FilmDetail from "./pages/FilmDetail";    
 import Winners from "./pages/Winners";
+import CookieConsent from "./component/sharedComponent/ui/CookiesConsent";
+import FAQ from "./pages/FAQ";
+import MentionsLegales from "./pages/MentionsLegales";
+import Confidentialite from "./pages/Confidentialite";
 
 
 // Import de la Page d'Accueil (Vitrine)
@@ -64,6 +68,7 @@ function AppShell() {
         <LanguageSwitch />
       </div>
       <Navbar />
+      <CookieConsent />
       {isPublicChromePath ? <SpaceBackground /> : null}
 
       <div className={isPublicChromePath ? "" : "pt-24"}>
@@ -75,6 +80,9 @@ function AppShell() {
         {/* Routes Publiques & Auth */}
         <Route path="register" element={<Register />} />
         <Route path="login" element={<Login />} />
+        <Route path="faq" element={<FAQ />} />
+        <Route path="mentions-legales" element={<MentionsLegales />} />
+        <Route path="confidentialite" element={<Confidentialite />} />
         
         {/* Route de Test (Jury) */}
         <Route path="test" element={<JuryScreeningPage />} />
