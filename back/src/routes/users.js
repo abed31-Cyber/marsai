@@ -64,9 +64,9 @@ router.patch(
   validateRequest({ params: userIdParams, body: updateEmailSchema }),
   async function (req, res, next) {
   try {
-    const authId = req.user?.id;
-    const userId = req.params.id;
-    if (!authId) {
+    const authId = Number(req.user?.id);
+    const userId = Number(req.params.id);
+    if (!Number.isFinite(authId) || authId <= 0) {
       return res.status(401).json({ error: 'UNAUTHORIZED', message: 'user_id required' });
     }
 
