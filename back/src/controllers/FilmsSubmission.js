@@ -294,12 +294,34 @@ export const submitFilm = async (req, res) => {
       });
     }
 
-    const youtubeCheck = await checkYoutubeCopyright(videoUrl);
-    if (!youtubeCheck.passed) {
-      return res.status(youtubeCheck.status === "ERROR" ? 503 : 400).json({
-        message: youtubeCheck.message || "Vérification YouTube échouée.",
-        reason: youtubeCheck.reason,
-      });
+    let effectiveVideoUrl = videoUrl;
+    let youtubeCheck = {
+      status: "SKIPPED",
+      reason: "Aucun lien YouTube fourni",
+      passed: true,
+    };
+
+    if (videoUrl) {
+      const checkResult = await checkYoutubeCopyright(videoUrl);
+      if (!checkResult.passed) {
+        if (videoFile) {
+          // Fallback demandé: si le lien YouTube est refusé mais qu'un fichier est uploadé,
+          // on garde la soumission en priorisant le fichier et on neutralise video_url.
+          effectiveVideoUrl = null;
+          youtubeCheck = {
+            status: "FALLBACK_FILE",
+            reason: `Lien YouTube ignoré: ${checkResult.reason || "vérification impossible"}`,
+            passed: true,
+          };
+        } else {
+          return res.status(checkResult.status === "ERROR" ? 503 : 400).json({
+            message: checkResult.message || "Vérification YouTube échouée.",
+            reason: checkResult.reason,
+          });
+        }
+      } else {
+        youtubeCheck = checkResult;
+      }
     }
 
     const aiToolsRaw = ai_tools ?? ai_tools_alt ?? [];
@@ -325,7 +347,7 @@ export const submitFilm = async (req, res) => {
       country: toNullableString(country),
       language: toNullableString(language),
       original_language: toNullableString(original_language),
-      video_url: videoUrl,
+      video_url: effectiveVideoUrl,
       video_file_url: videoFile ? `/uploads/${videoFile.filename}` : null,
 
       poster_url: `/uploads/${poster.filename}`,
@@ -386,7 +408,10 @@ export const submitFilm = async (req, res) => {
 
     res.status(201).json({
       message: "🎬 Film soumis avec succès",
-      film
+      film,
+      ...(youtubeCheck.status === "FALLBACK_FILE"
+        ? { warning: "Lien YouTube ignoré, vidéo uploadée utilisée." }
+        : {}),
     });
 
   } catch (error) {

@@ -1,6 +1,7 @@
 import { useForm } from "react-hook-form";
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router";
+import ReactPlayer from "react-player";
 import Tooltip from "./component/sharedComponent/Tooltip.jsx";
 import toast from "react-hot-toast";
 import { filmFormSchema } from "./validation/schemas.js";
@@ -155,6 +156,13 @@ const normalizeAiClassification = (value) => {
   return trimmed;
 };
 
+const formatMetric = (value) => {
+  if (value === null || value === undefined) return "—";
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed)) return "—";
+  return new Intl.NumberFormat("fr-FR").format(parsed);
+};
+
 export default function FilmSubmissionForm() {
   const { register, handleSubmit, watch, setValue, getValues, setError, reset, formState: { errors } } = useForm({
     defaultValues: { subtitles_source: "upload" }
@@ -169,6 +177,7 @@ export default function FilmSubmissionForm() {
     [location.search]
   );
   const subtitlesSource = watch("subtitles_source", "upload");
+  const videoUrl = watch("video_url", "");
   const filmId =
     searchParams.get("film_id") ||
     searchParams.get("id") ||
@@ -194,6 +203,10 @@ export default function FilmSubmissionForm() {
   const [aiStackQuery, setAiStackQuery] = useState("");
   const [aiStackOpen, setAiStackOpen] = useState(false);
   const [aiStackSelected, setAiStackSelected] = useState([]);
+  const [youtubeInspection, setYoutubeInspection] = useState(null);
+  const [youtubeInspectionError, setYoutubeInspectionError] = useState("");
+  const [youtubeInspectionLoading, setYoutubeInspectionLoading] = useState(false);
+  const [youtubePlaybackRate, setYoutubePlaybackRate] = useState(1);
 
   const handleAddCollaborator = () => {
     if (
@@ -305,6 +318,63 @@ export default function FilmSubmissionForm() {
     setAiStackSelected((prev) => prev.filter((item) => item !== tool));
   };
 
+  const inspectYoutubeVideo = async (rawUrl, { silent = false } = {}) => {
+    const value = String(rawUrl || "").trim();
+
+    if (!value) {
+      setYoutubeInspection(null);
+      setYoutubeInspectionError("");
+      return null;
+    }
+
+    setYoutubeInspectionLoading(true);
+    setYoutubeInspectionError("");
+
+    try {
+      const response = await fetch(
+        `/api/youtube/inspect?url=${encodeURIComponent(value)}`
+      );
+      const payload = await response.json().catch(() => null);
+
+      if (!response.ok) {
+        const message =
+          payload?.message ||
+          payload?.error ||
+          `HTTP ${response.status}`;
+        throw new Error(message);
+      }
+
+      setYoutubeInspection(payload);
+      return payload;
+    } catch (error) {
+      const message = error?.message || "Vérification YouTube impossible.";
+      setYoutubeInspection(null);
+      setYoutubeInspectionError(message);
+      if (!silent) {
+        toast.error(message);
+      }
+      return null;
+    } finally {
+      setYoutubeInspectionLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    const value = String(videoUrl || "").trim();
+    if (!value) {
+      setYoutubeInspection(null);
+      setYoutubeInspectionError("");
+      setYoutubeInspectionLoading(false);
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      inspectYoutubeVideo(value, { silent: true });
+    }, 700);
+
+    return () => clearTimeout(timer);
+  }, [videoUrl]);
+
   const onSubmit = async (data) => {
     try {
       setSubmitStatus(""); // reset status
@@ -386,6 +456,17 @@ export default function FilmSubmissionForm() {
         setSubmitStatus("Vous devez remplir tous les champs obligatoires");
         return;
       }
+
+      if (hasYoutube) {
+        const inspected = await inspectYoutubeVideo(data.video_url, { silent: true });
+        if (!inspected) {
+          const message = t("Lien YouTube invalide ou vidéo inaccessible.");
+          setSubmitStatus(message);
+          toast.error(message);
+          return;
+        }
+      }
+
       const formData = new FormData();
       const appendIfPresent = (key, value) => {
         if (value === undefined || value === null || value === "") return;
@@ -955,6 +1036,97 @@ export default function FilmSubmissionForm() {
               type="url"
               className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
               placeholder={t("https://youtube.com/...")} />
+
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => inspectYoutubeVideo(videoUrl)}
+                className="rounded-md bg-gray-900 px-3 py-2 text-xs font-semibold text-white hover:bg-gray-800 transition"
+                disabled={youtubeInspectionLoading}>
+                {youtubeInspectionLoading ? t("Vérification en cours...") : t("Vérifier la vidéo YouTube")}
+              </button>
+
+              {youtubeInspection?.videoId &&
+                <span className="text-xs text-gray-600">
+                  {t("ID vidéo")} : <span className="font-mono">{youtubeInspection.videoId}</span>
+                </span>
+              }
+            </div>
+
+            {youtubeInspectionError &&
+              <p className="mt-2 text-xs font-semibold text-red-600">{youtubeInspectionError}</p>
+            }
+
+            {youtubeInspection &&
+              <div className="mt-4 rounded-md border border-gray-200 bg-gray-50 p-4 space-y-3">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
+                  <div className="rounded-md bg-white p-2 border border-gray-200">
+                    <p className="text-gray-500">{t("Vues")}</p>
+                    <p className="font-semibold text-gray-800">{formatMetric(youtubeInspection.statistics?.viewCount)}</p>
+                  </div>
+                  <div className="rounded-md bg-white p-2 border border-gray-200">
+                    <p className="text-gray-500">{t("Likes")}</p>
+                    <p className="font-semibold text-gray-800">{formatMetric(youtubeInspection.statistics?.likeCount)}</p>
+                  </div>
+                  <div className="rounded-md bg-white p-2 border border-gray-200">
+                    <p className="text-gray-500">{t("Durée")}</p>
+                    <p className="font-semibold text-gray-800">{youtubeInspection.duration?.label || "—"}</p>
+                  </div>
+                  <div className="rounded-md bg-white p-2 border border-gray-200">
+                    <p className="text-gray-500">{t("Statut")}</p>
+                    <p className="font-semibold text-gray-800">{youtubeInspection.status?.privacyStatus || "—"}</p>
+                  </div>
+                </div>
+
+                <div className="text-xs">
+                  <p className="font-semibold text-gray-700">{youtubeInspection.title || "—"}</p>
+                  <p className="text-gray-500">{youtubeInspection.channelTitle || "—"}</p>
+                </div>
+
+                {youtubeInspection.warnings?.length ?
+                  <ul className="list-disc pl-5 text-xs text-amber-700 space-y-1">
+                    {youtubeInspection.warnings.map((warning) =>
+                      <li key={warning}>{warning}</li>
+                    )}
+                  </ul> :
+                  <p className="text-xs text-green-700">{t("Aucune alerte bloquante détectée par les vérifications YouTube de base.")}</p>
+                }
+
+                <p className="text-[11px] text-gray-600">
+                  {t("Note : l'API YouTube standard ne permet pas de certifier automatiquement les droits d'auteur ni le caractère légal du contenu.")}
+                </p>
+
+                <div className="flex items-center gap-2">
+                  <label className="text-xs font-semibold text-gray-600" htmlFor="youtube_speed">
+                    {t("Vitesse")}
+                  </label>
+                  <select
+                    id="youtube_speed"
+                    value={youtubePlaybackRate}
+                    onChange={(event) => setYoutubePlaybackRate(Number(event.target.value))}
+                    className="rounded-md border border-gray-300 bg-white px-2 py-1 text-xs text-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-600">
+                    <option value={1}>x1</option>
+                    <option value={1.5}>x1.5</option>
+                    <option value={2}>x2</option>
+                  </select>
+                </div>
+
+                <div className="overflow-hidden rounded-md border border-gray-200 bg-black aspect-video">
+                  <ReactPlayer
+                    src={`https://www.youtube.com/watch?v=${youtubeInspection.videoId}`}
+                    width="100%"
+                    height="100%"
+                    controls
+                    playbackRate={youtubePlaybackRate}
+                    config={{
+                      youtube: {
+                        playerVars: { rel: 0, modestbranding: 1 },
+                      },
+                    }}
+                  />
+                </div>
+              </div>
+            }
 
           </div>
 

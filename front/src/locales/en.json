@@ -493,5 +493,16 @@
   "Erreur lors de la récupération.": "Error while fetching data.",
   "Aucun résultat.": "No results.",
   "Affiche du film": "Film poster",
-  "Film introuvable": "Film not found"
+  "Film introuvable": "Film not found",
+  "Lien YouTube invalide ou vidéo inaccessible.": "Invalid YouTube link or video inaccessible.",
+  "Vérification en cours...": "Audit in progress...",
+  "Vérifier la vidéo YouTube": "Check the YouTube video",
+  "ID vidéo": "Video ID",
+  "Vues": "Views",
+  "Likes": "Likes",
+  "Aucune alerte bloquante détectée par les vérifications YouTube de base.": "No blocking alerts detected by basic YouTube checks.",
+  "Note : l'API YouTube standard ne permet pas de certifier automatiquement les droits d'auteur ni le caractère légal du contenu.": "Note: The standard YouTube API does not automatically certify the copyrights or the legal nature of the content.",
+  "Vitesse": "Speed",
+  "Impossible de lire cette vidéo. Vérifiez le lien YouTube ou le fichier uploadé.": "Unable to play this video. Check the YouTube link or uploaded file.",
+  "Impossible de lire cette vidéo. Vérifiez le lien YouTube ou le fichier uploadé. L'intégration YouTube peut aussi être désactivée par le propriétaire de la vidéo.": "Unable to play this video. Check the YouTube link or uploaded file. YouTube integration can also be disabled by the video owner."
 }
