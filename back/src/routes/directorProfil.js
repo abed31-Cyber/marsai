@@ -2,8 +2,47 @@ import express from 'express'
 import { DirectorProfil, User, sequelize } from '../models/index.js'
 import authMiddleware from '../middleware/auth.js'
 import uploadMiddleware from '../middleware/upload.js'
+import validateRequest from '../middleware/validate.js'
+import {
+  z,
+  safeEmail,
+  safeText,
+  safeTextOptional,
+  safeLongText,
+  safeLongTextOptional,
+  dateString,
+  dateStringOptional,
+  idParam,
+} from '../validation/common.js'
 
 const router = express.Router()
+
+const directorIdParams = z.object({ user_id: idParam }).strict()
+const directorCreateSchema = z
+  .object({
+    first_name: safeText(80),
+    last_name: safeText(80),
+    email: safeEmail,
+    password: safeText(128),
+    country: safeText(80),
+    school: safeText(120),
+    social_links: safeLongTextOptional(800),
+    birth_date: dateString,
+    bio: safeLongText(2000),
+  })
+  .strict()
+
+const directorUpdateSchema = z
+  .object({
+    first_name: safeTextOptional(80),
+    last_name: safeTextOptional(80),
+    country: safeTextOptional(80),
+    school: safeTextOptional(120),
+    social_links: safeLongTextOptional(800),
+    birth_date: dateStringOptional,
+    bio: safeLongTextOptional(2000),
+  })
+  .strict()
 
 // GET all director profiles
 router.get('/', async (req, res) => {
@@ -16,7 +55,7 @@ router.get('/', async (req, res) => {
 })
 
 // GET one director profile by ID
-router.get('/:user_id', async (req, res) => {
+router.get('/:user_id', validateRequest({ params: directorIdParams }), async (req, res) => {
   try {
     const director = await DirectorProfil.findByPk(req.params.user_id)
 
@@ -31,7 +70,7 @@ router.get('/:user_id', async (req, res) => {
 })
 
 // POST create a new director profile
-router.post('/', async (req, res) => {
+router.post('/', validateRequest({ body: directorCreateSchema }), async (req, res) => {
   try {
     const {
       first_name,
@@ -45,19 +84,7 @@ router.post('/', async (req, res) => {
       bio,
     } = req.body
 
-    // Validation simple
-    if (!first_name || !last_name || !email || !password || !country || !school || !bio || !birth_date) {
-      return res.status(400).json({
-        error: 'first_name, last_name, email, password, country, school, birth_date and bio are required',
-      })
-    }
-
     const parsedBirthDate = new Date(birth_date)
-    if (Number.isNaN(parsedBirthDate.getTime())) {
-      return res.status(400).json({
-        error: 'birth_date must be a valid date (YYYY-MM-DD)',
-      })
-    }
 
     const existingUser = await User.findOne({ where: { email } })
     if (existingUser) {
@@ -96,17 +123,18 @@ router.post('/', async (req, res) => {
 })
 
 // PUT update a director profile
-router.patch('/:user_id', authMiddleware, uploadMiddleware, async (req, res) => {
+router.patch(
+  '/:user_id',
+  authMiddleware,
+  uploadMiddleware,
+  validateRequest({ params: directorIdParams, body: directorUpdateSchema }),
+  async (req, res) => {
   try {
     const userId = Number(req.params.user_id)
-    const authId = req.user?.id
+    const authId = Number(req.user?.id)
 
-    if (!authId) {
+    if (!Number.isFinite(authId) || authId <= 0) {
       return res.status(401).json({ error: 'UNAUTHORIZED', message: 'user_id required' })
-    }
-
-    if (!Number.isFinite(userId)) {
-      return res.status(400).json({ error: 'VALIDATION_ERROR', message: 'user_id invalid' })
     }
 
     if (authId !== userId) {
@@ -121,18 +149,10 @@ router.patch('/:user_id', authMiddleware, uploadMiddleware, async (req, res) => 
       return res.status(404).json({ message: 'Director profile not found' })
     }
 
-    const updates = {}
-    const fields = ['first_name', 'last_name', 'country', 'school', 'social_links', 'birth_date', 'bio']
-    fields.forEach((field) => {
-      if (req.body?.[field] !== undefined) updates[field] = req.body[field]
-    })
+    const updates = { ...req.body }
 
     if (updates.birth_date) {
-      const parsedBirthDate = new Date(updates.birth_date)
-      if (Number.isNaN(parsedBirthDate.getTime())) {
-        return res.status(400).json({ error: 'birth_date must be a valid date (YYYY-MM-DD)' })
-      }
-      updates.birth_date = parsedBirthDate
+      updates.birth_date = new Date(updates.birth_date)
     }
 
     if (req.files?.avatar?.[0]) {
@@ -147,7 +167,7 @@ router.patch('/:user_id', authMiddleware, uploadMiddleware, async (req, res) => 
 })
 
 // DELETE a director profile
-router.delete('/:user_id', async (req, res) => {
+router.delete('/:user_id', validateRequest({ params: directorIdParams }), async (req, res) => {
   try {
     const director = await DirectorProfil.findByPk(req.params.user_id)
 

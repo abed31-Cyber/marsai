@@ -1,19 +1,20 @@
 import React from "react";
 import { User, Zap, Rocket } from "lucide-react";
+import { t } from "@i18n";
 
 export default function ProjectGoals() {
   const goals = [
     {
       title: "L'HUMAIN AU CENTRE",
-      description: "L'IA n'est pas une fin, mais un moyen. Nous célébrons les créateurs qui utilisent l'algorithme pour amplifier leur vision, pas pour la remplacer.",
+      description: t("Mettre l'humain au cœur de la création d'oeuvres générées par IA pour ne pas perdre l'émotion."),
       icon: User,
       color: "#f97316", // Orange
       border: "border-orange-500/20",
       glow: "group-hover:shadow-[0_0_30px_rgba(249,115,22,0.2)]"
     },
     {
-      title: "SOUVERAINETÉ CRÉATIVE",
-      description: "Reprendre le contrôle sur les outils génératifs. Comprendre le code pour ne pas être codé. Un festival pour les bâtisseurs de nouveaux imaginaires.",
+      title: "CHALLENGE CRÉATIF",
+      description: t("Challenger la créativité des participants grâce à un format très court de 60 secondes."),
       icon: Zap,
       color: "#00f2ff", // Cyan
       border: "border-cyan-500/20",
@@ -21,7 +22,7 @@ export default function ProjectGoals() {
     },
     {
       title: "FUTURS SOUHAITABLES",
-      description: "Sortir de la dystopie cyberpunk classique. Proposer des récits solarpunk, optimistes et constructifs pour l'avenir de l'humanité.",
+      description: t("Mettre à profit la puissance de l'IA pour illustrer un thème: Imaginez des futurs souhaitables."),
       icon: Rocket,
       color: "#a855f7", // Violet
       border: "border-purple-500/20",
@@ -36,9 +37,9 @@ export default function ProjectGoals() {
         {/* Titre de section */}
         <div className="mb-16">
           <h2 className="text-3xl md:text-4xl font-black uppercase tracking-tighter mb-2">
-            Objectifs du <br />
+            {t("Objectifs du")} <br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-red-500">
-              Festival
+              {t("Festival")}
             </span>
           </h2>
           <div className="w-24 h-1 bg-white/10 rounded-full" />

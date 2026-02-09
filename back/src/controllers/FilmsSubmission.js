@@ -1,7 +1,63 @@
 
 import db from "../models/index.js";
+import {
+  z,
+  safeText,
+  safeTextOptional,
+  safeLongText,
+  safeLongTextOptional,
+  safeEmail,
+  safeUrlOptional,
+  safePhoneOptional,
+  booleanLike,
+  booleanLikeOptional,
+  stringArray,
+  jsonArray,
+} from "../validation/common.js";
 
-const { Film, Collaborator, User } = db;
+const { Film, User } = db;
+
+const collaboratorSchema = z
+  .object({
+    civility: safeTextOptional(20),
+    fullname: safeText(120),
+    profession: safeTextOptional(120),
+    email: safeEmail,
+    mobilephone: safePhoneOptional,
+  })
+  .strict();
+
+const filmSubmissionSchema = z
+  .object({
+    title: safeText(200),
+    title_en: safeText(200),
+    synopsis: safeLongText(3000),
+    synopsis_en: safeLongText(3000),
+    year: z.coerce.number().int().min(1900).max(2100),
+    duration_seconds: z.coerce.number().int().min(1).max(36000),
+    country: safeText(80),
+    language: safeText(80),
+    original_language: safeText(80),
+    video_url: safeUrlOptional,
+    music_credits: safeLongText(2000),
+    director_first_name: safeText(80),
+    director_last_name: safeText(80),
+    director_email: safeEmail,
+    director_phone: safePhoneOptional,
+    director_social_links: safeLongText(1000),
+    ai_classification: safeText(80),
+    ai_stack: safeLongText(1500),
+    ai_methodology: safeLongText(2000),
+    subtitles_source: z.enum(["upload", "mediawen"]).optional(),
+    subtitles_mediawen_ref: safeTextOptional(300),
+    rights_confirmed: booleanLike,
+    promo_consent: booleanLikeOptional,
+    rules_acceptation: booleanLike,
+    ai_tools: stringArray(safeText(80)).optional(),
+    "ai_tools[]": stringArray(safeText(80)).optional(),
+    collaborators: jsonArray(collaboratorSchema).optional(),
+  })
+  .strict();
 
 const toBoolean = (value) => {
   if (typeof value === "boolean") return value;
@@ -24,6 +80,11 @@ const toNullableString = (value) => {
   const str = String(value).trim();
   if (!str || str === "undefined" || str === "null") return null;
   return str;
+};
+
+const toSqlTime = (date = new Date()) => {
+  const pad = (value) => String(value).padStart(2, "0");
+  return `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
 };
 
 const extractYoutubeId = (rawUrl) => {
@@ -120,6 +181,18 @@ export const submitFilm = async (req, res) => {
       return res.status(401).json({ message: "Non autorisé" });
     }
 
+    const parsed = filmSubmissionSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({
+        message: "VALIDATION_ERROR",
+        details: parsed.error.issues.map((issue) => ({
+          path: issue.path.join("."),
+          message: issue.message,
+        })),
+      });
+    }
+    req.body = parsed.data;
+
     const {
       title,
       title_en,
@@ -145,7 +218,9 @@ export const submitFilm = async (req, res) => {
       rights_confirmed,
       promo_consent,
       rules_acceptation,
-      collaborators
+      collaborators,
+      ai_tools,
+      "ai_tools[]": ai_tools_alt,
     } = req.body;
 
     const rightsConfirmed = toBoolean(rights_confirmed);
@@ -227,12 +302,8 @@ export const submitFilm = async (req, res) => {
       });
     }
 
-    const aiToolsRaw = req.body.ai_tools ?? req.body["ai_tools[]"];
-    const aiTools = Array.isArray(aiToolsRaw)
-      ? aiToolsRaw
-      : aiToolsRaw
-        ? [aiToolsRaw]
-        : [];
+    const aiToolsRaw = ai_tools ?? ai_tools_alt ?? [];
+    const aiTools = Array.isArray(aiToolsRaw) ? aiToolsRaw : [aiToolsRaw];
 
     let safeUserId = req.user?.id ?? null;
     if (safeUserId != null) {
@@ -272,7 +343,8 @@ export const submitFilm = async (req, res) => {
       rights_confirmed: rightsConfirmed,
       promo_consent: promoConsent,
       rules_acceptation: rulesAccepted,
-      rules_accepted_at: rulesAccepted ? new Date() : null,
+      // Column is TIME in current schema.
+      rules_accepted_at: rulesAccepted ? toSqlTime() : null,
 
       ai_tool_name: aiTools.length ? aiTools.join(", ") : null,
       ai_classification: toNullableString(ai_classification),
@@ -288,18 +360,28 @@ export const submitFilm = async (req, res) => {
       updated_at: new Date()
     });
 
-    if (collaborators) {
-      const parsed = typeof collaborators === "string"
-        ? JSON.parse(collaborators)
-        : collaborators;
-      if (Array.isArray(parsed)) {
-        for (const c of parsed) {
-          await Collaborator.create({
-            film_id: film.id,
-            ...c
-          });
+    if (collaborators && Array.isArray(collaborators) && collaborators.length) {
+      const qi = db.sequelize.getQueryInterface();
+      const collaboratorTable = await qi.describeTable("collaborators");
+      const hasMobilePhone = Boolean(collaboratorTable?.mobilephone);
+
+      const rows = collaborators.map((c) => {
+        const row = {
+          film_id: film.id,
+          civility: toNullableString(c.civility),
+          fullname: toNullableString(c.fullname),
+          profession: toNullableString(c.profession),
+          email: toNullableString(c.email),
+        };
+
+        if (hasMobilePhone) {
+          row.mobilephone = toNullableString(c.mobilephone) || "";
         }
-      }
+
+        return row;
+      });
+
+      await qi.bulkInsert("collaborators", rows);
     }
 
     res.status(201).json({
@@ -309,6 +391,12 @@ export const submitFilm = async (req, res) => {
 
   } catch (error) {
     console.error(error);
-    res.status(500).json({ message: "Erreur soumission film" });
+    const sqlMessage = error?.parent?.sqlMessage || error?.original?.sqlMessage || null;
+    const detail = sqlMessage || error?.message || null;
+
+    res.status(500).json({
+      message: "Erreur soumission film",
+      ...(process.env.NODE_ENV !== "production" && detail ? { detail } : {}),
+    });
   }
 };

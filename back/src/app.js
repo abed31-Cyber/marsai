@@ -5,6 +5,7 @@ import cookieParser from 'cookie-parser';
 import logger from 'morgan';
 import { fileURLToPath } from 'url';
 import cors from "cors";
+import i18nextMiddleware from 'i18next-http-middleware';
 
 import db from './models/index.js';
 
@@ -27,6 +28,7 @@ import selectionPeriodRouter from './routes/selectionPeriod.js';
 import comiteListsRouter from './routes/comiteLists.js';
 import comiteFilmsRouter from './routes/comiteFilms.js';
 import comiteAssignmentsRouter from './routes/comiteAssignments.js';
+import i18n from './middleware/i18n.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -36,12 +38,13 @@ const app = express();
 // Sync Sequelize models (use migrations for schema changes)
 db.sequelize.sync();
 
-// 🔥 Activation CORS pour autoriser le front (Vite sur http://localhost:5173)
+// Activation CORS pour autoriser le front (Vite sur http://localhost:5173)
 app.use(cors({
   origin: 'http://localhost:5173', // ou '*' si tu veux ouvrir à tous
   methods: ['GET', 'POST', 'PUT', 'DELETE'],
   credentials: true,
 }));
+app.use(i18nextMiddleware.handle(i18n)); // Active l'automatisation globale
 
 // view engine setup
 app.set('views', path.join(__dirname, 'views'));

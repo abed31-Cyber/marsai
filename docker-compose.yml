@@ -31,15 +31,16 @@ services:
     build: .
     container_name: marsai_api
     restart: unless-stopped
+    working_dir: /app/back
     environment:
       DB_HOST: db
       DB_NAME: marsai
       DB_USER: user
       DB_PASSWORD: user
       NODE_ENV: development
+      NPM_CONFIG_PRODUCTION: "false"
       PORT: 3000
       CHOKIDAR_USEPOLLING: "true"
-      YOUTUBE_API_REQUIRED: "false"
     ports:
       - "3000:3000"
     depends_on:
@@ -48,7 +49,7 @@ services:
     volumes:
       - ./back:/app/back
       - /app/back/node_modules
-    command: sh -c "npm run db:migrate:docker && npm run dev"
+    command: sh -c "npm install --include=dev && npm run db:migrate:docker && npm run db:seed:all:docker && npm run dev"
 
   front:
     image: node:20-alpine
@@ -57,13 +58,29 @@ services:
     restart: unless-stopped
     environment:
       CHOKIDAR_USEPOLLING: "true"
+      NPM_CONFIG_PRODUCTION: "false"
+      BERGAMOT_URL: "http://bergamot:8080"
       VITE_API_TARGET: "http://api:3000"
     ports:
       - "5173:5173"
     volumes:
       - ./front:/app/front
       - /app/front/node_modules
-    command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
+    depends_on:
+      - bergamot
+    command: sh -c "npm install --include=dev && npm run i18n:extract && npm run i18n:translate && npm run dev -- --host 0.0.0.0"
+
+  bergamot:
+    image: mozilla/translation-service:latest
+    container_name: marsai_bergamot
+    restart: unless-stopped
+    environment:
+      PORT: 8080
+      NUM_WORKERS: 1
+    volumes:
+      - ./bergamot-models:/models
+    ports:
+      - "8082:8080"
 
 volumes:
   db_data:

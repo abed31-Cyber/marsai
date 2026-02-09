@@ -2,20 +2,25 @@ import { DataTypes } from 'sequelize';
 
 const createAnnotation = (sequelize) => {
   const Annotation = sequelize.define(
-    'annotation',
+    'Annotation',
     {
+      film_id: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+      },
+      comite_member_id: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+      },
       content: {
         type: DataTypes.TEXT,
-      },
-      created_at: {
-        type: DataTypes.DATE,
-      },
-      updated_at: {
-        type: DataTypes.DATE,
+        allowNull: true,
       },
     },
     {
-      timestamps: false,
+      tableName: 'annotations',
+      timestamps: true,
+      underscored: true,
     }
   );
 

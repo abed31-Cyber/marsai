@@ -1,7 +1,27 @@
 import express from 'express'
 import { Collaborator } from '../models/index.js'
+import validateRequest from '../middleware/validate.js'
+import { z, idParam, safeText, safeTextOptional, safeEmail } from '../validation/common.js'
 
 const router = express.Router()
+
+const collaboratorIdParams = z.object({ id: idParam }).strict()
+const collaboratorCreateSchema = z
+  .object({
+    civility: safeTextOptional(20),
+    fullname: safeText(120),
+    profession: safeTextOptional(120),
+    email: safeEmail,
+  })
+  .strict()
+const collaboratorUpdateSchema = z
+  .object({
+    civility: safeTextOptional(20),
+    fullname: safeTextOptional(120),
+    profession: safeTextOptional(120),
+    email: safeEmail.optional(),
+  })
+  .strict()
 
 // GET all collaborators
 router.get('/', async (req, res) => {
@@ -14,7 +34,7 @@ router.get('/', async (req, res) => {
 })
 
 // GET a collaborator by ID
-router.get('/:id', async (req, res) => {
+router.get('/:id', validateRequest({ params: collaboratorIdParams }), async (req, res) => {
   try {
     const collaborator = await Collaborator.findByPk(req.params.id)
 
@@ -29,22 +49,16 @@ router.get('/:id', async (req, res) => {
 })
 
 // POST create a new collaborator
-router.post('/', async (req, res) => {
+router.post('/', validateRequest({ body: collaboratorCreateSchema }), async (req, res) => {
   try {
-    const { civility, fullname, profession, email } = req.body
-
-    // Validation simple
-    if (!fullname || !email) {
-      return res.status(400).json({
-        error: 'fullname and email are required',
-      })
-    }
+    const { civility, fullname, profession, email, mobilephone } = req.body
 
     const collaborator = await Collaborator.create({
       civility,
       fullname,
       profession,
       email,
+      mobilephone
     })
 
     res.status(201).json(collaborator)
@@ -54,7 +68,7 @@ router.post('/', async (req, res) => {
 })
 
 // PUT update a collaborator
-router.put('/:id', async (req, res) => {
+router.put('/:id', validateRequest({ params: collaboratorIdParams, body: collaboratorUpdateSchema }), async (req, res) => {
   try {
     const collaborator = await Collaborator.findByPk(req.params.id)
 
@@ -70,7 +84,7 @@ router.put('/:id', async (req, res) => {
 })
 
 // DELETE a collaborator
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', validateRequest({ params: collaboratorIdParams }), async (req, res) => {
   try {
     const collaborator = await Collaborator.findByPk(req.params.id)
 
