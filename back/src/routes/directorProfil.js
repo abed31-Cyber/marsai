@@ -186,7 +186,8 @@ router.patch(
       await director.update(updates)
 
       res.status(200).json(director)
-    } catch (error) {
+    }
+  } catch (error) {
       res.status(400).json({ error: error.message })
     }
   }

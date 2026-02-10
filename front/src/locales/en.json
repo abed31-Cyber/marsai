@@ -493,5 +493,9 @@
   "Erreur lors de la récupération.": "Error while fetching data.",
   "Aucun résultat.": "No results.",
   "Affiche du film": "Film poster",
-  "Film introuvable": "Film not found"
+  "Film introuvable": "Film not found",
+  "Titre de l'oeuvre* (FR)": "Title of the work* (FR)",
+  "Titre de l'oeuvre* (EN)": "Title of work*",
+  "Pays d'origine*": "Country of origin*",
+  "Droits d'auteurs musique / banques de sons*": "Copyright music / sound banks*"
 }

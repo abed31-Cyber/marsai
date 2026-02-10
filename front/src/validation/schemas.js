@@ -116,7 +116,7 @@ export const manualAssignSchema = z.object({
   ),
 });
 
-export const filmFormSchema = z.object({
+export const FilmFormSchema = z.object({
   title: safeText(200),
   title_en: safeText(200),
   synopsis: safeLongText(3000),
@@ -135,7 +135,7 @@ export const filmFormSchema = z.object({
   language: safeText(80),
   original_language: safeText(80),
   video_url: safeUrlOptional,
-  music_credits: safeLongTextOptional(2000),
+  music_credits: safeLongText(2000),
   director_first_name: safeText(80),
   director_last_name: safeText(80),
   director_email: safeEmail,
