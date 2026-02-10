@@ -143,24 +143,18 @@ router.patch(
   uploadMiddleware,
   validateRequest({ params: directorIdParams, body: directorUpdateSchema }),
   async (req, res) => {
-  try {
-    const userId = Number(req.params.user_id)
-    const authId = Number(req.user?.id)
+    try {
+      const userId = Number(req.params.user_id)
+      const authId = Number(req.user?.id)
 
-    if (!Number.isFinite(authId) || authId <= 0) {
-      return res.status(401).json({ error: 'UNAUTHORIZED', message: 'user_id required' })
-    }
-
-    if (authId !== userId) {
-      const user = await User.findByPk(authId)
-      if (!user || user.role !== 'admin') {
-        return res.status(403).json({ error: 'FORBIDDEN', message: 'not owner' })
+      if (!Number.isFinite(authId) || authId <= 0) {
+        return res.status(401).json({ error: 'UNAUTHORIZED', message: 'user_id required' })
       }
 
       if (authId !== userId) {
         const user = await User.findByPk(authId)
         if (!user || user.role !== 'admin') {
-          return res.status(403).json({ error: 'FORBIDDEN' })
+          return res.status(403).json({ error: 'FORBIDDEN', message: 'not owner' })
         }
       }
 
