@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { Play, Filter, Shuffle, Trophy, Film } from "lucide-react";
 import { filmsData } from "../data/Film";
 import Footer from "../component/layout/Footer"; // Et ton Footer
+import FilmDetail from "./FilmDetail";
 
 
 /**
