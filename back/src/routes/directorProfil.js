@@ -143,30 +143,24 @@ router.patch(
   uploadMiddleware,
   validateRequest({ params: directorIdParams, body: directorUpdateSchema }),
   async (req, res) => {
-  try {
-    const userId = Number(req.params.user_id)
-    const authId = Number(req.user?.id)
+    try {
+      const userId = Number(req.params.user_id)
+      const authId = Number(req.user?.id)
 
-    if (!Number.isFinite(authId) || authId <= 0) {
-      return res.status(401).json({ error: 'UNAUTHORIZED', message: 'user_id required' })
-    }
-
-    if (authId !== userId) {
-      const user = await User.findByPk(authId)
-      if (!user || user.role !== 'admin') {
-        return res.status(403).json({ error: 'FORBIDDEN', message: 'not owner' })
-      }
-
-      if (authId !== userId) {
-        const user = await User.findByPk(authId)
-        if (!user || user.role !== 'admin') {
-          return res.status(403).json({ error: 'FORBIDDEN' })
-        }
+      if (!Number.isFinite(authId) || authId <= 0) {
+        return res.status(401).json({ error: 'UNAUTHORIZED', message: 'user_id required' })
       }
 
       const director = await DirectorProfil.findByPk(userId)
       if (!director) {
         return res.status(404).json({ message: 'Director profile not found' })
+      }
+
+      if (authId !== userId) {
+        const user = await User.findByPk(authId)
+        if (!user || user.role !== 'admin') {
+          return res.status(403).json({ error: 'FORBIDDEN', message: 'not owner' })
+        }
       }
 
       const updates = { ...req.body }
@@ -185,9 +179,9 @@ router.patch(
 
       await director.update(updates)
 
-      res.status(200).json(director)
+      return res.status(200).json(director)
     } catch (error) {
-      res.status(400).json({ error: error.message })
+      return res.status(400).json({ error: error.message })
     }
   }
 )
