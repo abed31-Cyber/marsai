@@ -1,12 +1,7 @@
 import express from 'express';
-<<<<<<< HEAD
-import db from '../models/index.js'
-import { Newsletter } = db
-=======
 import { Newsletter } from '../models/index.js';
 import validateRequest from '../middleware/validate.js';
 import { z, safeEmail, dateString } from '../validation/common.js';
->>>>>>> dbf1e1e1d7135038b888ac41bfaafd02d0d7b319
 
 const router = express.Router();
 
@@ -23,12 +18,12 @@ router.get('/', async function (req, res, next) {
 
 // Post creat a newsletter
 const newsletterSchema = z
-  .object({
-    email: safeEmail,
-    language_pref: z.enum(['fr', 'en']),
-    consent_at: dateString,
-  })
-  .strict();
+    .object({
+        email: safeEmail,
+        language_pref: z.enum(['fr', 'en']),
+        consent_at: dateString,
+    })
+    .strict();
 
 router.post('/', validateRequest({ body: newsletterSchema }), async function (req, res, next) {
     try {
@@ -42,27 +37,34 @@ router.post('/', validateRequest({ body: newsletterSchema }), async function (re
 
 })
 
-router.post("/email", async(req, res)=>{
-    const { email } = req.body
+router.post("/email", async (req, res) => {
+    const { email, isConsent } = req.body
 
-    if(!email)
-    {
-        return res.status(400).json({error: "Email required"})
+    if (!email) {
+        return res.status(400).json({ error: "Email required" })
     }
 
     try {
-        const [existing] = await Newsletter.findByPk({where:{email: req.params.id}})
 
-        if(existing > 0)
-        {
+        if (!isConsent) {
+            return res.status(400).json({ error: "User didnt consent" })
+        }
+
+        console.log(email)
+        const existing = await Newsletter.findOne({ where: { email: email } })
+        console.log(existing)
+        if (existing != null) {
             return res.status(400).json("Email already registered")
         }
 
-        await Newsletter.query("INSERT INTO newsletters (email) VALUES (?)", [email])
-        res.status(400).json({message: "Email registred!"})
-    } catch(err) {
+        const newsletter = await Newsletter.create({
+            email,
+            consent_at: new Date(Date.now())
+        });
+        res.status(400).json(newsletter)
+    } catch (err) {
         console.error(err)
-        res.status(500).json({error: "Server Error"})
+        res.status(500).json({ error: "Server Error" })
     }
 })
 
