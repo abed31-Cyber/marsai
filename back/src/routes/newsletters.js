@@ -3,11 +3,33 @@ import { Newsletter } from '../models/index.js';
 import validateRequest from '../middleware/validate.js';
 import { z, safeEmail, dateString } from '../validation/common.js';
 import { sendEmail, addContact, sendBroadcast } from '../services/emailService.js';
-import { WelcomeEmail } from '../emails/WelcomeEmail.js';
-import { render } from '@react-email/render';
-import React from 'react';
 
 const router = express.Router();
+
+const renderWelcomeEmailHtml = async (email) => {
+  const fallbackHtml = `
+    <h1>Bienvenue sur Mars.AI</h1>
+    <p>Bonjour,</p>
+    <p>Merci d'avoir rejoint notre newsletter.</p>
+  `.trim();
+
+  try {
+    const ReactModule = await import('react');
+    const React = ReactModule.default || ReactModule;
+    const [{ render }, { WelcomeEmail }] = await Promise.all([
+      import('@react-email/render'),
+      import('../emails/WelcomeEmail.js'),
+    ]);
+    const html = await render(React.createElement(WelcomeEmail, { email }));
+    return { html };
+  } catch (error) {
+    console.error('[newsletter] Failed to render React email template:', error);
+    return {
+      html: fallbackHtml,
+      warning: 'welcome_email_template_unavailable',
+    };
+  }
+};
 
 // Get newsletters
 router.get('/', async function (req, res, next) {
@@ -40,22 +62,39 @@ router.post('/', validateRequest({ body: newsletterSchema }), async function (re
         }
 
         const newNewsletter = await Newsletter.create({ email, language_pref, consent_at });
+        const warnings = [];
 
-        // 1. Transactionnel : Envoi de l'email de bienvenue
-        const emailHtml = await render(React.createElement(WelcomeEmail, { email }));
-        await sendEmail({
+        // 1. Transactional welcome email.
+        const renderedWelcome = await renderWelcomeEmailHtml(email);
+        if (renderedWelcome.warning) {
+          warnings.push(renderedWelcome.warning);
+        }
+
+        const emailResult = await sendEmail({
             to: email,
             subject: 'Bienvenue sur Mars.AI !',
-            html: emailHtml
+            html: renderedWelcome.html
         });
+        if (!emailResult.success) {
+          warnings.push('welcome_email_send_failed');
+        }
 
-        // 2. Marketing : Ajout aux contacts Resend pour les futurs broadcasts
-        await addContact({
+        // 2. Marketing contact sync for future broadcasts.
+        const contactResult = await addContact({
             email,
-            // firstName: '...', // Si vous collectiez le prénom
         });
+        if (!contactResult.success) {
+          warnings.push('newsletter_contact_sync_failed');
+        }
 
-        res.status(201).json(newNewsletter);
+        if (warnings.length) {
+          return res.status(201).json({
+            ...newNewsletter.toJSON(),
+            warnings,
+          });
+        }
+
+        return res.status(201).json(newNewsletter);
     } catch (error) {
         next(error);
     }
@@ -83,7 +122,10 @@ router.post('/broadcast', validateRequest({ body: broadcastSchema }), async func
         });
 
         if (!result.success) {
-            return res.status(500).json({ error: result.error });
+            const code = result?.error?.code || 'BROADCAST_FAILED';
+            const message = result?.error?.message || 'Unable to send broadcast.';
+            const status = code === 'EMAIL_PROVIDER_UNAVAILABLE' ? 503 : 500;
+            return res.status(status).json({ error: code, message });
         }
 
         res.json({ message: "Broadcast sent successfully", data: result.data });
