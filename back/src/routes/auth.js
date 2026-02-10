@@ -12,6 +12,23 @@ const loginSchema = z
   })
   .strict();
 
+const isDatabaseUnavailableError = (error) => {
+  const name = String(error?.name || '');
+  const message = String(error?.message || '').toLowerCase();
+  if (
+    [
+      'SequelizeConnectionError',
+      'SequelizeHostNotFoundError',
+      'SequelizeHostNotReachableError',
+      'SequelizeConnectionRefusedError',
+    ].includes(name)
+  ) {
+    return true;
+  }
+
+  return /connect|econnrefused|enotfound|eperm|can't connect|connection/.test(message);
+};
+
 router.post('/login', validateRequest({ body: loginSchema }), async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -27,6 +44,12 @@ router.post('/login', validateRequest({ body: loginSchema }), async (req, res) =
       role: user.role,
     });
   } catch (error) {
+    if (isDatabaseUnavailableError(error)) {
+      return res.status(503).json({
+        error: 'DATABASE_UNAVAILABLE',
+        message: 'Database is unavailable. Verify DB host, credentials, and service status.',
+      });
+    }
     return res.status(500).json({ error: error.message });
   }
 });

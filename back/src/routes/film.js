@@ -59,6 +59,26 @@ const toBoolean = (value) => {
   return false;
 };
 
+const normalizeStatus = (value) =>
+  String(value ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[_-]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+
+const SELECTED_STATUSES = new Set(['selected', 'selectionne', 'selectionnee']);
+
+const isSelectedFilm = (film) =>
+  SELECTED_STATUSES.has(normalizeStatus(film?.selection_status ?? film?.status));
+
+const toPositiveInt = (value) => {
+  const parsed = Number.parseInt(String(value ?? '').trim(), 10);
+  if (!Number.isFinite(parsed) || parsed <= 0) return null;
+  return parsed;
+};
+
 const filmIdParams = z.object({ id: idParam }).strict();
 const filmUserParams = z.object({ id: idParam }).strict();
 
@@ -122,6 +142,57 @@ router.get('/', async (req, res) => {
     res.status(200).json(films);
   } catch (error) {
     res.status(500).json({ error: error.message });
+  }
+});
+
+router.get('/selected/random', async (req, res) => {
+  try {
+    const films = await Film.findAll({
+      order: [['updated_at', 'DESC'], ['id', 'DESC']],
+    });
+    const selectedFilms = films.filter(isSelectedFilm);
+
+    if (!selectedFilms.length) {
+      return res.status(404).json({ message: 'No selected films found' });
+    }
+
+    const randomIndex = Math.floor(Math.random() * selectedFilms.length);
+    const randomFilm = selectedFilms[randomIndex];
+    return res.status(200).json(randomFilm);
+  } catch (error) {
+    return res.status(500).json({ error: error.message });
+  }
+});
+
+router.get('/selected', async (req, res) => {
+  try {
+    const page = toPositiveInt(req.query.page);
+    const perPage = toPositiveInt(req.query.per_page ?? req.query.perPage);
+
+    const films = await Film.findAll({
+      order: [['updated_at', 'DESC'], ['id', 'DESC']],
+    });
+    const selectedFilms = films.filter(isSelectedFilm);
+
+    if (!perPage) {
+      return res.status(200).json(selectedFilms);
+    }
+
+    const safePage = page ?? 1;
+    const total = selectedFilms.length;
+    const totalPages = total > 0 ? Math.ceil(total / perPage) : 0;
+    const offset = (safePage - 1) * perPage;
+    const items = selectedFilms.slice(offset, offset + perPage);
+
+    return res.status(200).json({
+      items,
+      total,
+      page: safePage,
+      per_page: perPage,
+      total_pages: totalPages,
+    });
+  } catch (error) {
+    return res.status(500).json({ error: error.message });
   }
 });
 

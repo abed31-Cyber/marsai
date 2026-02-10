@@ -4,7 +4,8 @@ import { useEffect } from "react";
 
 import Register from "./Register";
 import Login from "./Login";
-import FilmForm from "./FilmForm";
+import FilmForm from "./pages/FilmForm/FilmForm";
+import Header from "./pages/FilmForm/Header";
 import JuryScreeningPage from "./pages/JuryScreeningPage";
 import ComiteDashboard from "./ComiteDashboard";
 import DirectorNotifications from "./pages/DirectorNotifications";
@@ -32,13 +33,22 @@ import NewsletterPage from "./component/admin/NewsletterPage";
 import Explore from "./pages/Explore";
 import LanguageSwitch from "./component/layout/LanguageSwitch";
 
-const PUBLIC_CHROME_PATHS = new Set(["/", "/register", "/login", "/Ex", "/ex"]);
+const PUBLIC_CHROME_PATHS = new Set([
+  "/",
+  "/films",
+  "/winners",
+  "/register",
+  "/login",
+  "/ex",
+]);
 
 function AppShell() {
   const location = useLocation();
   const { i18n, t } = useTranslation();
   const normalizedPath = (location.pathname || "").toLowerCase();
-  const isPublicChromePath = PUBLIC_CHROME_PATHS.has(location.pathname);
+  const isFilmDetailPath = normalizedPath.startsWith("/film/");
+  const isPublicChromePath =
+    PUBLIC_CHROME_PATHS.has(normalizedPath) || isFilmDetailPath;
 
   useEffect(() => {
     if (normalizedPath !== "/ex") return undefined;
@@ -75,7 +85,6 @@ function AppShell() {
       <div className={isPublicChromePath ? "" : "pt-24"}>
         <Routes key={i18n.resolvedLanguage || i18n.language}>
           {/* --- ROUTE PRINCIPALE (VITRINE) --- */}
-          {/* Pointe maintenant vers src/pages/Home.jsx avec le HeroSection */}
           <Route path="/" element={<Home />} />
 
         {/* Routes Publiques & Auth */}
@@ -91,8 +100,11 @@ function AppShell() {
         {/* Routes Opérationnelles */}
         <Route path="/FilmForm" element={<FilmForm />} />
         <Route path="/comite" element={<ComiteDashboard />} />
-        <Route path="Ex" element={<Explore/>}/>
+        <Route path="/ex" element={<Explore/>}/>
         <Route path="/films" element={<FilmsCatalog />} />
+        <Route path="/film/:id" element={<FilmDetail />} />
+        <Route path="/films/:id" element={<FilmDetail />} />
+        <Route path="/winners" element={<Winners />} />
 
         {/* --- ESPACE ADMIN --- */}
         <Route path="/admin/dashboard" element={<Dashboard />} />
