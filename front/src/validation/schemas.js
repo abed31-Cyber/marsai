@@ -86,6 +86,7 @@ export const emailUpdateSchema = z.object({
 export const profileUpdateSchema = z.object({
   first_name: safeText(80),
   last_name: safeText(80),
+  phone: safePhoneOptional,
   country: safeText(80),
   school: safeText(120),
   social_links: safeLongTextOptional(600),
