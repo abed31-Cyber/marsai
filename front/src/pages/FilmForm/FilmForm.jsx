@@ -2,16 +2,16 @@ import { useForm } from "react-hook-form";
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router";
 import toast from "react-hot-toast";
-import { FilmFormSchema} from "@/validation/schemas.js";
+import { FilmFormSchema } from "../../validation/schemas.js";
 import { t } from "@i18n";
 
 // Import des composants
-import Header from "./FilmForm/Header.jsx";
-import FilmIdentity from "./FilmForm/FilmIdentity.jsx";
-import MediaDiffusion from "./FilmForm/MediaDiffusion.jsx";
-import Technology from "./FilmForm/Technology.jsx";
-import Team from "./FilmForm/Team.jsx";
-import Certification from "./FilmForm/Certification.jsx";
+import Header from "./Header.jsx";
+import FilmIdentity from "./FilmIdentity.jsx";
+import MediaDiffusion from "./MediaDiffusion.jsx";
+import Technology from "./Technology.jsx";
+import Team from "./Team.jsx";
+import Certification from "./Certification.jsx";
 
 const AI_TOOL_OPTIONS = [
   "ChatGPT",
@@ -761,4 +761,3 @@ function FilmForm() {
 }
 
 export default FilmForm;
-

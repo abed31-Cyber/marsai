@@ -1,5 +1,5 @@
 import { t } from "@i18n";
-import Tooltip from "../component/sharedComponent/Tooltip.jsx";
+import Tooltip from "../../component/sharedComponent/Tooltip.jsx";
 
 function FilmIdentity({ 
   register, 
