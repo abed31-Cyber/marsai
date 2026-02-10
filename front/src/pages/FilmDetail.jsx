@@ -188,3 +188,6 @@ export default function FilmDetail() {
     </div>
   );
 }
+
+
+
