@@ -3,25 +3,39 @@ import { Link } from "react-router";
 import { Play, Filter, Shuffle, Trophy, Film } from "lucide-react";
 import { filmsData } from "../data/Film";
 import Footer from "../component/layout/Footer"; // Et ton Footer
+import FilmDetail from "./FilmDetail";
 
+
+/**
+ * @params {}
+ * @returns 
+ */
+
+
+
+
+
+// fonction qui génère une liste de catégories uniques à partir des films
 export default function FilmsCatalog() {
   // --- PAGINATION LOGIC ---
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 20;
 
-  // Calcul des index
+  // Calcul des index page actuelle multiplié par le nombre d'items par page pour trouver les index de début et de fin de la tranche de films à afficher
   const indexOfLastItem = currentPage * itemsPerPage;
   const indexOfFirstItem = indexOfLastItem - itemsPerPage;
   const currentFilms = filmsData.slice(indexOfFirstItem, indexOfLastItem);
   const totalPages = Math.ceil(filmsData.length / itemsPerPage);
 
-  // --- RANDOM VIDEO LOGIC (CA 3) ---
+  // fonction qui redirige vers une page de film aléatoire en générant un ID aléatoire et en construisant l'URL correspondante
   const handleRandomVideo = () => {
     const randomId = Math.floor(Math.random() * filmsData.length) + 1;
     window.location.href = `/film/${randomId}`;
   };
 
-  // Scroll to top on change page
+  // Scroll vers le haut de la page lors du changement de page pour une meilleure expérience utilisateur,
+  //  en utilisant la fonction window.scrollTo pour faire défiler la fenêtre vers les coordonnées
+  //  (0, 0) qui correspondent au coin supérieur gauche de la page.
   const paginate = (pageNumber) => {
     setCurrentPage(pageNumber);
     window.scrollTo(0, 0);

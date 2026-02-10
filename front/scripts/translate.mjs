@@ -43,7 +43,15 @@ const readJson = (file, fallback = {}) => {
 const shouldTranslate = (key, frValue, enValue) => {
   if (typeof frValue !== 'string') return false;
   if (!frValue.trim()) return false;
-  if (enValue && enValue !== '__TODO__' && enValue !== frValue && enValue !== key) return false;
+  if (
+    typeof enValue === 'string' &&
+    enValue.trim() &&
+    enValue !== '__TODO__' &&
+    enValue !== frValue &&
+    enValue !== key
+  ) {
+    return false;
+  }
   return true;
 };
 
@@ -69,7 +77,7 @@ const translateText = async (text) => {
 };
 
 const translateObject = async (frObj, enObj, pathParts = []) => {
-  const result = Array.isArray(frObj) ? [] : {};
+  const result = Array.isArray(frObj) ? [] : { ...(enObj || {}) };
   const entries = Object.entries(frObj || {});
   for (const [key, value] of entries) {
     const nextPath = [...pathParts, key];
@@ -79,7 +87,11 @@ const translateObject = async (frObj, enObj, pathParts = []) => {
       continue;
     }
     if (Array.isArray(value)) {
-      result[key] = value.slice();
+      if (Array.isArray(enValue) && enValue.length) {
+        result[key] = enValue.slice();
+      } else {
+        result[key] = value.slice();
+      }
       continue;
     }
     if (shouldTranslate(nextPath.join('.'), value, enValue)) {

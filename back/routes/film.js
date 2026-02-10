@@ -1,11 +1,6 @@
 import express from 'express';
-<<<<<<< HEAD
-import { Film } from '..src/models/index.js';
-import checkSelectionPeriod from '../middleware/checkSelectionPeriod.js';
-=======
 import { Film } from '../src/models/index.js';
 import checkSelectionPeriod from '../src/middleware/checkSelectionPeriod.js';
->>>>>>> dbf1e1e1d7135038b888ac41bfaafd02d0d7b319
 
 const router = express.Router();
 

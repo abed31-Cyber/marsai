@@ -27,7 +27,7 @@ const generateFilms = () => {
       duration: "03:45",
       rating: (Math.random() * (5 - 3) + 3).toFixed(1), // Note entre 3.0 et 5.0
       thumbnail: `https://picsum.photos/seed/${i + 100}/800/450`, // Image aléatoire
-      videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ", // Placeholder vidéo (Rickroll pour le test 😉)
+      videoUrl: "https://www.youtube.com/embed/Way9Dexny3w", // Bande annonce Dune: Part Two
       synopsis: "Dans un futur proche où les algorithmes dictent les émotions, une IA tente de composer sa première symphonie humaine. Une exploration visuelle des frontières de la conscience.",
       aiDetails: {
         visuals: tools[Math.floor(Math.random() * tools.length)],
