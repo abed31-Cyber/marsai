@@ -28,6 +28,7 @@ import Home from "./pages/Home";
 // Imports des composants Admin redesignés
 import Dashboard from "./component/admin/Dashboard";
 import SelectionPeriodPage from "./component/admin/SelectionPeriodPage";
+import NewsletterPage from "./component/admin/NewsletterPage";
 import Explore from "./pages/Explore";
 import LanguageSwitch from "./component/layout/LanguageSwitch";
 
@@ -100,7 +101,7 @@ function AppShell() {
         
         {/* Placeholders Admin */}
         <Route path="/admin/users" element={<AdminPlaceholder />} />
-        <Route path="/admin/newsletters" element={<AdminPlaceholder />} />
+        <Route path="/admin/newsletters" element={<NewsletterPage />} />
         <Route path="/admin/films" element={<AdminPlaceholder />} />
         <Route path="/admin/results" element={<AdminPlaceholder />} />
         <Route path="/admin/events" element={<AdminPlaceholder />} />
