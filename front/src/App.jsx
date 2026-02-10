@@ -1,6 +1,8 @@
 import { BrowserRouter, Route, Routes, useLocation } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useEffect } from "react";
+import { Toaster } from "react-hot-toast";
+
 
 import Register from "./Register";
 import Login from "./Login";
@@ -64,6 +66,8 @@ function AppShell() {
       });
     };
 
+    
+
     const timers = [0, 60, 180, 400].map((delay) =>
       window.setTimeout(applyLegacyTranslations, delay)
     );
@@ -79,7 +83,29 @@ function AppShell() {
         <LanguageSwitch />
       </div>
       <Navbar />
+<<<<<<< Updated upstream
       <CookieConsent />
+=======
+      return (
+  <div className="font-jakarta">
+    <Toaster position="top-right" />
+
+    <div className="fixed top-24 right-6 z-[60]">
+      <LanguageSwitch />
+    </div>
+
+    <Navbar />
+    {isPublicChromePath ? <SpaceBackground /> : null}
+
+    <div className={isPublicChromePath ? "" : "pt-24"}>
+      <Routes key={i18n.resolvedLanguage || i18n.language}>
+        ...
+      </Routes>
+    </div>
+  </div>
+);
+
+>>>>>>> Stashed changes
       {isPublicChromePath ? <SpaceBackground /> : null}
 
       <div className={isPublicChromePath ? "" : "pt-24"}>
