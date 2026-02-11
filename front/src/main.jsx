@@ -12,7 +12,7 @@ createRoot(root).render(
   <React.StrictMode>
     <I18nextProvider i18n={i18n}>
       <App />
-      <Toaster position="top-center" />
+      <Toaster position="top-right" />
     </I18nextProvider>
   </React.StrictMode>
 );
