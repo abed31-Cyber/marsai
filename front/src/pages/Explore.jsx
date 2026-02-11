@@ -8,6 +8,8 @@ export default function Explore() {
     const [nombre, setNombre] = useState("")
     const [chat, setChat] = useState([])
     const [ia, setIa] = useState("")
+    const [filtre, setFiltre] = useState("")
+    const [fil, setFil] = useState([])
     const [, setStatus] = useState({ type: "", message: "" })
 
     const fetfilm = async () => {
@@ -79,6 +81,30 @@ export default function Explore() {
             })
         }
     }
+    const fetFiltre = async () => {
+
+        try {
+            const response = await fetch("http://localhost:3000/films/filtre/" + filtre, {
+                method: "GET",
+                headers: { "Content-Type": "application/json" },
+
+            });
+
+            if (!response.ok) {
+                throw new Error('Erreur${response.status}')
+            }
+            const parsed = await response.json();
+            console.log(parsed)
+            setFil(parsed)
+
+
+        } catch (err) {
+            setStatus({
+                type: "error",
+                message: err.message || "Erreur lors de la récuperation.",
+            })
+        }
+    }
 
     const clique = (event) => {
         event.preventDefault();
@@ -92,18 +118,36 @@ export default function Explore() {
         setIa("chatgpt")
         console.log("rhahim")
     }
+    const tool = () => {
+        setIa("	ToolName")
+        console.log("rhahim")
+    }
+    const input = (event) => {
+        const form = new FormData();
+        // console.log(event.target)
+        form.append("id", event.target.value)
+        setFiltre(event.target.value)
+        // fetFiltre();
+
+    }
     useEffect(() => {
         fetfilm();
     }, [nombre])
+
     useEffect(() => {
         fetchat();
     }, [ia])
 
     useEffect(() => {
+        fetFiltre();
+    }, [filtre])
+
+    useEffect(() => {
 
         fetfilm();
-        fetPost();
-        fetchat();
+        // fetPost();
+        // fetchat();
+        // fetFiltre();
 
     }, []
     )
@@ -126,18 +170,28 @@ export default function Explore() {
                     <h1 className="text-red-500">{film.synopsis}</h1>
                     <img src={film.poster_url} alt="" />
                 </div>
-            </div>
+            </div >
         )
     })
+    // const test1 = fil.map((film) => {
+    //     return (
+    //         <div className="grid-rows-5">
+    //             <h2>{film.title}</h2>
+    //             <h1>{film.synopsis}</h1>
+    //             <img src={film.poster_url} alt="" />
+    //         </div>
+    //     )
+    // })
 
     return (
         <div >
             <form
                 onSubmit={clique}
-                className="rounded-full  flex justify-center mt-20 ">
+                onInput={input}
+                className="rounded-full  flex justify-center mt-20">
 
                 <input
-                    className="rounded-full border"
+                    className="rounded-full border  text-amber-50"
                     // placeholder="Recherche un film, un réalisateur"
                     name="id"
                 />
@@ -152,13 +206,23 @@ export default function Explore() {
                 onClick={cliquage}
             >ChatGPT</button>
 
+            <button
+                className="bg-amber-50 flex justify-center"
+                onClick={tool}
+            >ToolName</button>
+
             {/* {olala} */}
+
             {test}
+            {/* {test1} */}
+            
 
 
-            <h2 className="text-red-600">ferfgetrsgtredghserhssssssssstyrrrrrrrrrrrrrrrrrr</h2>
-            <p className="text-blue-500">{film.title}</p>
+
+            <img src={fil.poster_url} alt="" />
             <img src={film.poster_url} alt="" />
+
+            {/* <p className="text-blue-500">{film.title}</p> */}
 
         </div>
 
