@@ -8,12 +8,9 @@ export default function Explore() {
     const [nombre, setNombre] = useState("")
     const [chat, setChat] = useState([])
     const [ia, setIa] = useState("")
-<<<<<<< HEAD
     const [filtre, setFiltre] = useState("")
     const [fil, setFil] = useState([])
-=======
     const [, setStatus] = useState({ type: "", message: "" })
->>>>>>> 6e79e1c7a180e33660178201f4c1b9272af06fe3
 
     const fetfilm = async () => {
 

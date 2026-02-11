@@ -19,12 +19,8 @@ import {
   stringArray,
   jsonArray,
 } from '../validation/common.js';
-<<<<<<< HEAD
 import { Op } from 'sequelize';
-const { Film, User } = db;
-=======
 const { Film, User, Collaborator } = db;
->>>>>>> 6e79e1c7a180e33660178201f4c1b9272af06fe3
 
 
 
@@ -216,26 +212,16 @@ router.get('/user/:id', validateRequest({ params: filmUserParams }), async (req,
   }
 });
 
-<<<<<<< HEAD
 router.get('/:title', async (req, res) => {
   const params = req.params
-=======
-router.get('/by-title/:title', async (req, res) => {
-const params = req.params
->>>>>>> 6e79e1c7a180e33660178201f4c1b9272af06fe3
   try {
     const film = await Film.findAll({
       where: {
         title: params.title
       }
     })
-<<<<<<< HEAD
 
     if (!film) {
-=======
-    
-    if (!film || !film.length) {
->>>>>>> 6e79e1c7a180e33660178201f4c1b9272af06fe3
       return res.status(404).json({ message: 'il faut tester' });
     }
 
@@ -367,9 +353,6 @@ router.patch(
         return res.status(403).json({ error: 'FORBIDDEN', message: 'not owner' });
       }
 
-<<<<<<< HEAD
-      const updates = { ...req.body };
-=======
     const updates = { ...req.body };
     const collaborators = Array.isArray(updates.collaborators) ? updates.collaborators : undefined;
     const aiTools = Array.isArray(updates.ai_tools) ? updates.ai_tools : undefined;
@@ -382,7 +365,6 @@ router.patch(
         .filter(Boolean);
       updates.ai_tool_name = normalizedTools.length ? normalizedTools.join(', ') : null;
     }
->>>>>>> 6e79e1c7a180e33660178201f4c1b9272af06fe3
 
       if (updates.rights_confirmed !== undefined) {
         updates.rights_confirmed = toBoolean(updates.rights_confirmed);
@@ -406,14 +388,6 @@ router.patch(
 
       updates.updated_at = new Date();
 
-<<<<<<< HEAD
-      await film.update(updates);
-      return res.status(200).json(film);
-    } catch (error) {
-      return res.status(400).json({ error: error.message });
-    }
-  });
-=======
     await film.update(updates);
 
     if (collaborators !== undefined) {
@@ -455,7 +429,6 @@ router.patch(
     return res.status(400).json({ error: error.message });
   }
 });
->>>>>>> 6e79e1c7a180e33660178201f4c1b9272af06fe3
 
 // DELETE film
 router.delete('/:id', authMiddleware, validateRequest({ params: filmIdParams }), async (req, res) => {
