@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import api from '../../api';
-//import "./newsletter.css";
 
 export default function NewslettersLayout() 
 {

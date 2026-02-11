@@ -161,7 +161,13 @@ export default function DashboardRealisateur() {
       });
       if (!response.ok) {
         const raw = await response.text();
-        throw new Error(raw || `HTTP ${response.status}`);
+        let payload = null;
+        try {
+          payload = raw ? JSON.parse(raw) : null;
+        } catch {
+          payload = null;
+        }
+        throw new Error(payload?.message || payload?.error || raw || `HTTP ${response.status}`);
       }
 
       setFilms((prev) => prev.filter((film) => film.id !== filmId));

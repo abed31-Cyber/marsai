@@ -151,6 +151,13 @@ router.patch(
         return res.status(401).json({ error: 'UNAUTHORIZED', message: 'user_id required' })
       }
 
+      if (authId !== userId) {
+        const user = await User.findByPk(authId)
+        if (!user || user.role !== 'admin') {
+          return res.status(403).json({ error: 'FORBIDDEN', message: 'not owner' })
+        }
+      }
+
       const director = await DirectorProfil.findByPk(userId)
       if (!director) {
         return res.status(404).json({ message: 'Director profile not found' })

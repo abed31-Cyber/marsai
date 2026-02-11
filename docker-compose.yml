@@ -41,6 +41,10 @@ services:
       NPM_CONFIG_PRODUCTION: "false"
       PORT: 3000
       YOUTUBE_API_KEY: "${YOUTUBE_API_KEY:-}"
+      GOOGLE_CLIENT_ID: "${GOOGLE_CLIENT_ID:-}"
+      YOUTUBE_CLIENT_ID: "${YOUTUBE_CLIENT_ID:-}"
+      YOUTUBE_CLIENT_SECRET: "${YOUTUBE_CLIENT_SECRET:-}"
+      YOUTUBE_REFRESH_TOKEN: "${YOUTUBE_REFRESH_TOKEN:-}"
       CHOKIDAR_USEPOLLING: "true"
     ports:
       - "3000:3000"
@@ -62,6 +66,7 @@ services:
       NPM_CONFIG_PRODUCTION: "false"
       BERGAMOT_URL: "http://bergamot:8080"
       VITE_API_TARGET: "http://api:3000"
+      VITE_GOOGLE_CLIENT_ID: "${VITE_GOOGLE_CLIENT_ID:-}"
     ports:
       - "5173:5173"
     volumes:

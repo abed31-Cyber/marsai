@@ -1,5 +1,9 @@
 import express from 'express';
-import { submitFilm } from '../controllers/FilmsSubmission.js';
+import {
+  submitFilm,
+  submitFilmAsync,
+  getFilmSubmissionStatus,
+} from '../controllers/FilmsSubmission.js';
 
 
 import authMiddleware from '../middleware/auth.js';
@@ -16,6 +20,19 @@ router.post(
   authMiddleware,     // injecte req.user
   uploadMiddleware,   // injecte req.files (poster, gallery, subtitles)
   submitFilm
+);
+
+router.post(
+  '/submit-async',
+  authMiddleware,
+  uploadMiddleware,
+  submitFilmAsync
+);
+
+router.get(
+  '/submit-status/:task_id',
+  authMiddleware,
+  getFilmSubmissionStatus
 );
 
 export default router;
