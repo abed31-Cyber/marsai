@@ -5,6 +5,15 @@ import multer from 'multer';
 const uploadDir = path.resolve('uploads');
 fs.mkdirSync(uploadDir, { recursive: true });
 
+const toPositiveInt = (value, fallback) => {
+  const parsed = Number.parseInt(String(value ?? ''), 10);
+  if (!Number.isFinite(parsed) || parsed <= 0) return fallback;
+  return parsed;
+};
+
+const maxFileSizeMb = toPositiveInt(process.env.UPLOAD_MAX_FILE_SIZE_MB, 2048);
+const maxFileSizeBytes = maxFileSizeMb * 1024 * 1024;
+
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
     cb(null, uploadDir);
@@ -54,7 +63,7 @@ const fileFilter = (req, file, cb) => {
 const upload = multer({
   storage,
   fileFilter,
-  limits: { fileSize: 200 * 1024 * 1024 },
+  limits: { fileSize: maxFileSizeBytes },
 });
 
 export default upload.fields([
