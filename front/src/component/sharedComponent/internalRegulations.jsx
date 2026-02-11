@@ -20,7 +20,8 @@ export default function InternalRegulations() {
           RÈGLEMENT <span className="text-gray-900">INTÉRIEUR</span>
         </h1>
 
-        <div className="space-y-6 text-gray-700 leading-relaxed overflow-y-auto">
+        <div className="space-y-6 text-gray-700 leading-7 text-justify md:text-left">
+
           <section>
             <h2 className="font-bold text-lg text-gray-900">1. Objet du Festival MARSAI 2026</h2>
             <p>

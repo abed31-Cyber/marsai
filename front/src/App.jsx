@@ -21,7 +21,7 @@ import CookieConsent from "./component/sharedComponent/ui/CookiesConsent";
 import FAQ from "./pages/FAQ";
 import MentionsLegales from "./pages/MentionsLegales";
 import Confidentialite from "./pages/Confidentialite";
-
+import InternalRegulations from "./component/sharedComponent/internalRegulations.jsx";
 
 // Import de la Page d'Accueil (Vitrine)
 import Home from "./pages/Home";
@@ -121,6 +121,11 @@ function AppShell() {
           {/* --- ESPACE RÉALISATEUR --- */}
           <Route path="/director" element={<DashboardRealisateur />} />
           <Route path="/director/notifications" element={<DirectorNotifications />} />
+          
+          {/*autres routes */}
+          <Route path="/internalRegulations" element={<InternalRegulations />} />
+
+        
         </Routes>
       </div>
     </div>

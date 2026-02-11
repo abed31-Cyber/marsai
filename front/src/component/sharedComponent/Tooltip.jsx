@@ -1,4 +1,5 @@
 import { Info } from "lucide-react";
+import { t } from "@i18n";
 
 export default function Tooltip({ text }) {
   return (
