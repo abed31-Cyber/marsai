@@ -31,6 +31,8 @@ const {
   FilmRating,
   Playlist,
   Prices,
+  ModificationRequest,
+  Notification,
 } = db;
 import { Op } from 'sequelize';
 
@@ -225,7 +227,7 @@ router.get('/user/:id', validateRequest({ params: filmUserParams }), async (req,
   }
 });
 
-router.get('/:title', async (req, res) => {
+router.get('/title/:title', async (req, res) => {
   const params = req.params
   try {
     const film = await Film.findAll({
@@ -400,6 +402,70 @@ router.patch(
       }
 
       updates.updated_at = new Date();
+
+      if (!isAdmin) {
+        const requestPayload = {
+          ...updates,
+          ...(collaborators !== undefined ? { collaborators } : {}),
+        };
+
+        const wherePending = {
+          entity_type: 'FILM',
+          entity_id: film.id,
+          requester_user_id: userId,
+          status: 'PENDING',
+        };
+
+        let pendingRequest = await ModificationRequest.findOne({
+          where: wherePending,
+          order: [['created_at', 'DESC']],
+        });
+
+        if (pendingRequest) {
+          await pendingRequest.update({
+            requested_payload: JSON.stringify(requestPayload),
+          });
+        } else {
+          pendingRequest = await ModificationRequest.create({
+            entity_type: 'FILM',
+            entity_id: film.id,
+            requester_user_id: userId,
+            status: 'PENDING',
+            requested_payload: JSON.stringify(requestPayload),
+          });
+        }
+
+        const admins = await User.findAll({
+          where: { role: 'admin' },
+          attributes: ['id'],
+        });
+
+        const directorLabel = [film.director_first_name, film.director_last_name]
+          .map((item) => String(item || '').trim())
+          .filter(Boolean)
+          .join(' ')
+          .trim();
+
+        const title = 'Nouvelle demande de modification';
+        const content = `Le realisateur ${directorLabel || `#${userId}`} demande une modification pour le film "${film.title || 'Sans titre'}" (ID ${film.id}).`;
+        if (admins.length) {
+          await Notification.bulkCreate(
+            admins.map((admin) => ({
+              user_id: admin.id,
+              type: 'WARNING',
+              title,
+              content,
+              read_at: null,
+            }))
+          );
+        }
+
+        return res.status(202).json({
+          pending: true,
+          request_id: pendingRequest.id,
+          message: 'Votre demande de modification a ete envoyee a un administrateur.',
+        });
+      }
 
     await film.update(updates);
 

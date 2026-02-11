@@ -247,7 +247,7 @@ export default function AdminLayout({ children }) {
           }
           </button> :
         null}
-        // {children}
+        {children}
       </main>
     </div>);
 
