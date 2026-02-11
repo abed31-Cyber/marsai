@@ -7,7 +7,8 @@
     "dev": "vite",
     "dev:i18n": "npm run i18n:extract && npm run i18n:translate && vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "host":"vite --host"
   },
   "dependencies": {
     "@react-email/components": "^1.0.7",
