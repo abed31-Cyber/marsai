@@ -731,6 +731,7 @@ export default function FilmSubmissionForm() {
           maybeSetValue("director_first_name", payload?.first_name);
           maybeSetValue("director_last_name", payload?.last_name);
           maybeSetValue("director_email", userPayload?.email);
+          maybeSetValue("director_phone", payload?.phone);
           const parsedSocial = parseSocialLinks(payload?.social_links);
           maybeSetValue("director_social_instagram", parsedSocial.instagram);
           maybeSetValue("director_social_x", parsedSocial.x);

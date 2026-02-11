@@ -161,7 +161,13 @@ export default function DashboardRealisateur() {
       });
       if (!response.ok) {
         const raw = await response.text();
-        throw new Error(raw || `HTTP ${response.status}`);
+        let payload = null;
+        try {
+          payload = raw ? JSON.parse(raw) : null;
+        } catch {
+          payload = null;
+        }
+        throw new Error(payload?.message || payload?.error || raw || `HTTP ${response.status}`);
       }
 
       setFilms((prev) => prev.filter((film) => film.id !== filmId));
@@ -199,6 +205,7 @@ export default function DashboardRealisateur() {
     const profileResult = profileUpdateSchema.safeParse({
       first_name: profile.first_name,
       last_name: profile.last_name,
+      phone: profile.phone,
       country: profile.country,
       school: profile.school,
       social_links: profile.social_links,
@@ -239,6 +246,7 @@ export default function DashboardRealisateur() {
       };
       appendIfPresent("first_name", safeProfile.first_name);
       appendIfPresent("last_name", safeProfile.last_name);
+      appendIfPresent("phone", safeProfile.phone);
       appendIfPresent("country", safeProfile.country);
       appendIfPresent("school", safeProfile.school);
       appendIfPresent("social_links", safeProfile.social_links);
@@ -694,9 +702,9 @@ export default function DashboardRealisateur() {
                     N° Téléphone*
                   </label>
                   <input
-                    type="email"
-                    value={userPhone}
-                    onChange={(event) => setUserEmail(event.target.value)}
+                    type="tel"
+                    value={profile?.phone ?? ""}
+                    onChange={(event) => handleProfileChange("phone", event.target.value)}
                     className="w-full rounded-2xl border border-black/10 bg-[#F2F2F2] px-4 py-3 text-sm font-semibold uppercase tracking-[0.12em] text-[#282828] focus:outline-none"
                   />
                 </div>

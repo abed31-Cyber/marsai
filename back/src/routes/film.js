@@ -6,6 +6,7 @@ import uploadMiddleware from '../middleware/upload.js';
 import multer from 'multer';
 import path from 'path';
 import validateRequest from '../middleware/validate.js';
+import { deleteUploadedYouTubeVideo } from '../services/youtubeSubmissionService.js';
 import {
   z,
   safeText,
@@ -19,7 +20,22 @@ import {
   stringArray,
   jsonArray,
 } from '../validation/common.js';
-const { Film, User, Collaborator } = db;
+const {
+  Film,
+  User,
+  Collaborator,
+  FilmAssignment,
+  ComiteListItem,
+  Comments,
+  Annotation,
+  FilmRating,
+  Playlist,
+  Prices,
+} = db;
+import { Op } from 'sequelize';
+
+
+
 
 const router = express.Router();
 
@@ -57,6 +73,26 @@ const toBoolean = (value) => {
     return ['true', '1', 'yes', 'on'].includes(normalized);
   }
   return false;
+};
+
+const normalizeStatus = (value) =>
+  String(value ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[_-]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+
+const SELECTED_STATUSES = new Set(['selected', 'selectionne', 'selectionnee']);
+
+const isSelectedFilm = (film) =>
+  SELECTED_STATUSES.has(normalizeStatus(film?.selection_status ?? film?.status));
+
+const toPositiveInt = (value) => {
+  const parsed = Number.parseInt(String(value ?? '').trim(), 10);
+  if (!Number.isFinite(parsed) || parsed <= 0) return null;
+  return parsed;
 };
 
 const filmIdParams = z.object({ id: idParam }).strict();
@@ -125,11 +161,63 @@ router.get('/', async (req, res) => {
   }
 });
 
+router.get('/selected/random', async (req, res) => {
+  try {
+    const films = await Film.findAll({
+      order: [['updated_at', 'DESC'], ['id', 'DESC']],
+    });
+    const selectedFilms = films.filter(isSelectedFilm);
+
+    if (!selectedFilms.length) {
+      return res.status(404).json({ message: 'No selected films found' });
+    }
+
+    const randomIndex = Math.floor(Math.random() * selectedFilms.length);
+    const randomFilm = selectedFilms[randomIndex];
+    return res.status(200).json(randomFilm);
+  } catch (error) {
+    return res.status(500).json({ error: error.message });
+  }
+});
+
+router.get('/selected', async (req, res) => {
+  try {
+    const page = toPositiveInt(req.query.page);
+    const perPage = toPositiveInt(req.query.per_page ?? req.query.perPage);
+
+    const films = await Film.findAll({
+      order: [['updated_at', 'DESC'], ['id', 'DESC']],
+    });
+    const selectedFilms = films.filter(isSelectedFilm);
+
+    if (!perPage) {
+      return res.status(200).json(selectedFilms);
+    }
+
+    const safePage = page ?? 1;
+    const total = selectedFilms.length;
+    const totalPages = total > 0 ? Math.ceil(total / perPage) : 0;
+    const offset = (safePage - 1) * perPage;
+    const items = selectedFilms.slice(offset, offset + perPage);
+
+    return res.status(200).json({
+      items,
+      total,
+      page: safePage,
+      per_page: perPage,
+      total_pages: totalPages,
+    });
+  } catch (error) {
+    return res.status(500).json({ error: error.message });
+  }
+});
+
 router.get('/user/:id', validateRequest({ params: filmUserParams }), async (req, res) => {
   try {
     const film = await Film.findAll(
-      {where:{user_id:req.params.id}
-  });
+      {
+        where: { user_id: req.params.id }
+      });
     if (!film) return res.status(404).json({ message: 'Film not found' });
     res.status(200).json(film);
   } catch (error) {
@@ -137,19 +225,19 @@ router.get('/user/:id', validateRequest({ params: filmUserParams }), async (req,
   }
 });
 
-router.get('/by-title/:title', async (req, res) => {
-const params = req.params
+router.get('/:title', async (req, res) => {
+  const params = req.params
   try {
     const film = await Film.findAll({
-      where:{
+      where: {
         title: params.title
       }
     })
-    
-    if (!film || !film.length) {
+
+    if (!film) {
       return res.status(404).json({ message: 'il faut tester' });
     }
-    
+
     res.status(200).json(film);
   } catch (error) {
     res.status(500).json({ error: error.message });
@@ -191,23 +279,54 @@ router.get('/:id', validateRequest({ params: filmIdParams }), async (req, res) =
 });
 
 router.get('/film/:title', async (req, res) => {
-const params = req.params
+  const params = req.params
   try {
     const film = await Film.findAll({
-      where:{
+      where: {
         ai_tool_name: params.title
       }
     })
-    
+
     if (!film) {
       return res.status(404).json({ message: 'il faut tester' });
     }
-    
+
     res.status(200).json(film);
   } catch (error) {
     // res.status(500).json({ error: error.message });
   }
 });
+
+
+
+router.get('/filtre/:d', async (req, res) => {
+  const params = req.params.d;
+
+  try {
+    const film = await Film.findAll({
+      where: {
+        title: {
+          [Op.like]: `%${params}%`
+        }
+      }
+    });
+
+
+    if (!film) {
+      return res.status(404).json({ message: 'il faut tester' });
+    }
+
+
+    return res.json({
+      film
+    });
+
+  } catch (error) {
+    console.log(error)
+    res.status(500).json({ error: error.message });
+  }
+});
+
 
 // POST create a film + upload vidéo
 router.post('/', upload.single('video'), validateRequest({ body: filmCreateSchema }), async (req, res) => {
@@ -232,20 +351,20 @@ router.patch(
   uploadMiddleware,
   validateRequest({ params: filmIdParams, body: filmPatchSchema }),
   async (req, res) => {
-  try {
-    const userId = req.user?.id;
-    if (!userId) {
-      return res.status(401).json({ error: 'UNAUTHORIZED', message: 'user_id required' });
-    }
+    try {
+      const userId = req.user?.id;
+      if (!userId) {
+        return res.status(401).json({ error: 'UNAUTHORIZED', message: 'user_id required' });
+      }
 
-    const film = await Film.findByPk(req.params.id);
-    if (!film) return res.status(404).json({ message: 'Film not found' });
+      const film = await Film.findByPk(req.params.id);
+      if (!film) return res.status(404).json({ message: 'Film not found' });
 
-    const user = await User.findByPk(userId);
-    const isAdmin = user?.role === 'admin';
-    if (!isAdmin && film.user_id !== userId) {
-      return res.status(403).json({ error: 'FORBIDDEN', message: 'not owner' });
-    }
+      const user = await User.findByPk(userId);
+      const isAdmin = user?.role === 'admin';
+      if (!isAdmin && film.user_id !== userId) {
+        return res.status(403).json({ error: 'FORBIDDEN', message: 'not owner' });
+      }
 
     const updates = { ...req.body };
     const collaborators = Array.isArray(updates.collaborators) ? updates.collaborators : undefined;
@@ -260,27 +379,27 @@ router.patch(
       updates.ai_tool_name = normalizedTools.length ? normalizedTools.join(', ') : null;
     }
 
-    if (updates.rights_confirmed !== undefined) {
-      updates.rights_confirmed = toBoolean(updates.rights_confirmed);
-    }
-    if (updates.promo_consent !== undefined) {
-      updates.promo_consent = toBoolean(updates.promo_consent);
-    }
-    if (updates.rules_acceptation !== undefined) {
-      updates.rules_acceptation = toBoolean(updates.rules_acceptation);
-    }
+      if (updates.rights_confirmed !== undefined) {
+        updates.rights_confirmed = toBoolean(updates.rights_confirmed);
+      }
+      if (updates.promo_consent !== undefined) {
+        updates.promo_consent = toBoolean(updates.promo_consent);
+      }
+      if (updates.rules_acceptation !== undefined) {
+        updates.rules_acceptation = toBoolean(updates.rules_acceptation);
+      }
 
-    if (req.files?.poster?.[0]) {
-      updates.poster_url = `/uploads/${req.files.poster[0].filename}`;
-    }
-    if (req.files?.video?.[0]) {
-      updates.video_file_url = `/uploads/${req.files.video[0].filename}`;
-    }
-    if (req.files?.subtitles?.[0]) {
-      updates.subtitles = `/uploads/${req.files.subtitles[0].filename}`;
-    }
+      if (req.files?.poster?.[0]) {
+        updates.poster_url = `/uploads/${req.files.poster[0].filename}`;
+      }
+      if (req.files?.video?.[0]) {
+        updates.video_file_url = `/uploads/${req.files.video[0].filename}`;
+      }
+      if (req.files?.subtitles?.[0]) {
+        updates.subtitles = `/uploads/${req.files.subtitles[0].filename}`;
+      }
 
-    updates.updated_at = new Date();
+      updates.updated_at = new Date();
 
     await film.update(updates);
 
@@ -341,9 +460,47 @@ router.delete('/:id', authMiddleware, validateRequest({ params: filmIdParams }),
       return res.status(403).json({ error: 'FORBIDDEN', message: 'not owner' });
     }
 
-    await film.destroy();
+    const youtubeDeleteResult = await deleteUploadedYouTubeVideo({
+      videoUrl: film.video_url,
+    });
+    if (youtubeDeleteResult.deleted === false && youtubeDeleteResult.skipped !== true) {
+      return res.status(502).json({
+        error: 'YOUTUBE_DELETE_FAILED',
+        message: "La vidéo YouTube n'a pas pu être supprimée.",
+      });
+    }
+
+    const filmId = Number(film.id);
+    await db.sequelize.transaction(async (transaction) => {
+      // Delete linked rows first to satisfy FK constraints before removing the film.
+      await FilmAssignment.destroy({ where: { film_id: filmId }, transaction });
+      await ComiteListItem.destroy({ where: { film_id: filmId }, transaction });
+      await Comments.destroy({ where: { film_id: filmId }, transaction });
+      await Annotation.destroy({ where: { film_id: filmId }, transaction });
+      await FilmRating.destroy({ where: { film_id: filmId }, transaction });
+      await Prices.destroy({ where: { film_id: filmId }, transaction });
+      await Playlist.destroy({ where: { film_id: filmId }, transaction });
+      await Collaborator.destroy({ where: { film_id: filmId }, transaction });
+
+      await film.destroy({ transaction });
+    });
+
     return res.status(204).send();
   } catch (error) {
+    if (Number(error?.parent?.errno) === 1451) {
+      return res.status(409).json({
+        error: 'FILM_DELETE_CONSTRAINT',
+        message: "Impossible de supprimer le film car des données liées existent encore.",
+        detail: error.message,
+      });
+    }
+    if (error?.code && String(error.code).startsWith('YOUTUBE_')) {
+      const statusCode = Number(error?.httpStatus || error?.status || error?.statusCode) || 502;
+      return res.status(statusCode).json({
+        error: error.code,
+        message: error?.message || 'Suppression YouTube impossible.',
+      });
+    }
     return res.status(500).json({ error: error.message });
   }
 });

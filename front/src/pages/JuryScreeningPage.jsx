@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { comiteStatusSchema, listNameSchema, safeId } from "../validation/schemas.js";
 import { t } from "@i18n";
+import toast from "react-hot-toast";
 
 const normalizeStatus = (value) =>
 String(value ?? "").
@@ -468,52 +469,61 @@ export default function JuryScreeningPage() {
     }
   };
 
-  const handleUpdateStatus = async (status) => {
-    if (!selectedFilm) return;
-    setError("");
-    const statusResult = comiteStatusSchema.safeParse({ status });
-    if (!statusResult.success) {
-      setError(statusResult.error.issues?.[0]?.message || "Statut invalide.");
-      return;
-    }
-    const filmIdResult = safeId.safeParse(selectedFilm.id);
-    if (!filmIdResult.success) {
-      setError("Film invalide.");
-      return;
-    }
-    const safeStatus = statusResult.data.status;
-    const safeFilmId = filmIdResult.data;
-    try {
-      const response = await fetch(
-        `/api/comite-films/${safeFilmId}/status`,
-        {
-          method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-            "x-user-id": userId
-          },
-          body: JSON.stringify({ status: safeStatus })
-        }
-      );
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+ const handleUpdateStatus = async (status) => {
+  if (!selectedFilm) return;
+  setError("");
 
-      setFilms((prev) =>
+  const statusResult = comiteStatusSchema.safeParse({ status });
+  if (!statusResult.success) {
+    setError(statusResult.error.issues?.[0]?.message || "Statut invalide.");
+    return;
+  }
+
+  const filmIdResult = safeId.safeParse(selectedFilm.id);
+  if (!filmIdResult.success) {
+    setError("Film invalide.");
+    return;
+  }
+
+  const safeStatus = statusResult.data.status;
+  const safeFilmId = filmIdResult.data;
+
+  try {
+    const response = await fetch(`/api/comite-films/${safeFilmId}/status`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        "x-user-id": userId
+      },
+      body: JSON.stringify({ status: safeStatus })
+    });
+
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+    setFilms((prev) =>
       prev.map((film) =>
-      film.id === safeFilmId ?
-      {
-        ...film,
-        selection_status: safeStatus.toUpperCase(),
-        tri_list_id: null,
-        tri_list_name: null,
-        tri_list_is_default: false
-      } :
-      film
+        film.id === safeFilmId
+          ? {
+              ...film,
+              selection_status: safeStatus.toUpperCase(),
+              tri_list_id: null,
+              tri_list_name: null,
+              tri_list_is_default: false
+            }
+          : film
       )
-      );
-    } catch (err) {
-      setError(err.message || "Erreur lors de la mise à jour du statut");
-    }
-  };
+    );
+
+    if (safeStatus === "selected") toast.success("Film sélectionné");
+    if (safeStatus === "refused") toast.success("Film refusé");
+  } catch (e) {
+    toast.error("Action impossible");
+    setError(e.message || "Erreur lors de la mise à jour du statut");
+  }
+};
+
+      
+    
 
   const handleSaveReview = async () => {
     if (!selectedFilm) return;

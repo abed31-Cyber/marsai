@@ -163,6 +163,13 @@ router.patch(
         return res.status(404).json({ message: 'Director profile not found' })
       }
 
+      if (authId !== userId) {
+        const user = await User.findByPk(authId)
+        if (!user || user.role !== 'admin') {
+          return res.status(403).json({ error: 'FORBIDDEN', message: 'not owner' })
+        }
+      }
+
       const updates = { ...req.body }
 
       if (updates.birth_date) {
