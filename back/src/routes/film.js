@@ -19,7 +19,14 @@ import {
   stringArray,
   jsonArray,
 } from '../validation/common.js';
+<<<<<<< HEAD
+import { Op } from 'sequelize';
+const { Film, User } = db;
+=======
 const { Film, User, Collaborator } = db;
+>>>>>>> 6e79e1c7a180e33660178201f4c1b9272af06fe3
+
+
 
 const router = express.Router();
 
@@ -199,8 +206,9 @@ router.get('/selected', async (req, res) => {
 router.get('/user/:id', validateRequest({ params: filmUserParams }), async (req, res) => {
   try {
     const film = await Film.findAll(
-      {where:{user_id:req.params.id}
-  });
+      {
+        where: { user_id: req.params.id }
+      });
     if (!film) return res.status(404).json({ message: 'Film not found' });
     res.status(200).json(film);
   } catch (error) {
@@ -208,19 +216,29 @@ router.get('/user/:id', validateRequest({ params: filmUserParams }), async (req,
   }
 });
 
+<<<<<<< HEAD
+router.get('/:title', async (req, res) => {
+  const params = req.params
+=======
 router.get('/by-title/:title', async (req, res) => {
 const params = req.params
+>>>>>>> 6e79e1c7a180e33660178201f4c1b9272af06fe3
   try {
     const film = await Film.findAll({
-      where:{
+      where: {
         title: params.title
       }
     })
+<<<<<<< HEAD
+
+    if (!film) {
+=======
     
     if (!film || !film.length) {
+>>>>>>> 6e79e1c7a180e33660178201f4c1b9272af06fe3
       return res.status(404).json({ message: 'il faut tester' });
     }
-    
+
     res.status(200).json(film);
   } catch (error) {
     res.status(500).json({ error: error.message });
@@ -262,23 +280,54 @@ router.get('/:id', validateRequest({ params: filmIdParams }), async (req, res) =
 });
 
 router.get('/film/:title', async (req, res) => {
-const params = req.params
+  const params = req.params
   try {
     const film = await Film.findAll({
-      where:{
+      where: {
         ai_tool_name: params.title
       }
     })
-    
+
     if (!film) {
       return res.status(404).json({ message: 'il faut tester' });
     }
-    
+
     res.status(200).json(film);
   } catch (error) {
     // res.status(500).json({ error: error.message });
   }
 });
+
+
+
+router.get('/filtre/:d', async (req, res) => {
+  const params = req.params.d;
+
+  try {
+    const film = await Film.findAll({
+      where: {
+        title: {
+          [Op.like]: `%${params}%`
+        }
+      }
+    });
+
+
+    if (!film) {
+      return res.status(404).json({ message: 'il faut tester' });
+    }
+
+
+    return res.json({
+      film
+    });
+
+  } catch (error) {
+    console.log(error)
+    res.status(500).json({ error: error.message });
+  }
+});
+
 
 // POST create a film + upload vidéo
 router.post('/', upload.single('video'), validateRequest({ body: filmCreateSchema }), async (req, res) => {
@@ -303,21 +352,24 @@ router.patch(
   uploadMiddleware,
   validateRequest({ params: filmIdParams, body: filmPatchSchema }),
   async (req, res) => {
-  try {
-    const userId = req.user?.id;
-    if (!userId) {
-      return res.status(401).json({ error: 'UNAUTHORIZED', message: 'user_id required' });
-    }
+    try {
+      const userId = req.user?.id;
+      if (!userId) {
+        return res.status(401).json({ error: 'UNAUTHORIZED', message: 'user_id required' });
+      }
 
-    const film = await Film.findByPk(req.params.id);
-    if (!film) return res.status(404).json({ message: 'Film not found' });
+      const film = await Film.findByPk(req.params.id);
+      if (!film) return res.status(404).json({ message: 'Film not found' });
 
-    const user = await User.findByPk(userId);
-    const isAdmin = user?.role === 'admin';
-    if (!isAdmin && film.user_id !== userId) {
-      return res.status(403).json({ error: 'FORBIDDEN', message: 'not owner' });
-    }
+      const user = await User.findByPk(userId);
+      const isAdmin = user?.role === 'admin';
+      if (!isAdmin && film.user_id !== userId) {
+        return res.status(403).json({ error: 'FORBIDDEN', message: 'not owner' });
+      }
 
+<<<<<<< HEAD
+      const updates = { ...req.body };
+=======
     const updates = { ...req.body };
     const collaborators = Array.isArray(updates.collaborators) ? updates.collaborators : undefined;
     const aiTools = Array.isArray(updates.ai_tools) ? updates.ai_tools : undefined;
@@ -330,29 +382,38 @@ router.patch(
         .filter(Boolean);
       updates.ai_tool_name = normalizedTools.length ? normalizedTools.join(', ') : null;
     }
+>>>>>>> 6e79e1c7a180e33660178201f4c1b9272af06fe3
 
-    if (updates.rights_confirmed !== undefined) {
-      updates.rights_confirmed = toBoolean(updates.rights_confirmed);
-    }
-    if (updates.promo_consent !== undefined) {
-      updates.promo_consent = toBoolean(updates.promo_consent);
-    }
-    if (updates.rules_acceptation !== undefined) {
-      updates.rules_acceptation = toBoolean(updates.rules_acceptation);
-    }
+      if (updates.rights_confirmed !== undefined) {
+        updates.rights_confirmed = toBoolean(updates.rights_confirmed);
+      }
+      if (updates.promo_consent !== undefined) {
+        updates.promo_consent = toBoolean(updates.promo_consent);
+      }
+      if (updates.rules_acceptation !== undefined) {
+        updates.rules_acceptation = toBoolean(updates.rules_acceptation);
+      }
 
-    if (req.files?.poster?.[0]) {
-      updates.poster_url = `/uploads/${req.files.poster[0].filename}`;
-    }
-    if (req.files?.video?.[0]) {
-      updates.video_file_url = `/uploads/${req.files.video[0].filename}`;
-    }
-    if (req.files?.subtitles?.[0]) {
-      updates.subtitles = `/uploads/${req.files.subtitles[0].filename}`;
-    }
+      if (req.files?.poster?.[0]) {
+        updates.poster_url = `/uploads/${req.files.poster[0].filename}`;
+      }
+      if (req.files?.video?.[0]) {
+        updates.video_file_url = `/uploads/${req.files.video[0].filename}`;
+      }
+      if (req.files?.subtitles?.[0]) {
+        updates.subtitles = `/uploads/${req.files.subtitles[0].filename}`;
+      }
 
-    updates.updated_at = new Date();
+      updates.updated_at = new Date();
 
+<<<<<<< HEAD
+      await film.update(updates);
+      return res.status(200).json(film);
+    } catch (error) {
+      return res.status(400).json({ error: error.message });
+    }
+  });
+=======
     await film.update(updates);
 
     if (collaborators !== undefined) {
@@ -394,6 +455,7 @@ router.patch(
     return res.status(400).json({ error: error.message });
   }
 });
+>>>>>>> 6e79e1c7a180e33660178201f4c1b9272af06fe3
 
 // DELETE film
 router.delete('/:id', authMiddleware, validateRequest({ params: filmIdParams }), async (req, res) => {
