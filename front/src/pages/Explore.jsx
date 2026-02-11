@@ -94,8 +94,9 @@ export default function Explore() {
                 throw new Error('Erreur${response.status}')
             }
             const parsed = await response.json();
-            console.log(parsed)
-            setFil(parsed)
+            console.log(parsed.film[0])
+            console.log("rhahim")
+            setFil(parsed.film)
 
 
         } catch (err) {
@@ -173,15 +174,15 @@ export default function Explore() {
             </div >
         )
     })
-    // const test1 = fil.map((film) => {
-    //     return (
-    //         <div className="grid-rows-5">
-    //             <h2>{film.title}</h2>
-    //             <h1>{film.synopsis}</h1>
-    //             <img src={film.poster_url} alt="" />
-    //         </div>
-    //     )
-    // })
+    const test1 = fil.map((film) => {
+        return (
+            <div className="grid-rows-5">
+                <h2 className="text-amber-300">{film.title}</h2>
+                <h1 className="text-emerald-400">{film.synopsis}</h1>
+                <img src={film.poster_url} alt="" />
+            </div>
+        )
+    })
 
     return (
         <div >
@@ -214,13 +215,13 @@ export default function Explore() {
             {/* {olala} */}
 
             {test}
-            {/* {test1} */}
+            {test1}
             
 
 
 
-            <img src={fil.poster_url} alt="" />
-            <img src={film.poster_url} alt="" />
+            {/* <img src={fil[0].poster_url} alt="" /> */}
+            {/* <img src={film.poster_url} alt="" /> */}
 
             {/* <p className="text-blue-500">{film.title}</p> */}
 
