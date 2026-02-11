@@ -46,7 +46,11 @@ export default function Footer() {
             </ul>
           </div>
 
+<<<<<<< HEAD
+          {/* Col 3 : Newsletter */}
+=======
           {/* COLONNE 2 : COMPÉTITION */}
+>>>>>>> c2a4aa657d019b593e518dc3431da440b93f3bd3
           <div>
             <h4 className="font-bold mb-6 text-sm uppercase tracking-wider text-white border-l-2 border-orange-500 pl-3">
               {t("Compétition")}

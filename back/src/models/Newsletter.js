@@ -8,6 +8,9 @@ const createNewsletter = (sequelize) => {
         type: DataTypes.STRING(255),
         allowNull: false,
         unique: true,
+        validate :{
+          isEmail :true
+        }
       },
       language_pref: {
         type: DataTypes.ENUM('fr', 'en'),
@@ -17,6 +20,7 @@ const createNewsletter = (sequelize) => {
       consent_at: {
         type: DataTypes.DATE,
         allowNull: false,
+        
       },
     },
     {
