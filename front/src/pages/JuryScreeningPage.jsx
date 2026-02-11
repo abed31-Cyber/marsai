@@ -345,6 +345,7 @@ export default function JuryScreeningPage() {
       )
       );
       await fetchLists();
+      toast.success(`Film ajouté à "${resolvedList?.name}"`);
       setListModalOpen(false);
     } catch (err) {
       setError(err.message || "Erreur lors de l'ajout à la liste");
@@ -390,6 +391,7 @@ export default function JuryScreeningPage() {
       )
       );
       await fetchLists();
+      toast.success("Film retiré de la liste");
     } catch (err) {
       setError(err.message || "Erreur lors du retrait de la liste");
     }
@@ -427,6 +429,7 @@ export default function JuryScreeningPage() {
       } else {
         await fetchLists();
       }
+      toast.success(`Liste "${name}" créée`);
       setNewListName("");
     } catch (err) {
       setError(err.message || "Erreur lors de la création de la liste");
