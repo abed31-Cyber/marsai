@@ -44,12 +44,12 @@ router.get('/', async function (req, res, next) {
 
 // Post creat a newsletter
 const newsletterSchema = z
-  .object({
-    email: safeEmail,
-    language_pref: z.enum(['fr', 'en']),
-    consent_at: dateString,
-  })
-  .strict();
+    .object({
+        email: safeEmail,
+        language_pref: z.enum(['fr', 'en']),
+        consent_at: dateString,
+    })
+    .strict();
 
 router.post('/', validateRequest({ body: newsletterSchema }), async function (req, res, next) {
     try {
