@@ -21,6 +21,8 @@ const createComments = (sequelize) => {
       tableName: 'comments',
       timestamps: true,
       underscored: true,
+      paranoid: true,
+      deletedAt: 'deleted_at',
     }
   );
 

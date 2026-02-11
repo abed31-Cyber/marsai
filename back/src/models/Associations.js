@@ -9,6 +9,7 @@ const applyAssociations = (models) => {
     Comments,
     Annotation,
     FilmRating,
+    ModificationRequest,
   } = models;
 
   if (User && DirectorProfil) {
@@ -101,6 +102,22 @@ const applyAssociations = (models) => {
   if (User && FilmRating) {
     User.hasMany(FilmRating, { foreignKey: 'comite_member_id', as: 'ratings' });
     FilmRating.belongsTo(User, { foreignKey: 'comite_member_id', as: 'comiteMember' });
+  }
+
+  if (Film && ModificationRequest) {
+    Film.hasMany(ModificationRequest, { foreignKey: 'entity_id', as: 'modificationRequests' });
+    ModificationRequest.belongsTo(Film, { foreignKey: 'entity_id', as: 'film' });
+  }
+
+  if (User && ModificationRequest) {
+    User.hasMany(ModificationRequest, {
+      foreignKey: 'requester_user_id',
+      as: 'requestedModifications',
+    });
+    ModificationRequest.belongsTo(User, {
+      foreignKey: 'requester_user_id',
+      as: 'requester',
+    });
   }
 };
 

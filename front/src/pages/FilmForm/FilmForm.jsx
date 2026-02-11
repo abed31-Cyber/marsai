@@ -657,7 +657,11 @@ function FilmForm() {
       const result = await res.json();
       console.log("Film envoyé:", result);
 
-      setSubmitStatus("Film modifie avec succes !");
+      if (result?.pending) {
+        setSubmitStatus("Demande de modification envoyee a l'administration.");
+      } else {
+        setSubmitStatus("Film modifie avec succes !");
+      }
       setSubmitIssues([]);
       navigate("/director");
     } catch (err) {

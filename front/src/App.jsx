@@ -118,7 +118,7 @@ function AppShell() {
         {/* Placeholders Admin */}
         <Route path="/admin/users" element={<AdminPlaceholder />} />
         <Route path="/admin/newsletters" element={<NewsletterPage />} />
-        <Route path="/admin/films" element={<AdminPlaceholder />} />
+        <Route path="/admin/films" element={<Dashboard />} />
         <Route path="/admin/results" element={<AdminPlaceholder />} />
         <Route path="/admin/events" element={<AdminPlaceholder />} />
         <Route path="/admin/settings" element={<AdminPlaceholder />} />

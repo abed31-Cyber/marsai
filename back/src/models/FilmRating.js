@@ -21,6 +21,8 @@ const createFilmRating = (sequelize) => {
       tableName: 'film_ratings',
       timestamps: true,
       underscored: true,
+      paranoid: true,
+      deletedAt: 'deleted_at',
     }
   );
 
