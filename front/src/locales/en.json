@@ -499,6 +499,16 @@
   "Vitesse": "Speed",
   "Impossible de lire cette vidéo. Vérifiez le lien YouTube ou le fichier uploadé.": "Unable to play this video. Check the YouTube link or uploaded file.",
   "Impossible de lire cette vidéo. Vérifiez le lien YouTube ou le fichier uploadé. L'intégration YouTube peut aussi être désactivée par le propriétaire de la vidéo.": "Unable to play this video. Check the YouTube link or uploaded file. YouTube integration can also be disabled by the video owner.",
+  "Google Auth non configuré (VITE_GOOGLE_CLIENT_ID manquant).": "Google Auth not configured (VITE_GOOGLE_CLIENT_ID missing).",
+  "Token Google invalide.": "Token Google invalid.",
+  "Connexion Google impossible.": "Google connection impossible.",
+  "Impossible de charger Google Auth.": "Cannot load Google Auth.",
+  "Connexion Google...": "Connect Google...",
+  "ou": "or",
+  "Erreur lors de la connexion Google.": "Error when connecting Google.",
+  "Compte connecté avec Google.": "Account connected with Google.",
+  "Erreur de connexion Google.": "Google connection error.",
+  "Client ID Google invalide. Vérifiez VITE_GOOGLE_CLIENT_ID.": "Google ID client invalid. Check VITE_GOOGLE_CLIENT_ID.",
   "Programme": "Program",
   "Films en compétition": "Films in competition",
   "Règlement": "Regulation",
@@ -550,5 +560,10 @@
   "Gestion Films": "Managing Films",
   "Resultats & Classement": "Results & Ranking",
   "Evenements": "Events",
-  "Configuration": "Configuration"
+  "Configuration": "Configuration",
+  "Traitement en cours...": "Treatment in progress...",
+  "Envoi en cours...": "Shiping in progress...",
+  "La vidéo ne peut pas être remplacée en mode édition. Créez une nouvelle soumission pour changer la vidéo.": "The video cannot be replaced in editing mode. Create a new submission to change the video.",
+  "Fichier vidéo *": "Video File *",
+  "Votre vidéo sera uploadée automatiquement sur YouTube. La soumission est validée uniquement après contrôle automatique (droits, restrictions, contenu sensible).": "Your video will be automatically uploaded to YouTube. The submission is validated only after automatic control (rights, restrictions, sensitive content)."
 }

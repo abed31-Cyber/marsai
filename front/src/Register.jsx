@@ -3,6 +3,7 @@ import { User, Mail, Lock, Earth, School, Calendar, FileUser, ArrowLeft, Phone }
 import { useNavigate } from "react-router";
 import { t } from "i18next";
 import { z } from "zod";
+import GoogleAuthButton from "./component/auth/GoogleAuthButton.jsx";
 
 const registerSchema = z.object({
   first_name: z.string().min(1),
@@ -20,6 +21,29 @@ export default function Register() {
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState({ type: "", message: "" });
   const navigate = useNavigate();
+
+  const completeAuth = (data) => {
+    if (data?.id) {
+      localStorage.setItem("marsai_user_id", String(data.id));
+    }
+
+    const role = typeof data?.role === "string" ? data.role.toLowerCase() : "";
+    if (role) {
+      localStorage.setItem("marsai_user_role", role);
+    } else {
+      localStorage.removeItem("marsai_user_role");
+    }
+
+    if (role === "admin") {
+      navigate("/admin/dashboard");
+    } else if (role === "director") {
+      navigate("/director");
+    } else if (role === "comite" || role === "jury") {
+      navigate("/comite");
+    } else {
+      navigate("/");
+    }
+  };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -109,6 +133,21 @@ export default function Register() {
             onSubmit={handleSubmit}
             className="w-full max-w-[520px] space-y-4 rounded-[24px] border border-white/10 bg-black/60 backdrop-blur-xl p-8 shadow-[0_4px_30px_rgba(0,0,0,0.5)]"
           >
+            <GoogleAuthButton
+              onAuthSuccess={(data) => {
+                setStatus({ type: "success", message: t("Compte connecté avec Google.") });
+                completeAuth(data);
+              }}
+              onAuthError={(message) => setStatus({ type: "error", message: message || t("Erreur de connexion Google.") })}
+            />
+
+            <div className="relative py-2">
+              <div className="h-px w-full bg-white/10" />
+              <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-black/60 px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">
+                {t("ou")}
+              </span>
+            </div>
+
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-2">
                 <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-slate-400">
