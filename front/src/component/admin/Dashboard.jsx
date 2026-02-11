@@ -36,7 +36,7 @@ export default function Dashboard() {
 
   return (
     <AdminLayout>
-      <div className="min-h-screen bg-[#050505] text-slate-200 font-sans selection:bg-cyan-500/30">
+      <div className="font-system min-h-screen bg-[#050505] text-slate-200 selection:bg-cyan-500/30">
         
         {/* Header Section with BlurText */}
         <div className="px-6 pt-8 pb-6 lg:px-8 max-w-[1600px] mx-auto">
@@ -46,7 +46,7 @@ export default function Dashboard() {
                 <Zap className="w-6 h-6 text-[#00f2ff]" strokeWidth={2} />
               </div>
               <h1 className="text-3xl lg:text-4xl font-black text-white uppercase tracking-widest leading-none">
-                <BlurText text="VUE D'ENSEMBLE" delay={50} animateBy="letters" />
+                <BlurText text={t("VUE D'ENSEMBLE")} delay={50} animateBy="letters" />
               </h1>
             </div>
             <p className="text-slate-500 font-mono text-sm pl-[3.25rem]">

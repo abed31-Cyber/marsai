@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
-import ReactPlayer from "react-player";
 import { comiteStatusSchema, listNameSchema, safeId } from "../validation/schemas.js";
 import { t } from "@i18n";
+import toast from "react-hot-toast";
 
 const normalizeStatus = (value) =>
 String(value ?? "").
@@ -49,6 +49,98 @@ films.reduce(
   { notSeen: [], toDiscuss: [], selected: [], refused: [] }
 );
 
+const normalizeVideoUrl = (value) => {
+  const raw = String(value ?? "").trim();
+  if (!raw) return "";
+
+  const normalized = raw.replace(/\\/g, "/");
+
+  if (/^https?:\/\//i.test(normalized) || normalized.startsWith("//")) {
+    return normalized;
+  }
+  if (normalized.startsWith("/")) {
+    return normalized;
+  }
+  if (normalized.startsWith("uploads/")) {
+    return `/${normalized}`;
+  }
+  if (normalized.includes("/uploads/")) {
+    return normalized.slice(normalized.indexOf("/uploads/"));
+  }
+  if (normalized.includes("uploads/")) {
+    return `/${normalized.slice(normalized.indexOf("uploads/"))}`;
+  }
+  return normalized;
+};
+
+const extractYouTubeVideoId = (input) => {
+  const raw = String(input ?? "").trim();
+  if (!raw) return null;
+
+  const directIdMatch = raw.match(/^[A-Za-z0-9_-]{11}$/);
+  if (directIdMatch) return raw;
+
+  try {
+    const url = new URL(raw);
+    const host = url.hostname.toLowerCase().replace(/^www\./, "");
+    if (host === "youtu.be") {
+      const candidate = url.pathname.split("/").filter(Boolean)[0] || "";
+      return /^[A-Za-z0-9_-]{11}$/.test(candidate) ? candidate : null;
+    }
+    if (
+      host === "youtube.com" ||
+      host === "m.youtube.com" ||
+      host === "music.youtube.com" ||
+      host === "youtube-nocookie.com"
+    ) {
+      if (url.pathname === "/watch") {
+        const v = url.searchParams.get("v") || "";
+        return /^[A-Za-z0-9_-]{11}$/.test(v) ? v : null;
+      }
+      const parts = url.pathname.split("/").filter(Boolean);
+      if (parts.length >= 2 && ["embed", "shorts", "live"].includes(parts[0])) {
+        const candidate = parts[1];
+        return /^[A-Za-z0-9_-]{11}$/.test(candidate) ? candidate : null;
+      }
+    }
+  } catch {
+    // continue with regex fallback
+  }
+
+  const fallback = raw.match(/(?:v=|\/)([A-Za-z0-9_-]{11})(?:[?&#/]|$)/);
+  return fallback ? fallback[1] : null;
+};
+
+const buildYouTubeCandidates = (value) => {
+  const id = extractYouTubeVideoId(value);
+  if (!id) return [];
+  return [
+    `https://www.youtube.com/watch?v=${id}`,
+    `https://www.youtube.com/embed/${id}`,
+    `https://www.youtube-nocookie.com/embed/${id}`,
+  ];
+};
+
+const buildVideoCandidates = (film) => {
+  const fileSource = normalizeVideoUrl(film?.video_file_url);
+  const youtubeOrRemoteSource = normalizeVideoUrl(film?.video_url);
+
+  const expanded = [];
+
+  // Priority rule requested: try YouTube first when provided.
+  if (youtubeOrRemoteSource) {
+    expanded.push(...buildYouTubeCandidates(youtubeOrRemoteSource));
+    expanded.push(youtubeOrRemoteSource);
+  }
+
+  // Fallback: uploaded file if YouTube fails.
+  if (fileSource) {
+    expanded.push(fileSource);
+  }
+
+  return Array.from(new Set(expanded.filter(Boolean)));
+};
+
 export default function JuryScreeningPage() {
   const [activeTab, setActiveTab] = useState("A_VOIR"); // A_VOIR | NOTES | TOUS
   const [selectedId, setSelectedId] = useState(null);
@@ -68,6 +160,10 @@ export default function JuryScreeningPage() {
   const [newListName, setNewListName] = useState("");
   const [playbackRate, setPlaybackRate] = useState(1);
   const [isFast, setIsFast] = useState(false);
+  const [videoSourceIndex, setVideoSourceIndex] = useState(0);
+  const [videoLoadError, setVideoLoadError] = useState("");
+  const [videoReady, setVideoReady] = useState(false);
+  const videoRef = useRef(null);
   const navigate = useNavigate();
 
   const searchParams = new URLSearchParams(window.location.search);
@@ -123,6 +219,9 @@ export default function JuryScreeningPage() {
   useEffect(() => {
     setPlaybackRate(1);
     setIsFast(false);
+    setVideoSourceIndex(0);
+    setVideoLoadError("");
+    setVideoReady(false);
   }, [selectedId]);
 
   const groups = useMemo(() => groupFilms(films), [films]);
@@ -370,52 +469,61 @@ export default function JuryScreeningPage() {
     }
   };
 
-  const handleUpdateStatus = async (status) => {
-    if (!selectedFilm) return;
-    setError("");
-    const statusResult = comiteStatusSchema.safeParse({ status });
-    if (!statusResult.success) {
-      setError(statusResult.error.issues?.[0]?.message || "Statut invalide.");
-      return;
-    }
-    const filmIdResult = safeId.safeParse(selectedFilm.id);
-    if (!filmIdResult.success) {
-      setError("Film invalide.");
-      return;
-    }
-    const safeStatus = statusResult.data.status;
-    const safeFilmId = filmIdResult.data;
-    try {
-      const response = await fetch(
-        `/api/comite-films/${safeFilmId}/status`,
-        {
-          method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-            "x-user-id": userId
-          },
-          body: JSON.stringify({ status: safeStatus })
-        }
-      );
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+ const handleUpdateStatus = async (status) => {
+  if (!selectedFilm) return;
+  setError("");
 
-      setFilms((prev) =>
+  const statusResult = comiteStatusSchema.safeParse({ status });
+  if (!statusResult.success) {
+    setError(statusResult.error.issues?.[0]?.message || "Statut invalide.");
+    return;
+  }
+
+  const filmIdResult = safeId.safeParse(selectedFilm.id);
+  if (!filmIdResult.success) {
+    setError("Film invalide.");
+    return;
+  }
+
+  const safeStatus = statusResult.data.status;
+  const safeFilmId = filmIdResult.data;
+
+  try {
+    const response = await fetch(`/api/comite-films/${safeFilmId}/status`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        "x-user-id": userId
+      },
+      body: JSON.stringify({ status: safeStatus })
+    });
+
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+    setFilms((prev) =>
       prev.map((film) =>
-      film.id === safeFilmId ?
-      {
-        ...film,
-        selection_status: safeStatus.toUpperCase(),
-        tri_list_id: null,
-        tri_list_name: null,
-        tri_list_is_default: false
-      } :
-      film
+        film.id === safeFilmId
+          ? {
+              ...film,
+              selection_status: safeStatus.toUpperCase(),
+              tri_list_id: null,
+              tri_list_name: null,
+              tri_list_is_default: false
+            }
+          : film
       )
-      );
-    } catch (err) {
-      setError(err.message || "Erreur lors de la mise à jour du statut");
-    }
-  };
+    );
+
+    if (safeStatus === "selected") toast.success("Film sélectionné");
+    if (safeStatus === "refused") toast.success("Film refusé");
+  } catch (e) {
+    toast.error("Action impossible");
+    setError(e.message || "Erreur lors de la mise à jour du statut");
+  }
+};
+
+      
+    
 
   const handleSaveReview = async () => {
     if (!selectedFilm) return;
@@ -457,17 +565,66 @@ export default function JuryScreeningPage() {
   };
 
   const handlePressStart = () => {
+    if (isYoutubeSource) return;
     setPlaybackRate(2);
     setIsFast(true);
   };
 
   const handlePressEnd = () => {
+    if (isYoutubeSource) return;
     setPlaybackRate(1);
     setIsFast(false);
   };
 
   const filmCountLabel = remainingFilms.length || 0;
-  const videoUrl = selectedFilm?.video_file_url || selectedFilm?.video_url || "";
+  const videoCandidates = useMemo(
+    () => buildVideoCandidates(selectedFilm),
+    [selectedFilm?.id, selectedFilm?.video_file_url, selectedFilm?.video_url]
+  );
+  const videoUrl = videoCandidates[videoSourceIndex] || "";
+  const youtubeVideoId = useMemo(() => extractYouTubeVideoId(videoUrl), [videoUrl]);
+  const isYoutubeSource = Boolean(youtubeVideoId);
+  const youtubeEmbedUrl = youtubeVideoId ?
+    `https://www.youtube.com/embed/${youtubeVideoId}?rel=0&modestbranding=1&playsinline=1` :
+    "";
+
+  const handleVideoError = useCallback(() => {
+    setVideoReady(false);
+    if (videoSourceIndex + 1 < videoCandidates.length) {
+      setVideoSourceIndex((prev) => prev + 1);
+      setVideoLoadError("");
+      return;
+    }
+    setVideoLoadError(
+      t("Impossible de lire cette vidéo. Vérifiez le lien YouTube ou le fichier uploadé. L'intégration YouTube peut aussi être désactivée par le propriétaire de la vidéo.")
+    );
+  }, [videoCandidates.length, videoSourceIndex]);
+
+  useEffect(() => {
+    setVideoReady(false);
+    setVideoLoadError("");
+  }, [videoUrl, videoSourceIndex, selectedFilm?.id]);
+
+  useEffect(() => {
+    if (!videoUrl || videoReady) return;
+    if (isYoutubeSource) return;
+    const timeoutId = window.setTimeout(() => {
+      if (!videoReady) {
+        handleVideoError();
+      }
+    }, 7000);
+    return () => window.clearTimeout(timeoutId);
+  }, [handleVideoError, isYoutubeSource, videoReady, videoUrl]);
+
+  useEffect(() => {
+    if (isYoutubeSource) return;
+    if (!videoRef.current) return;
+    try {
+      videoRef.current.playbackRate = playbackRate;
+    } catch {
+      // ignore unsupported playback rate errors
+    }
+  }, [isYoutubeSource, playbackRate, videoUrl]);
 
   return (
     <div className="min-h-screen bg-white text-slate-900">
@@ -661,14 +818,26 @@ export default function JuryScreeningPage() {
                 onPointerLeave={handlePressEnd}
                 onPointerCancel={handlePressEnd}>
 
-                {videoUrl ?
-                <ReactPlayer
-                  url={videoUrl}
-                  width="100%"
-                  height="100%"
+                {videoUrl && !videoLoadError ?
+                isYoutubeSource ?
+                <iframe
+                  title={selectedFilm?.title || "video"}
+                  src={youtubeEmbedUrl}
+                  className="absolute inset-0 h-full w-full"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  allowFullScreen
+                  onLoad={() => setVideoReady(true)} /> :
+                <video
+                  ref={videoRef}
+                  src={videoUrl}
+                  className="absolute inset-0 h-full w-full"
                   controls
-                  playbackRate={playbackRate}
-                  className="absolute inset-0" /> :
+                  preload="metadata"
+                  playsInline
+                  onLoadedData={() => setVideoReady(true)}
+                  onCanPlay={() => setVideoReady(true)}
+                  onError={handleVideoError} /> :
 
 
                 <img
@@ -677,15 +846,15 @@ export default function JuryScreeningPage() {
                   src="https://images.unsplash.com/photo-1529421306624-4f0c9b7b6222?auto=format&fit=crop&w=1600&q=70" />
 
                 }
-                <div className="absolute inset-0 bg-gradient-to-t from-black/15 via-transparent to-transparent" />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/15 via-transparent to-transparent" />
 
-                {isFast ?
-                <div className="absolute left-4 top-4 rounded-full bg-black/70 px-3 py-1 text-xs font-bold uppercase tracking-widest text-white">
+                {isFast && !isYoutubeSource ?
+                <div className="pointer-events-none absolute left-4 top-4 rounded-full bg-black/70 px-3 py-1 text-xs font-bold uppercase tracking-widest text-white">
                     {t("x2")}
                   </div> :
                 null}
 
-                {!videoUrl ?
+                {!videoUrl || videoLoadError ?
                 <div className="absolute inset-0 grid place-items-center">
                     <div className="grid h-16 w-24 place-items-center rounded-2xl bg-red-500/90 shadow-[0_12px_24px_rgba(0,0,0,0.18)] ring-1 ring-white/30">
                       <TrianglePlay className="h-7 w-7 text-white" />
@@ -693,6 +862,25 @@ export default function JuryScreeningPage() {
                   </div> :
                 null}
               </div>
+              {videoLoadError ?
+              <div className="border-t border-red-100 bg-red-50 px-4 py-3 text-xs font-semibold text-red-700">
+                  {videoLoadError}
+                  {videoUrl ?
+                  <p className="mt-2 break-all font-mono text-[11px] text-red-600/90">
+                      Source: {videoUrl}
+                    </p> :
+                  null}
+                  {/^https?:\/\//i.test(videoUrl || "") ?
+                  <a
+                    href={videoUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-2 inline-block text-[11px] font-bold underline underline-offset-2 hover:text-red-800">
+                      Ouvrir la vidéo dans un nouvel onglet
+                    </a> :
+                  null}
+                </div> :
+              null}
             </section>
 
             <section className="rounded-3xl bg-slate-100 p-7 shadow-sm ring-1 ring-slate-200">

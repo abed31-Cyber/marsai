@@ -124,7 +124,7 @@ export default function AdminLayout({ children }) {
           <button
             onClick={() => setSidebarOpen(!sidebarOpen)}
             className="marsia-sidebar-toggle p-2 rounded-lg transition-all duration-300"
-            aria-label={sidebarOpen ? "Réduire le menu" : "Agrandir le menu"}>
+            aria-label={sidebarOpen ? t("Réduire le menu") : t("Agrandir le menu")}>
 
             {sidebarOpen ?
             <ChevronLeft className="w-5 h-5 text-[#94a3b8]" /> :
@@ -161,10 +161,10 @@ export default function AdminLayout({ children }) {
 
                     </div>
                     {sidebarOpen &&
-                    <span className={`ml-3 text-sm font-medium tracking-wide transition-colors duration-300 ${
+                      <span className={`ml-3 text-sm font-medium tracking-wide transition-colors duration-300 ${
                     active ? "text-[#f1f5f9]" : "text-[#94a3b8] group-hover:text-[#f1f5f9]"}`
                     }>
-                        {item.label}
+                        {t(item.label)}
                       </span>
                     }
                     {active && sidebarOpen &&
@@ -238,7 +238,7 @@ export default function AdminLayout({ children }) {
           type="button"
           onClick={() => setSidebarOpen((prev) => !prev)}
           className="marsia-mobile-toggle"
-          aria-label={sidebarOpen ? "Fermer le menu" : "Ouvrir le menu"}>
+          aria-label={sidebarOpen ? t("Fermer le menu") : t("Ouvrir le menu")}>
 
             {sidebarOpen ?
           <X className="h-5 w-5 text-[#0a0c11]" strokeWidth={2.5} /> :

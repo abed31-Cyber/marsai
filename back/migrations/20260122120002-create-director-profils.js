@@ -20,6 +20,10 @@ const migration = {
         type: Sequelize.STRING,
         allowNull: false,
       },
+      phone: {
+        type: Sequelize.TEXT,
+        allowNull: false,
+      },
       school: {
         type: Sequelize.STRING,
         allowNull: false,

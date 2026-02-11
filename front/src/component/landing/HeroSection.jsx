@@ -3,9 +3,31 @@ import { ArrowRight, Info, Sparkles, Clock, Ticket, Users, Eye } from "lucide-re
 import MarsBackground from "./MarsBackground";
 import body from "../../../image/body.png";   
 import { t } from "@i18n";
+import { Link, useNavigate } from "react-router";
+import NotificationToasts from "../NotificationToasts";
 
 
 export default function HeroSection() {
+  const navigate = useNavigate();
+  const [toasts, setToasts] = useState([]);
+
+  const handleParticipate = () => {
+    const userId = localStorage.getItem("marsai_user_id");
+    if (userId) {
+      navigate("/FilmForm");
+    } else {
+      setToasts((prev) => [
+        ...prev,
+        {
+          id: Date.now(),
+          type: "INFO",
+          title: t("Compte requis"),
+          content: t("Veuillez vous connecter ou vous inscrire."),
+        },
+      ]);
+    }
+  };
+
   const [timeLeft, setTimeLeft] = useState({
     days: 0,
     hours: 0,
@@ -58,6 +80,10 @@ export default function HeroSection() {
        
     
     <section className="relative w-full min-h-screen flex flex-col justify-center overflow-hidden bg-transparent text-white font-sans">
+      <NotificationToasts
+        toasts={toasts}
+        onDismiss={(id) => setToasts((prev) => prev.filter((t) => t.id !== id))}
+      />
 
       {/* --- ZONE D'ARRIÈRE-PLAN HYBRIDE --- */}
   
@@ -153,7 +179,10 @@ export default function HeroSection() {
 
         {/* Boutons */}
         <div className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto mb-16">
-          <button className="w-full sm:w-auto px-8 py-4 bg-orange-500 text-white font-bold rounded-full hover:bg-orange-600 hover:shadow-[0_0_20px_rgba(249,115,22,0.4)] transition-all duration-300 flex items-center justify-center gap-2">
+          <button
+            onClick={handleParticipate}
+            className="w-full sm:w-auto px-8 py-4 bg-orange-500 text-white font-bold rounded-full hover:bg-orange-600 hover:shadow-[0_0_20px_rgba(249,115,22,0.4)] transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer"
+          >
             <span>{t("PARTICIPER MAINTENANT")}</span>
             <ArrowRight className="w-5 h-5" />
           </button>

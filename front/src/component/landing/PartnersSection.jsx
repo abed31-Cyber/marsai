@@ -2,13 +2,27 @@ import React from "react";
 import { Building2, Users, Trophy, MapPin } from "lucide-react";
 import laPlateformeImg from "../../../image/laplateforme.png";
 import laplateformeleslieu from "../../../image/laplateformeleslieu.png";
+import cncImg from "../../../image/partner/CNC.png";
+import sacdImg from "../../../image/partner/SACD.png";
+import undpImg from "../../../image/partner/UNDP.png";
+import marseilleImg from "../../../image/partner/Ville_de_Marseille_(logo).svg.png";
+import acmImg from "../../../image/partner/acm-logo-2.png";
+import arteImg from "../../../image/partner/arte.png";
+import extracourtImg from "../../../image/partner/extra-court.png";
+import unescoImg from "../../../image/partner/unesco.jpg";
 import { t } from "@i18n";
 
 export default function PartnersSection() {
-  // Liste des partenaires (Noms textuels pour l'instant, à remplacer par des <img> plus tard)
+  // Liste des partenaires
   const partners = [
-    "CNC", "SACD", "LA FRENCH TECH", "UNIFRANCE", 
-    "REGION SUD", "VILLE DE MARSEILLE", "ARTE", "BRUT."
+    { name: "CNC", logo: cncImg },
+    { name: "SACD", logo: sacdImg },
+    { name: "Ville de Marseille", logo: marseilleImg },
+    { name: "Arte", logo: arteImg },
+    { name: "UNDP", logo: undpImg },
+    { name: "ACM", logo: acmImg },
+    { name: "Extra Court", logo: extracourtImg },
+    { name: "Unesco", logo: unescoImg },
   ];
 
   return (
@@ -78,12 +92,13 @@ export default function PartnersSection() {
             {partners.map((partner, index) => (
               <div 
                 key={index}
-                className="h-24 flex items-center justify-center bg-[#09090b] border border-white/5 rounded-xl hover:bg-white/5 hover:border-white/20 transition-all duration-300 group cursor-pointer"
+                className="h-24 flex items-center justify-center bg-[#09090b] border border-white/5 rounded-xl hover:bg-white/5 hover:border-white/20 transition-all duration-300 group cursor-pointer p-6"
               >
-                {/* On simule un logo avec du texte stylisé pour l'instant */}
-                <span className="text-slate-500 font-black text-xl tracking-tighter group-hover:text-white transition-colors">
-                  {partner}
-                </span>
+                  <img 
+                    src={partner.logo} 
+                    alt={partner.name} 
+                    className="w-full h-full object-contain filter grayscale opacity-50 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-300" 
+                  />
               </div>
             ))}
           </div>

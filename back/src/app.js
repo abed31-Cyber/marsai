@@ -6,6 +6,12 @@ import logger from 'morgan';
 import { fileURLToPath } from 'url';
 import cors from "cors";
 import i18nextMiddleware from 'i18next-http-middleware';
+import dotenv from 'dotenv';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+dotenv.config({ path: path.join(__dirname, '../../.env') });
 
 import db from './models/index.js';
 
@@ -28,10 +34,8 @@ import selectionPeriodRouter from './routes/selectionPeriod.js';
 import comiteListsRouter from './routes/comiteLists.js';
 import comiteFilmsRouter from './routes/comiteFilms.js';
 import comiteAssignmentsRouter from './routes/comiteAssignments.js';
+import youtubeRouter from './routes/youtube.js';
 import i18n from './middleware/i18n.js';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
 
 const app = express();
 
@@ -72,6 +76,7 @@ app.use('/comments', commentsRouter);
 app.use('/uploads', express.static('uploads'));
 app.use('/jury-profiles', juryProfileRouter);
 app.use('/newsletters', newsletterRouter);
+app.use('/youtube', youtubeRouter);
 app.use('/admin/selection-period', selectionPeriodRouter);
 app.use('/admin/comite-assignments', comiteAssignmentsRouter);
 app.use('/comite-lists', comiteListsRouter);
@@ -92,6 +97,7 @@ apiRouter.use('/prices', pricesRouter);
 apiRouter.use('/comments', commentsRouter);
 apiRouter.use('/jury-profiles', juryProfileRouter);
 apiRouter.use('/newsletters', newsletterRouter);
+apiRouter.use('/youtube', youtubeRouter);
 apiRouter.use('/admin/selection-period', selectionPeriodRouter);
 apiRouter.use('/admin/comite-assignments', comiteAssignmentsRouter);
 apiRouter.use('/comite-lists', comiteListsRouter);

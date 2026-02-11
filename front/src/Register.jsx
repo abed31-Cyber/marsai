@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { User, Mail, Lock, Earth, School, Calendar, FileUser, ArrowLeft } from "lucide-react";
+import { User, Mail, Lock, Earth, School, Calendar, FileUser, ArrowLeft, Phone } from "lucide-react";
 import { useNavigate } from "react-router";
 import { t } from "i18next";
 import { z } from "zod";
@@ -10,6 +10,7 @@ const registerSchema = z.object({
   email: z.string().email(),
   password: z.string().min(6),
   country: z.string().min(1),
+  phone: z.string().min(1).max(20),
   school: z.string().min(1),
   birth_date: z.string().min(1),
   bio: z.string().optional(),
@@ -38,7 +39,7 @@ export default function Register() {
     }
 
     try {
-      const response = await fetch("/api/auth/register", {
+      const response = await fetch("/api/director-profiles", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(parsed.data),
@@ -48,7 +49,22 @@ export default function Register() {
            setStatus({ type: "success", message: "Compte créé avec succès !" });
            setTimeout(() => navigate("/login"), 2000);
       } else {
-           throw new Error("Erreur lors de l'inscription");
+           let errorMessage = "Erreur lors de l'inscription";
+           try {
+             const errorPayload = await response.json();
+             if (errorPayload?.error === "VALIDATION_ERROR" && Array.isArray(errorPayload?.details)) {
+               const firstDetail = errorPayload.details[0];
+               errorMessage = firstDetail?.message || "Données invalides.";
+             } else
+             if (errorPayload?.error) {
+               errorMessage = errorPayload.error;
+             } else if (errorPayload?.message) {
+               errorMessage = errorPayload.message;
+             }
+           } catch {
+             // Ignore JSON parsing error and keep default message.
+           }
+           throw new Error(errorMessage);
       }
 
     } catch (err) {
@@ -184,6 +200,22 @@ export default function Register() {
                   type="text"
                   name="school"
                   placeholder={t("La Plateforme")}
+                  required
+                  className="w-full bg-transparent text-sm font-semibold uppercase tracking-[0.12em] text-white placeholder:text-slate-600 focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-slate-400">
+                {t("Téléphone")}
+              </label>
+              <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
+                <Phone className="text-slate-400"/>
+                <input
+                  type="text"
+                  name="phone"
+                  placeholder={t("+33 6 12 34 56 78")}
                   required
                   className="w-full bg-transparent text-sm font-semibold uppercase tracking-[0.12em] text-white placeholder:text-slate-600 focus:outline-none"
                 />

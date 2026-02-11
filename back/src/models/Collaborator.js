@@ -29,7 +29,7 @@ const createCollaborator = (sequelize) => {
         type: DataTypes.STRING,
         allowNull: false,
       },
-      mobilephone: {
+      phone: {
         type: DataTypes.STRING,
         allowNull: false,
       },

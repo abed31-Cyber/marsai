@@ -15,7 +15,7 @@ import {
   jsonArray,
 } from "../validation/common.js";
 
-const { Film, Collaborator, User } = db;
+const { Film, User } = db;
 
 const collaboratorSchema = z
   .object({
@@ -23,6 +23,7 @@ const collaboratorSchema = z
     fullname: safeText(120),
     profession: safeTextOptional(120),
     email: safeEmail,
+    mobilephone: safePhoneOptional,
   })
   .strict();
 
@@ -79,6 +80,11 @@ const toNullableString = (value) => {
   const str = String(value).trim();
   if (!str || str === "undefined" || str === "null") return null;
   return str;
+};
+
+const toSqlTime = (date = new Date()) => {
+  const pad = (value) => String(value).padStart(2, "0");
+  return `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
 };
 
 const extractYoutubeId = (rawUrl) => {
@@ -288,12 +294,34 @@ export const submitFilm = async (req, res) => {
       });
     }
 
-    const youtubeCheck = await checkYoutubeCopyright(videoUrl);
-    if (!youtubeCheck.passed) {
-      return res.status(youtubeCheck.status === "ERROR" ? 503 : 400).json({
-        message: youtubeCheck.message || "Vérification YouTube échouée.",
-        reason: youtubeCheck.reason,
-      });
+    let effectiveVideoUrl = videoUrl;
+    let youtubeCheck = {
+      status: "SKIPPED",
+      reason: "Aucun lien YouTube fourni",
+      passed: true,
+    };
+
+    if (videoUrl) {
+      const checkResult = await checkYoutubeCopyright(videoUrl);
+      if (!checkResult.passed) {
+        if (videoFile) {
+          // Fallback demandé: si le lien YouTube est refusé mais qu'un fichier est uploadé,
+          // on garde la soumission en priorisant le fichier et on neutralise video_url.
+          effectiveVideoUrl = null;
+          youtubeCheck = {
+            status: "FALLBACK_FILE",
+            reason: `Lien YouTube ignoré: ${checkResult.reason || "vérification impossible"}`,
+            passed: true,
+          };
+        } else {
+          return res.status(checkResult.status === "ERROR" ? 503 : 400).json({
+            message: checkResult.message || "Vérification YouTube échouée.",
+            reason: checkResult.reason,
+          });
+        }
+      } else {
+        youtubeCheck = checkResult;
+      }
     }
 
     const aiToolsRaw = ai_tools ?? ai_tools_alt ?? [];
@@ -319,7 +347,7 @@ export const submitFilm = async (req, res) => {
       country: toNullableString(country),
       language: toNullableString(language),
       original_language: toNullableString(original_language),
-      video_url: videoUrl,
+      video_url: effectiveVideoUrl,
       video_file_url: videoFile ? `/uploads/${videoFile.filename}` : null,
 
       poster_url: `/uploads/${poster.filename}`,
@@ -337,7 +365,8 @@ export const submitFilm = async (req, res) => {
       rights_confirmed: rightsConfirmed,
       promo_consent: promoConsent,
       rules_acceptation: rulesAccepted,
-      rules_accepted_at: rulesAccepted ? new Date() : null,
+      // Column is TIME in current schema.
+      rules_accepted_at: rulesAccepted ? toSqlTime() : null,
 
       ai_tool_name: aiTools.length ? aiTools.join(", ") : null,
       ai_classification: toNullableString(ai_classification),
@@ -353,22 +382,46 @@ export const submitFilm = async (req, res) => {
       updated_at: new Date()
     });
 
-    if (collaborators && Array.isArray(collaborators)) {
-      for (const c of collaborators) {
-        await Collaborator.create({
+    if (collaborators && Array.isArray(collaborators) && collaborators.length) {
+      const qi = db.sequelize.getQueryInterface();
+      const collaboratorTable = await qi.describeTable("collaborators");
+      const hasMobilePhone = Boolean(collaboratorTable?.mobilephone);
+
+      const rows = collaborators.map((c) => {
+        const row = {
           film_id: film.id,
-          ...c
-        });
-      }
+          civility: toNullableString(c.civility),
+          fullname: toNullableString(c.fullname),
+          profession: toNullableString(c.profession),
+          email: toNullableString(c.email),
+        };
+
+        if (hasMobilePhone) {
+          row.mobilephone = toNullableString(c.mobilephone) || "";
+        }
+
+        return row;
+      });
+
+      await qi.bulkInsert("collaborators", rows);
     }
 
     res.status(201).json({
       message: "🎬 Film soumis avec succès",
-      film
+      film,
+      ...(youtubeCheck.status === "FALLBACK_FILE"
+        ? { warning: "Lien YouTube ignoré, vidéo uploadée utilisée." }
+        : {}),
     });
 
   } catch (error) {
     console.error(error);
-    res.status(500).json({ message: "Erreur soumission film" });
+    const sqlMessage = error?.parent?.sqlMessage || error?.original?.sqlMessage || null;
+    const detail = sqlMessage || error?.message || null;
+
+    res.status(500).json({
+      message: "Erreur soumission film",
+      ...(process.env.NODE_ENV !== "production" && detail ? { detail } : {}),
+    });
   }
 };

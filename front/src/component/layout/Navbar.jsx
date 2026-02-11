@@ -1,12 +1,19 @@
 import React, { useState, useEffect } from "react";
-import { href, Link, Navigate, useLocation } from "react-router";
+import { Link, useLocation } from "react-router";
 import { Menu, X, Rocket, ArrowRight } from "lucide-react";
-import { useNavigate } from "react-router";
+import { useTranslation } from "react-i18next";
 
 export default function Navbar() {
+  const { t } = useTranslation();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const location = useLocation();
+  const isDashboardPath =
+    location.pathname === "/comite" ||
+    location.pathname === "/test" ||
+    location.pathname.startsWith("/admin") ||
+    location.pathname.startsWith("/director");
+  const showRegisterCta = !isDashboardPath;
 
   // Gestion du scroll
   useEffect(() => {
@@ -35,11 +42,11 @@ export default function Navbar() {
 
 
   const navLinks = [
-    { name: "Compétition", href: "ex", id: "ex", sub: "La sélection officielle", gradient: "from-orange-500 to-red-600" },
-    { name: "Vision", href: "/#vision", id: "vision", sub: "Nos objectifs", gradient: "from-blue-400 to-purple-600" },
-    { name: "Jury", href: "/#jury", id: "jury", sub: "Les experts", gradient: "from-pink-500 to-rose-500" },
-    { name: "Agenda", href: "/#agenda", id: "agenda", sub: "Conférences & Soirée", gradient: "from-green-400 to-teal-600" },
-    { name: "Partenaires", href: "/#partners", id: "partners", sub: "Ils nous soutiennent", gradient: "from-yellow-400 to-amber-600" },
+    { name: t("Compétition"), href: "ex", id: "ex", sub: t("La sélection officielle"), gradient: "from-orange-500 to-red-600" },
+    { name: t("Vision"), href: "/#vision", id: "vision", sub: t("Nos objectifs"), gradient: "from-blue-400 to-purple-600" },
+    { name: t("Jury"), href: "/#jury", id: "jury", sub: t("Les experts"), gradient: "from-pink-500 to-rose-500" },
+    { name: t("Agenda"), href: "/#agenda", id: "agenda", sub: t("Conférences & Soirée"), gradient: "from-green-400 to-teal-600" },
+    { name: t("Partenaires"), href: "/#partners", id: "partners", sub: t("Ils nous soutiennent"), gradient: "from-yellow-400 to-amber-600" },
   ];
 
   return (
@@ -68,14 +75,17 @@ export default function Navbar() {
           <div className="flex items-center gap-6">
 
             {/* Call to Action (Toujours visible pour la conversion) */}
-            <Link
-              to="/register"
-              className={`hidden md:flex items-center gap-2 text-sm font-bold transition-all duration-300 ${isMenuOpen ? "opacity-0 translate-x-10" : "opacity-100"
+            {showRegisterCta ? (
+              <Link
+                to="/register"
+                className={`hidden md:flex items-center gap-2 text-sm font-bold transition-all duration-300 ${
+                  isMenuOpen ? "opacity-0 translate-x-10" : "opacity-100"
                 } px-5 py-2.5 rounded-full bg-orange-500 hover:bg-orange-600 text-white shadow-[0_0_20px_rgba(249,115,22,0.3)]`}
-            >
-              <Rocket className="w-4 h-4" />
-              <span>S'inscrire</span>
-            </Link>
+              >
+                <Rocket className="w-4 h-4" />
+                <span>{t("S'inscrire")}</span>
+              </Link>
+            ) : null}
 
             {/* LE BOUTON BURGER (Design Moderne) */}
             <button
@@ -83,7 +93,7 @@ export default function Navbar() {
               className="group flex items-center gap-3 focus:outline-none"
             >
               <span className="hidden md:block text-xs font-mono font-bold tracking-[0.2em] text-white uppercase group-hover:text-orange-500 transition-colors">
-                {isMenuOpen ? "Fermer" : "Menu"}
+                {isMenuOpen ? t("Fermer") : t("Menu")}
               </span>
               <div className={`relative w-10 h-10 rounded-full border border-white/20 flex items-center justify-center transition-all duration-300 group-hover:border-orange-500 group-hover:bg-orange-500/10 ${isMenuOpen ? "rotate-90 border-white" : ""}`}>
                 {isMenuOpen ? <X size={20} className="text-white" /> : <Menu size={20} className="text-white" />}
@@ -140,22 +150,24 @@ export default function Navbar() {
 
             {/* Col Droite : Infos Pratiques (Visible Desktop) */}
             <div className={`hidden lg:flex flex-col justify-center items-start pl-20 border-l border-white/5 transition-all duration-1000 delay-300 ${isMenuOpen ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-10'}`}>
-              <div className="mb-12">
-                <h4 className="text-sm font-mono text-slate-500 uppercase tracking-widest mb-4">Prochain Événement</h4>
-                <p className="text-3xl font-bold text-white mb-2">15 & 16 Juin 2026</p>
-                <p className="text-xl text-slate-400">La Plateforme, Marseille</p>
-              </div>
+               <div className="mb-12">
+                 <h4 className="text-sm font-mono text-slate-500 uppercase tracking-widest mb-4">{t("Prochain Événement")}</h4>
+                 <p className="text-3xl font-bold text-white mb-2">{t("15 & 16 Juin 2026")}</p>
+                 <p className="text-xl text-slate-400">{t("La Plateforme, Marseille")}</p>
+               </div>
 
-              <div className="flex flex-col gap-4 w-full max-w-sm">
-                <Link to="/login" onClick={() => setIsMenuOpen(false)} className="py-4 border-b border-white/10 text-white hover:text-orange-500 hover:border-orange-500 transition-colors flex justify-between items-center group">
-                  <span className="font-bold text-xl">Se connecter</span>
-                  <ArrowRight className="opacity-0 group-hover:opacity-100 transition-opacity" />
-                </Link>
-                <Link to="/register" onClick={() => setIsMenuOpen(false)} className="py-4 border-b border-white/10 text-white hover:text-orange-500 hover:border-orange-500 transition-colors flex justify-between items-center group">
-                  <span className="font-bold text-xl">Créer un compte</span>
-                  <ArrowRight className="opacity-0 group-hover:opacity-100 transition-opacity" />
-                </Link>
-              </div>
+               <div className="flex flex-col gap-4 w-full max-w-sm">
+                 <Link to="/login" onClick={() => setIsMenuOpen(false)} className="py-4 border-b border-white/10 text-white hover:text-orange-500 hover:border-orange-500 transition-colors flex justify-between items-center group">
+                   <span className="font-bold text-xl">{t("Se connecter")}</span>
+                   <ArrowRight className="opacity-0 group-hover:opacity-100 transition-opacity" />
+                 </Link>
+                 {showRegisterCta ? (
+                   <Link to="/register" onClick={() => setIsMenuOpen(false)} className="py-4 border-b border-white/10 text-white hover:text-orange-500 hover:border-orange-500 transition-colors flex justify-between items-center group">
+                     <span className="font-bold text-xl">{t("Créer un compte")}</span>
+                     <ArrowRight className="opacity-0 group-hover:opacity-100 transition-opacity" />
+                   </Link>
+                 ) : null}
+               </div>
             </div>
 
           </div>

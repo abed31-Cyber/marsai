@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router";
 import { Film, Play, Globe } from "lucide-react";
 import useNotifications from "../hooks/useNotifications";
 import NotificationToasts from "../component/NotificationToasts";
+import toast from "react-hot-toast";
 import { emailUpdateSchema, profileUpdateSchema } from "../validation/schemas.js";
 import { t } from "@i18n";
 
@@ -106,7 +107,9 @@ export default function DashboardRealisateur() {
       const payload = await response.json();
       setFilms(payload || []);
     } catch (err) {
-      setError(err.message || "Erreur lors du chargement");
+      const msg = err.message || "Erreur lors du chargement";
+      setError(msg);
+      toast.error(`Erreur lors du chargement(${msg})`);
     } finally {
       setLoading(false);
     }
@@ -144,21 +147,32 @@ export default function DashboardRealisateur() {
     fetchUser();
   }, [userId]);
 
-  const handleDelete = async (filmId) => {
+    const handleDelete = async (filmId) => {
     if (!filmId) return;
     if (!confirm("Supprimer ce film ?")) return;
+
+    const toastId = toast.loading("Suppression en cours...");
+
     setError("");
     try {
       const response = await fetch(`/api/films/${filmId}`, {
         method: "DELETE",
         headers: { "x-user-id": userId || "" }
       });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      if (!response.ok) {
+        const raw = await response.text();
+        throw new Error(raw || `HTTP ${response.status}`);
+      }
+
       setFilms((prev) => prev.filter((film) => film.id !== filmId));
+      toast.success("Film supprimé ", { id: toastId });
     } catch (err) {
-      setError(err.message || "Erreur lors de la suppression");
+      const msg = err.message || "Erreur lors de la suppression";
+      setError(msg);
+      toast.error(`Erreur lors de la suppression (${msg})`, { id: toastId });
     }
   };
+
 
   const handleLogout = () => {
     localStorage.removeItem("marsai_user_id");
@@ -185,6 +199,7 @@ export default function DashboardRealisateur() {
     const profileResult = profileUpdateSchema.safeParse({
       first_name: profile.first_name,
       last_name: profile.last_name,
+      phone: profile.phone,
       country: profile.country,
       school: profile.school,
       social_links: profile.social_links,
@@ -198,6 +213,7 @@ export default function DashboardRealisateur() {
       return;
     }
 
+    const toastId = toast.loading("Mise à jour du profil...");
     const safeEmail = emailResult.data.email;
     const safeProfile = profileResult.data;
 
@@ -224,6 +240,7 @@ export default function DashboardRealisateur() {
       };
       appendIfPresent("first_name", safeProfile.first_name);
       appendIfPresent("last_name", safeProfile.last_name);
+      appendIfPresent("phone", safeProfile.phone);
       appendIfPresent("country", safeProfile.country);
       appendIfPresent("school", safeProfile.school);
       appendIfPresent("social_links", safeProfile.social_links);
@@ -250,9 +267,12 @@ export default function DashboardRealisateur() {
       const payload = await response.json();
       setProfile(payload || profile);
       setProfileStatus("Profil mis a jour.");
+      toast.success("Profil mis à jour ", { id: toastId });
       setAvatarFile(null);
     } catch (err) {
-      setProfileStatus(err.message || "Erreur mise a jour");
+      const msg = err.message || "Erreur mise a jour";
+      setProfileStatus(msg);
+      toast.error(`Erreur mise a jour (${msg})`, { id: toastId });
     } finally {
       setProfileSaving(false);
     }
@@ -668,6 +688,19 @@ export default function DashboardRealisateur() {
                       onChange={(event) => setUserEmail(event.target.value)}
                       className="w-full rounded-2xl border border-black/10 bg-[#F2F2F2] px-4 py-3 text-sm font-semibold uppercase tracking-[0.12em] text-[#282828] focus:outline-none" />
 
+                </div>
+              </div>
+                  <div className="grid gap-6 md:grid-cols-3">
+                <div className="space-y-2">
+                  <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#64748B]">
+                    N° Téléphone*
+                  </label>
+                  <input
+                    type="tel"
+                    value={profile?.phone ?? ""}
+                    onChange={(event) => handleProfileChange("phone", event.target.value)}
+                    className="w-full rounded-2xl border border-black/10 bg-[#F2F2F2] px-4 py-3 text-sm font-semibold uppercase tracking-[0.12em] text-[#282828] focus:outline-none"
+                  />
                 </div>
               </div>
 

@@ -1,22 +1,24 @@
 import { useForm } from "react-hook-form";
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate, useParams } from "react-router";
+import ReactPlayer from "react-player";
 import Tooltip from "./component/sharedComponent/Tooltip.jsx";
+import toast from "react-hot-toast";
 import { filmFormSchema } from "./validation/schemas.js";
 import { t } from "@i18n";
 
 const AI_TOOL_OPTIONS = [
-"ChatGPT",
-"Claude",
-"Midjourney",
-"DALL-E-3",
-"Runway Gen-2",
-"Pika Labs",
-"Luma Dream Machine",
-"Suno AI",
-"Eleven Labs",
-"Stable Diffusion",
-"Krea.AI"];
+  "ChatGPT",
+  "Claude",
+  "Midjourney",
+  "DALL-E-3",
+  "Runway Gen-2",
+  "Pika Labs",
+  "Luma Dream Machine",
+  "Suno AI",
+  "Eleven Labs",
+  "Stable Diffusion",
+  "Krea.AI"];
 
 
 const parseDelimitedList = (value) => {
@@ -32,9 +34,9 @@ const parseDelimitedList = (value) => {
 
 
     // ignore JSON parse failures
-  }return trimmed.split(/[\n,;]+/).
-  map((item) => item.trim()).
-  filter(Boolean);
+  } return trimmed.split(/[\n,;]+/).
+    map((item) => item.trim()).
+    filter(Boolean);
 };
 
 const formatListAsLines = (values) => values.filter(Boolean).join("\n");
@@ -81,11 +83,11 @@ const parseSocialLinks = (value) => {
 
 
     // ignore JSON parse failures
-  }const result = { ...emptySocialLinks };
+  } const result = { ...emptySocialLinks };
   const tokens = trimmed.
-  split(/[\n,;]+/).
-  map((item) => item.trim()).
-  filter(Boolean);
+    split(/[\n,;]+/).
+    map((item) => item.trim()).
+    filter(Boolean);
 
   tokens.forEach((token) => {
     const isLabelToken = token.includes(":") && !/^https?:/i.test(token);
@@ -154,16 +156,37 @@ const normalizeAiClassification = (value) => {
   return trimmed;
 };
 
+const formatMetric = (value) => {
+  if (value === null || value === undefined) return "—";
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed)) return "—";
+  return new Intl.NumberFormat("fr-FR").format(parsed);
+};
+
 export default function FilmSubmissionForm() {
-  const { register, handleSubmit, watch, setValue, getValues, setError, formState: { errors } } = useForm({
+  const { register, handleSubmit, watch, setValue, getValues, setError, reset, formState: { errors } } = useForm({
     defaultValues: { subtitles_source: "upload" }
   });
   const [submitStatus, setSubmitStatus] = useState("");
   const [submitIssues, setSubmitIssues] = useState([]);
   const navigate = useNavigate();
+  const location = useLocation();
+  const params = useParams();
+  const searchParams = useMemo(
+    () => new URLSearchParams(location.search),
+    [location.search]
+  );
   const subtitlesSource = watch("subtitles_source", "upload");
-  const searchParams = new URLSearchParams(window.location.search);
-  const filmId = searchParams.get("film_id");
+  const videoUrl = watch("video_url", "");
+  const filmId =
+    searchParams.get("film_id") ||
+    searchParams.get("id") ||
+    params.filmId ||
+    "";
+  const userIdFromQuery =
+    searchParams.get("user_id") ||
+    searchParams.get("userId") ||
+    "";
   const isEditMode = Boolean(filmId);
   const [directorProfile, setDirectorProfile] = useState(null);
   const [posterPreview, setPosterPreview] = useState(null);
@@ -180,6 +203,10 @@ export default function FilmSubmissionForm() {
   const [aiStackQuery, setAiStackQuery] = useState("");
   const [aiStackOpen, setAiStackOpen] = useState(false);
   const [aiStackSelected, setAiStackSelected] = useState([]);
+  const [youtubeInspection, setYoutubeInspection] = useState(null);
+  const [youtubeInspectionError, setYoutubeInspectionError] = useState("");
+  const [youtubeInspectionLoading, setYoutubeInspectionLoading] = useState(false);
+  const [youtubePlaybackRate, setYoutubePlaybackRate] = useState(1);
 
   const handleAddCollaborator = () => {
     if (
@@ -189,7 +216,7 @@ export default function FilmSubmissionForm() {
       !newCollaborator.email ||
       !newCollaborator.mobilephone
     ) {
-      alert("Veuillez remplir tous les champs du collaborateur");
+
       return;
     }
 
@@ -291,20 +318,99 @@ export default function FilmSubmissionForm() {
     setAiStackSelected((prev) => prev.filter((item) => item !== tool));
   };
 
+  const inspectYoutubeVideo = async (rawUrl, { silent = false } = {}) => {
+    const value = String(rawUrl || "").trim();
+
+    if (!value) {
+      setYoutubeInspection(null);
+      setYoutubeInspectionError("");
+      return null;
+    }
+
+    setYoutubeInspectionLoading(true);
+    setYoutubeInspectionError("");
+
+    try {
+      const response = await fetch(
+        `/api/youtube/inspect?url=${encodeURIComponent(value)}`
+      );
+      const payload = await response.json().catch(() => null);
+
+      if (!response.ok) {
+        const message =
+          payload?.message ||
+          payload?.error ||
+          `HTTP ${response.status}`;
+        throw new Error(message);
+      }
+
+      setYoutubeInspection(payload);
+      return payload;
+    } catch (error) {
+      const message = error?.message || "Vérification YouTube impossible.";
+      setYoutubeInspection(null);
+      setYoutubeInspectionError(message);
+      if (!silent) {
+        toast.error(message);
+      }
+      return null;
+    } finally {
+      setYoutubeInspectionLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    const value = String(videoUrl || "").trim();
+    if (!value) {
+      setYoutubeInspection(null);
+      setYoutubeInspectionError("");
+      setYoutubeInspectionLoading(false);
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      inspectYoutubeVideo(value, { silent: true });
+    }, 700);
+
+    return () => clearTimeout(timer);
+  }, [videoUrl]);
+
   const onSubmit = async (data) => {
     try {
       setSubmitStatus(""); // reset status
+      // ✅ Validation globale "champs obligatoires"
+      const missing =
+        !data.title?.trim() ||
+        !data.title_en?.trim() ||
+        !data.year ||
+        !data.duration_seconds ||
+        !data.country?.trim() ||
+        !data.original_language?.trim() ||
+        !data.synopsis?.trim() ||
+        !data.synopsis_en?.trim() ||
+        !data.music_credits?.trim() ||
+        !data.ai_classification?.trim() ||
+        !data.ai_stack?.trim() ||
+        !data.ai_methodology?.trim() ||
+        !data.director_first_name?.trim() ||
+        !data.director_last_name?.trim() ||
+        !data.director_email?.trim() ||
+        !data.director_social_links?.trim() ||
+        !data.rights_confirmed ||
+        !data.rules_acceptation ||
+        // poster obligatoire uniquement en création (pas forcément en edit)
+        (!isEditMode && (!data.poster || !data.poster.length));
       setSubmitIssues([]);
 
       const normalizedAiTools = Array.isArray(data.ai_tools) ?
-      data.ai_tools :
-      data.ai_tools ?
-      [data.ai_tools] :
-      [];
+        data.ai_tools :
+        data.ai_tools ?
+          [data.ai_tools] :
+          [];
       const computedLanguage =
-      data.language && String(data.language).trim() ||
-      data.original_language && String(data.original_language).trim() ||
-      "Français";
+        data.language && String(data.language).trim() ||
+        data.original_language && String(data.original_language).trim() ||
+        "Français";
 
       const parsed = filmFormSchema.safeParse({
         ...data,
@@ -327,8 +433,8 @@ export default function FilmSubmissionForm() {
         const firstField = issues[0]?.path?.[0];
         if (firstField && typeof document !== "undefined") {
           const el =
-          document.querySelector(`[name="${firstField}"]`) ||
-          document.getElementById(firstField);
+            document.querySelector(`[name="${firstField}"]`) ||
+            document.getElementById(firstField);
           if (el?.scrollIntoView) {
             el.scrollIntoView({ behavior: "smooth", block: "center" });
           }
@@ -338,6 +444,28 @@ export default function FilmSubmissionForm() {
       }
 
       const safe = parsed.data;
+
+      // Optionnel : exiger une vidéo ou un lien youtube
+      // (tu peux enlever si pas demandé par le cahier des charges)
+      const hasVideoFile = data.video && data.video.length;
+      const hasYoutube = data.video_url && String(data.video_url).trim().length > 0;
+      const videoMissing = !hasVideoFile && !hasYoutube;
+
+      if (missing || videoMissing) {
+        toast.error("Vous devez remplir tous les champs obligatoires");
+        setSubmitStatus("Vous devez remplir tous les champs obligatoires");
+        return;
+      }
+
+      if (hasYoutube) {
+        const inspected = await inspectYoutubeVideo(data.video_url, { silent: true });
+        if (!inspected) {
+          const message = t("Lien YouTube invalide ou vidéo inaccessible.");
+          setSubmitStatus(message);
+          toast.error(message);
+          return;
+        }
+      }
 
       const formData = new FormData();
       const appendIfPresent = (key, value) => {
@@ -368,13 +496,20 @@ export default function FilmSubmissionForm() {
       appendIfPresent("subtitles_mediawen_ref", safe.subtitles_mediawen_ref);
 
       // Ajouter les collaborateurs en JSON
-      formData.append("collaborators", JSON.stringify(collaborators));
+      const safeCollaborators = collaborators.map((c) => ({
+        civility: c.civility,
+        fullname: c.fullname,
+        profession: c.profession,
+        email: c.email,
+        mobilephone: c.mobilephone,
+      }));
+      formData.append("collaborators", JSON.stringify(safeCollaborators));
 
 
       // IA tools → on les concatène en string si plusieurs coché
       if (normalizedAiTools.length) {
         normalizedAiTools.forEach((tool) =>
-        formData.append("ai_tools", tool)
+          formData.append("ai_tools", tool)
         );
       }
 
@@ -405,8 +540,7 @@ export default function FilmSubmissionForm() {
 
       // APPEL API
       const storedUserId = localStorage.getItem("marsai_user_id");
-      const userId =
-      new URLSearchParams(window.location.search).get("user_id") || storedUserId;
+      const userId = userIdFromQuery || storedUserId;
       if (!userId) {
         throw new Error("Veuillez vous inscrire avant de soumettre un film.");
       }
@@ -422,15 +556,39 @@ export default function FilmSubmissionForm() {
       );
 
       if (!res.ok) {
-        const errorText = await res.text();
-        throw new Error(errorText || "Erreur lors de l’envoi");
+        const raw = await res.text();
+        let errorPayload = null;
+        try {
+          errorPayload = raw ? JSON.parse(raw) : null;
+        } catch {
+          // ignore non-JSON error body
+        }
+
+        const detailIssues = Array.isArray(errorPayload?.details) ?
+          errorPayload.details.map((item) => `${item.path || "champ"}: ${item.message || "invalide"}`) :
+          [];
+        const fieldIssues = Array.isArray(errorPayload?.fields) ?
+          errorPayload.fields.map((field) => `Champ manquant: ${field}`) :
+          [];
+        const allIssues = [...detailIssues, ...fieldIssues];
+        if (allIssues.length) {
+          setSubmitIssues(allIssues);
+        }
+
+        const message =
+          errorPayload?.detail ||
+          errorPayload?.message ||
+          errorPayload?.error ||
+          raw ||
+          `HTTP ${res.status}`;
+        throw new Error(message);
       }
 
 
       const result = await res.json();
       console.log("Film envoyé:", result);
 
-      setSubmitStatus(isEditMode ? "✅ Film modifie avec succes !" : "🎉 Film soumis avec succès !");
+      setSubmitStatus(isEditMode ? "Film modifie avec succes !" : "Film soumis avec succès !");
       setSubmitIssues([]);
       navigate("/director");
     } catch (err) {
@@ -438,74 +596,126 @@ export default function FilmSubmissionForm() {
       setSubmitStatus("❌ " + err.message);
     }
   };
+  const onInvalid = () => {
+    toast.error("Vous devez remplir tous les champs obligatoires");
+  };
+
+
 
   useEffect(() => {
     const loadFilm = async () => {
       if (!isEditMode) return;
       try {
-        const response = await fetch(`/api/films/${filmId}`);
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const film = await response.json();
+        const normalizeFilmPayload = (payload) => {
+          if (Array.isArray(payload)) {
+            return payload.find((item) => String(item?.id) === String(filmId)) || null;
+          }
+          if (payload && typeof payload === "object") {
+            if (Array.isArray(payload.film)) {
+              return payload.film.find((item) => String(item?.id) === String(filmId)) || null;
+            }
+            if (payload.film && typeof payload.film === "object") {
+              return payload.film;
+            }
+            if (Array.isArray(payload.data)) {
+              return payload.data.find((item) => String(item?.id) === String(filmId)) || null;
+            }
+            if (payload.data && typeof payload.data === "object") {
+              return payload.data;
+            }
+            if ("id" in payload || "title" in payload) {
+              return payload;
+            }
+          }
+          return null;
+        };
 
-        setValue("title", film.title ?? "");
-        setValue("title_en", film.title_en ?? "");
-        setValue("synopsis", film.synopsis ?? "");
-        setValue("synopsis_en", film.synopsis_en ?? "");
-        setValue("year", film.year ?? "");
-        setValue("duration_seconds", film.duration_seconds ?? "");
-        setValue("country", film.country ?? "");
-        setValue("language", film.language ?? "");
-        setValue("original_language", film.original_language ?? "");
-        setValue("video_url", film.video_url ?? "");
-        setValue("music_credits", film.music_credits ?? "");
-        setValue("director_first_name", film.director_first_name ?? "");
-        setValue("director_last_name", film.director_last_name ?? "");
-        setValue("director_email", film.director_email ?? "");
-        setValue("director_phone", film.director_phone ?? "");
-        setValue("ai_classification", normalizeAiClassification(film.ai_classification));
-        setValue("ai_methodology", film.ai_methodology ?? "");
-        setValue("subtitles_source", film.subtitles_source ?? "upload");
-        setValue("subtitles_mediawen_ref", film.subtitles_mediawen_ref ?? "");
-
-        setValue("rights_confirmed", Boolean(film.rights_confirmed));
-        setValue("rules_acceptation", Boolean(film.rules_acceptation));
-        setValue("promo_consent", Boolean(film.promo_consent));
-
-
-        // Charger les collaborateurs si présents
-        if (film.collaborators) {
-          setCollaborators(film.collaborators);
+        let film = null;
+        const detailResponse = await fetch(`/api/films/${filmId}`);
+        if (detailResponse.ok) {
+          const detailPayload = await detailResponse.json();
+          film = normalizeFilmPayload(detailPayload);
         }
+
+        if (!film) {
+          const fallbackUserId = userIdFromQuery || localStorage.getItem("marsai_user_id");
+          if (fallbackUserId) {
+            const listResponse = await fetch(`/api/films/user/${encodeURIComponent(fallbackUserId)}`);
+            if (listResponse.ok) {
+              const listPayload = await listResponse.json();
+              film = normalizeFilmPayload(listPayload);
+            }
+          }
+        }
+
+        if (!film || typeof film !== "object") {
+          throw new Error("Film introuvable");
+        }
+
         const parsedSocial = parseSocialLinks(film.director_social_links);
-        setValue("director_social_instagram", parsedSocial.instagram);
-        setValue("director_social_x", parsedSocial.x);
-        setValue("director_social_tiktok", parsedSocial.tiktok);
-        setValue("director_social_facebook", parsedSocial.facebook);
-        setValue("director_social_linkedin", parsedSocial.linkedin);
-
         const parsedMusic = uniqueList(parseDelimitedList(film.music_credits));
-        setMusicCredits(parsedMusic);
-
         const parsedAiStack = uniqueList(parseDelimitedList(film.ai_stack || film.ai_tool_name));
+
+        reset({
+          title: film.title ?? "",
+          title_en: film.title_en ?? "",
+          synopsis: film.synopsis ?? "",
+          synopsis_en: film.synopsis_en ?? "",
+          year: film.year ?? "",
+          duration_seconds: film.duration_seconds ?? "",
+          country: film.country ?? "",
+          language: film.language ?? "",
+          original_language: film.original_language ?? "",
+          video_url: film.video_url ?? "",
+          music_credits: parsedMusic.join("\n"),
+          director_first_name: film.director_first_name ?? "",
+          director_last_name: film.director_last_name ?? "",
+          director_email: film.director_email ?? "",
+          director_phone: film.director_phone ?? "",
+          director_social_instagram: parsedSocial.instagram,
+          director_social_x: parsedSocial.x,
+          director_social_tiktok: parsedSocial.tiktok,
+          director_social_facebook: parsedSocial.facebook,
+          director_social_linkedin: parsedSocial.linkedin,
+          director_social_links: formatSocialLinks(parsedSocial),
+          ai_classification: normalizeAiClassification(film.ai_classification),
+          ai_stack: parsedAiStack.join(", "),
+          ai_tools: parsedAiStack,
+          ai_methodology: film.ai_methodology ?? "",
+          subtitles_source: film.subtitles_source ?? "upload",
+          subtitles_mediawen_ref: film.subtitles_mediawen_ref ?? "",
+          rights_confirmed: Boolean(film.rights_confirmed),
+          rules_acceptation: Boolean(film.rules_acceptation),
+          promo_consent: Boolean(film.promo_consent),
+        });
+
+        const safeCollaborators = Array.isArray(film.collaborators) ?
+          film.collaborators.map((collab, index) => ({
+            ...collab,
+            id: collab?.id ?? Date.now() + index
+          })) :
+          [];
+        setCollaborators(safeCollaborators);
+        setMusicCredits(parsedMusic);
         setAiStackSelected(parsedAiStack);
       } catch (err) {
         setSubmitStatus("❌ " + (err.message || "Erreur chargement film"));
+        toast.error("Impossible de préremplir ce film");
       }
     };
 
     loadFilm();
-  }, [filmId, isEditMode, setValue]);
+  }, [filmId, isEditMode, reset, userIdFromQuery]);
 
   useEffect(() => {
     const loadProfile = async () => {
       const storedUserId = localStorage.getItem("marsai_user_id");
-      const userId =
-      new URLSearchParams(window.location.search).get("user_id") || storedUserId;
+      const userId = userIdFromQuery || storedUserId;
       if (!userId) return;
       try {
         const [profileResponse, userResponse] = await Promise.all([
-        fetch(`/api/director-profiles/${userId}`),
-        fetch(`/api/users/${userId}`)]
+          fetch(`/api/director-profiles/${userId}`),
+          fetch(`/api/users/${userId}`)]
         );
         if (!profileResponse.ok) return;
         const payload = await profileResponse.json();
@@ -521,6 +731,7 @@ export default function FilmSubmissionForm() {
           maybeSetValue("director_first_name", payload?.first_name);
           maybeSetValue("director_last_name", payload?.last_name);
           maybeSetValue("director_email", userPayload?.email);
+          maybeSetValue("director_phone", payload?.phone);
           const parsedSocial = parseSocialLinks(payload?.social_links);
           maybeSetValue("director_social_instagram", parsedSocial.instagram);
           maybeSetValue("director_social_x", parsedSocial.x);
@@ -534,7 +745,7 @@ export default function FilmSubmissionForm() {
     };
 
     loadProfile();
-  }, []);
+  }, [getValues, isEditMode, setValue, userIdFromQuery]);
 
   return (
     <div className="min-h-screen bg-gray-100 p-8 font-sans text-gray-900">
@@ -556,7 +767,7 @@ export default function FilmSubmissionForm() {
           <div className="flex flex-col text-right">
             <span className="font-semibold">
               {directorProfile?.first_name || directorProfile?.last_name ?
-              `${directorProfile?.first_name ?? ""} ${directorProfile?.last_name ?? ""}`.trim() : t("R\xC9ALISATEUR")
+                `${directorProfile?.first_name ?? ""} ${directorProfile?.last_name ?? ""}`.trim() : t("R\xC9ALISATEUR")
               }
             </span>
             <span className="text-xs text-[#FF5845] drop-shadow-sm -500">{t("R\xC9ALISATEUR")}</span>
@@ -565,13 +776,13 @@ export default function FilmSubmissionForm() {
           {/* Avatar */}
           <div className="h-10 w-10 overflow-hidden rounded-lg bg-[#E2E8F0] flex items-center justify-center text-xs font-bold text-gray-600">
             {directorProfile?.avatar_url ?
-            <img
-              src={directorProfile.avatar_url}
-              alt={t("Avatar r\xE9alisateur")}
-              className="h-full w-full object-cover" /> :
+              <img
+                src={directorProfile.avatar_url}
+                alt={t("Avatar r\xE9alisateur")}
+                className="h-full w-full object-cover" /> :
 
 
-            directorProfile?.first_name?.[0] || "R"
+              directorProfile?.first_name?.[0] || "R"
             }
           </div>
         </div>
@@ -607,20 +818,20 @@ export default function FilmSubmissionForm() {
 
       {/* Form */}
       <form
-        onSubmit={handleSubmit(onSubmit)}
+        onSubmit={handleSubmit(onSubmit, onInvalid)}
         className="max-w-5xl mx-auto space-y-8"
         noValidate>
 
         {submitIssues.length ?
-        <div className="rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+          <div className="rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-700">
             <p className="font-semibold">{t("Champs \xE0 corriger :")}</p>
             <ul className="mt-2 list-disc pl-5">
               {submitIssues.map((message, index) =>
-            <li key={`${index}-${message}`}>{message}</li>
-            )}
+                <li key={`${index}-${message}`}>{message}</li>
+              )}
             </ul>
           </div> :
-        null}
+          null}
         <p className="font-semibold tracking-wide text-[#FF5845] drop-shadow-sm -700 text-sm mb-4">{t("01. IDENTIT\xC9 DU FILM")}</p>
         {/* 01. Identité du film */}
         <fieldset className="bg-white rounded-lg shadow-md p-8 space-y-6">
@@ -629,7 +840,7 @@ export default function FilmSubmissionForm() {
             <div className="flex-1">
               <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="title">{t("Titre de l\u2019oeuvre* (FR)")}</label>
               <input
-                {...register("title", { required: "Le titre FR est requis" })}
+                {...register("title", { required: true })}
                 id="title"
                 type="text"
                 className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
@@ -641,7 +852,7 @@ export default function FilmSubmissionForm() {
             <div className="flex-1">
               <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="title_en">{t("Titre de l\u2019oeuvre* (EN)")}</label>
               <input
-                {...register("title_en", { required: "Le titre EN est requis" })}
+                {...register("title_en", { required: true })}
                 id="title_en"
                 type="text"
                 className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
@@ -655,7 +866,7 @@ export default function FilmSubmissionForm() {
             <div className="flex-1">
               <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="year">{t("Ann\xE9e*")}</label>
               <input
-                {...register("year", { required: "L'année est requise" })}
+                {...register("year", { required: true })}
                 id="year"
                 type="number"
                 min="1900"
@@ -669,7 +880,7 @@ export default function FilmSubmissionForm() {
             <div className="flex-1">
               <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="duration_seconds">{t("Dur\xE9e* (secondes)")}</label>
               <input
-                {...register("duration_seconds", { required: "La durée est requise" })}
+                {...register("duration_seconds", { required: true })}
                 id="duration_seconds"
                 type="number"
                 min="1"
@@ -684,7 +895,7 @@ export default function FilmSubmissionForm() {
             <div className="flex-1">
               <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="country">{t("Pays d\u2019origine*")}</label>
               <input
-                {...register("country", { required: "Le pays est requis" })}
+                {...register("country", { required: true })}
                 id="country"
                 type="text"
                 className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
@@ -720,7 +931,7 @@ export default function FilmSubmissionForm() {
                 LANGUE ORIGINALE*
               </label>
               <input
-                {...register("original_language", { required: "La langue originale est requise" })}
+                {...register("original_language", { required: true })}
                 id="original_language"
                 type="text"
                 className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
@@ -748,7 +959,7 @@ export default function FilmSubmissionForm() {
             <div>
               <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="synopsis">{t("Description / Synopsis* (FR)")}</label>
               <textarea
-                {...register("synopsis", { required: "Le synopsis FR est requis" })}
+                {...register("synopsis", { required: true })}
                 id="synopsis"
                 rows={4}
                 className="w-full rounded-md border border-gray-300 bg-gray-100 py-3 px-4 text-sm placeholder-gray-400 resize-none focus:outline-none focus:ring-2 focus:ring-indigo-600"
@@ -760,7 +971,7 @@ export default function FilmSubmissionForm() {
             <div>
               <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="synopsis_en">{t("Description / Synopsis* (EN)")}</label>
               <textarea
-                {...register("synopsis_en", { required: "Le synopsis EN est requis" })}
+                {...register("synopsis_en", { required: true })}
                 id="synopsis_en"
                 rows={4}
                 className="w-full rounded-md border border-gray-300 bg-gray-100 py-3 px-4 text-sm placeholder-gray-400 resize-none focus:outline-none focus:ring-2 focus:ring-indigo-600"
@@ -781,16 +992,16 @@ export default function FilmSubmissionForm() {
             <div className="w-full rounded-md border border-gray-300 bg-gray-100 px-3 py-2 text-sm focus-within:ring-2 focus-within:ring-indigo-600">
               <div className="flex flex-wrap gap-2">
                 {musicCredits.map((credit) =>
-                <span key={credit} className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-3 py-1 text-xs font-semibold text-gray-700">
+                  <span key={credit} className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-3 py-1 text-xs font-semibold text-gray-700">
                     {credit}
                     <button
-                    type="button"
-                    onClick={() => removeMusicCredit(credit)}
-                    className="text-gray-400 hover:text-gray-700"
-                    aria-label={`Retirer ${credit}`}>
+                      type="button"
+                      onClick={() => removeMusicCredit(credit)}
+                      className="text-gray-400 hover:text-gray-700"
+                      aria-label={`Retirer ${credit}`}>
                       {t("\xD7")}
-                    
-                  </button>
+
+                    </button>
                   </span>
                 )}
                 <input
@@ -810,8 +1021,7 @@ export default function FilmSubmissionForm() {
 
               </div>
             </div>
-            <input type="hidden" {...register("music_credits", { required: "Ce champ est requis" })} />
-            {errors.music_credits && <p className="text-red-300 text-xs mt-1">{errors.music_credits.message}</p>}
+            <input type="hidden" {...register("music_credits", { required: true })} />
           </div>
         </fieldset>
 
@@ -828,6 +1038,97 @@ export default function FilmSubmissionForm() {
               className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
               placeholder={t("https://youtube.com/...")} />
 
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => inspectYoutubeVideo(videoUrl)}
+                className="rounded-md bg-gray-900 px-3 py-2 text-xs font-semibold text-white hover:bg-gray-800 transition"
+                disabled={youtubeInspectionLoading}>
+                {youtubeInspectionLoading ? t("Vérification en cours...") : t("Vérifier la vidéo YouTube")}
+              </button>
+
+              {youtubeInspection?.videoId &&
+                <span className="text-xs text-gray-600">
+                  {t("ID vidéo")} : <span className="font-mono">{youtubeInspection.videoId}</span>
+                </span>
+              }
+            </div>
+
+            {youtubeInspectionError &&
+              <p className="mt-2 text-xs font-semibold text-red-600">{youtubeInspectionError}</p>
+            }
+
+            {youtubeInspection &&
+              <div className="mt-4 rounded-md border border-gray-200 bg-gray-50 p-4 space-y-3">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
+                  <div className="rounded-md bg-white p-2 border border-gray-200">
+                    <p className="text-gray-500">{t("Vues")}</p>
+                    <p className="font-semibold text-gray-800">{formatMetric(youtubeInspection.statistics?.viewCount)}</p>
+                  </div>
+                  <div className="rounded-md bg-white p-2 border border-gray-200">
+                    <p className="text-gray-500">{t("Likes")}</p>
+                    <p className="font-semibold text-gray-800">{formatMetric(youtubeInspection.statistics?.likeCount)}</p>
+                  </div>
+                  <div className="rounded-md bg-white p-2 border border-gray-200">
+                    <p className="text-gray-500">{t("Durée")}</p>
+                    <p className="font-semibold text-gray-800">{youtubeInspection.duration?.label || "—"}</p>
+                  </div>
+                  <div className="rounded-md bg-white p-2 border border-gray-200">
+                    <p className="text-gray-500">{t("Statut")}</p>
+                    <p className="font-semibold text-gray-800">{youtubeInspection.status?.privacyStatus || "—"}</p>
+                  </div>
+                </div>
+
+                <div className="text-xs">
+                  <p className="font-semibold text-gray-700">{youtubeInspection.title || "—"}</p>
+                  <p className="text-gray-500">{youtubeInspection.channelTitle || "—"}</p>
+                </div>
+
+                {youtubeInspection.warnings?.length ?
+                  <ul className="list-disc pl-5 text-xs text-amber-700 space-y-1">
+                    {youtubeInspection.warnings.map((warning) =>
+                      <li key={warning}>{warning}</li>
+                    )}
+                  </ul> :
+                  <p className="text-xs text-green-700">{t("Aucune alerte bloquante détectée par les vérifications YouTube de base.")}</p>
+                }
+
+                <p className="text-[11px] text-gray-600">
+                  {t("Note : l'API YouTube standard ne permet pas de certifier automatiquement les droits d'auteur ni le caractère légal du contenu.")}
+                </p>
+
+                <div className="flex items-center gap-2">
+                  <label className="text-xs font-semibold text-gray-600" htmlFor="youtube_speed">
+                    {t("Vitesse")}
+                  </label>
+                  <select
+                    id="youtube_speed"
+                    value={youtubePlaybackRate}
+                    onChange={(event) => setYoutubePlaybackRate(Number(event.target.value))}
+                    className="rounded-md border border-gray-300 bg-white px-2 py-1 text-xs text-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-600">
+                    <option value={1}>x1</option>
+                    <option value={1.5}>x1.5</option>
+                    <option value={2}>x2</option>
+                  </select>
+                </div>
+
+                <div className="overflow-hidden rounded-md border border-gray-200 bg-black aspect-video">
+                  <ReactPlayer
+                    src={`https://www.youtube.com/watch?v=${youtubeInspection.videoId}`}
+                    width="100%"
+                    height="100%"
+                    controls
+                    playbackRate={youtubePlaybackRate}
+                    config={{
+                      youtube: {
+                        playerVars: { rel: 0, modestbranding: 1 },
+                      },
+                    }}
+                  />
+                </div>
+              </div>
+            }
+
           </div>
 
           <div>
@@ -841,16 +1142,16 @@ export default function FilmSubmissionForm() {
 
           </div>
 
-  <div>
-    <label
+          <div>
+            <label
               className="block text-xs uppercase font-semibold text-gray-500 mb-1"
               htmlFor="poster">
-      {t("Affiche officielle * (Poster)")}
-    
+              {t("Affiche officielle * (Poster)")}
+
             </label>
 
-    <div className="sm:w-[280px] sm:h-[180px] rounded-md border border-dashed border-gray-300 bg-gray-100 flex items-center justify-center cursor-pointer hover:border-indigo-600 transition relative overflow-hidden">
-      <input
+            <div className="sm:w-[280px] sm:h-[180px] rounded-md border border-dashed border-gray-300 bg-gray-100 flex items-center justify-center cursor-pointer hover:border-indigo-600 transition relative overflow-hidden">
+              <input
                 {...register("poster")}
                 id="poster"
                 type="file"
@@ -863,59 +1164,61 @@ export default function FilmSubmissionForm() {
                 }}
                 className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
 
-      {posterPreview ?
-              <img src={posterPreview} alt={t("Affiche preview")} className="object-cover w-full h-full" /> :
+              {posterPreview ?
+                <img src={posterPreview} alt={t("Affiche preview")} className="object-cover w-full h-full" /> :
 
-              <div className="text-xs text-gray-500 pointer-events-none">{t("Cliquez pour uploader une affiche (PNG, JPG)")}</div>
+                <div className="text-xs text-gray-500 pointer-events-none">{t("Cliquez pour uploader une affiche (PNG, JPG)")}</div>
               }
-    </div>
-  </div>
+            </div>
+          </div>
 
-  <div className="space-y-3">
-    <label className="block text-xs uppercase font-semibold text-gray-500 mb-1">{t("Sous-titres")}</label>
+          <div className="space-y-3">
+            <label className="block text-xs uppercase font-semibold text-gray-500 mb-1">{t("Sous-titres")}</label>
 
-    <div className="flex flex-col md:flex-row md:items-center gap-3 text-xs text-gray-600">
-      <label className="flex items-center gap-2">
-        <input
+            <div className="flex flex-col md:flex-row md:items-center gap-3 text-xs text-gray-600">
+              <label className="flex items-center gap-2">
+                <input
                   type="radio"
                   value="upload"
                   {...register("subtitles_source")}
                   defaultChecked
                   className="h-4 w-4 text-indigo-600 focus:ring-indigo-600" />
-        {t("Upload .SRT")}
-      
+                {t("Upload .SRT")}
+
               </label>
-      <label className="flex items-center gap-2">
-        <input
+              <label className="flex items-center gap-2">
+                <input
                   type="radio"
                   value="mediawen"
                   {...register("subtitles_source")}
                   className="h-4 w-4 text-indigo-600 focus:ring-indigo-600" />
-        {t("Mediawen")}
-      
+                {t("Mediawen")}
+                <Tooltip text="Mediawen : Votre traducteur intelligent. Un outil professionnel pour générer automatiquement des sous-titres et traduire vos vidéos dans plus de 60 langues en quelques clics. Simple, rapide et précis." />
+
+
               </label>
-    </div>
+            </div>
 
-    {subtitlesSource !== "mediawen" &&
-            <input
-              {...register("subtitles")}
-              id="subtitles"
-              type="file"
-              accept=".srt"
-              className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm file:mr-4 file:rounded-md file:border-0 file:bg-gray-200 file:px-4 file:py-2 file:text-xs file:font-semibold" />
-
-            }
-
-    {subtitlesSource === "mediawen" &&
-            <input
-              {...register("subtitles_mediawen_ref")}
-              id="subtitles_mediawen_ref"
-              type="text"
-              className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
-              placeholder={t("Lien ou r\xE9f\xE9rence Mediawen")} />
+            {subtitlesSource !== "mediawen" &&
+              <input
+                {...register("subtitles")}
+                id="subtitles"
+                type="file"
+                accept=".srt"
+                className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm file:mr-4 file:rounded-md file:border-0 file:bg-gray-200 file:px-4 file:py-2 file:text-xs file:font-semibold" />
 
             }
-  </div>
+
+            {subtitlesSource === "mediawen" &&
+              <input
+                {...register("subtitles_mediawen_ref")}
+                id="subtitles_mediawen_ref"
+                type="text"
+                className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                placeholder={t("Lien ou r\xE9f\xE9rence Mediawen")} />
+
+            }
+          </div>
         </fieldset>
 
 
@@ -925,7 +1228,7 @@ export default function FilmSubmissionForm() {
 
           <p className="text-xs border border-gray-700 rounded-md p-4 leading-tight">
             {t("MARS.A.I exige une transparence totale sur l'utilisation de l'intelligence artificielle.\n            S\xE9lectionnez tous les outils g\xE9n\xE9ratifs sollicit\xE9s dans votre processus cr\xE9atif.")}
-          
+
           </p>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -936,19 +1239,20 @@ export default function FilmSubmissionForm() {
                   <input
                     type="radio"
                     value="Hybride"
-                    {...register("ai_classification", { required: "Ce champ est requis" })}
+                    {...register("ai_classification", { required: true })}
                     className="h-4 w-4 text-indigo-600 focus:ring-indigo-600" />
                   {t("Hybride")}
-                
+
                 </label>
                 <label className="flex items-center gap-2">
                   <input
                     type="radio"
                     value="100% IA"
-                    {...register("ai_classification", { required: "Ce champ est requis" })}
-                    className="h-4 w-4 text-indigo-600 focus:ring-indigo-600" />
+                    {...register("ai_classification", { required: true })}
+                    className="h-4 w-4 text-indigo-600 focus:ring-indigo-600"
+                  />
                   {t("100% IA")}
-                
+
                 </label>
               </div>
               {errors.ai_classification && <p className="text-red-400 text-xs mt-1">{errors.ai_classification.message}</p>}
@@ -979,38 +1283,38 @@ export default function FilmSubmissionForm() {
                   placeholder={t("Rechercher un outil IA")} />
 
                 {aiStackOpen && filteredAiTools.length > 0 &&
-                <ul className="absolute z-10 mt-1 max-h-48 w-full overflow-auto rounded-md border border-gray-700 bg-gray-800 text-sm text-gray-200">
+                  <ul className="absolute z-10 mt-1 max-h-48 w-full overflow-auto rounded-md border border-gray-700 bg-gray-800 text-sm text-gray-200">
                     {filteredAiTools.map((tool) =>
-                  <li key={tool}>
+                      <li key={tool}>
                         <button
-                      type="button"
-                      onMouseDown={(event) => event.preventDefault()}
-                      onClick={() => addAiStackTool(tool)}
-                      className="w-full px-3 py-2 text-left hover:bg-gray-700">
+                          type="button"
+                          onMouseDown={(event) => event.preventDefault()}
+                          onClick={() => addAiStackTool(tool)}
+                          className="w-full px-3 py-2 text-left hover:bg-gray-700">
 
                           {tool}
                         </button>
                       </li>
-                  )}
+                    )}
                   </ul>
                 }
               </div>
               <div className="mt-3 flex flex-wrap gap-2">
                 {aiStackSelected.map((tool) =>
-                <span key={tool} className="inline-flex items-center gap-2 rounded-md border border-gray-700 bg-gray-800 px-3 py-2 text-xs uppercase tracking-wide text-gray-200">
+                  <span key={tool} className="inline-flex items-center gap-2 rounded-md border border-gray-700 bg-gray-800 px-3 py-2 text-xs uppercase tracking-wide text-gray-200">
                     {tool}
                     <button
-                    type="button"
-                    onClick={() => removeAiStackTool(tool)}
-                    className="text-gray-400 hover:text-white"
-                    aria-label={`Retirer ${tool}`}>
+                      type="button"
+                      onClick={() => removeAiStackTool(tool)}
+                      className="text-gray-400 hover:text-white"
+                      aria-label={`Retirer ${tool}`}>
                       {t("\xD7")}
-                    
-                  </button>
+
+                    </button>
                   </span>
                 )}
               </div>
-              <input type="hidden" {...register("ai_stack", { required: "Ce champ est requis" })} />
+              <input type="hidden" {...register("ai_stack", { required: true })} />
               <input type="hidden" {...register("ai_tools")} />
               {errors.ai_stack && <p className="text-red-400 text-xs mt-1">{errors.ai_stack.message}</p>}
             </div>
@@ -1018,7 +1322,7 @@ export default function FilmSubmissionForm() {
             <div>
               <label className="block text-xs uppercase font-semibold text-gray-400 mb-1 mt-6" htmlFor="ai_methodology">{t("M\xE9thodologie IA*")}</label>
               <textarea
-                {...register("ai_methodology", { required: "Ce champ est requis" })}
+                {...register("ai_methodology", { required: true })}
                 id="ai_methodology"
                 rows={3}
                 className="w-full rounded-md border border-gray-700 bg-gray-800 py-2 px-3 text-sm placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-600"
@@ -1032,48 +1336,44 @@ export default function FilmSubmissionForm() {
         <p className="font-semibold tracking-wide mb-4 text-[#FF5845] drop-shadow-sm-700">{t("04. COORDONN\xC9ES DU R\xC9ALISATEUR")}</p>
         {/* 04. Coordonnées du réalisateur */}
         <fieldset className="bg-white rounded-lg shadow-md p-8 space-y-6">
-
-          <div className="flex flex-col md:flex-row md:space-x-8 gap-4">
-            <div className="flex-1">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
               <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="director_first_name">{t("Pr\xE9nom*")}</label>
               <input
-                {...register("director_first_name", { required: "Champ obligatoire" })}
+                {...register("director_first_name", { required: true })}
                 id="director_first_name"
                 type="text"
                 className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
                 placeholder={t("Jean")} />
-
               {errors.director_first_name && <p className="text-red-300 text-xs mt-1">{errors.director_first_name.message}</p>}
             </div>
 
-            <div className="flex-1">
+            <div>
               <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="director_last_name">{t("Nom*")}</label>
               <input
-                {...register("director_last_name", { required: "Champ obligatoire" })}
+                {...register("director_last_name", { required: true })}
                 id="director_last_name"
                 type="text"
                 className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
                 placeholder={t("Dupont")} />
-
               {errors.director_last_name && <p className="text-red-300 text-xs mt-1">{errors.director_last_name.message}</p>}
             </div>
           </div>
 
-          <div className="flex flex-col md:flex-row md:space-x-8 gap-4">
-            <div className="flex-1">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
               <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="director_email">{t("Email*")}</label>
               <input
-                {...register("director_email", { required: "Champ obligatoire" })}
+                {...register("director_email", { required: true })}
                 id="director_email"
                 type="email"
                 className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
                 placeholder={t("jean.dupont@email.com")} />
-
               {errors.director_email && <p className="text-red-300 text-xs mt-1">{errors.director_email.message}</p>}
             </div>
 
-            <div className="flex-1">
-              <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="director_phone">{t("T\xE9l\xE9phone*")}</label>
+            <div>
+              <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="director_phone">{t("T\xE9l\xE9phone")}</label>
               <input
                 {...register("director_phone")}
                 id="director_phone"
@@ -1083,20 +1383,16 @@ export default function FilmSubmissionForm() {
             </div>
           </div>
 
-          {/* Formulaire compact */}
           <div className="bg-gray-50 rounded-xl p-5">
+            <p className="text-xs font-semibold text-gray-500 mb-4">{t("Collaborateurs (optionnel)")}</p>
             <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
-              {/* Civilité */}
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold text-gray-600">
-                  Civilité*
-                </label>
+                <label className="text-xs font-semibold text-gray-600">{t("Civilité*")}</label>
                 <div className="relative">
                   <select
                     value={newCollaborator.civility}
                     onChange={(e) => setNewCollaborator({ ...newCollaborator, civility: e.target.value })}
-                    className="w-full rounded-lg border border-gray-300 bg-white py-2.5 px-3 text-sm text-gray-800 appearance-none focus:outline-none focus:border-purple-400 focus:ring-1 focus:ring-purple-400 transition-all"
-                  >
+                    className="w-full rounded-lg border border-gray-300 bg-white py-2.5 px-3 text-sm text-gray-800 appearance-none focus:outline-none focus:border-purple-400 focus:ring-1 focus:ring-purple-400 transition-all">
                     <option value="">--</option>
                     <option value="M.">M.</option>
                     <option value="Mme">Mme</option>
@@ -1109,108 +1405,88 @@ export default function FilmSubmissionForm() {
                 </div>
               </div>
 
-              {/* Prénom et Nom */}
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold text-gray-600">
-                  Prénom et nom*
-                </label>
+                <label className="text-xs font-semibold text-gray-600">{t("Prénom et nom*")}</label>
                 <input
                   type="text"
                   value={newCollaborator.fullname}
                   onChange={(e) => setNewCollaborator({ ...newCollaborator, fullname: e.target.value })}
-                  placeholder="Jean Dupont"
-                  className="w-full rounded-lg border border-gray-300 bg-white py-2.5 px-3 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:border-purple-400 focus:ring-1 focus:ring-purple-400 transition-all"
-                />
+                  placeholder={t("Jean Dupont")}
+                  className="w-full rounded-lg border border-gray-300 bg-white py-2.5 px-3 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:border-purple-400 focus:ring-1 focus:ring-purple-400 transition-all" />
               </div>
 
-              {/* Profession */}
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold text-gray-600">
-                  Profession*
-                </label>
+                <label className="text-xs font-semibold text-gray-600">{t("Profession*")}</label>
                 <input
                   type="text"
                   value={newCollaborator.profession}
                   onChange={(e) => setNewCollaborator({ ...newCollaborator, profession: e.target.value })}
-                  placeholder="Réalisateur"
-                  className="w-full rounded-lg border border-gray-300 bg-white py-2.5 px-3 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:border-purple-400 focus:ring-1 focus:ring-purple-400 transition-all"
-                />
+                  placeholder={t("Réalisateur")}
+                  className="w-full rounded-lg border border-gray-300 bg-white py-2.5 px-3 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:border-purple-400 focus:ring-1 focus:ring-purple-400 transition-all" />
               </div>
 
-              {/* Email */}
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold text-gray-600">
-                  Email*
-                </label>
+                <label className="text-xs font-semibold text-gray-600">{t("Email*")}</label>
                 <input
                   type="email"
                   value={newCollaborator.email}
                   onChange={(e) => setNewCollaborator({ ...newCollaborator, email: e.target.value })}
-                  placeholder="exemple@email.com"
-                  className="w-full rounded-lg border border-gray-300 bg-white py-2.5 px-3 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:border-purple-400 focus:ring-1 focus:ring-purple-400 transition-all"
-                />
+                  placeholder={t("exemple@email.com")}
+                  className="w-full rounded-lg border border-gray-300 bg-white py-2.5 px-3 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:border-purple-400 focus:ring-1 focus:ring-purple-400 transition-all" />
               </div>
 
-              {/* Téléphone */}
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold text-gray-600">
-                  Téléphone*
-                </label>
+                <label className="text-xs font-semibold text-gray-600">{t("Téléphone*")}</label>
                 <input
                   type="tel"
                   value={newCollaborator.mobilephone}
                   onChange={(e) => setNewCollaborator({ ...newCollaborator, mobilephone: e.target.value })}
-                  placeholder="+33 6 12 34 56 78"
-                  className="w-full rounded-lg border border-gray-300 bg-white py-2.5 px-3 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:border-purple-400 focus:ring-1 focus:ring-purple-400 transition-all"
-                />
+                  placeholder={t("+33 6 12 34 56 78")}
+                  className="w-full rounded-lg border border-gray-300 bg-white py-2.5 px-3 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:border-purple-400 focus:ring-1 focus:ring-purple-400 transition-all" />
               </div>
             </div>
 
-            {/* Bouton Ajouter en bas du formulaire */}
             <div className="flex justify-end mt-4">
               <button
                 type="button"
                 onClick={handleAddCollaborator}
-                className="flex items-center gap-2 px-5 py-2.5 bg-gray-900 text-white rounded-lg shadow-sm hover:bg-gray-800 transition-all duration-200 text-xs font-bold"
-              >
+                className="flex items-center gap-2 px-5 py-2.5 bg-gray-900 text-white rounded-lg shadow-sm hover:bg-gray-800 transition-all duration-200 text-xs font-bold">
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
                   <path fillRule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clipRule="evenodd" />
                 </svg>
-                Ajouter un collaborateur
+                {t("Ajouter un collaborateur")}
               </button>
             </div>
           </div>
 
-          {/* Liste des collaborateurs */}
-          {collaborators.length > 0 && (
+          {collaborators.length > 0 &&
             <div className="space-y-3">
-              <h4 className="text-sm font-bold text-gray-700 px-1">Collaborateurs ajoutés :</h4>
+              <h4 className="text-sm font-bold text-gray-700 px-1">{t("Collaborateurs ajoutés :")}</h4>
 
-              {collaborators.map((collab) => (
+              {collaborators.map((collab) =>
                 <div
                   key={collab.id}
-                  className="group bg-white border border-gray-300 hover:border-purple-400 rounded-lg p-4 transition-all duration-200 hover:shadow-sm"
-                >
+                  className="group bg-white border border-gray-300 hover:border-purple-400 rounded-lg p-4 transition-all duration-200 hover:shadow-sm">
                   <div className="flex items-center justify-between gap-4">
-                    <div className="grid grid-cols-5 gap-4 flex-1">
+                    <div className="grid grid-cols-1 md:grid-cols-5 gap-4 flex-1">
                       <div>
-                        <p className="text-xs text-gray-500 mb-1">Civilité</p>
+                        <p className="text-xs text-gray-500 mb-1">{t("Civilité")}</p>
                         <p className="text-sm font-semibold text-gray-900">{collab.civility}</p>
                       </div>
                       <div>
-                        <p className="text-xs text-gray-500 mb-1">Nom</p>
+                        <p className="text-xs text-gray-500 mb-1">{t("Nom")}</p>
                         <p className="text-sm font-semibold text-gray-900">{collab.fullname}</p>
                       </div>
                       <div>
-                        <p className="text-xs text-gray-500 mb-1">Profession</p>
+                        <p className="text-xs text-gray-500 mb-1">{t("Profession")}</p>
                         <p className="text-sm text-gray-700">{collab.profession}</p>
                       </div>
                       <div>
-                        <p className="text-xs text-gray-500 mb-1">Email</p>
+                        <p className="text-xs text-gray-500 mb-1">{t("Email")}</p>
                         <p className="text-sm text-gray-700">{collab.email}</p>
                       </div>
                       <div>
-                        <p className="text-xs text-gray-500 mb-1">Téléphone</p>
+                        <p className="text-xs text-gray-500 mb-1">{t("Téléphone")}</p>
                         <p className="text-sm text-gray-700">{collab.mobilephone}</p>
                       </div>
                     </div>
@@ -1219,28 +1495,26 @@ export default function FilmSubmissionForm() {
                       type="button"
                       onClick={() => handleRemoveCollaborator(collab.id)}
                       className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all duration-200"
-                      title="Supprimer"
-                    >
+                      title={t("Supprimer")}>
                       <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                         <path fillRule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clipRule="evenodd" />
                       </svg>
                     </button>
                   </div>
                 </div>
-              ))}
+              )}
             </div>
-          )}
+          }
 
-          {/* Message si aucun collaborateur */}
-          {collaborators.length === 0 && (
+          {collaborators.length === 0 &&
             <div className="text-center py-8 bg-gray-50 rounded-lg border border-dashed border-gray-300">
               <svg xmlns="http://www.w3.org/2000/svg" className="mx-auto h-10 w-10 text-gray-400 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0z" />
               </svg>
-              <p className="text-sm font-medium text-gray-600">Aucun collaborateur ajouté</p>
-              <p className="text-xs text-gray-500 mt-1">Remplissez le formulaire et cliquez sur "Ajouter un collaborateur"</p>
+              <p className="text-sm font-medium text-gray-600">{t("Aucun collaborateur ajouté")}</p>
+              <p className="text-xs text-gray-500 mt-1">{t("Remplissez le formulaire et cliquez sur \"Ajouter un collaborateur\"")}</p>
             </div>
-          )}
+          }
 
           <div>
             <label className="block text-xs uppercase font-semibold text-gray-500 mb-3">{t("Liens r\xE9seaux sociaux*")}</label>
@@ -1253,9 +1527,8 @@ export default function FilmSubmissionForm() {
                   type="url"
                   className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
                   placeholder={t("https://instagram.com/...")} />
-
               </div>
-               <div>
+              <div>
                 <label className="block text-[11px] uppercase font-semibold text-gray-400 mb-1" htmlFor="director_social_x">{t("X (Twitter)")}</label>
                 <input
                   {...register("director_social_x")}
@@ -1263,7 +1536,6 @@ export default function FilmSubmissionForm() {
                   type="url"
                   className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
                   placeholder={t("https://x.com/...")} />
-
               </div>
               <div>
                 <label className="block text-[11px] uppercase font-semibold text-gray-400 mb-1" htmlFor="director_social_tiktok">{t("TikTok")}</label>
@@ -1273,7 +1545,6 @@ export default function FilmSubmissionForm() {
                   type="url"
                   className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
                   placeholder={t("https://tiktok.com/@...")} />
-
               </div>
               <div>
                 <label className="block text-[11px] uppercase font-semibold text-gray-400 mb-1" htmlFor="director_social_facebook">{t("Facebook")}</label>
@@ -1283,7 +1554,6 @@ export default function FilmSubmissionForm() {
                   type="url"
                   className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
                   placeholder={t("https://facebook.com/...")} />
-
               </div>
               <div>
                 <label className="block text-[11px] uppercase font-semibold text-gray-400 mb-1" htmlFor="director_social_linkedin">{t("LinkedIn")}</label>
@@ -1293,73 +1563,71 @@ export default function FilmSubmissionForm() {
                   type="url"
                   className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
                   placeholder={t("https://linkedin.com/in/...")} />
-
               </div>
             </div>
-            <input type="hidden" {...register("director_social_links", { required: "Champ obligatoire" })} />
+            <input type="hidden" {...register("director_social_links", { required: true })} />
             {errors.director_social_links && <p className="text-red-300 text-xs mt-2">{errors.director_social_links.message}</p>}
           </div>
         </fieldset>
 
 
 
-        <p className="font-semibold tracking-wide text-[#FF5845] drop-shadow-sm -700 text-sm mb-2">{t("05. CERTIFICATIONS")}</p>
-        {/* 05. Certifications */}
-        <fieldset className="bg-white rounded-lg shadow-md p-8 space-y-4">
+              <p className="font-semibold tracking-wide text-[#FF5845] drop-shadow-sm -700 text-sm mb-2">{t("05. CERTIFICATIONS")}</p>
+              {/* 05. Certifications */}
+              <fieldset className="bg-white rounded-lg shadow-md p-8 space-y-4">
 
-          <label className="flex items-start gap-3 text-xs text-gray-600 m-px">
-            <input
-              type="checkbox"
-              {...register("rights_confirmed", { required: "Champ obligatoire" })}
-              className="mt-0.5 h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600" />
+                <label className="flex items-start gap-3 text-xs text-gray-600 m-px">
+                  <input
+                    type="checkbox"
+                    {...register("rights_confirmed", { required: true })}
+                    className="mt-0.5 h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600"
+                  />
+                  <span>{t("Je certifie d\xE9tenir les droits d'auteur de cette \u0153uvre*.")}</span>
+                </label>
+                {errors.rights_confirmed &&
+                  <p className="text-red-300 text-xs">{errors.rights_confirmed.message}</p>
+                }
 
-            <span>{t("Je certifie d\xE9tenir les droits d'auteur de cette \u0153uvre*.")}</span>
-          </label>
-          {errors.rights_confirmed &&
-          <p className="text-red-300 text-sx">{errors.rights_confirmed.message}</p>
-          }
-
-          <label className="flex items-start gap-3 text-xs text-gray-600 m-px
-          ">
+                <label className="flex items-start gap-3 text-xs text-gray-600 m-px">
 
 
-            <input
-              type="checkbox"
-              {...register("rules_acceptation", { required: "Champ obligatoire" })}
-              className="mt-0.5 h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600" />
+                  <input
+                    type="checkbox"
+                    {...register("rules_acceptation", { required: true })}
+                    className="mt-0.5 h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600"
+                  />
+                  <span>{t("J'accepte le r\xE8glement du festival*.")}</span>
+                </label>
+                {errors.rules_acceptation &&
+                  <p className="text-red-300 text-xs ">{errors.rules_acceptation.message}</p>
+                }
 
-            <span>{t("J'accepte le r\xE8glement du festival*.")}</span>
-          </label>
-          {errors.rules_acceptation &&
-          <p className="text-red-300 text-xs ">{errors.rules_acceptation.message}</p>
-          }
+                <label className="flex items-start gap-3 text-xs text-gray-600">
+                  <input
+                    type="checkbox"
+                    {...register("promo_consent")}
+                    className="mt-0.5 h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600" />
 
-          <label className="flex items-start gap-3 text-xs text-gray-600">
-            <input
-              type="checkbox"
-              {...register("promo_consent")}
-              className="mt-0.5 h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600" />
+                  <span>{t("J'autorise l'utilisation d'extraits \xE0 des fins de promotion.")}</span>
+                </label>
+              </fieldset>
 
-            <span>{t("J'autorise l'utilisation d'extraits \xE0 des fins de promotion.")}</span>
-          </label>
-        </fieldset>
+              {/* Footer */}
+              <div className="text-center text-xs italic text-gray-600 mt-6">
+                {t("En soumettant, vous certifiez d\xE9tenir les droits d'auteur de cette \u0153uvre.")}
+              </div>
 
-        {/* Footer */}
-        <div className="text-center text-xs italic text-gray-600 mt-6">
-          {t("En soumettant, vous certifiez d\xE9tenir les droits d'auteur de cette \u0153uvre.")}
-        </div>
+              <button
+                type="submit"
+                className="block mx-auto mt-6 px-10 py-3 rounded-md bg-[#246BAD] drop-shadow-sm-600 text-white text-sm font-semibold hover:bg-[#FF5845] drop-shadow-sm-700 transition">
 
-        <button
-          type="submit"
-          className="block mx-auto mt-6 px-10 py-3 rounded-md bg-[#246BAD] drop-shadow-sm-600 text-white text-sm font-semibold hover:bg-[#FF5845] drop-shadow-sm-700 transition">
+                {isEditMode ? t("Enregistrer les modifications") : t("Finaliser ma soumission")}
+              </button>
 
-          {isEditMode ? t("Enregistrer les modifications") : t("Finaliser ma soumission")}
-        </button>
-
-        {submitStatus &&
-        <p className="mt-4 text-center font-semibold text-green-600">{submitStatus}</p>
-        }
-      </form>
-    </div>);
-
-}
+              {submitStatus &&
+                <p className="mt-4 text-center font-semibold text-green-600">{submitStatus}</p>
+              }
+            </form>
+          </div>
+          );
+  }
