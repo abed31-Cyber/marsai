@@ -7,6 +7,7 @@ import { fileURLToPath } from 'url';
 import cors from "cors";
 import i18nextMiddleware from 'i18next-http-middleware';
 import dotenv from 'dotenv';
+import multer from 'multer';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -111,6 +112,29 @@ app.use(function (req, res, next) {
 
 // error handler
 app.use(function (err, req, res, next) {
+  const accepts = String(req.headers.accept || '').toLowerCase();
+  const isApiRequest =
+    String(req.originalUrl || '').startsWith('/api/') ||
+    accepts.includes('application/json');
+
+  if (isApiRequest) {
+    const multerError = err instanceof multer.MulterError || err?.name === 'MulterError';
+    if (multerError && err?.code === 'LIMIT_FILE_SIZE') {
+      const maxMb = Number.parseInt(String(process.env.UPLOAD_MAX_FILE_SIZE_MB || '2048'), 10);
+      return res.status(413).json({
+        error: 'FILE_TOO_LARGE',
+        message: `File too large. Max allowed size is ${Number.isFinite(maxMb) ? maxMb : 2048} MB per file.`,
+      });
+    }
+
+    const status = Number(err?.status || err?.statusCode) || 500;
+    return res.status(status).json({
+      error: err?.code || 'INTERNAL_SERVER_ERROR',
+      message: err?.message || 'Unexpected server error.',
+      ...(process.env.NODE_ENV !== 'production' && err?.stack ? { detail: err.stack } : {}),
+    });
+  }
+
   res.locals.message = err.message;
   res.locals.error = req.app.get('env') === 'development' ? err : {};
 

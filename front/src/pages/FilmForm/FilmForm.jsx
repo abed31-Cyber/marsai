@@ -161,6 +161,9 @@ function FilmForm() {
   });
   const [submitStatus, setSubmitStatus] = useState("");
   const [submitIssues, setSubmitIssues] = useState([]);
+  const [submitProgress, setSubmitProgress] = useState(null);
+  const [submitProgressMessage, setSubmitProgressMessage] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
   const params = useParams();
@@ -303,9 +306,150 @@ function FilmForm() {
     setAiStackSelected((prev) => prev.filter((item) => item !== tool));
   };
 
+  const setProgressState = (progressValue, message) => {
+    const parsed = Number(progressValue);
+    if (Number.isFinite(parsed)) {
+      const bounded = Math.max(0, Math.min(100, Math.round(parsed)));
+      setSubmitProgress(bounded);
+    }
+    if (message) {
+      setSubmitProgressMessage(message);
+    }
+  };
+
+  const parseJsonSafe = (raw) => {
+    if (!raw) return null;
+    try {
+      return JSON.parse(raw);
+    } catch {
+      return null;
+    }
+  };
+
+  const startAsyncSubmission = ({ formData, userId }) =>
+    new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open("POST", "/api/films-submissions/submit-async");
+      xhr.setRequestHeader("x-user-id", String(userId));
+      xhr.responseType = "json";
+
+      xhr.upload.onprogress = (event) => {
+        if (!event.lengthComputable || event.total <= 0) return;
+        const percent = Math.floor((event.loaded / event.total) * 100);
+        const mapped = Math.min(35, Math.max(2, Math.floor(percent * 0.35)));
+        setProgressState(mapped, `Envoi du fichier vers le serveur (${percent}%)`);
+      };
+
+      xhr.onerror = () => {
+        reject(new Error("Erreur réseau pendant l'envoi du fichier."));
+      };
+
+      xhr.onload = () => {
+        let rawText = "";
+        let payload =
+          xhr.response && typeof xhr.response === "object" ?
+            xhr.response :
+            null;
+
+        if (!payload) {
+          try {
+            rawText = typeof xhr.responseText === "string" ? xhr.responseText : "";
+          } catch {
+            rawText = "";
+          }
+          payload = parseJsonSafe(rawText);
+        }
+
+        if (xhr.status >= 200 && xhr.status < 300) {
+          resolve(payload || {});
+          return;
+        }
+
+        const message =
+          payload?.message ||
+          payload?.error ||
+          rawText ||
+          `HTTP ${xhr.status}`;
+        reject(new Error(message));
+      };
+
+      xhr.send(formData);
+    });
+
+  const wait = (ms) =>
+    new Promise((resolve) => {
+      setTimeout(resolve, ms);
+    });
+
+  const pollSubmissionTask = async ({ taskId, userId }) => {
+    const timeoutAt = Date.now() + 60 * 60 * 1000; // 60 min
+
+    while (Date.now() < timeoutAt) {
+      const response = await fetch(
+        `/api/films-submissions/submit-status/${encodeURIComponent(taskId)}`,
+        {
+          headers: {
+            "x-user-id": String(userId),
+          },
+        }
+      );
+
+      const raw = await response.text();
+      const payload = parseJsonSafe(raw) || {};
+
+      if (!response.ok) {
+        const message =
+          payload?.message ||
+          payload?.error ||
+          raw ||
+          `HTTP ${response.status}`;
+        throw new Error(message);
+      }
+
+      if (Number.isFinite(Number(payload?.progress))) {
+        const progress = Number(payload.progress);
+        setProgressState(Math.max(35, progress), payload?.message);
+      } else if (payload?.message) {
+        setProgressState(undefined, payload.message);
+      }
+
+      if (payload?.status === "completed") {
+        return payload?.result?.payload || payload?.result || payload;
+      }
+
+      if (payload?.status === "failed") {
+        const taskError = payload?.error || {};
+        const detailIssues = Array.isArray(taskError?.details) ?
+          taskError.details.map((item) => `${item.path || "champ"}: ${item.message || "invalide"}`) :
+          [];
+        const fieldIssues = Array.isArray(taskError?.fields) ?
+          taskError.fields.map((field) => `Champ manquant: ${field}`) :
+          [];
+        const moderationIssues = [
+          taskError?.reason ? `Vérification YouTube: ${taskError.reason}` : null,
+          ...(Array.isArray(taskError?.warnings) ? taskError.warnings : []),
+        ].filter(Boolean);
+        const allIssues = [...detailIssues, ...fieldIssues, ...moderationIssues];
+        if (allIssues.length) {
+          setSubmitIssues(allIssues);
+        }
+
+        const message = taskError?.message || payload?.message || "Soumission refusée.";
+        throw new Error(message);
+      }
+
+      await wait(1000);
+    }
+
+    throw new Error("Le traitement est trop long. Merci de réessayer dans quelques instants.");
+  };
+
   const onSubmit = async (data) => {
     try {
+      setIsSubmitting(true);
       setSubmitStatus("");
+      setSubmitProgress(null);
+      setSubmitProgressMessage("");
       const missing =
         !data.title?.trim() ||
         !data.title_en?.trim() ||
@@ -371,9 +515,8 @@ function FilmForm() {
 
       const safe = parsed.data;
 
-      const hasVideoFile = data.video && data.video.length;
-      const hasYoutube = data.video_url && String(data.video_url).trim().length > 0;
-      const videoMissing = !hasVideoFile && !hasYoutube;
+      const hasVideoFile = Boolean(data.video && data.video.length);
+      const videoMissing = !isEditMode && !hasVideoFile;
 
       if (missing || videoMissing) {
         toast.error("Vous devez remplir tous les champs obligatoires");
@@ -395,7 +538,6 @@ function FilmForm() {
       appendIfPresent("country", safe.country);
       appendIfPresent("language", safe.language);
       appendIfPresent("original_language", safe.original_language);
-      appendIfPresent("video_url", safe.video_url);
       appendIfPresent("music_credits", safe.music_credits);
       appendIfPresent("director_first_name", safe.director_first_name);
       appendIfPresent("director_last_name", safe.director_last_name);
@@ -451,25 +593,42 @@ function FilmForm() {
       if (!userId) {
         throw new Error("Veuillez vous inscrire avant de soumettre un film.");
       }
-      const res = await fetch(
-        isEditMode ? `/api/films/${filmId}` : "/api/films-submissions/submit",
-        {
-          method: isEditMode ? "PATCH" : "POST",
-          headers: {
-            "x-user-id": userId
-          },
-          body: formData
+      if (!isEditMode) {
+        setProgressState(2, "Préparation de l'envoi...");
+        const startPayload = await startAsyncSubmission({ formData, userId });
+        const taskId = String(startPayload?.task_id || "").trim();
+        if (!taskId) {
+          throw new Error(startPayload?.message || "Impossible de démarrer la soumission.");
         }
-      );
+
+        setProgressState(
+          Number.isFinite(Number(startPayload?.progress)) ?
+            Number(startPayload.progress) :
+            35,
+          startPayload?.message || "Upload YouTube en cours..."
+        );
+
+        const finalPayload = await pollSubmissionTask({ taskId, userId });
+        console.log("Film envoyé:", finalPayload);
+
+        setProgressState(100, "Soumission terminée.");
+        setSubmitStatus("Film soumis avec succès !");
+        setSubmitIssues([]);
+        navigate("/director");
+        return;
+      }
+
+      const res = await fetch(`/api/films/${filmId}`, {
+        method: "PATCH",
+        headers: {
+          "x-user-id": userId
+        },
+        body: formData
+      });
 
       if (!res.ok) {
         const raw = await res.text();
-        let errorPayload = null;
-        try {
-          errorPayload = raw ? JSON.parse(raw) : null;
-        } catch {
-          // ignore non-JSON error body
-        }
+        const errorPayload = parseJsonSafe(raw);
 
         const detailIssues = Array.isArray(errorPayload?.details) ?
           errorPayload.details.map((item) => `${item.path || "champ"}: ${item.message || "invalide"}`) :
@@ -477,7 +636,11 @@ function FilmForm() {
         const fieldIssues = Array.isArray(errorPayload?.fields) ?
           errorPayload.fields.map((field) => `Champ manquant: ${field}`) :
           [];
-        const allIssues = [...detailIssues, ...fieldIssues];
+        const moderationIssues = [
+          errorPayload?.reason ? `Vérification YouTube: ${errorPayload.reason}` : null,
+          ...(Array.isArray(errorPayload?.warnings) ? errorPayload.warnings : []),
+        ].filter(Boolean);
+        const allIssues = [...detailIssues, ...fieldIssues, ...moderationIssues];
         if (allIssues.length) {
           setSubmitIssues(allIssues);
         }
@@ -494,12 +657,14 @@ function FilmForm() {
       const result = await res.json();
       console.log("Film envoyé:", result);
 
-      setSubmitStatus(isEditMode ? "Film modifie avec succes !" : "Film soumis avec succès !");
+      setSubmitStatus("Film modifie avec succes !");
       setSubmitIssues([]);
       navigate("/director");
     } catch (err) {
       console.error("Erreur fetch:", err);
       setSubmitStatus("❌ " + err.message);
+    } finally {
+      setIsSubmitting(false);
     }
   };
   
@@ -571,7 +736,6 @@ function FilmForm() {
           country: film.country ?? "",
           language: film.language ?? "",
           original_language: film.original_language ?? "",
-          video_url: film.video_url ?? "",
           music_credits: parsedMusic.join("\n"),
           director_first_name: film.director_first_name ?? "",
           director_last_name: film.director_last_name ?? "",
@@ -710,6 +874,7 @@ function FilmForm() {
           subtitlesSource={subtitlesSource}
           posterPreview={posterPreview}
           setPosterPreview={setPosterPreview}
+          isEditMode={isEditMode}
         />
 
         <Technology 
@@ -745,11 +910,31 @@ function FilmForm() {
           {t("En soumettant, vous certifiez détenir les droits d'auteur de cette œuvre.")}
         </div>
 
+        {submitProgress !== null ? (
+          <div className="rounded-md border border-blue-200 bg-blue-50 p-4">
+            <div className="mb-2 flex items-center justify-between text-xs font-semibold text-blue-800">
+              <span>{submitProgressMessage || t("Traitement en cours...")}</span>
+              <span>{Math.round(submitProgress)}%</span>
+            </div>
+            <div className="h-2 w-full overflow-hidden rounded-full bg-blue-100">
+              <div
+                className="h-full rounded-full bg-[#246BAD] transition-all duration-300"
+                style={{ width: `${Math.max(0, Math.min(100, submitProgress))}%` }}
+              />
+            </div>
+          </div>
+        ) : null}
+
         <button
           type="submit"
+          disabled={isSubmitting}
           className="block mx-auto mt-6 px-10 py-3 rounded-md bg-[#246BAD] drop-shadow-sm-600 text-white text-sm font-semibold hover:bg-[#FF5845] drop-shadow-sm-700 transition"
         >
-          {isEditMode ? t("Enregistrer les modifications") : t("Finaliser ma soumission")}
+          {isSubmitting ?
+            t("Envoi en cours...") :
+            isEditMode ?
+              t("Enregistrer les modifications") :
+              t("Finaliser ma soumission")}
         </button>
 
         {submitStatus && (

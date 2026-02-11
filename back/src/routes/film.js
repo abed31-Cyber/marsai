@@ -6,6 +6,7 @@ import uploadMiddleware from '../middleware/upload.js';
 import multer from 'multer';
 import path from 'path';
 import validateRequest from '../middleware/validate.js';
+import { deleteUploadedYouTubeVideo } from '../services/youtubeSubmissionService.js';
 import {
   z,
   safeText,
@@ -19,7 +20,18 @@ import {
   stringArray,
   jsonArray,
 } from '../validation/common.js';
-const { Film, User, Collaborator } = db;
+const {
+  Film,
+  User,
+  Collaborator,
+  FilmAssignment,
+  ComiteListItem,
+  Comments,
+  Annotation,
+  FilmRating,
+  Playlist,
+  Prices,
+} = db;
 
 const router = express.Router();
 
@@ -412,9 +424,47 @@ router.delete('/:id', authMiddleware, validateRequest({ params: filmIdParams }),
       return res.status(403).json({ error: 'FORBIDDEN', message: 'not owner' });
     }
 
-    await film.destroy();
+    const youtubeDeleteResult = await deleteUploadedYouTubeVideo({
+      videoUrl: film.video_url,
+    });
+    if (youtubeDeleteResult.deleted === false && youtubeDeleteResult.skipped !== true) {
+      return res.status(502).json({
+        error: 'YOUTUBE_DELETE_FAILED',
+        message: "La vidéo YouTube n'a pas pu être supprimée.",
+      });
+    }
+
+    const filmId = Number(film.id);
+    await db.sequelize.transaction(async (transaction) => {
+      // Delete linked rows first to satisfy FK constraints before removing the film.
+      await FilmAssignment.destroy({ where: { film_id: filmId }, transaction });
+      await ComiteListItem.destroy({ where: { film_id: filmId }, transaction });
+      await Comments.destroy({ where: { film_id: filmId }, transaction });
+      await Annotation.destroy({ where: { film_id: filmId }, transaction });
+      await FilmRating.destroy({ where: { film_id: filmId }, transaction });
+      await Prices.destroy({ where: { film_id: filmId }, transaction });
+      await Playlist.destroy({ where: { film_id: filmId }, transaction });
+      await Collaborator.destroy({ where: { film_id: filmId }, transaction });
+
+      await film.destroy({ transaction });
+    });
+
     return res.status(204).send();
   } catch (error) {
+    if (Number(error?.parent?.errno) === 1451) {
+      return res.status(409).json({
+        error: 'FILM_DELETE_CONSTRAINT',
+        message: "Impossible de supprimer le film car des données liées existent encore.",
+        detail: error.message,
+      });
+    }
+    if (error?.code && String(error.code).startsWith('YOUTUBE_')) {
+      const statusCode = Number(error?.httpStatus || error?.status || error?.statusCode) || 502;
+      return res.status(statusCode).json({
+        error: error.code,
+        message: error?.message || 'Suppression YouTube impossible.',
+      });
+    }
     return res.status(500).json({ error: error.message });
   }
 });

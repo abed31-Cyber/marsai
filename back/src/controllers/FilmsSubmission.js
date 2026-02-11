@@ -1,4 +1,4 @@
-
+import { unlink } from "fs/promises";
 import db from "../models/index.js";
 import {
   z,
@@ -14,6 +14,14 @@ import {
   stringArray,
   jsonArray,
 } from "../validation/common.js";
+import { uploadVideoAndReviewForSubmission } from "../services/youtubeSubmissionService.js";
+import {
+  createFilmSubmissionTask,
+  updateFilmSubmissionTask,
+  completeFilmSubmissionTask,
+  failFilmSubmissionTask,
+  getFilmSubmissionTask,
+} from "../services/filmSubmissionProgressStore.js";
 
 const { Film, User } = db;
 
@@ -87,99 +95,80 @@ const toSqlTime = (date = new Date()) => {
   return `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
 };
 
-const extractYoutubeId = (rawUrl) => {
-  if (!rawUrl) return null;
+const deleteFileQuietly = async (filePath) => {
+  if (!filePath) return;
   try {
-    const url = new URL(rawUrl);
-    const host = url.hostname.replace(/^www\./, "");
-    if (host === "youtu.be") {
-      return url.pathname.replace("/", "") || null;
-    }
-    if (
-      host.endsWith("youtube.com") ||
-      host.endsWith("youtube-nocookie.com")
-    ) {
-      if (url.searchParams.get("v")) return url.searchParams.get("v");
-      const parts = url.pathname.split("/").filter(Boolean);
-      const index = parts.findIndex((part) => ["embed", "shorts"].includes(part));
-      if (index !== -1 && parts[index + 1]) return parts[index + 1];
-    }
+    await unlink(filePath);
   } catch {
-    return null;
+    // ignore cleanup errors
   }
-  return null;
 };
 
-const checkYoutubeCopyright = async (videoUrl) => {
-  const videoId = extractYoutubeId(videoUrl);
-  if (!videoId) {
-    return {
-      status: "SKIPPED",
-      reason: "Non-YouTube ou URL invalide",
-      passed: true,
-    };
-  }
+const reportProgress = (req, payload) => {
+  const callback = req?.progressReporter;
+  if (typeof callback !== "function") return;
+  callback(payload);
+};
 
-  const apiKey = process.env.YOUTUBE_API_KEY;
-  const requireCheck = process.env.YOUTUBE_API_REQUIRED === "true";
-  if (!apiKey) {
+const normalizeErrorPayload = (payload, statusCode) => {
+  if (payload && typeof payload === "object") {
     return {
-      status: "PENDING",
-      reason: "YOUTUBE_API_KEY manquante",
-      passed: !requireCheck,
-      message: "Vérification YouTube impossible sans clé API.",
-    };
-  }
-
-  const apiUrl = new URL("https://www.googleapis.com/youtube/v3/videos");
-  apiUrl.searchParams.set("part", "contentDetails,status");
-  apiUrl.searchParams.set("id", videoId);
-  apiUrl.searchParams.set("key", apiKey);
-
-  const response = await fetch(apiUrl);
-  if (!response.ok) {
-    return {
-      status: "ERROR",
-      reason: `Erreur API YouTube (${response.status})`,
-      passed: false,
-      message: "Erreur lors de la vérification YouTube.",
-    };
-  }
-
-  const data = await response.json();
-  const item = data?.items?.[0];
-  if (!item) {
-    return {
-      status: "REJECTED",
-      reason: "Vidéo YouTube introuvable",
-      passed: false,
-      message: "Vidéo YouTube introuvable.",
-    };
-  }
-
-  const licensedContent = item.contentDetails?.licensedContent;
-  const license = item.status?.license;
-  if (licensedContent === true && license !== "creativeCommon") {
-    return {
-      status: "REJECTED",
-      reason: "Contenu sous droits détecté par YouTube",
-      passed: false,
-      message: "Droits d'auteur détectés par YouTube.",
+      statusCode,
+      message: payload.message || payload.error || "Soumission échouée.",
+      reason: payload.reason || null,
+      details: Array.isArray(payload.details) ? payload.details : [],
+      fields: Array.isArray(payload.fields) ? payload.fields : [],
+      warnings: Array.isArray(payload.warnings) ? payload.warnings : [],
+      checks: payload.checks && typeof payload.checks === "object" ? payload.checks : {},
+      error: payload.error || null,
+      status: payload.status || null,
     };
   }
 
   return {
-    status: "APPROVED",
-    reason: license ? `Licence: ${license}` : "Vérifié par YouTube",
-    passed: true,
+    statusCode,
+    message: "Soumission échouée.",
+    reason: null,
+    details: [],
+    fields: [],
+    warnings: [],
+    checks: {},
+    error: null,
+    status: null,
   };
 };
+
+const executeSubmitFilmWithMockResponse = (req) =>
+  new Promise((resolve, reject) => {
+    const mockRes = {
+      _status: 200,
+      status(code) {
+        this._status = Number(code) || 500;
+        return this;
+      },
+      json(payload) {
+        resolve({
+          statusCode: this._status || 200,
+          payload,
+        });
+        return this;
+      },
+    };
+
+    Promise.resolve(submitFilm(req, mockRes)).catch(reject);
+  });
 
 export const submitFilm = async (req, res) => {
   try {
     if (!req.user) {
       return res.status(401).json({ message: "Non autorisé" });
     }
+
+    reportProgress(req, {
+      stage: "validation",
+      progress: 8,
+      message: "Validation du formulaire...",
+    });
 
     const parsed = filmSubmissionSchema.safeParse(req.body);
     if (!parsed.success) {
@@ -192,6 +181,12 @@ export const submitFilm = async (req, res) => {
       });
     }
     req.body = parsed.data;
+
+    reportProgress(req, {
+      stage: "validation",
+      progress: 15,
+      message: "Formulaire validé.",
+    });
 
     const {
       title,
@@ -242,11 +237,22 @@ export const submitFilm = async (req, res) => {
 
     const videoFile = req.files?.video?.[0] || null;
     const videoUrl = toNullableString(video_url);
-    if (!videoFile && !videoUrl) {
+    if (videoUrl) {
       return res.status(400).json({
-        message: "Lien YouTube ou fichier vidéo obligatoire"
+        message: "Le lien YouTube manuel n'est plus accepté. Uploadez uniquement un fichier vidéo."
       });
     }
+    if (!videoFile) {
+      return res.status(400).json({
+        message: "Fichier vidéo obligatoire. Il sera uploadé et vérifié automatiquement sur YouTube."
+      });
+    }
+
+    reportProgress(req, {
+      stage: "prepare_files",
+      progress: 22,
+      message: "Préparation des fichiers...",
+    });
 
     const missingFields = [];
     const requiredStrings = [
@@ -294,35 +300,46 @@ export const submitFilm = async (req, res) => {
       });
     }
 
-    let effectiveVideoUrl = videoUrl;
-    let youtubeCheck = {
-      status: "SKIPPED",
-      reason: "Aucun lien YouTube fourni",
-      passed: true,
-    };
+    reportProgress(req, {
+      stage: "youtube_start",
+      progress: 35,
+      message: "Upload YouTube en attente...",
+    });
 
-    if (videoUrl) {
-      const checkResult = await checkYoutubeCopyright(videoUrl);
-      if (!checkResult.passed) {
-        if (videoFile) {
-          // Fallback demandé: si le lien YouTube est refusé mais qu'un fichier est uploadé,
-          // on garde la soumission en priorisant le fichier et on neutralise video_url.
-          effectiveVideoUrl = null;
-          youtubeCheck = {
-            status: "FALLBACK_FILE",
-            reason: `Lien YouTube ignoré: ${checkResult.reason || "vérification impossible"}`,
-            passed: true,
-          };
-        } else {
-          return res.status(checkResult.status === "ERROR" ? 503 : 400).json({
-            message: checkResult.message || "Vérification YouTube échouée.",
-            reason: checkResult.reason,
-          });
-        }
-      } else {
-        youtubeCheck = checkResult;
-      }
+    let youtubeReview = null;
+    try {
+      youtubeReview = await uploadVideoAndReviewForSubmission({
+        filePath: videoFile.path,
+        originalFilename: videoFile.originalname,
+        fileSize: videoFile.size,
+        mimeType: videoFile.mimetype,
+        title,
+        synopsis,
+        onProgress: (payload) => reportProgress(req, payload),
+      });
+    } finally {
+      await deleteFileQuietly(videoFile.path);
     }
+
+    if (!youtubeReview?.approved) {
+      await Promise.all([
+        deleteFileQuietly(poster?.path),
+        deleteFileQuietly(subtitlesFile?.path),
+      ]);
+      return res.status(youtubeReview?.httpStatus || 400).json({
+        message: "Soumission refusée: la vérification YouTube a échoué.",
+        reason: youtubeReview?.reason || "Verdict YouTube non approuvé.",
+        status: youtubeReview?.status || "REJECTED",
+        checks: youtubeReview?.checks || {},
+        warnings: youtubeReview?.warnings || [],
+      });
+    }
+
+    reportProgress(req, {
+      stage: "persist",
+      progress: 96,
+      message: "Enregistrement de la soumission...",
+    });
 
     const aiToolsRaw = ai_tools ?? ai_tools_alt ?? [];
     const aiTools = Array.isArray(aiToolsRaw) ? aiToolsRaw : [aiToolsRaw];
@@ -347,8 +364,8 @@ export const submitFilm = async (req, res) => {
       country: toNullableString(country),
       language: toNullableString(language),
       original_language: toNullableString(original_language),
-      video_url: effectiveVideoUrl,
-      video_file_url: videoFile ? `/uploads/${videoFile.filename}` : null,
+      video_url: youtubeReview.videoUrl,
+      video_file_url: null,
 
       poster_url: `/uploads/${poster.filename}`,
       subtitles: subtitlesFile ? `/uploads/${subtitlesFile.filename}` : null,
@@ -373,8 +390,8 @@ export const submitFilm = async (req, res) => {
       ai_stack: toNullableString(ai_stack),
       ai_methodology: toNullableString(ai_methodology),
 
-      yt_status: youtubeCheck.status,
-      yt_reason_message: youtubeCheck.reason || null,
+      yt_status: youtubeReview.status,
+      yt_reason_message: youtubeReview.reason || null,
       selection_status: "SUBMITTED",
       view_count: 0,
 
@@ -409,19 +426,134 @@ export const submitFilm = async (req, res) => {
     res.status(201).json({
       message: "🎬 Film soumis avec succès",
       film,
-      ...(youtubeCheck.status === "FALLBACK_FILE"
-        ? { warning: "Lien YouTube ignoré, vidéo uploadée utilisée." }
-        : {}),
+      youtube: {
+        videoId: youtubeReview.videoId,
+        videoUrl: youtubeReview.videoUrl,
+        status: youtubeReview.status,
+        reason: youtubeReview.reason,
+        warnings: youtubeReview.warnings,
+      },
+    });
+
+    reportProgress(req, {
+      stage: "completed",
+      progress: 100,
+      message: "Soumission terminée.",
     });
 
   } catch (error) {
     console.error(error);
     const sqlMessage = error?.parent?.sqlMessage || error?.original?.sqlMessage || null;
     const detail = sqlMessage || error?.message || null;
+    const statusCode = Number(error?.status || error?.statusCode) || 500;
 
-    res.status(500).json({
-      message: "Erreur soumission film",
+    res.status(statusCode).json({
+      message: statusCode >= 500 ? "Erreur soumission film" : (error?.message || "Soumission refusée"),
+      ...(error?.reason ? { reason: error.reason } : {}),
+      ...(Array.isArray(error?.details) ? { details: error.details } : {}),
+      ...(Array.isArray(error?.fields) ? { fields: error.fields } : {}),
+      ...(Array.isArray(error?.warnings) ? { warnings: error.warnings } : {}),
+      ...(error?.checks && typeof error.checks === "object" ? { checks: error.checks } : {}),
+      ...(error?.status ? { status: error.status } : {}),
       ...(process.env.NODE_ENV !== "production" && detail ? { detail } : {}),
     });
   }
+};
+
+export const submitFilmAsync = async (req, res) => {
+  if (!req.user) {
+    return res.status(401).json({ message: "Non autorisé" });
+  }
+
+  const userId = Number(req.user?.id);
+  const task = createFilmSubmissionTask({
+    userId: Number.isFinite(userId) ? userId : null,
+    initialMessage: "Fichier reçu. Démarrage du traitement...",
+  });
+
+  updateFilmSubmissionTask(task.id, {
+    progress: 30,
+    stage: "received",
+    message: "Fichier reçu par le serveur.",
+  });
+
+  req.progressReporter = (payload) => {
+    const safeProgress = Number.isFinite(Number(payload?.progress)) ? Number(payload.progress) : 30;
+    updateFilmSubmissionTask(task.id, {
+      status: "processing",
+      progress: safeProgress,
+      stage: payload?.stage || "processing",
+      message: payload?.message || "Traitement en cours...",
+    });
+  };
+
+  res.status(202).json({
+    task_id: task.id,
+    status: "processing",
+    progress: 30,
+    message: "Fichier reçu. Upload YouTube en cours...",
+  });
+
+  setImmediate(async () => {
+    try {
+      const { statusCode, payload } = await executeSubmitFilmWithMockResponse(req);
+
+      if (statusCode >= 200 && statusCode < 300) {
+        completeFilmSubmissionTask(task.id, {
+          statusCode,
+          payload,
+        });
+        return;
+      }
+
+      failFilmSubmissionTask(task.id, normalizeErrorPayload(payload, statusCode));
+    } catch (error) {
+      failFilmSubmissionTask(task.id, {
+        statusCode: Number(error?.status || error?.statusCode) || 500,
+        message: error?.message || "Erreur interne pendant la soumission.",
+        reason: error?.reason || null,
+        details: Array.isArray(error?.details) ? error.details : [],
+        fields: Array.isArray(error?.fields) ? error.fields : [],
+        warnings: Array.isArray(error?.warnings) ? error.warnings : [],
+        checks: error?.checks && typeof error.checks === "object" ? error.checks : {},
+      });
+    }
+  });
+};
+
+export const getFilmSubmissionStatus = async (req, res) => {
+  const taskId = String(req.params.task_id || "").trim();
+  if (!taskId) {
+    return res.status(400).json({
+      message: "task_id requis",
+    });
+  }
+
+  const task = getFilmSubmissionTask(taskId);
+  if (!task) {
+    return res.status(404).json({
+      message: "Tâche introuvable",
+    });
+  }
+
+  const authUserId = Number(req.user?.id);
+  if (
+    Number.isFinite(task.user_id) &&
+    task.user_id > 0 &&
+    (!Number.isFinite(authUserId) || authUserId !== task.user_id)
+  ) {
+    return res.status(403).json({
+      message: "Accès refusé à cette tâche.",
+    });
+  }
+
+  return res.status(200).json({
+    task_id: task.id,
+    status: task.status,
+    progress: task.progress,
+    stage: task.stage,
+    message: task.message,
+    ...(task.status === "completed" ? { result: task.result } : {}),
+    ...(task.status === "failed" ? { error: task.error } : {}),
+  });
 };
