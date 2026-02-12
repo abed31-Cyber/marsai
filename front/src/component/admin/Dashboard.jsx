@@ -2,10 +2,12 @@ import React, { useEffect, useMemo, useState } from "react";
 import AdminLayout from "./AdminLayout";
 import StatsCard from "./StatsCard";
 import QuickActions from "./QuickActions";
+import RecentActivity from "./RecentActivity";
 import SelectionPeriodAdmin from "./SelectionPeriodAdmin";
+import ComiteDistributionPanel from "./ComiteDistributionPanel";
 import GridScan from "./components/GridScan";
 import BlurText from "../reactbits/BlurText";
-import { Film, MessageSquare, Star, Shield, Zap } from "lucide-react";
+import { Film, Star, Shield, Zap, Users } from "lucide-react";
 import { t } from "@i18n";
 
 const MODERATION_LABELS = {
@@ -70,6 +72,13 @@ const payloadPreview = (payload) => {
       return `${key}: ${String(value)}`;
     });
 };
+
+const COMITE_FILM_REQUEST_TYPE = "COMITE_FILM_REQUEST";
+
+const getRequestType = (request) =>
+  String(request?.request_type || request?.requested_payload?.request_type || "")
+    .trim()
+    .toUpperCase();
 
 export default function Dashboard() {
   const adminUserId =
@@ -281,20 +290,20 @@ export default function Dashboard() {
               <>
                 <StatsCard
                   icon={Film}
-                  label="Films actifs"
-                  value={safeNumber(totals.films)}
+                  label="Films soumis"
+                  value={safeNumber(totals.submittedFilms ?? totals.films)}
                   color="cyan"
                 />
                 <StatsCard
-                  icon={MessageSquare}
-                  label="Commentaires actifs"
-                  value={safeNumber(totals.comments)}
+                  icon={Users}
+                  label="Inscriptions"
+                  value={safeNumber(totals.registrations)}
                   color="orange"
                 />
                 <StatsCard
                   icon={Star}
-                  label="Notes actives"
-                  value={safeNumber(totals.ratings)}
+                  label="Films votes"
+                  value={safeNumber(totals.votedFilms)}
                   color="green"
                 />
                 <StatsCard
@@ -308,61 +317,41 @@ export default function Dashboard() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
-            <div className="lg:col-span-4 space-y-6">
+            <div className="lg:col-span-4">
               <QuickActions />
-              <SelectionPeriodAdmin />
             </div>
-            <div className="lg:col-span-8">
+            <div className="lg:col-span-8 space-y-6">
               <div className="rounded-2xl border border-white/10 bg-[#09090b]/80 p-6 space-y-4">
                 <h3 className="text-lg font-bold uppercase tracking-wider text-white">
                   Statistiques administrateur
                 </h3>
                 <p className="text-xs text-slate-400">
-                  Provenance des films, outils IA, musiques utilisees et activite reseaux sociaux.
+                  Repartition homme/femme, inscriptions, pays, outils IA et musiques declares.
                 </p>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <TopList title="Repartition par genre" items={stats?.genderBreakdown || []} />
                   <TopList title="Provenance des films" items={stats?.filmsByCountry || []} />
                   <TopList title="Outils IA les plus utilises" items={stats?.mostUsedAiTools || []} />
-                  <TopList
-                    title="Musiques / credits les plus utilises"
-                    items={stats?.mostUsedMusicCredits || []}
-                  />
-                  <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
-                    <h4 className="text-sm font-extrabold uppercase tracking-[0.14em] text-white/90">
-                      Partages reseaux sociaux
-                    </h4>
-                    <div className="mt-3 grid grid-cols-2 gap-3">
-                      <div className="rounded-lg border border-white/5 bg-black/20 px-3 py-2">
-                        <div className="text-xl font-black text-cyan-300">
-                          {safeNumber(stats?.socialShares?.profilesWithSocialLinks)}
-                        </div>
-                        <div className="text-[11px] uppercase tracking-[0.12em] text-slate-400">
-                          Profils avec liens
-                        </div>
-                      </div>
-                      <div className="rounded-lg border border-white/5 bg-black/20 px-3 py-2">
-                        <div className="text-xl font-black text-cyan-300">
-                          {safeNumber(stats?.socialShares?.detectedMentions)}
-                        </div>
-                        <div className="text-[11px] uppercase tracking-[0.12em] text-slate-400">
-                          Mentions detectees
-                        </div>
-                      </div>
-                    </div>
-                    <div className="mt-3 space-y-2">
-                      {(stats?.socialShares?.byPlatform || []).slice(0, 6).map((item) => (
-                        <div
-                          key={`social-${item.label}`}
-                          className="flex items-center justify-between rounded-lg border border-white/5 bg-black/20 px-3 py-2 text-xs"
-                        >
-                          <span className="text-slate-300">{item.label}</span>
-                          <span className="font-bold text-cyan-300">{item.count}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
+                  <TopList title="Musiques / credits les plus utilises" items={stats?.mostUsedMusicCredits || []} />
                 </div>
               </div>
+              <RecentActivity />
+            </div>
+          </div>
+
+          <div className="mb-8">
+            <SelectionPeriodAdmin showQuickAction />
+          </div>
+
+          <div className="rounded-2xl border border-white/10 bg-[#09090b]/80 p-6 mb-8">
+            <h3 className="text-lg font-bold uppercase tracking-wider text-white">
+              Management comite
+            </h3>
+            <p className="mt-1 text-xs text-slate-400">
+              Attribution des films aux membres du comite.
+            </p>
+            <div className="mt-6">
+              <ComiteDistributionPanel showHeader={false} />
             </div>
           </div>
 
@@ -477,10 +466,10 @@ export default function Dashboard() {
 
           <div className="rounded-2xl border border-white/10 bg-[#09090b]/80 p-6">
             <h3 className="text-lg font-bold uppercase tracking-wider text-white">
-              Demandes de modification realisateurs
+              Demandes en attente
             </h3>
             <p className="mt-1 text-xs text-slate-400">
-              Validation ou refus des demandes avec suivi automatique.
+              Validation ou refus des demandes realisateurs et comite.
             </p>
 
             {requestsError ? (
@@ -505,6 +494,7 @@ export default function Dashboard() {
                 requests.map((request) => {
                   const processing = requestActionId === request.id;
                   const previewLines = payloadPreview(request.requested_payload);
+                  const isComiteFilmRequest = getRequestType(request) === COMITE_FILM_REQUEST_TYPE;
                   return (
                     <div
                       key={`request-${request.id}`}
@@ -513,10 +503,12 @@ export default function Dashboard() {
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <div>
                           <div className="text-sm font-bold text-white">
-                            Film: {request?.film?.title || `#${request.entity_id}`}
+                            {isComiteFilmRequest
+                              ? "Demande de films supplementaires (comite)"
+                              : `Film: ${request?.film?.title || `#${request.entity_id}`}`}
                           </div>
                           <div className="text-xs text-slate-400">
-                            Demande #{request.id} - Auteur:{" "}
+                            Demande #{request.id} - {isComiteFilmRequest ? "Membre" : "Auteur"}:{" "}
                             {request?.requester?.email || `user:${request.requester_user_id}`}
                           </div>
                         </div>
