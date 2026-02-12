@@ -21,7 +21,24 @@ const safeNumber = (value) => {
   return Number.isFinite(parsed) ? parsed : 0;
 };
 
-const TopList = ({ title, items, emptyLabel = "Aucune donnee" }) => (
+const translateStatLabel = (label) => {
+  const normalized = String(label || "")
+    .trim()
+    .toLowerCase();
+
+  if (normalized === "homme" || normalized === "male") return t("Homme");
+  if (normalized === "femme" || normalized === "female") return t("Femme");
+  if (normalized === "non renseigné" || normalized === "non renseigne") return t("Non renseigné");
+  return label;
+};
+
+const getModerationLabel = (tab) => {
+  if (tab === "films") return t("Films");
+  if (tab === "comments") return t("Commentaires");
+  return t("Notes");
+};
+
+const TopList = ({ title, items }) => (
   <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
     <h4 className="text-sm font-extrabold uppercase tracking-[0.14em] text-white/90">{title}</h4>
     <div className="mt-3 space-y-2">
@@ -31,13 +48,13 @@ const TopList = ({ title, items, emptyLabel = "Aucune donnee" }) => (
             key={`${title}-${item.label}`}
             className="flex items-center justify-between rounded-lg border border-white/5 bg-black/20 px-3 py-2 text-xs"
           >
-            <span className="max-w-[70%] truncate text-slate-300">{item.label}</span>
+            <span className="max-w-[70%] truncate text-slate-300">{translateStatLabel(item.label)}</span>
             <span className="font-bold text-cyan-300">{item.count}</span>
           </div>
         ))
       ) : (
         <div className="rounded-lg border border-dashed border-white/10 px-3 py-2 text-xs text-slate-500">
-          {emptyLabel}
+          {t("Aucune donnée.")}
         </div>
       )}
     </div>
@@ -46,19 +63,19 @@ const TopList = ({ title, items, emptyLabel = "Aucune donnee" }) => (
 
 const renderModerationPrimary = (tab, row) => {
   if (tab === "films") return row.title || `Film #${row.id}`;
-  if (tab === "comments") return row.content || "(commentaire vide)";
-  return `Note ${row.score ?? "-"} / 10`;
+  if (tab === "comments") return row.content || t("(commentaire vide)");
+  return `${t("Note")} ${row.score ?? "-"} / 10`;
 };
 
 const renderModerationSecondary = (tab, row) => {
   if (tab === "films") {
-    const status = row.selection_status || "N/A";
-    return `Statut: ${status}`;
+    const status = row.selection_status || t("N/A");
+    return `${t("Statut")}: ${status}`;
   }
   if (tab === "comments") {
-    return `Film: ${row?.film?.title || "N/A"} | Jury: ${row.jury_user_id || "N/A"}`;
+    return `${t("Film")}: ${row?.film?.title || t("N/A")} | ${t("Jury")}: ${row.jury_user_id || t("N/A")}`;
   }
-  return `Film: ${row?.film?.title || "N/A"} | Membre comite: ${row.comite_member_id || "N/A"}`;
+  return `${t("Film")}: ${row?.film?.title || t("N/A")} | ${t("Membre comité")}: ${row.comite_member_id || t("N/A")}`;
 };
 
 const payloadPreview = (payload) => {
@@ -137,7 +154,7 @@ export default function Dashboard() {
       const payload = await fetchJson("/api/admin/stats");
       setStats(payload || null);
     } catch (error) {
-      setStatsError(error.message || "Impossible de charger les statistiques.");
+      setStatsError(error.message || t("Impossible de charger les statistiques."));
     } finally {
       setStatsLoading(false);
     }
@@ -159,7 +176,7 @@ export default function Dashboard() {
         ratings: Array.isArray(ratings) ? ratings : [],
       });
     } catch (error) {
-      setModerationError(error.message || "Impossible de charger les donnees de moderation.");
+      setModerationError(error.message || t("Impossible de charger les données de modération."));
     } finally {
       setModerationLoading(false);
     }
@@ -173,7 +190,7 @@ export default function Dashboard() {
       const payload = await fetchJson("/api/admin/modification-requests?status=PENDING&limit=100");
       setRequests(Array.isArray(payload) ? payload : []);
     } catch (error) {
-      setRequestsError(error.message || "Impossible de charger les demandes de modification.");
+      setRequestsError(error.message || t("Impossible de charger les demandes de modification."));
     } finally {
       setRequestsLoading(false);
     }
@@ -200,7 +217,7 @@ export default function Dashboard() {
       }
       await Promise.all([loadModeration(), loadStats()]);
     } catch (error) {
-      setModerationError(error.message || "Action de moderation impossible.");
+      setModerationError(error.message || t("Action de modération impossible."));
     } finally {
       setModerationActionKey("");
     }
@@ -210,7 +227,7 @@ export default function Dashboard() {
     if (!request?.id) return;
     const reason = String(rejectReasons[request.id] || "").trim();
     if (decision === "REJECT" && !reason) {
-      setRequestsError("Un motif de refus est obligatoire.");
+      setRequestsError(t("Un motif de refus est obligatoire."));
       return;
     }
 
@@ -230,7 +247,7 @@ export default function Dashboard() {
       setRejectReasons((prev) => ({ ...prev, [request.id]: "" }));
       await Promise.all([loadRequests(), loadStats()]);
     } catch (error) {
-      setRequestsError(error.message || "Impossible de traiter la demande.");
+      setRequestsError(error.message || t("Impossible de traiter la demande."));
     } finally {
       setRequestActionId(null);
     }
@@ -259,7 +276,7 @@ export default function Dashboard() {
 
           <div className="relative w-full h-[220px] lg:h-[260px] mb-8 rounded-2xl overflow-hidden border border-white/10 bg-[#0a0a0a] shadow-2xl">
             <div className="absolute top-4 left-4 z-10 px-3 py-1 bg-black/50 backdrop-blur border border-white/10 rounded-full text-xs font-mono text-cyan-400">
-              ● FLUX DE DONNEES EN TEMPS REEL
+              {t("● FLUX DE DONNÉES EN TEMPS RÉEL")}
             </div>
             <GridScan
               sensitivity={0.4}
@@ -290,25 +307,25 @@ export default function Dashboard() {
               <>
                 <StatsCard
                   icon={Film}
-                  label="Films soumis"
+                  label={t("Films soumis")}
                   value={safeNumber(totals.submittedFilms ?? totals.films)}
                   color="cyan"
                 />
                 <StatsCard
                   icon={Users}
-                  label="Inscriptions"
+                  label={t("Inscriptions")}
                   value={safeNumber(totals.registrations)}
                   color="orange"
                 />
                 <StatsCard
                   icon={Star}
-                  label="Films votes"
+                  label={t("Films votés")}
                   value={safeNumber(totals.votedFilms)}
                   color="green"
                 />
                 <StatsCard
                   icon={Shield}
-                  label="Demandes en attente"
+                  label={t("Demandes en attente")}
                   value={requests.length}
                   color="purple"
                 />
@@ -323,16 +340,19 @@ export default function Dashboard() {
             <div className="lg:col-span-8 space-y-6">
               <div className="rounded-2xl border border-white/10 bg-[#09090b]/80 p-6 space-y-4">
                 <h3 className="text-lg font-bold uppercase tracking-wider text-white">
-                  Statistiques administrateur
+                  {t("Statistiques administrateur")}
                 </h3>
                 <p className="text-xs text-slate-400">
-                  Repartition homme/femme, inscriptions, pays, outils IA et musiques declares.
+                  {t("Répartition homme/femme, inscriptions, pays, outils IA et musiques déclarés.")}
                 </p>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <TopList title="Repartition par genre" items={stats?.genderBreakdown || []} />
-                  <TopList title="Provenance des films" items={stats?.filmsByCountry || []} />
-                  <TopList title="Outils IA les plus utilises" items={stats?.mostUsedAiTools || []} />
-                  <TopList title="Musiques / credits les plus utilises" items={stats?.mostUsedMusicCredits || []} />
+                  <TopList title={t("Répartition par genre")} items={stats?.genderBreakdown || []} />
+                  <TopList title={t("Provenance des films")} items={stats?.filmsByCountry || []} />
+                  <TopList title={t("Outils IA les plus utilisés")} items={stats?.mostUsedAiTools || []} />
+                  <TopList
+                    title={t("Musiques / crédits les plus utilisés")}
+                    items={stats?.mostUsedMusicCredits || []}
+                  />
                 </div>
               </div>
               <RecentActivity />
@@ -345,10 +365,10 @@ export default function Dashboard() {
 
           <div className="rounded-2xl border border-white/10 bg-[#09090b]/80 p-6 mb-8">
             <h3 className="text-lg font-bold uppercase tracking-wider text-white">
-              Management comite
+              {t("Management comité")}
             </h3>
             <p className="mt-1 text-xs text-slate-400">
-              Attribution des films aux membres du comite.
+              {t("Attribution des films aux membres du comité.")}
             </p>
             <div className="mt-6">
               <ComiteDistributionPanel showHeader={false} />
@@ -359,10 +379,10 @@ export default function Dashboard() {
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <h3 className="text-lg font-bold uppercase tracking-wider text-white">
-                  Moderation globale
+                  {t("Modération globale")}
                 </h3>
                 <p className="text-xs text-slate-400">
-                  Suppression et restauration sur tous les films, commentaires et notes.
+                  {t("Suppression et restauration sur tous les films, commentaires et notes.")}
                 </p>
               </div>
               <div className="inline-flex rounded-xl border border-white/10 bg-black/30 p-1">
@@ -377,7 +397,7 @@ export default function Dashboard() {
                         : "text-slate-400 hover:text-white"
                     }`}
                   >
-                    {MODERATION_LABELS[tab]}
+                    {getModerationLabel(tab)}
                   </button>
                 ))}
               </div>
@@ -393,24 +413,24 @@ export default function Dashboard() {
               <table className="min-w-full text-sm">
                 <thead className="bg-black/40 text-slate-300">
                   <tr>
-                    <th className="px-4 py-3 text-left uppercase tracking-[0.12em] text-xs">Contenu</th>
-                    <th className="px-4 py-3 text-left uppercase tracking-[0.12em] text-xs">Details</th>
-                    <th className="px-4 py-3 text-left uppercase tracking-[0.12em] text-xs">Etat</th>
-                    <th className="px-4 py-3 text-right uppercase tracking-[0.12em] text-xs">Action</th>
+                    <th className="px-4 py-3 text-left uppercase tracking-[0.12em] text-xs">{t("Contenu")}</th>
+                    <th className="px-4 py-3 text-left uppercase tracking-[0.12em] text-xs">{t("Détails")}</th>
+                    <th className="px-4 py-3 text-left uppercase tracking-[0.12em] text-xs">{t("État")}</th>
+                    <th className="px-4 py-3 text-right uppercase tracking-[0.12em] text-xs">{t("Action")}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {moderationLoading ? (
                     <tr>
                       <td colSpan={4} className="px-4 py-6 text-center text-slate-400">
-                        Chargement...
+                        {t("Chargement...")}
                       </td>
                     </tr>
                   ) : null}
                   {!moderationLoading && !activeRows.length ? (
                     <tr>
                       <td colSpan={4} className="px-4 py-6 text-center text-slate-500">
-                        Aucune donnee.
+                        {t("Aucune donnée.")}
                       </td>
                     </tr>
                   ) : null}
@@ -439,7 +459,7 @@ export default function Dashboard() {
                                   : "bg-green-500/20 text-green-200"
                               }`}
                             >
-                              {isDeleted ? "Supprime" : "Actif"}
+                              {isDeleted ? t("Supprimé") : t("Actif")}
                             </span>
                           </td>
                           <td className="px-4 py-3 text-right">
@@ -453,7 +473,7 @@ export default function Dashboard() {
                                   : "bg-red-500/20 text-red-200 hover:bg-red-500/30"
                               } disabled:opacity-50`}
                             >
-                              {processing ? "..." : isDeleted ? "Annuler suppression" : "Supprimer"}
+                              {processing ? "..." : isDeleted ? t("Annuler suppression") : t("Supprimer")}
                             </button>
                           </td>
                         </tr>
@@ -466,10 +486,10 @@ export default function Dashboard() {
 
           <div className="rounded-2xl border border-white/10 bg-[#09090b]/80 p-6">
             <h3 className="text-lg font-bold uppercase tracking-wider text-white">
-              Demandes en attente
+              {t("Demandes en attente")}
             </h3>
             <p className="mt-1 text-xs text-slate-400">
-              Validation ou refus des demandes realisateurs et comite.
+              {t("Validation ou refus des demandes réalisateurs et comité.")}
             </p>
 
             {requestsError ? (
@@ -481,12 +501,12 @@ export default function Dashboard() {
             <div className="mt-4 space-y-4">
               {requestsLoading ? (
                 <div className="rounded-xl border border-white/10 px-4 py-4 text-sm text-slate-400">
-                  Chargement des demandes...
+                  {t("Chargement des demandes...")}
                 </div>
               ) : null}
               {!requestsLoading && !requests.length ? (
                 <div className="rounded-xl border border-dashed border-white/10 px-4 py-4 text-sm text-slate-500">
-                  Aucune demande en attente.
+                  {t("Aucune demande en attente.")}
                 </div>
               ) : null}
 
@@ -504,11 +524,11 @@ export default function Dashboard() {
                         <div>
                           <div className="text-sm font-bold text-white">
                             {isComiteFilmRequest
-                              ? "Demande de films supplementaires (comite)"
-                              : `Film: ${request?.film?.title || `#${request.entity_id}`}`}
+                              ? t("Demande de films supplémentaires (comité)")
+                              : `${t("Film")}: ${request?.film?.title || `#${request.entity_id}`}`}
                           </div>
                           <div className="text-xs text-slate-400">
-                            Demande #{request.id} - {isComiteFilmRequest ? "Membre" : "Auteur"}:{" "}
+                            {t("Demande")} #{request.id} - {isComiteFilmRequest ? t("Membre") : t("Auteur")}:{" "}
                             {request?.requester?.email || `user:${request.requester_user_id}`}
                           </div>
                         </div>
@@ -529,7 +549,7 @@ export default function Dashboard() {
                           ))
                         ) : (
                           <div className="rounded-lg border border-white/5 bg-white/[0.02] px-3 py-2 text-xs text-slate-400">
-                            Aucun champ modifie detecte.
+                            {t("Aucun champ modifié détecté.")}
                           </div>
                         )}
                       </div>
@@ -537,7 +557,7 @@ export default function Dashboard() {
                       <div className="mt-3 grid grid-cols-1 md:grid-cols-[1fr_auto_auto] gap-2">
                         <input
                           type="text"
-                          placeholder="Motif de refus (obligatoire en cas de refus)"
+                          placeholder={t("Motif de refus (obligatoire en cas de refus)")}
                           value={rejectReasons[request.id] || ""}
                           onChange={(event) =>
                             setRejectReasons((prev) => ({
@@ -553,7 +573,7 @@ export default function Dashboard() {
                           onClick={() => onReviewRequest(request, "APPROVE")}
                           className="rounded-lg bg-green-500/20 px-4 py-2 text-xs font-bold uppercase tracking-[0.12em] text-green-200 hover:bg-green-500/30 disabled:opacity-50"
                         >
-                          {processing ? "..." : "Valider"}
+                          {processing ? "..." : t("Valider")}
                         </button>
                         <button
                           type="button"
@@ -561,7 +581,7 @@ export default function Dashboard() {
                           onClick={() => onReviewRequest(request, "REJECT")}
                           className="rounded-lg bg-red-500/20 px-4 py-2 text-xs font-bold uppercase tracking-[0.12em] text-red-200 hover:bg-red-500/30 disabled:opacity-50"
                         >
-                          {processing ? "..." : "Refuser"}
+                          {processing ? "..." : t("Refuser")}
                         </button>
                       </div>
                     </div>

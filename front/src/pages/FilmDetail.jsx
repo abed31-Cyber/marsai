@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useParams, Link } from "react-router";
 import { Play, Share2, ArrowLeft, Cpu, User } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import Footer from "../component/layout/Footer";
 import {
   buildVideoCandidates,
@@ -53,6 +54,8 @@ const requestFullscreenSafely = async (element) => {
 };
 
 export default function FilmDetail() {
+  const { i18n } = useTranslation();
+  const uiLang = i18n.resolvedLanguage || i18n.language || "fr";
   const { id } = useParams();
   const [film, setFilm] = useState(null);
   const [suggestions, setSuggestions] = useState([]);
@@ -93,7 +96,7 @@ export default function FilmDetail() {
           throw new Error("Ce film ne fait pas partie de la sélection officielle.");
         }
 
-        const mappedFilm = toCompetitionFilm(rawFilm);
+        const mappedFilm = toCompetitionFilm(rawFilm, { lang: uiLang });
         setFilm(mappedFilm);
 
         if (selectedResponse.ok) {
@@ -104,7 +107,7 @@ export default function FilmDetail() {
 
           const mappedSuggestions = selectedItems
             .filter((candidate) => Number(candidate?.id) !== Number(rawFilm.id))
-            .map(toCompetitionFilm)
+            .map((candidate) => toCompetitionFilm(candidate, { lang: uiLang }))
             .slice(0, 3);
 
           setSuggestions(mappedSuggestions);
@@ -142,7 +145,7 @@ export default function FilmDetail() {
     loadFilm();
     window.scrollTo(0, 0);
     return () => controller.abort();
-  }, [id]);
+  }, [id, uiLang]);
 
   const videoCandidates = useMemo(() => buildVideoCandidates(film), [film]);
   const primaryVideoSource = videoCandidates[0] || "";

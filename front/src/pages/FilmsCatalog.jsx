@@ -1,10 +1,13 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { Play, Shuffle, Trophy, Film } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import Footer from "../component/layout/Footer";
 import { toCompetitionFilm } from "../utils/competitionFilms";
 
 export default function FilmsCatalog() {
+  const { i18n } = useTranslation();
+  const uiLang = i18n.resolvedLanguage || i18n.language || "fr";
   const [currentPage, setCurrentPage] = useState(1);
   const [films, setFilms] = useState([]);
   const [totalPages, setTotalPages] = useState(0);
@@ -32,7 +35,7 @@ export default function FilmsCatalog() {
 
         const payload = await response.json();
         const items = Array.isArray(payload) ? payload : payload.items || [];
-        const mappedItems = items.map(toCompetitionFilm);
+        const mappedItems = items.map((item) => toCompetitionFilm(item, { lang: uiLang }));
 
         setFilms(mappedItems);
         if (Array.isArray(payload)) {
@@ -59,7 +62,7 @@ export default function FilmsCatalog() {
 
     loadSelectedFilms();
     return () => controller.abort();
-  }, [currentPage]);
+  }, [currentPage, uiLang]);
 
   const handleRandomVideo = async () => {
     setRandomLoading(true);
@@ -220,4 +223,3 @@ export default function FilmsCatalog() {
     </div>
   );
 }
-

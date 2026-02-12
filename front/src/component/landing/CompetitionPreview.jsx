@@ -6,11 +6,14 @@ import {
   ChevronRight,
   AlertCircle,
 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { t } from "@i18n";
 import { Link } from "react-router";
 import { toCompetitionFilm } from "../../utils/competitionFilms";
 
 export default function CompetitionPreview() {
+  const { i18n } = useTranslation();
+  const uiLang = i18n.resolvedLanguage || i18n.language || "fr";
   const scrollRef = useRef(null);
   const [films, setFilms] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -29,7 +32,7 @@ export default function CompetitionPreview() {
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const payload = await response.json();
         const rawFilms = Array.isArray(payload) ? payload : payload.items || [];
-        setFilms(rawFilms.map(toCompetitionFilm));
+        setFilms(rawFilms.map((film) => toCompetitionFilm(film, { lang: uiLang })));
       } catch (err) {
         if (err.name === "AbortError") return;
         setError(err.message || "Erreur lors du chargement des films.");
@@ -41,7 +44,7 @@ export default function CompetitionPreview() {
 
     loadFilms();
     return () => controller.abort();
-  }, []);
+  }, [uiLang]);
 
   const scroll = (direction) => {
     const container = scrollRef.current;
@@ -186,4 +189,3 @@ export default function CompetitionPreview() {
     </section>
   );
 }
-
