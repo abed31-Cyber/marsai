@@ -12,11 +12,11 @@ const toInitial = (value) => {
 };
 
 const toDisplayName = (user) => {
-  if (!user) return "Membre";
+  if (!user) return t("Membre");
   if (user.fullname) return user.fullname;
   if (user.name) return user.name;
   if (user.email) return user.email.split("@")[0];
-  return `Membre ${user.id ?? ""}`.trim();
+  return `${t("Membre")} ${user.id ?? ""}`.trim();
 };
 
 const parseIdList = (value) =>
@@ -90,7 +90,7 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
         name: toDisplayName(member),
         email: member.email,
         initial: toInitial(toDisplayName(member)),
-        activity: assignedCount === total && total > 0 ? "Termine" : "il y a 2h",
+        activity: assignedCount === total && total > 0 ? t("Terminé") : t("Il y a 2h"),
         assigned: assignedCount,
         total,
         percent,
@@ -132,7 +132,7 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
         setManualMember(comiteMembers[0].id);
       }
     } catch (err) {
-      setError(err.message || "Erreur lors du chargement");
+      setError(err.message || t("Erreur lors du chargement"));
     } finally {
       setLoading(false);
     }
@@ -144,11 +144,11 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
 
   const handleAutoAssign = async () => {
     if (!members.length) {
-      setError("Aucun membre du comite disponible.");
+      setError(t("Aucun membre du comité disponible."));
       return;
     }
     if (!unassignedFilms.length) {
-      setError("Aucun film disponible pour attribution.");
+      setError(t("Aucun film disponible pour attribution."));
       return;
     }
     setActionLoading(true);
@@ -169,11 +169,11 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const payload = await response.json();
       setMessage(
-        `Attribution automatique: ${payload?.total?.created ?? 0} films assignes.`
+        `${t("Attribution automatique")}: ${payload?.total?.created ?? 0} ${t("films assignés")}.`
       );
       await fetchData();
     } catch (err) {
-      setError(err.message || "Erreur attribution automatique");
+      setError(err.message || t("Erreur attribution automatique"));
     } finally {
       setActionLoading(false);
     }
@@ -181,7 +181,7 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
 
   const handleManualAssign = async () => {
     if (!manualMember) {
-      setError("Choisis un membre du comite.");
+      setError(t("Choisis un membre du comité."));
       return;
     }
     setActionLoading(true);
@@ -194,7 +194,7 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
         filmIdsRaw: manualFilmIds
       });
       if (!parsed.success) {
-        throw new Error(parsed.error.issues?.[0]?.message || "Données invalides.");
+        throw new Error(parsed.error.issues?.[0]?.message || t("Données invalides."));
       }
 
       const { memberId, count, filmIdsRaw } = parsed.data;
@@ -202,18 +202,18 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
       const parsedIds = hasManualList ? parseIdList(filmIdsRaw) : [];
 
       if (!members.some((member) => Number(member.id) === memberId)) {
-        throw new Error("Membre invalide.");
+        throw new Error(t("Membre invalide."));
       }
 
       if (hasManualList && !parsedIds.length) {
-        throw new Error("Liste d'IDs invalide.");
+        throw new Error(t("Liste d'IDs invalide."));
       }
 
       const uniqueManualIds = Array.from(new Set(parsedIds));
       const validManualIds = uniqueManualIds.filter((id) => validFilmIds.has(id));
 
       if (hasManualList && !validManualIds.length) {
-        throw new Error("Aucun ID de film valide.");
+        throw new Error(t("Aucun ID de film valide."));
       }
 
       const filmIds = hasManualList ?
@@ -221,7 +221,7 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
       unassignedFilms.slice(0, count);
 
       if (!filmIds.length) {
-        throw new Error("Aucun film disponible pour attribution.");
+        throw new Error(t("Aucun film disponible pour attribution."));
       }
 
       const response = await fetch("/api/admin/comite-assignments/manual", {
@@ -238,11 +238,11 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const payload = await response.json();
       setMessage(
-        `Attribution manuelle: ${payload?.total?.created ?? 0} films assignes.`
+        `${t("Attribution manuelle")}: ${payload?.total?.created ?? 0} ${t("films assignés")}.`
       );
       await fetchData();
     } catch (err) {
-      setError(err.message || "Erreur attribution manuelle");
+      setError(err.message || t("Erreur attribution manuelle"));
     } finally {
       setActionLoading(false);
     }
@@ -263,10 +263,10 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
       });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const payload = await response.json();
-      setMessage(`Attributions reinitialisees : ${payload?.deleted ?? 0}.`);
+      setMessage(`${t("Attributions réinitialisées")} : ${payload?.deleted ?? 0}.`);
       await fetchData();
     } catch (err) {
-      setError(err.message || "Erreur reinitialisation");
+      setError(err.message || t("Erreur réinitialisation"));
     } finally {
       setActionLoading(false);
     }

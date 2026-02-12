@@ -4,11 +4,11 @@ import { t } from "@i18n";
 
 export default function RecentActivity() {
   const activities = [
-  { id: 1, type: "film", message: "Nouveau film soumis : 'La Vie en Rose'", time: "05 min" },
-  { id: 2, type: "user", message: "Nouvel utilisateur inscrit : Jean Dupont", time: "15 min" },
-  { id: 3, type: "comment", message: "Nouveau commentaire sur 'Le Grand Voyage'", time: "30 min" },
-  { id: 4, type: "partner", message: "Partenaire ajouté : Canal+", time: "1h 12" },
-  { id: 5, type: "success", message: "Film validé : 'Horizons Lointains'", time: "2h 05" }];
+  { id: 1, type: "film", message: t("Nouveau film soumis : 'La Vie en Rose'"), time: "05 min" },
+  { id: 2, type: "user", message: t("Nouvel utilisateur inscrit : Jean Dupont"), time: "15 min" },
+  { id: 3, type: "comment", message: t("Nouveau commentaire sur 'Le Grand Voyage'"), time: "30 min" },
+  { id: 4, type: "partner", message: t("Partenaire ajouté : Canal+"), time: "1h 12" },
+  { id: 5, type: "success", message: t("Film validé : 'Horizons Lointains'"), time: "2h 05" }];
 
 
   const getIcon = (type) => {
