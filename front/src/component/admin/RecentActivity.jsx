@@ -21,9 +21,11 @@ export default function RecentActivity() {
     }
   };
 
+  const visibleActivities = activities.slice(0, 3);
+
   return (
-    <div className="h-full bg-[#09090b]/80 backdrop-blur-md rounded-2xl border border-white/10 p-6">
-      <div className="flex items-center justify-between mb-6">
+    <div className="bg-[#09090b]/80 backdrop-blur-md rounded-2xl border border-white/10 p-4">
+      <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-3">
           <div className="p-2 rounded-lg bg-indigo-500/10">
             <Activity className="w-5 h-5 text-indigo-400" />
@@ -39,20 +41,20 @@ export default function RecentActivity() {
         </div>
       </div>
 
-      <div className="space-y-4">
-        {activities.map((item, idx) => {
+      <div className="max-h-56 space-y-2 overflow-y-auto pr-1">
+        {visibleActivities.map((item) => {
           const Style = getIcon(item.type);
           const Icon = Style.icon;
           return (
-            <div key={item.id} className="group flex items-start gap-4 p-3 rounded-xl hover:bg-white/[0.03] transition-colors border border-transparent hover:border-white/5">
-              <div className={`mt-1 p-2 rounded-lg ${Style.bg} ${Style.color} ring-1 ring-inset ring-white/5`}>
-                <Icon className="w-4 h-4" />
+            <div key={item.id} className="group flex items-start gap-3 p-2 rounded-xl hover:bg-white/[0.03] transition-colors border border-transparent hover:border-white/5">
+              <div className={`mt-0.5 p-2 rounded-lg ${Style.bg} ${Style.color} ring-1 ring-inset ring-white/5`}>
+                <Icon className="w-3.5 h-3.5" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm text-slate-300 group-hover:text-white transition-colors truncate">
+                <p className="text-xs text-slate-300 group-hover:text-white transition-colors truncate">
                   {item.message}
                 </p>
-                <p className="text-xs font-mono text-slate-500 mt-1">
+                <p className="text-[11px] font-mono text-slate-500 mt-1">
                   {t("T-")}{item.time}
                 </p>
               </div>

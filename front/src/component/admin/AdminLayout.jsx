@@ -53,6 +53,11 @@ export default function AdminLayout({ children }) {
     icon: Users
   },
   {
+    path: "/admin/jury",
+    label: "Comite",
+    icon: Users
+  },
+  {
     path: "/admin/partners",
     label: "Partenaires",
     icon: Handshake
