@@ -1,4 +1,6 @@
 import express from 'express';
+import validateRequest from '../../middleware/validate.js';
+import { z } from '../../validation/common.js';
 import { Op, db } from './_shared.js';
 import {
   DECISION_STATUSES,
@@ -13,9 +15,15 @@ import {
 const { Film, Comments, FilmRating, User, Collaborator } = db;
 
 const router = express.Router();
+const statsQuerySchema = z
+  .object({
+    top: z.coerce.number().int().min(1).max(50).optional(),
+  })
+  .strict();
 
-router.get('/stats', async (req, res) => {
+router.get('/stats', validateRequest({ query: statsQuerySchema }), async (req, res) => {
   try {
+    const topLimit = req.query.top ?? 12;
     const [films, commentCount, ratingCount, registrationCount, collaborators] = await Promise.all([
       Film.findAll({
         attributes: ['id', 'country', 'ai_tool_name', 'music_credits', 'selection_status'],
@@ -73,9 +81,9 @@ router.get('/stats', async (req, res) => {
         { label: 'Homme', count: genderCounts.male },
         { label: 'Femme', count: genderCounts.female },
       ],
-      filmsByCountry: mapToTopArray(countryMap, 12),
-      mostUsedAiTools: mapToTopArray(aiToolsMap, 12),
-      mostUsedMusicCredits: mapToTopArray(musicMap, 12),
+      filmsByCountry: mapToTopArray(countryMap, topLimit),
+      mostUsedAiTools: mapToTopArray(aiToolsMap, topLimit),
+      mostUsedMusicCredits: mapToTopArray(musicMap, topLimit),
     });
   } catch (error) {
     return res.status(500).json({ error: error.message });
