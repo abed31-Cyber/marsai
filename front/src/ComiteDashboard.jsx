@@ -253,6 +253,13 @@ export default function ComiteDashboard() {
     }
   };
 
+  const open = () =>{
+    const bar = document.getElementById("bar")
+    bar.classList.toggle("ml-80")
+    console.log("rhahim")
+
+
+  }
   return (
     <div className="font-system min-h-screen bg-[#050505] text-slate-100 selection:bg-[#2B7FFF]/30">
       <section className="relative h-[320px] overflow-hidden">
