@@ -28,7 +28,9 @@ services:
       - db
 
   api:
-    build: .
+    build:
+      context: ./back
+      dockerfile: Dockerfile
     container_name: marsai_api
     restart: unless-stopped
     working_dir: /app/back
@@ -65,6 +67,8 @@ services:
       CHOKIDAR_USEPOLLING: "true"
       NPM_CONFIG_PRODUCTION: "false"
       BERGAMOT_URL: "http://bergamot:8080"
+      BERGAMOT_WAIT_ATTEMPTS: "${BERGAMOT_WAIT_ATTEMPTS:-180}"
+      BERGAMOT_WAIT_DELAY_MS: "${BERGAMOT_WAIT_DELAY_MS:-2000}"
       VITE_API_TARGET: "http://api:3000"
       VITE_GOOGLE_CLIENT_ID: "${VITE_GOOGLE_CLIENT_ID:-}"
     ports:
@@ -74,7 +78,7 @@ services:
       - /app/front/node_modules
     depends_on:
       - bergamot
-    command: sh -c "npm install --include=dev && npm run i18n:extract && npm run i18n:translate && npm run host"
+    command: sh -c "npm install --include=dev && npm run host:i18n"
 
   bergamot:
     image: mozilla/translation-service:latest

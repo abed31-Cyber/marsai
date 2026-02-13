@@ -37,7 +37,7 @@ import comiteFilmsRouter from './routes/comiteFilms.js';
 import comiteAssignmentsRouter from './routes/comiteAssignments.js';
 import comiteRequestsRouter from './routes/comiteRequests.js';
 import youtubeRouter from './routes/youtube.js';
-import adminControlRouter from './routes/adminControl.js';
+import adminControlRouter from './routes/admin/index.js';
 import i18n from './middleware/i18n.js';
 
 const app = express();

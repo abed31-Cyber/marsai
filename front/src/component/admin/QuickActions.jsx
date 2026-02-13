@@ -5,11 +5,11 @@ import { t } from "@i18n";
 
 export default function QuickActions() {
   const actions = [
-  { label: "Ajouter un film", icon: Plus, path: "/FilmForm", color: "#00f2ff" },
-  { label: "Gérer utilisateurs", icon: Users, path: "/admin/users", color: "#22f2a2" },
-  { label: "Attribuer films comité", icon: Clapperboard, path: "/admin/jury", color: "#ff6b6b" },
-  { label: "Configurer période", icon: Calendar, path: "/admin/selection-period", color: "#a855f7" },
-  { label: "Newsletter", icon: Mail, path: "/admin/newsletters", color: "#f97316" }];
+  { label: t("Ajouter un film"), icon: Plus, path: "/FilmForm", color: "#00f2ff" },
+  { label: t("Gérer utilisateurs"), icon: Users, path: "/admin/users", color: "#22f2a2" },
+  { label: t("Attribuer films comité"), icon: Clapperboard, path: "/admin/jury", color: "#ff6b6b" },
+  { label: t("Configurer période"), icon: Calendar, path: "/admin/selection-period", color: "#a855f7" },
+  { label: t("Newsletter"), icon: Mail, path: "/admin/newsletters", color: "#f97316" }];
 
 
   return (
