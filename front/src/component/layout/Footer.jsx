@@ -33,6 +33,8 @@ export default function Footer() {
           </div>
 
           {/* Col 2 : Links */}
+          {/* Col 3 : Newsletter */}
+          {/* COLONNE 2 : COMPÉTITION */}
           <div>
             <h4 className="font-bold mb-6 text-sm uppercase tracking-wider">{t("Navigation")}</h4>
             <ul className="space-y-4 text-slate-400 text-sm">

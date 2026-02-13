@@ -53,45 +53,60 @@ const formatDuration = (value) => {
   return `${String(minutes).padStart(2, "0")}:${String(remainingSeconds).padStart(2, "0")}`;
 };
 
-export const getDirectorName = (film) => {
+export const getDirectorName = (film, options = {}) => {
+  const language = String(options?.lang || "fr")
+    .trim()
+    .toLowerCase();
+  const isEnglish = language.startsWith("en");
   const firstName = String(film?.director_first_name ?? "").trim();
   const lastName = String(film?.director_last_name ?? "").trim();
   const fullName = [firstName, lastName].filter(Boolean).join(" ").trim();
   if (fullName) return fullName;
 
   const fallback = String(film?.director ?? "").trim();
-  return fallback || "Réalisateur inconnu";
+  return fallback || (isEnglish ? "Unknown director" : "Réalisateur inconnu");
 };
 
-export const toCompetitionFilm = (film) => {
+export const toCompetitionFilm = (film, options = {}) => {
+  const language = String(options?.lang || "fr")
+    .trim()
+    .toLowerCase();
+  const isEnglish = language.startsWith("en");
   const safeFilm = film || {};
+  const titleFr = String(safeFilm.title ?? "").trim();
+  const titleEn = String(safeFilm.title_en ?? "").trim();
+  const synopsisFr = String(safeFilm.synopsis ?? "").trim();
+  const synopsisEn = String(safeFilm.synopsis_en ?? "").trim();
+  const title = (isEnglish ? titleEn || titleFr : titleFr || titleEn) || "Untitled film";
   const synopsis =
-    String(safeFilm.synopsis ?? "").trim() ||
-    String(safeFilm.synopsis_en ?? "").trim() ||
-    "Synopsis non disponible.";
+    (isEnglish ? synopsisEn || synopsisFr : synopsisFr || synopsisEn) ||
+    (isEnglish ? "Synopsis not available." : "Synopsis non disponible.");
   const aiStack = String(safeFilm.ai_stack ?? "").trim();
   const aiMethodology = String(safeFilm.ai_methodology ?? "").trim();
   const aiToolName = String(safeFilm.ai_tool_name ?? "").trim();
   const musicCredits = String(safeFilm.music_credits ?? "").trim();
   const directorSocialLinks = String(safeFilm.director_social_links ?? "").trim();
-  const directorName = getDirectorName(safeFilm);
+  const directorName = getDirectorName(safeFilm, { lang: language });
 
   return {
     ...safeFilm,
+    title,
     directorName,
     yearLabel: safeFilm.year || "—",
     durationLabel: formatDuration(safeFilm.duration_seconds),
-    categoryLabel: String(safeFilm.ai_classification ?? "").trim() || "Compétition",
+    categoryLabel: String(safeFilm.ai_classification ?? "").trim() || (isEnglish ? "Competition" : "Compétition"),
     posterUrl: normalizeMediaUrl(safeFilm.poster_thumb_url || safeFilm.poster_url) || "/film.png",
     synopsisText: synopsis,
     aiDetails: {
-      visuals: aiToolName || aiStack || "Non renseigné",
-      audio: musicCredits || "Non renseigné",
-      script: aiMethodology || aiStack || "Non renseigné",
+      visuals: aiToolName || aiStack || (isEnglish ? "Not provided" : "Non renseigné"),
+      audio: musicCredits || (isEnglish ? "Not provided" : "Non renseigné"),
+      script: aiMethodology || aiStack || (isEnglish ? "Not provided" : "Non renseigné"),
     },
     directorProfile: {
       name: directorName,
-      bio: directorSocialLinks || "Profil réalisateur non renseigné.",
+      bio:
+        directorSocialLinks ||
+        (isEnglish ? "Director profile not provided." : "Profil réalisateur non renseigné."),
     },
   };
 };
@@ -161,4 +176,3 @@ export const buildVideoCandidates = (film) => {
 
   return Array.from(new Set(expanded.filter(Boolean)));
 };
-

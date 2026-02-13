@@ -28,7 +28,9 @@ services:
       - db
 
   api:
-    build: .
+    build:
+      context: ./back
+      dockerfile: Dockerfile
     container_name: marsai_api
     restart: unless-stopped
     working_dir: /app/back
@@ -41,6 +43,10 @@ services:
       NPM_CONFIG_PRODUCTION: "false"
       PORT: 3000
       YOUTUBE_API_KEY: "${YOUTUBE_API_KEY:-}"
+      GOOGLE_CLIENT_ID: "${GOOGLE_CLIENT_ID:-}"
+      YOUTUBE_CLIENT_ID: "${YOUTUBE_CLIENT_ID:-}"
+      YOUTUBE_CLIENT_SECRET: "${YOUTUBE_CLIENT_SECRET:-}"
+      YOUTUBE_REFRESH_TOKEN: "${YOUTUBE_REFRESH_TOKEN:-}"
       CHOKIDAR_USEPOLLING: "true"
     ports:
       - "3000:3000"
@@ -61,7 +67,10 @@ services:
       CHOKIDAR_USEPOLLING: "true"
       NPM_CONFIG_PRODUCTION: "false"
       BERGAMOT_URL: "http://bergamot:8080"
+      BERGAMOT_WAIT_ATTEMPTS: "${BERGAMOT_WAIT_ATTEMPTS:-180}"
+      BERGAMOT_WAIT_DELAY_MS: "${BERGAMOT_WAIT_DELAY_MS:-2000}"
       VITE_API_TARGET: "http://api:3000"
+      VITE_GOOGLE_CLIENT_ID: "${VITE_GOOGLE_CLIENT_ID:-}"
     ports:
       - "5173:5173"
     volumes:
@@ -69,7 +78,7 @@ services:
       - /app/front/node_modules
     depends_on:
       - bergamot
-    command: sh -c "npm install --include=dev && npm run i18n:extract && npm run i18n:translate && npm run dev -- --host 0.0.0.0"
+    command: sh -c "npm install --include=dev && npm run host:i18n"
 
   bergamot:
     image: mozilla/translation-service:latest

@@ -7,6 +7,7 @@ import { fileURLToPath } from 'url';
 import cors from "cors";
 import i18nextMiddleware from 'i18next-http-middleware';
 import dotenv from 'dotenv';
+import multer from 'multer';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -34,7 +35,9 @@ import selectionPeriodRouter from './routes/selectionPeriod.js';
 import comiteListsRouter from './routes/comiteLists.js';
 import comiteFilmsRouter from './routes/comiteFilms.js';
 import comiteAssignmentsRouter from './routes/comiteAssignments.js';
+import comiteRequestsRouter from './routes/comiteRequests.js';
 import youtubeRouter from './routes/youtube.js';
+import adminControlRouter from './routes/admin/index.js';
 import i18n from './middleware/i18n.js';
 
 const app = express();
@@ -79,8 +82,10 @@ app.use('/newsletters', newsletterRouter);
 app.use('/youtube', youtubeRouter);
 app.use('/admin/selection-period', selectionPeriodRouter);
 app.use('/admin/comite-assignments', comiteAssignmentsRouter);
+app.use('/admin', adminControlRouter);
 app.use('/comite-lists', comiteListsRouter);
 app.use('/comite-films', comiteFilmsRouter);
+app.use('/comite-requests', comiteRequestsRouter);
 
 const apiRouter = express.Router();
 apiRouter.use('/annotations', annotationRouter);
@@ -100,8 +105,10 @@ apiRouter.use('/newsletters', newsletterRouter);
 apiRouter.use('/youtube', youtubeRouter);
 apiRouter.use('/admin/selection-period', selectionPeriodRouter);
 apiRouter.use('/admin/comite-assignments', comiteAssignmentsRouter);
+apiRouter.use('/admin', adminControlRouter);
 apiRouter.use('/comite-lists', comiteListsRouter);
 apiRouter.use('/comite-films', comiteFilmsRouter);
+apiRouter.use('/comite-requests', comiteRequestsRouter);
 app.use('/api', apiRouter);
 
 // catch 404 and forward to error handler
@@ -111,6 +118,29 @@ app.use(function (req, res, next) {
 
 // error handler
 app.use(function (err, req, res, next) {
+  const accepts = String(req.headers.accept || '').toLowerCase();
+  const isApiRequest =
+    String(req.originalUrl || '').startsWith('/api/') ||
+    accepts.includes('application/json');
+
+  if (isApiRequest) {
+    const multerError = err instanceof multer.MulterError || err?.name === 'MulterError';
+    if (multerError && err?.code === 'LIMIT_FILE_SIZE') {
+      const maxMb = Number.parseInt(String(process.env.UPLOAD_MAX_FILE_SIZE_MB || '2048'), 10);
+      return res.status(413).json({
+        error: 'FILE_TOO_LARGE',
+        message: `File too large. Max allowed size is ${Number.isFinite(maxMb) ? maxMb : 2048} MB per file.`,
+      });
+    }
+
+    const status = Number(err?.status || err?.statusCode) || 500;
+    return res.status(status).json({
+      error: err?.code || 'INTERNAL_SERVER_ERROR',
+      message: err?.message || 'Unexpected server error.',
+      ...(process.env.NODE_ENV !== 'production' && err?.stack ? { detail: err.stack } : {}),
+    });
+  }
+
   res.locals.message = err.message;
   res.locals.error = req.app.get('env') === 'development' ? err : {};
 

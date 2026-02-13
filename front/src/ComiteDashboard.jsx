@@ -122,6 +122,11 @@ export default function ComiteDashboard() {
   const [data, setData] = useState({ counts: null, films: [] });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [filmRequestLoading, setFilmRequestLoading] = useState(false);
+  const [filmRequestMessage, setFilmRequestMessage] = useState("");
+  const [filmRequestError, setFilmRequestError] = useState("");
+  const [filmRequestStatus, setFilmRequestStatus] = useState("");
+  const [filmRequestRejectionReason, setFilmRequestRejectionReason] = useState("");
   const [lists, setLists] = useState([]);
   const [activeTab, setActiveTab] = useState("remaining");
   const [activeNav, setActiveNav] = useState("dashboard");
@@ -159,6 +164,34 @@ export default function ComiteDashboard() {
       }
     };
     load();
+  }, [userId]);
+
+  const loadLatestFilmRequest = async () => {
+    try {
+      const response = await fetch(
+        `/api/comite-requests/latest?user_id=${encodeURIComponent(userId)}`
+      );
+      if (response.status === 404) {
+        setFilmRequestStatus("");
+        setFilmRequestRejectionReason("");
+        return;
+      }
+      if (!response.ok) return;
+      const payload = await response.json();
+      const status = String(payload?.status || "").toUpperCase();
+      setFilmRequestStatus(status);
+      setFilmRequestRejectionReason(
+        status === "REJECTED"
+          ? String(payload?.rejection_reason || "").trim()
+          : ""
+      );
+    } catch {
+      // noop
+    }
+  };
+
+  useEffect(() => {
+    loadLatestFilmRequest();
   }, [userId]);
 
   const groups = useMemo(() => groupFilms(data?.films || []), [data]);
@@ -222,10 +255,45 @@ export default function ComiteDashboard() {
   const handleLogout = () => {
     localStorage.removeItem("marsai_user_id");
     localStorage.removeItem("marsai_user_role");
-    navigate("/login");
+    navigate("/");
   };
-  const Submit = () => {
-    navigate("/admin/dashboard");
+
+  const handleRequestMoreFilms = async () => {
+    setFilmRequestLoading(true);
+    setFilmRequestMessage("");
+    setFilmRequestError("");
+    try {
+      const response = await fetch("/api/comite-requests", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-user-id": String(userId),
+        },
+        body: JSON.stringify({
+          requested_count: 10,
+        }),
+      });
+
+      let payload = null;
+      try {
+        payload = await response.json();
+      } catch {
+        // noop
+      }
+
+      if (!response.ok) {
+        throw new Error(payload?.message || payload?.error || `HTTP ${response.status}`);
+      }
+
+      setFilmRequestMessage(payload?.message || "Demande envoyee a l administrateur.");
+      setFilmRequestStatus("PENDING");
+      setFilmRequestRejectionReason("");
+      await loadLatestFilmRequest();
+    } catch (err) {
+      setFilmRequestError(err.message || "Impossible d envoyer la demande.");
+    } finally {
+      setFilmRequestLoading(false);
+    }
   };
 
   return (
@@ -309,10 +377,41 @@ export default function ComiteDashboard() {
 
               <button
                 type="button"
-                onClick={Submit}
+                onClick={handleRequestMoreFilms}
+                disabled={filmRequestLoading}
                 className="rounded-full border border-slate-300 px-4 py-2 text-[40px] font-extrabold uppercase tracking-[0.2em] text-slate-500 hover:border-slate-400 hover:text-slate-600">
-                {t("Demander un film")}
+                {filmRequestLoading ? t("Envoi...") : t("Demander un film")}
               </button>
+
+              {filmRequestStatus ?
+              <div className="rounded-2xl border border-[#D5DAE1] bg-white px-4 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#64748B]">
+                  {t("Statut demande")} : {filmRequestStatus === "PENDING"
+                  ? "EN ATTENTE"
+                  : filmRequestStatus === "APPROVED"
+                  ? "ACCEPTEE"
+                  : filmRequestStatus === "REJECTED"
+                  ? "REFUSEE"
+                  : filmRequestStatus}
+                </div> :
+              null}
+
+              {filmRequestStatus === "REJECTED" ?
+              <div className="rounded-2xl border border-[#FECACA] bg-[#FFF1F2] px-4 py-3 text-xs font-semibold tracking-[0.06em] text-[#B91C1C]">
+                  Motif du refus : {filmRequestRejectionReason || "Aucun motif fourni par l administrateur."}
+                </div> :
+              null}
+
+              {filmRequestMessage ?
+              <div className="rounded-2xl border border-[#BBF7D0] bg-[#ECFDF3] px-4 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#15803D]">
+                  {filmRequestMessage}
+                </div> :
+              null}
+
+              {filmRequestError ?
+              <div className="rounded-2xl border border-[#FECACA] bg-[#FEE2E2] px-4 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#B91C1C]">
+                  {filmRequestError}
+                </div> :
+              null}
 
               <div className="grid gap-8 md:grid-cols-2">
                 <StatCard

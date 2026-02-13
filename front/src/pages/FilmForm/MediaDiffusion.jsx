@@ -5,7 +5,8 @@ function MediaDiffusion({
   register, 
   subtitlesSource,
   posterPreview,
-  setPosterPreview 
+  setPosterPreview,
+  isEditMode,
 }) {
   return (
     <>
@@ -14,31 +15,28 @@ function MediaDiffusion({
       </p>
       
       <fieldset className="bg-white rounded-lg shadow-md p-8 space-y-6">
-        <div>
-          <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="youtube_link">
-            {t("Lien YouTube")}
-          </label>
-          <input
-            {...register("video_url")}
-            id="youtube_link"
-            type="url"
-            className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
-            placeholder={t("https://youtube.com/...")}
-          />
-        </div>
-
-        <div>
-          <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="video">
-            {t("Fichier vidéo")}
-          </label>
-          <input
-            {...register("video")}
-            id="video"
-            type="file"
-            accept="video/*"
-            className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm file:mr-4 file:rounded-md file:border-0 file:bg-gray-200 file:px-4 file:py-2 file:text-xs file:font-semibold"
-          />
-        </div>
+        {isEditMode ? (
+          <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+            {t("La vidéo ne peut pas être remplacée en mode édition. Créez une nouvelle soumission pour changer la vidéo.")}
+          </div>
+        ) : (
+          <div>
+            <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="video">
+              {t("Fichier vidéo *")}
+            </label>
+            <input
+              {...register("video")}
+              id="video"
+              type="file"
+              accept="video/*"
+              required
+              className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm file:mr-4 file:rounded-md file:border-0 file:bg-gray-200 file:px-4 file:py-2 file:text-xs file:font-semibold"
+            />
+            <p className="mt-2 text-xs text-gray-500">
+              {t("Votre vidéo sera uploadée automatiquement sur YouTube. La soumission est validée uniquement après contrôle automatique (droits, restrictions, contenu sensible).")}
+            </p>
+          </div>
+        )}
 
         <div>
           <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="poster">

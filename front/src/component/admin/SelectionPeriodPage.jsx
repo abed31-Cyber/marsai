@@ -1,7 +1,7 @@
 import React from "react";
 import AdminLayout from "./AdminLayout";
 import SelectionPeriodAdmin from "./SelectionPeriodAdmin";
-import { Calendar, Info, AlertTriangle, CheckCircle, History, Clock, FileText } from "lucide-react";
+import { Calendar, History, Clock } from "lucide-react";
 
 /**
  * Page dédiée à la gestion de la période de sélection - MarsIA Theme
@@ -30,69 +30,9 @@ export default function SelectionPeriodPage() {
             </p>
           </div>
 
-          {/* Layout Principal : Gestion (Gauche) + Info (Droite) */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
-            
-            {/* Colonne Gauche : Le composant de contrôle (que je t'ai donné avant) */}
-            <div className="lg:col-span-7 xl:col-span-8">
-              <SelectionPeriodAdmin />
-            </div>
-
-            {/* Colonne Droite : Panneau d'Information Style HUD */}
-            <div className="lg:col-span-5 xl:col-span-4 flex flex-col h-full">
-              <div className="bg-[#09090b]/80 backdrop-blur-md rounded-2xl border border-white/10 p-6 h-full">
-                <div className="flex items-center gap-3 mb-6 border-b border-white/5 pb-4">
-                  <Info className="w-5 h-5 text-blue-400" />
-                  <h3 className="text-lg font-bold text-white uppercase tracking-wide">
-                    {t("Guide Op\xE9rationnel")}
-                  </h3>
-                </div>
-                
-                <div className="space-y-4">
-                  {/* Info Block */}
-                  <div className="group p-4 rounded-xl bg-blue-500/[0.03] border border-blue-500/20 hover:bg-blue-500/[0.08] transition-colors relative overflow-hidden">
-                    <div className="absolute left-0 top-0 bottom-0 w-1 bg-blue-500" />
-                    <div className="flex items-start gap-3">
-                      <FileText className="w-5 h-5 text-blue-400 mt-0.5" />
-                      <div>
-                        <h4 className="font-bold text-blue-400 text-sm uppercase mb-1">{t("D\xE9finition")}</h4>
-                        <p className="text-xs text-slate-400 leading-relaxed">
-                          {t("La fen\xEAtre temporelle stricte durant laquelle les r\xE9alisateurs peuvent uploader leurs m\xE9trages dans la base de donn\xE9es.")}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                  
-                  {/* Warning Block */}
-                  <div className="group p-4 rounded-xl bg-orange-500/[0.03] border border-orange-500/20 hover:bg-orange-500/[0.08] transition-colors relative overflow-hidden">
-                    <div className="absolute left-0 top-0 bottom-0 w-1 bg-orange-500" />
-                    <div className="flex items-start gap-3">
-                      <AlertTriangle className="w-5 h-5 text-orange-400 mt-0.5" />
-                      <div>
-                        <h4 className="font-bold text-orange-400 text-sm uppercase mb-1">{t("Restriction Critique")}</h4>
-                        <p className="text-xs text-slate-400 leading-relaxed">
-                          {t("Une fois verrouill\xE9e (")}<span className="text-orange-400 font-mono">{t("LOCKED")}</span>{t("), aucune injection de donn\xE9es n'est possible.")}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Status Block */}
-                  <div className="group p-4 rounded-xl bg-green-500/[0.03] border border-green-500/20 hover:bg-green-500/[0.08] transition-colors relative overflow-hidden">
-                    <div className="absolute left-0 top-0 bottom-0 w-1 bg-green-500" />
-                    <div className="flex items-start gap-3">
-                      <CheckCircle className="w-5 h-5 text-green-400 mt-0.5" />
-                      <div>
-                        <h4 className="font-bold text-green-400 text-sm uppercase mb-1">{t("\xC9tat Actuel")}</h4>
-                        <p className="text-xs text-slate-400 leading-relaxed">
-                          {t("Le portail est")} <strong className="text-green-400">{t("ACTIF")}</strong>{t(". Assurez-vous que la communication aux participants est synchronis\xE9e.")}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+          {/* Bloc principal de contrôle */}
+          <div className="mb-8">
+            <SelectionPeriodAdmin />
           </div>
 
           {/* Historique - Table Design System */}

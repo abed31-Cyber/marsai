@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
 import { Trophy, Award, Star, Play, ArrowRight } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import Footer from "../component/layout/Footer";
 import { toCompetitionFilm } from "../utils/competitionFilms";
 
@@ -11,6 +12,8 @@ const toTimestamp = (value) => {
 };
 
 export default function Winners() {
+  const { i18n } = useTranslation();
+  const uiLang = i18n.resolvedLanguage || i18n.language || "fr";
   const [films, setFilms] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -30,7 +33,7 @@ export default function Winners() {
         }
         const payload = await response.json();
         const selectedFilms = (Array.isArray(payload) ? payload : payload.items || []).map(
-          toCompetitionFilm
+          (film) => toCompetitionFilm(film, { lang: uiLang })
         );
         setFilms(selectedFilms);
       } catch (err) {
@@ -44,7 +47,7 @@ export default function Winners() {
 
     loadSelectedFilms();
     return () => controller.abort();
-  }, []);
+  }, [uiLang]);
 
   const rankedFilms = useMemo(() => {
     return [...films].sort((a, b) => {
@@ -195,4 +198,3 @@ export default function Winners() {
     </div>
   );
 }
-
