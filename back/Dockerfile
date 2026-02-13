@@ -2,11 +2,11 @@ FROM node:20-alpine
 
 WORKDIR /app/back
 
-COPY back/package*.json ./
+COPY package*.json ./
 
 RUN npm install
 
-COPY back ./
+COPY . ./
 
 EXPOSE 3000
 

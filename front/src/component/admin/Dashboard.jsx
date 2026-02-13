@@ -9,93 +9,24 @@ import GridScan from "./components/GridScan";
 import BlurText from "../reactbits/BlurText";
 import { Film, Star, Shield, Zap, Users } from "lucide-react";
 import { t } from "@i18n";
-
-const MODERATION_LABELS = {
-  films: "Films",
-  comments: "Commentaires",
-  ratings: "Notes",
-};
-
-const safeNumber = (value) => {
-  const parsed = Number(value);
-  return Number.isFinite(parsed) ? parsed : 0;
-};
-
-const translateStatLabel = (label) => {
-  const normalized = String(label || "")
-    .trim()
-    .toLowerCase();
-
-  if (normalized === "homme" || normalized === "male") return t("Homme");
-  if (normalized === "femme" || normalized === "female") return t("Femme");
-  if (normalized === "non renseigné" || normalized === "non renseigne") return t("Non renseigné");
-  return label;
-};
-
-const getModerationLabel = (tab) => {
-  if (tab === "films") return t("Films");
-  if (tab === "comments") return t("Commentaires");
-  return t("Notes");
-};
-
-const TopList = ({ title, items }) => (
-  <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
-    <h4 className="text-sm font-extrabold uppercase tracking-[0.14em] text-white/90">{title}</h4>
-    <div className="mt-3 space-y-2">
-      {Array.isArray(items) && items.length ? (
-        items.slice(0, 8).map((item) => (
-          <div
-            key={`${title}-${item.label}`}
-            className="flex items-center justify-between rounded-lg border border-white/5 bg-black/20 px-3 py-2 text-xs"
-          >
-            <span className="max-w-[70%] truncate text-slate-300">{translateStatLabel(item.label)}</span>
-            <span className="font-bold text-cyan-300">{item.count}</span>
-          </div>
-        ))
-      ) : (
-        <div className="rounded-lg border border-dashed border-white/10 px-3 py-2 text-xs text-slate-500">
-          {t("Aucune donnée.")}
-        </div>
-      )}
-    </div>
-  </div>
-);
-
-const renderModerationPrimary = (tab, row) => {
-  if (tab === "films") return row.title || `Film #${row.id}`;
-  if (tab === "comments") return row.content || t("(commentaire vide)");
-  return `${t("Note")} ${row.score ?? "-"} / 10`;
-};
-
-const renderModerationSecondary = (tab, row) => {
-  if (tab === "films") {
-    const status = row.selection_status || t("N/A");
-    return `${t("Statut")}: ${status}`;
-  }
-  if (tab === "comments") {
-    return `${t("Film")}: ${row?.film?.title || t("N/A")} | ${t("Jury")}: ${row.jury_user_id || t("N/A")}`;
-  }
-  return `${t("Film")}: ${row?.film?.title || t("N/A")} | ${t("Membre comité")}: ${row.comite_member_id || t("N/A")}`;
-};
-
-const payloadPreview = (payload) => {
-  if (!payload || typeof payload !== "object") return [];
-  return Object.entries(payload)
-    .filter(([key]) => key !== "collaborators")
-    .slice(0, 4)
-    .map(([key, value]) => {
-      if (Array.isArray(value)) return `${key}: ${value.join(", ")}`;
-      if (typeof value === "object" && value !== null) return `${key}: [objet]`;
-      return `${key}: ${String(value)}`;
-    });
-};
-
-const COMITE_FILM_REQUEST_TYPE = "COMITE_FILM_REQUEST";
-
-const getRequestType = (request) =>
-  String(request?.request_type || request?.requested_payload?.request_type || "")
-    .trim()
-    .toUpperCase();
+import TopList from "../../features/admin/dashboard/TopList";
+import { COMITE_FILM_REQUEST_TYPE, MODERATION_LABELS } from "../../features/admin/dashboard/constants";
+import {
+  getModerationLabel,
+  getRequestType,
+  payloadPreview,
+  renderModerationPrimary,
+  renderModerationSecondary,
+  safeNumber,
+} from "../../features/admin/dashboard/utils";
+import {
+  deleteModerationItem,
+  fetchAdminModerationCollection,
+  fetchAdminStats,
+  fetchPendingModificationRequests,
+  restoreModerationItem,
+  reviewModificationRequest,
+} from "../../features/admin/dashboard/api";
 
 export default function Dashboard() {
   const adminUserId =
@@ -122,36 +53,12 @@ export default function Dashboard() {
   const [requestActionId, setRequestActionId] = useState(null);
   const [rejectReasons, setRejectReasons] = useState({});
 
-  const fetchJson = async (url, options = {}) => {
-    const response = await fetch(url, {
-      ...options,
-      headers: {
-        ...authHeaders,
-        ...(options.headers || {}),
-      },
-    });
-
-    if (!response.ok) {
-      let message = `HTTP ${response.status}`;
-      try {
-        const errorPayload = await response.json();
-        message = errorPayload?.message || errorPayload?.error || message;
-      } catch {
-        // no-op
-      }
-      throw new Error(message);
-    }
-
-    if (response.status === 204) return null;
-    return response.json();
-  };
-
   const loadStats = async () => {
     if (!adminUserId) return;
     setStatsLoading(true);
     setStatsError("");
     try {
-      const payload = await fetchJson("/api/admin/stats");
+      const payload = await fetchAdminStats(authHeaders);
       setStats(payload || null);
     } catch (error) {
       setStatsError(error.message || t("Impossible de charger les statistiques."));
@@ -166,9 +73,9 @@ export default function Dashboard() {
     setModerationError("");
     try {
       const [films, comments, ratings] = await Promise.all([
-        fetchJson("/api/admin/moderation/films?include_deleted=true&limit=120"),
-        fetchJson("/api/admin/moderation/comments?include_deleted=true&limit=120"),
-        fetchJson("/api/admin/moderation/ratings?include_deleted=true&limit=120"),
+        fetchAdminModerationCollection(authHeaders, "films", { includeDeleted: true, limit: 120 }),
+        fetchAdminModerationCollection(authHeaders, "comments", { includeDeleted: true, limit: 120 }),
+        fetchAdminModerationCollection(authHeaders, "ratings", { includeDeleted: true, limit: 120 }),
       ]);
       setModeration({
         films: Array.isArray(films) ? films : [],
@@ -187,7 +94,10 @@ export default function Dashboard() {
     setRequestsLoading(true);
     setRequestsError("");
     try {
-      const payload = await fetchJson("/api/admin/modification-requests?status=PENDING&limit=100");
+      const payload = await fetchPendingModificationRequests(authHeaders, {
+        status: "PENDING",
+        limit: 100,
+      });
       setRequests(Array.isArray(payload) ? payload : []);
     } catch (error) {
       setRequestsError(error.message || t("Impossible de charger les demandes de modification."));
@@ -209,11 +119,10 @@ export default function Dashboard() {
     const key = `${tab}:${id}:${action}`;
     setModerationActionKey(key);
     try {
-      const base = `/api/admin/moderation/${tab}/${id}`;
       if (action === "delete") {
-        await fetchJson(base, { method: "DELETE" });
+        await deleteModerationItem(authHeaders, tab, id);
       } else {
-        await fetchJson(`${base}/restore`, { method: "POST" });
+        await restoreModerationItem(authHeaders, tab, id);
       }
       await Promise.all([loadModeration(), loadStats()]);
     } catch (error) {
@@ -234,15 +143,9 @@ export default function Dashboard() {
     setRequestActionId(request.id);
     setRequestsError("");
     try {
-      await fetchJson(`/api/admin/modification-requests/${request.id}/review`, {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          decision,
-          reason: decision === "REJECT" ? reason : undefined,
-        }),
+      await reviewModificationRequest(authHeaders, request.id, {
+        decision,
+        reason: decision === "REJECT" ? reason : undefined,
       });
       setRejectReasons((prev) => ({ ...prev, [request.id]: "" }));
       await Promise.all([loadRequests(), loadStats()]);

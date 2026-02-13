@@ -28,7 +28,9 @@ services:
       - db
 
   api:
-    build: .
+    build:
+      context: ./back
+      dockerfile: Dockerfile
     container_name: marsai_api
     restart: unless-stopped
     working_dir: /app/back
