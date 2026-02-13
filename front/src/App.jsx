@@ -7,7 +7,6 @@ import { Toaster } from "react-hot-toast";
 import Register from "./Register";
 import Login from "./Login";
 import FilmForm from "./pages/FilmForm/FilmForm";
-import Header from "./pages/FilmForm/Header";
 import JuryScreeningPage from "./pages/JuryScreeningPage";
 import ComiteDashboard from "./ComiteDashboard";
 import DirectorNotifications from "./pages/DirectorNotifications";
