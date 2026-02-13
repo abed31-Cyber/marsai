@@ -296,15 +296,15 @@ export default function DashboardRealisateur() {
 
   return (
     <>
-      <div className="min-h-screen bg-white text-[#1E1E1E]">
-      <section className="flex w-full items-center justify-center border-b border-[#D8D8D8] bg-white px-6 py-4">
+      <div className="min-h-screen bg-white text-[#1E1E1E] ">
+      <section className="flex w-full items-center justify-center border-b border-[#D8D8D8] bg-white px-6 py-4 max-[475px]:w-100%">
         <div className="flex w-full max-w-[1160px] items-center justify-between">
-          <div className="text-sm font-bold uppercase tracking-[0.21em] text-[#94A3B8]">
+          <div className="text-sm font-bold uppercase tracking-[0.21em] text-[#94A3B8] max-[475px]:text-xs -ml-5">
             {t("espace realisateur / tableau de bord")}
           </div>
           <div className="flex items-center gap-6">
             <div className="text-right">
-              <div className="text-lg font-extrabold uppercase tracking-[-0.04em] text-black">
+              <div className="text-lg font-extrabold uppercase tracking-[-0.04em] text-black max-[475px]:text-sm">
                 {profile?.first_name || profile?.last_name ?
                   `${profile?.first_name ?? ""} ${profile?.last_name ?? ""}`.trim() : t("REALISATEUR")
                   }
@@ -321,7 +321,7 @@ export default function DashboardRealisateur() {
             <button
                 type="button"
                 onClick={handleLogout}
-                className="rounded-full border border-slate-300 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.2em] text-slate-500 hover:border-slate-400 hover:text-slate-600">
+                className="rounded-full border border-slate-300 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.2em] text-slate-500 hover:border-slate-400 hover:text-slate-600 max-[475px]:w-30">
               {t("Deconnexion")}
             
               </button>
@@ -329,7 +329,7 @@ export default function DashboardRealisateur() {
         </div>
       </section>
 
-      <section className="flex w-full justify-center bg-[#EFF0F4] px-6 py-12">
+      <section className="flex w-full justify-center bg-[#EFF0F4] px-6 py-12 max-[475px]:w-100%">
         <div className="flex w-full max-w-[1160px] flex-col gap-10">
           <div className="grid gap-6 lg:grid-cols-3">
             <div className="rounded-[24px] border border-[#D5DAE1] bg-white px-8 py-8 shadow-[0_4px_10px_rgba(0,0,0,0.05)]">

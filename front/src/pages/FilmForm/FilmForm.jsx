@@ -820,7 +820,7 @@ function FilmForm() {
   }, [getValues, isEditMode, setValue, userIdFromQuery]);
 
   return (
-    <div className="min-h-screen bg-gray-100 p-8 font-sans text-gray-900">
+    <div className="min-h-screen bg-gray-100 p-8 font-sans text-gray-900 max-[475px]:w-100%">
       <Header directorProfile={directorProfile} />
 
       {/* Title Section */}

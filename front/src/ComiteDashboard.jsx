@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
-import { Film, ShieldUser } from "lucide-react";
+import { Film, ShieldUser, Menu, Undo2 } from "lucide-react";
 import { t } from "@i18n";
 
 const normalizeStatus = (value) =>
@@ -228,11 +228,23 @@ export default function ComiteDashboard() {
     navigate("/admin/dashboard");
   };
 
+  const open = () =>{
+    const bar = document.getElementById("bar")
+    bar.classList.toggle("ml-80")
+    console.log("rhahim")
+
+
+  }
   return (
     <div className="min-h-screen w-full bg-white text-[#1E1E1E]">
-      <div className="flex min-h-screen w-full bg-[#EFF0F4]">
-        <aside className="flex w-[400px] flex-col gap-6 border-r border-[#D1D1D1] bg-[#282828] px-9 py-9 text-white">
-          <div className="inline-flex items-center justify-center rounded-xl bg-[#246BAD] px-5 py-3 text-sm font-extrabold uppercase tracking-[0.12em]">
+      <div id="bar" className="flex min-h-screen w-full bg-[#EFF0F4]" >
+        <aside className="flex w-[400px] flex-col gap-6 border-r border-[#D1D1D1] bg-[#282828] px-9 py-9 text-white max-[475px]:-ml-80 ">
+          <button
+          onClick={open}
+          >
+            <Undo2/>
+          </button>
+          <div className="inline-flex items-center justify-center rounded-xl bg-[#246BAD] px-5 py-3 text-sm font-extrabold uppercase tracking-[0.12em] ">
             {t("MARS.A.I")}
           </div>
 
@@ -264,11 +276,16 @@ export default function ComiteDashboard() {
         </aside>
 
         <main className="flex-1 bg-[#F2F3F5] px-10 py-12">
+            <button
+          onClick={open}
+          >
+            <Menu/>
+          </button>
           <div className="flex w-full flex-col gap-10">
             <header className="flex items-start justify-between">
               <div className="w-12" />
               <div className="flex flex-col items-center gap-2 text-center">
-                <p className="text-sm font-extrabold uppercase tracking-[0.16em] text-[#94A3B8]">
+                <p className="text-sm font-extrabold uppercase tracking-[0.16em] text-[#94A3B8] max-[475px]:hidden ">
                   {t("Back-office officiel")}
                 </p>
               </div>
