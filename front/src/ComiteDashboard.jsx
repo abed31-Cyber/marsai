@@ -238,11 +238,11 @@ export default function ComiteDashboard() {
   return (
     <div className="min-h-screen w-full bg-white text-[#1E1E1E]">
       <div id="bar" className="flex min-h-screen w-full bg-[#EFF0F4]" >
-        <aside className="flex w-[400px] flex-col gap-6 border-r border-[#D1D1D1] bg-[#282828] px-9 py-9 text-white max-[475px]:-ml-80 ">
+        <aside className="flex w-[400px] flex-col gap-6 border-r border-[#D1D1D1] bg-[#282828] px-9 py-9 text-white max-[475px]:-ml-80  ">
           <button
           onClick={open}
           >
-            <Undo2/>
+            {/* <Undo2 className="min-[1028px]:hidden"/> */}
           </button>
           <div className="inline-flex items-center justify-center rounded-xl bg-[#246BAD] px-5 py-3 text-sm font-extrabold uppercase tracking-[0.12em] ">
             {t("MARS.A.I")}
@@ -279,7 +279,7 @@ export default function ComiteDashboard() {
             <button
           onClick={open}
           >
-            <Menu/>
+            <Menu className="min-[1028px]:hidden"/>
           </button>
           <div className="flex w-full flex-col gap-10">
             <header className="flex items-start justify-between">
