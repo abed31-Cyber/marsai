@@ -1,10 +1,17 @@
 import express from 'express';
 import validateRequest from '../../middleware/validate.js';
-import { db, idParams, toBoolean, toLimit } from './_shared.js';
+import { booleanLikeOptional, z } from '../../validation/common.js';
+import { db, idParams } from './_shared.js';
 
 const { Film, Comments, FilmRating } = db;
 
 const router = express.Router();
+const moderationListQuery = z
+  .object({
+    include_deleted: booleanLikeOptional,
+    limit: z.coerce.number().int().min(1).max(500).optional(),
+  })
+  .strict();
 
 const deleteEntity = async (res, model, id, { notFoundMessage, alreadyDeletedMessage }) => {
   const entity = await model.findByPk(id, { paranoid: false });
@@ -32,10 +39,10 @@ const restoreEntity = async (res, model, id, { notFoundMessage, notDeletedMessag
   return res.status(200).json({ ok: true, id: entity.id });
 };
 
-router.get('/moderation/films', async (req, res) => {
+router.get('/moderation/films', validateRequest({ query: moderationListQuery }), async (req, res) => {
   try {
-    const includeDeleted = toBoolean(req.query.include_deleted);
-    const limit = toLimit(req.query.limit);
+    const includeDeleted = req.query.include_deleted ?? false;
+    const limit = req.query.limit ?? 100;
     const films = await Film.findAll({
       paranoid: !includeDeleted,
       order: [['updated_at', 'DESC'], ['id', 'DESC']],
@@ -80,10 +87,10 @@ router.post('/moderation/films/:id/restore', validateRequest({ params: idParams 
   }
 });
 
-router.get('/moderation/comments', async (req, res) => {
+router.get('/moderation/comments', validateRequest({ query: moderationListQuery }), async (req, res) => {
   try {
-    const includeDeleted = toBoolean(req.query.include_deleted);
-    const limit = toLimit(req.query.limit);
+    const includeDeleted = req.query.include_deleted ?? false;
+    const limit = req.query.limit ?? 100;
     const comments = await Comments.findAll({
       paranoid: !includeDeleted,
       order: [['updated_at', 'DESC'], ['id', 'DESC']],
@@ -126,10 +133,10 @@ router.post('/moderation/comments/:id/restore', validateRequest({ params: idPara
   }
 });
 
-router.get('/moderation/ratings', async (req, res) => {
+router.get('/moderation/ratings', validateRequest({ query: moderationListQuery }), async (req, res) => {
   try {
-    const includeDeleted = toBoolean(req.query.include_deleted);
-    const limit = toLimit(req.query.limit);
+    const includeDeleted = req.query.include_deleted ?? false;
+    const limit = req.query.limit ?? 100;
     const ratings = await FilmRating.findAll({
       paranoid: !includeDeleted,
       order: [['updated_at', 'DESC'], ['id', 'DESC']],

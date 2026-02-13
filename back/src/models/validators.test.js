@@ -2,6 +2,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { Sequelize } from 'sequelize';
 import createCollaborator from './Collaborator.js';
 import createFilm from './Film.js';
+import createSelectionPeriod from './SelectionPeriod.js';
+import createPartner from './Partner.js';
 import createUser from './User.js';
 
 const buildSequelize = () =>
@@ -68,5 +70,29 @@ describe('sequelize model validators', () => {
     });
 
     await expect(collaborator.validate()).rejects.toThrow();
+  });
+
+  it('rejects selection period when end date is before start date', async () => {
+    sequelize = buildSequelize();
+    const SelectionPeriod = createSelectionPeriod(sequelize);
+    const period = SelectionPeriod.build({
+      startDate: '2026-02-15T10:00:00.000Z',
+      endDate: '2026-02-15T09:00:00.000Z',
+      isLocked: false,
+    });
+
+    await expect(period.validate()).rejects.toThrow(/endDate must be after startDate/);
+  });
+
+  it('rejects partner with invalid website url', async () => {
+    sequelize = buildSequelize();
+    const Partner = createPartner(sequelize);
+    const partner = Partner.build({
+      name: 'Partner A',
+      logo_url: 'https://example.com/logo.png',
+      website_url: 'invalid-url',
+    });
+
+    await expect(partner.validate()).rejects.toThrow();
   });
 });

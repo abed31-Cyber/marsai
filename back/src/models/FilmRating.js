@@ -1,5 +1,10 @@
 import { DataTypes } from 'sequelize';
 
+/**
+ * Defines committee ratings for films.
+ * @params {import('sequelize').Sequelize} sequelize - Sequelize instance.
+ * @return {import('sequelize').ModelStatic<any>} Sequelize FilmRating model.
+ */
 const createFilmRating = (sequelize) => {
   const FilmRating = sequelize.define(
     'FilmRating',
@@ -7,14 +12,24 @@ const createFilmRating = (sequelize) => {
       film_id: {
         type: DataTypes.INTEGER,
         allowNull: false,
+        validate: {
+          min: 1,
+        },
       },
       comite_member_id: {
         type: DataTypes.INTEGER,
         allowNull: false,
+        validate: {
+          min: 1,
+        },
       },
       score: {
         type: DataTypes.INTEGER,
         allowNull: false,
+        validate: {
+          min: 0,
+          max: 10,
+        },
       },
     },
     {
