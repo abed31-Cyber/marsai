@@ -75,7 +75,7 @@ export default function AdminLayout({ children }) {
   const handleLogout = () => {
     localStorage.removeItem("marsai_user_id");
     localStorage.removeItem("marsai_user_role");
-    navigate("/login");
+    navigate("/");
   };
 
   useEffect(() => {
