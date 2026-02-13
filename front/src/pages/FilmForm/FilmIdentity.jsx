@@ -74,7 +74,7 @@ function FilmIdentity({
               type="number"
               min="1"
               className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
-              placeholder={t("900")}
+              placeholder={t("60")}
             />
             {errors.duration_seconds && <p className="text-red-300 text-xs mt-1">{errors.duration_seconds.message}</p>}
           </div>

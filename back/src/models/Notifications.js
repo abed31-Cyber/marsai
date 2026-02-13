@@ -1,5 +1,10 @@
 import { DataTypes } from 'sequelize';
 
+/**
+ * Defines user notifications shown in dashboards.
+ * @params {import('sequelize').Sequelize} sequelize - Sequelize instance.
+ * @return {import('sequelize').ModelStatic<any>} Sequelize Notification model.
+ */
 const createNotification = (sequelize) => {
   const Notification = sequelize.define(
     'Notification',
@@ -12,6 +17,9 @@ const createNotification = (sequelize) => {
       user_id: {
         type: DataTypes.INTEGER,
         allowNull: false,
+        validate: {
+          min: 1,
+        },
       },
       type: {
         type: DataTypes.ENUM('INFO', 'WARNING', 'ERROR'),
@@ -20,14 +28,25 @@ const createNotification = (sequelize) => {
       title: {
         type: DataTypes.STRING,
         allowNull: false,
+        validate: {
+          notEmpty: true,
+          len: [1, 120],
+        },
       },
       content: {
         type: DataTypes.TEXT,
         allowNull: false,
+        validate: {
+          notEmpty: true,
+          len: [1, 4000],
+        },
       },
       read_at: {
         type: DataTypes.DATE,
         allowNull: true,
+        validate: {
+          isDate: true,
+        },
       },
     },
     {

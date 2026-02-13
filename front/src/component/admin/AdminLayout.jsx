@@ -53,6 +53,11 @@ export default function AdminLayout({ children }) {
     icon: Users
   },
   {
+    path: "/admin/jury",
+    label: "Comite",
+    icon: Users
+  },
+  {
     path: "/admin/partners",
     label: "Partenaires",
     icon: Handshake
@@ -70,7 +75,7 @@ export default function AdminLayout({ children }) {
   const handleLogout = () => {
     localStorage.removeItem("marsai_user_id");
     localStorage.removeItem("marsai_user_role");
-    navigate("/login");
+    navigate("/");
   };
 
   useEffect(() => {

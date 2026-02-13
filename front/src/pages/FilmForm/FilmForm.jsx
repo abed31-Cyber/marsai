@@ -1,9 +1,4 @@
-import { useForm } from "react-hook-form";
-import { useEffect, useMemo, useState } from "react";
-import { useLocation, useNavigate, useParams } from "react-router";
-import toast from "react-hot-toast";
-import { FilmFormSchema } from "../../validation/schemas.js";
-import { t } from "@i18n";
+import FilmFormPage from "../../FilmForm.jsx";
 
 // Import des composants
 import Header from "./Header.jsx";
