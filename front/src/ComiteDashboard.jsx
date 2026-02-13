@@ -255,7 +255,7 @@ export default function ComiteDashboard() {
   const handleLogout = () => {
     localStorage.removeItem("marsai_user_id");
     localStorage.removeItem("marsai_user_role");
-    navigate("/login");
+    navigate("/");
   };
 
   const handleRequestMoreFilms = async () => {

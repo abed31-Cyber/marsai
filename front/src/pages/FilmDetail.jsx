@@ -105,8 +105,24 @@ export default function FilmDetail() {
             ? selectedPayload
             : selectedPayload.items || [];
 
-          const mappedSuggestions = selectedItems
-            .filter((candidate) => Number(candidate?.id) !== Number(rawFilm.id))
+          const currentDirectorId = Number(rawFilm.user_id || rawFilm.director_id || 0);
+          const candidatePool = selectedItems.filter(
+            (candidate) => Number(candidate?.id) !== Number(rawFilm.id)
+          );
+
+          const sameDirectorItems = Number.isFinite(currentDirectorId) && currentDirectorId > 0
+            ? candidatePool.filter((candidate) => {
+                const candidateDirectorId = Number(candidate?.user_id || candidate?.director_id || 0);
+                return candidateDirectorId === currentDirectorId;
+              })
+            : [];
+
+          const otherItems = candidatePool.filter((candidate) => {
+            const candidateDirectorId = Number(candidate?.user_id || candidate?.director_id || 0);
+            return candidateDirectorId !== currentDirectorId;
+          });
+
+          const mappedSuggestions = [...sameDirectorItems, ...otherItems]
             .map((candidate) => toCompetitionFilm(candidate, { lang: uiLang }))
             .slice(0, 3);
 
@@ -355,7 +371,7 @@ export default function FilmDetail() {
           </div>
 
           <div className="space-y-8">
-            <div className="p-6 rounded-2xl bg-[#09090b] border border-white/5 sticky top-24">
+            <div className="relative z-20 p-6 rounded-2xl bg-[#09090b] border border-white/5 sticky top-24">
               <h3 className="text-sm font-mono text-slate-500 uppercase tracking-widest mb-6">
                 Réalisé par
               </h3>

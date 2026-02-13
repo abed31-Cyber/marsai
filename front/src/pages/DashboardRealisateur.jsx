@@ -183,7 +183,7 @@ export default function DashboardRealisateur() {
   const handleLogout = () => {
     localStorage.removeItem("marsai_user_id");
     localStorage.removeItem("marsai_user_role");
-    navigate("/login");
+    navigate("/");
   };
 
   const handleProfileChange = (field, value) => {
