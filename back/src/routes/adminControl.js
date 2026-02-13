@@ -1,4 +1,5 @@
 import express from 'express';
+import { Op } from 'sequelize';
 import authMiddleware from '../middleware/auth.js';
 import db from '../models/index.js';
 import validateRequest from '../middleware/validate.js';
@@ -8,6 +9,7 @@ const {
   sequelize,
   User,
   Film,
+  FilmAssignment,
   Comments,
   FilmRating,
   Collaborator,
@@ -97,60 +99,104 @@ const mapToTopArray = (map, limit = 10) =>
     .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label))
     .slice(0, limit);
 
+const normalizeToken = (value) =>
+  String(value ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[_-]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+
+const DECISION_STATUSES = new Set([
+  'selected',
+  'selectionne',
+  'selectionnee',
+  'refused',
+  'refuse',
+  'refusee',
+  'rejected',
+]);
+
+const MALE_CIVILITIES = new Set(['m', 'mr', 'monsieur', 'homme', 'male', 'man', 'masculin']);
+const FEMALE_CIVILITIES = new Set([
+  'mme',
+  'madame',
+  'mlle',
+  'mademoiselle',
+  'femme',
+  'female',
+  'woman',
+  'feminin',
+]);
+
+const COMITE_FILM_REQUEST_TYPE = 'COMITE_FILM_REQUEST';
+
 router.use(authMiddleware, requireAdmin);
 
 router.get('/stats', async (req, res) => {
   try {
-    const films = await Film.findAll({
-      attributes: ['id', 'country', 'ai_tool_name', 'music_credits', 'director_social_links'],
-      raw: true,
-    });
-    const [commentCount, ratingCount] = await Promise.all([Comments.count(), FilmRating.count()]);
+    const [films, commentCount, ratingCount, registrationCount, collaborators] = await Promise.all([
+      Film.findAll({
+        attributes: ['id', 'country', 'ai_tool_name', 'music_credits', 'selection_status'],
+        raw: true,
+      }),
+      Comments.count(),
+      FilmRating.count(),
+      User.count({
+        where: {
+          role: {
+            [Op.in]: ['director', 'visitor'],
+          },
+        },
+      }),
+      Collaborator.findAll({
+        attributes: ['civility'],
+        raw: true,
+      }),
+    ]);
 
     const countryMap = new Map();
     const aiToolsMap = new Map();
     const musicMap = new Map();
-    const socialPlatformMap = new Map();
-
-    let socialProfilesWithLinks = 0;
+    const genderCounts = { male: 0, female: 0 };
+    const votedFilms = films.reduce((acc, film) => {
+      const status = normalizeToken(film?.selection_status);
+      return DECISION_STATUSES.has(status) ? acc + 1 : acc;
+    }, 0);
 
     for (const film of films) {
       incrementMap(countryMap, film.country || 'Non renseigné');
 
       splitTokens(film.ai_tool_name).forEach((tool) => incrementMap(aiToolsMap, tool));
       splitTokens(film.music_credits).forEach((music) => incrementMap(musicMap, music));
-
-      const social = String(film.director_social_links || '').trim();
-      if (social) {
-        socialProfilesWithLinks += 1;
-      }
-
-      const lowered = social.toLowerCase();
-      if (!lowered) continue;
-      if (/(instagram\.com|instagram\b)/i.test(lowered)) incrementMap(socialPlatformMap, 'Instagram');
-      if (/(facebook\.com|facebook\b)/i.test(lowered)) incrementMap(socialPlatformMap, 'Facebook');
-      if (/(twitter\.com|x\.com|\bx\b)/i.test(lowered)) incrementMap(socialPlatformMap, 'X / Twitter');
-      if (/(youtube\.com|youtu\.be|youtube\b)/i.test(lowered)) incrementMap(socialPlatformMap, 'YouTube');
-      if (/(tiktok\.com|tiktok\b)/i.test(lowered)) incrementMap(socialPlatformMap, 'TikTok');
-      if (/(linkedin\.com|linkedin\b)/i.test(lowered)) incrementMap(socialPlatformMap, 'LinkedIn');
     }
 
-    const socialMentions = [...socialPlatformMap.values()].reduce((sum, value) => sum + value, 0);
+    for (const collaborator of collaborators) {
+      const civility = normalizeToken(collaborator?.civility);
+      if (MALE_CIVILITIES.has(civility)) {
+        genderCounts.male += 1;
+      } else if (FEMALE_CIVILITIES.has(civility)) {
+        genderCounts.female += 1;
+      }
+    }
 
     return res.status(200).json({
       totals: {
+        submittedFilms: films.length,
+        votedFilms,
+        registrations: registrationCount,
         films: films.length,
         comments: commentCount,
         ratings: ratingCount,
       },
+      genderBreakdown: [
+        { label: 'Homme', count: genderCounts.male },
+        { label: 'Femme', count: genderCounts.female },
+      ],
       filmsByCountry: mapToTopArray(countryMap, 12),
       mostUsedAiTools: mapToTopArray(aiToolsMap, 12),
       mostUsedMusicCredits: mapToTopArray(musicMap, 12),
-      socialShares: {
-        profilesWithSocialLinks: socialProfilesWithLinks,
-        detectedMentions: socialMentions,
-        byPlatform: mapToTopArray(socialPlatformMap, 10),
-      },
     });
   } catch (error) {
     return res.status(500).json({ error: error.message });
@@ -391,6 +437,9 @@ router.get('/modification-requests', async (req, res) => {
     const requesterMap = new Map(requesters.map((user) => [user.id, user]));
 
     const payload = requests.map((item) => ({
+      request_type: String(parsePayload(item.requested_payload)?.request_type || '')
+        .trim()
+        .toUpperCase() || null,
       ...item,
       requested_payload: parsePayload(item.requested_payload),
       film: filmMap.get(item.entity_id) || null,
@@ -433,6 +482,108 @@ router.patch(
       }
 
       const payload = parsePayload(request.requested_payload);
+      const requestType = String(payload?.request_type || '').trim().toUpperCase();
+
+      if (requestType === COMITE_FILM_REQUEST_TYPE) {
+        const member = await User.findOne({
+          where: {
+            id: request.requester_user_id,
+            role: { [Op.in]: ['comite', 'jury'] },
+          },
+        });
+
+        if (!member) {
+          return res.status(404).json({ error: 'NOT_FOUND', message: 'Comite member not found' });
+        }
+
+        const requestedCountRaw = Number(payload?.requested_count);
+        const requestedCount =
+          Number.isFinite(requestedCountRaw) && requestedCountRaw > 0
+            ? Math.min(Math.trunc(requestedCountRaw), 30)
+            : 10;
+
+        let assignedFilmIds = [];
+
+        await sequelize.transaction(async (transaction) => {
+          if (decision === 'APPROVE') {
+            const [films, existingAssignments] = await Promise.all([
+              Film.findAll({
+                attributes: ['id', 'selection_status'],
+                order: [['created_at', 'ASC'], ['id', 'ASC']],
+                raw: true,
+                transaction,
+              }),
+              FilmAssignment.findAll({
+                attributes: ['film_id'],
+                raw: true,
+                transaction,
+              }),
+            ]);
+
+            const assignedSet = new Set(
+              existingAssignments
+                .map((item) => Number(item.film_id))
+                .filter((item) => Number.isFinite(item))
+            );
+
+            const assignableIds = films
+              .filter(
+                (film) =>
+                  !DECISION_STATUSES.has(normalizeToken(film?.selection_status)) &&
+                  !assignedSet.has(Number(film.id))
+              )
+              .map((film) => Number(film.id))
+              .filter((item) => Number.isFinite(item));
+
+            assignedFilmIds = assignableIds.slice(0, requestedCount);
+
+            if (!assignedFilmIds.length) {
+              const noFilmError = new Error('Aucun film disponible pour cette demande.');
+              noFilmError.status = 409;
+              noFilmError.code = 'NO_ASSIGNABLE_FILMS';
+              throw noFilmError;
+            }
+
+            await FilmAssignment.bulkCreate(
+              assignedFilmIds.map((filmId) => ({
+                film_id: filmId,
+                comite_member_id: member.id,
+              })),
+              { ignoreDuplicates: true, transaction }
+            );
+          }
+
+          await request.update(
+            {
+              status: decision === 'APPROVE' ? 'APPROVED' : 'REJECTED',
+              rejection_reason: decision === 'APPROVE' ? null : reason,
+              reviewed_by_user_id: reviewerId,
+              reviewed_at: new Date(),
+            },
+            { transaction }
+          );
+        });
+
+        const isApproved = decision === 'APPROVE';
+        await Notification.create({
+          user_id: request.requester_user_id,
+          type: isApproved ? 'INFO' : 'WARNING',
+          title: isApproved ? 'Demande de films approuvee' : 'Demande de films refusee',
+          content: isApproved
+            ? `Votre demande a ete validee. ${assignedFilmIds.length} film(s) supplementaire(s) vous ont ete attribue(s).`
+            : `Votre demande de films a ete refusee. Raison: ${reason}`,
+          read_at: null,
+        });
+
+        return res.status(200).json({
+          ok: true,
+          id: request.id,
+          status: decision === 'APPROVE' ? 'APPROVED' : 'REJECTED',
+          assigned_count: assignedFilmIds.length,
+          assigned_film_ids: assignedFilmIds,
+        });
+      }
+
       const collaborators = Array.isArray(payload.collaborators) ? payload.collaborators : undefined;
       const updates = { ...payload };
       delete updates.collaborators;
@@ -519,6 +670,13 @@ router.patch(
         status: decision === 'APPROVE' ? 'APPROVED' : 'REJECTED',
       });
     } catch (error) {
+      const statusCode = Number(error?.status || error?.statusCode) || 500;
+      if (statusCode !== 500) {
+        return res.status(statusCode).json({
+          error: error?.code || 'REQUEST_REVIEW_FAILED',
+          message: error?.message || 'Review failed',
+        });
+      }
       return res.status(500).json({ error: error.message });
     }
   }

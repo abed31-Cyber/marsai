@@ -2,13 +2,15 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "i18n:extract": "npx --yes i18next-parser --config i18next-parser.config.cjs",
+    "i18n:extract": "i18next --config i18next-parser.config.cjs",
     "i18n:translate": "node scripts/translate.mjs",
+    "i18n:sync": "npm run i18n:extract && npm run i18n:translate",
     "dev": "vite",
-    "dev:i18n": "npm run i18n:extract && npm run i18n:translate && vite",
+    "dev:i18n": "npm run i18n:sync && vite",
     "build": "vite build",
     "preview": "vite preview",
-    "host":"vite --host"
+    "host": "vite --host",
+    "host:i18n": "npm run i18n:sync && npm run host"
   },
   "dependencies": {
     "@react-email/components": "^1.0.7",

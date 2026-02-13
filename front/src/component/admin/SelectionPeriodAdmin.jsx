@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from "react";
+import { Link } from "react-router";
 import { RefreshCw, Lock, Unlock, Calendar, Clock, AlertTriangle } from "lucide-react";
 import { t } from "@i18n";
 
-export default function SelectionPeriodAdmin() {
+export default function SelectionPeriodAdmin({ showQuickAction = false }) {
   const [loading, setLoading] = useState(false);
   const [period, setPeriod] = useState(null);
 
@@ -59,6 +60,18 @@ export default function SelectionPeriodAdmin() {
           <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
         </button>
       </div>
+
+      {showQuickAction ? (
+        <div className="mb-4 relative z-10">
+          <Link
+            to="/admin/selection-period"
+            className="inline-flex items-center gap-2 rounded-lg border border-purple-500/30 bg-purple-500/10 px-3 py-2 text-xs font-bold uppercase tracking-[0.14em] text-purple-300 hover:bg-purple-500/20 transition-colors"
+          >
+            <AlertTriangle className="w-3.5 h-3.5" />
+            {t("Action rapide: gerer la periode")}
+          </Link>
+        </div>
+      ) : null}
       
       {period && !loading &&
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 relative z-10">
