@@ -11,6 +11,8 @@ const RS_SEGMENT_ID = RESEND_SEGMENT_ID;
 //   console.warn('[email] RS_KEY looks invalid (expected prefix "re_").');
 // }
 
+//actual start of the code
+
 if (!RS_SEGMENT_ID) {
   console.warn('[email] RESEND_SEGMENT_ID missing in environment, contact sync and broadcasts are limited.');
 }
