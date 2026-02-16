@@ -1,6 +1,7 @@
 import React from "react";
 import { Clock, Film, Users, Trophy, Cpu, ArrowRight } from "lucide-react";
 import { t } from "@i18n";
+import { Link } from "react-router";
 
 export default function SelectionFormat() {
   const steps = [
@@ -108,10 +109,13 @@ export default function SelectionFormat() {
         
         {/* Bouton Participer */}
         <div className="mt-16 flex justify-center w-full">
-          <button className="w-full sm:w-auto px-8 py-4 bg-blue-500 text-white font-bold rounded-full hover:bg-orange-600 hover:shadow-[0_0_20px_rgba(249,115,22,0.4)] transition-all duration-300 flex items-center justify-center gap-2">
+          <Link
+            to="/register"
+            className="w-full sm:w-auto px-8 py-4 bg-blue-500 text-white font-bold rounded-full hover:bg-orange-600 hover:shadow-[0_0_20px_rgba(249,115,22,0.4)] transition-all duration-300 flex items-center justify-center gap-2"
+          >
             <span>{t("PARTICIPER MAINTENANT")}</span>
             <ArrowRight className="w-5 h-5" />
-          </button>
+          </Link>
         </div>
       </div>
    

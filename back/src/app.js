@@ -35,7 +35,9 @@ import selectionPeriodRouter from './routes/selectionPeriod.js';
 import comiteListsRouter from './routes/comiteLists.js';
 import comiteFilmsRouter from './routes/comiteFilms.js';
 import comiteAssignmentsRouter from './routes/comiteAssignments.js';
+import comiteRequestsRouter from './routes/comiteRequests.js';
 import youtubeRouter from './routes/youtube.js';
+import adminControlRouter from './routes/admin/index.js';
 import i18n from './middleware/i18n.js';
 
 const app = express();
@@ -80,8 +82,10 @@ app.use('/newsletters', newsletterRouter);
 app.use('/youtube', youtubeRouter);
 app.use('/admin/selection-period', selectionPeriodRouter);
 app.use('/admin/comite-assignments', comiteAssignmentsRouter);
+app.use('/admin', adminControlRouter);
 app.use('/comite-lists', comiteListsRouter);
 app.use('/comite-films', comiteFilmsRouter);
+app.use('/comite-requests', comiteRequestsRouter);
 
 const apiRouter = express.Router();
 apiRouter.use('/annotations', annotationRouter);
@@ -101,8 +105,10 @@ apiRouter.use('/newsletters', newsletterRouter);
 apiRouter.use('/youtube', youtubeRouter);
 apiRouter.use('/admin/selection-period', selectionPeriodRouter);
 apiRouter.use('/admin/comite-assignments', comiteAssignmentsRouter);
+apiRouter.use('/admin', adminControlRouter);
 apiRouter.use('/comite-lists', comiteListsRouter);
 apiRouter.use('/comite-films', comiteFilmsRouter);
+apiRouter.use('/comite-requests', comiteRequestsRouter);
 app.use('/api', apiRouter);
 
 // catch 404 and forward to error handler

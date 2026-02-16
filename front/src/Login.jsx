@@ -3,6 +3,7 @@ import { Mail, LockKeyhole } from "lucide-react";
 import { t } from "i18next";
 import { useNavigate } from "react-router";
 import { z } from "zod";
+import GoogleAuthButton from "./component/auth/GoogleAuthButton.jsx";
 
 const loginSchema = z.object({
   email: z.string().email(),
@@ -11,12 +12,35 @@ const loginSchema = z.object({
 
 export default function Login() {
   const [loading, setLoading] = useState(false);
-  const [status, setStatus] = useState("");
+  const [status, setStatus] = useState({ type: "", message: "" });
   const navigate = useNavigate();
+
+  const completeAuth = (data) => {
+    if (data?.id) {
+      localStorage.setItem("marsai_user_id", String(data.id));
+    }
+
+    const role = typeof data?.role === "string" ? data.role.toLowerCase() : "";
+    if (role) {
+      localStorage.setItem("marsai_user_role", role);
+    } else {
+      localStorage.removeItem("marsai_user_role");
+    }
+
+    if (role === "admin") {
+      navigate("/admin/dashboard");
+    } else if (role === "director") {
+      navigate("/director");
+    } else if (role === "comite" || role === "jury") {
+      navigate("/comite");
+    } else {
+      navigate("/");
+    }
+  };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    setStatus("");
+    setStatus({ type: "", message: "" });
     setLoading(true);
 
     const form = new FormData(event.target);
@@ -27,7 +51,10 @@ export default function Login() {
 
     const parsed = loginSchema.safeParse(payload);
     if (!parsed.success) {
-      setStatus(parsed.error.issues[0]?.message || "Merci de renseigner email et mot de passe.");
+      setStatus({
+        type: "error",
+        message: parsed.error.issues[0]?.message || "Merci de renseigner email et mot de passe.",
+      });
       setLoading(false);
       return;
     }
@@ -60,29 +87,10 @@ export default function Login() {
       }
 
       const data = parsedBody || {};
-      if (data?.id) {
-        localStorage.setItem("marsai_user_id", String(data.id));
-      }
-
-      const role = typeof data?.role === "string" ? data.role.toLowerCase() : "";
-      if (role) {
-        localStorage.setItem("marsai_user_role", role);
-      } else {
-        localStorage.removeItem("marsai_user_role");
-      }
-
-      if (role === "admin") {
-        navigate("/admin/dashboard");
-      } else if (role === "director") {
-        navigate("/director");
-      } else if (role === "comite" || role === "jury") {
-        navigate("/comite");
-      } else {
-        navigate("/");
-      }
+      completeAuth(data);
 
     } catch (err) {
-      setStatus(err.message || "Erreur lors de la connexion.");
+      setStatus({ type: "error", message: err.message || "Erreur lors de la connexion." });
     } finally {
       setLoading(false);
     }
@@ -141,9 +149,46 @@ export default function Login() {
             {loading ? t("Connexion...") : t("Se connecter")}
           </button>
 
-          {status ? (
-            <div className="rounded-2xl bg-red-500/20 px-4 py-3 text-xs font-extrabold uppercase tracking-[0.12em] text-red-400 border border-red-500/30">
-              {status}
+          <div className="relative py-2">
+            <div className="h-px w-full bg-white/10" />
+            <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-black/60 px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">
+              {t("ou")}
+            </span>
+          </div>
+
+          <GoogleAuthButton
+            onAuthSuccess={(data) => {
+              if (data?.created) {
+                setStatus({
+                  type: "success",
+                  message: t("Inscription Google réussie. Complétez votre profil réalisateur dans votre espace après connexion."),
+                });
+                setTimeout(() => {
+                  completeAuth(data);
+                }, 2200);
+                return;
+              }
+
+              setStatus({ type: "", message: "" });
+              completeAuth(data);
+            }}
+            onAuthError={(message) =>
+              setStatus({ type: "error", message: message || t("Erreur lors de la connexion Google.") })
+            }
+          />
+          <p className="rounded-2xl border border-amber-400/30 bg-amber-500/10 px-4 py-3 text-[11px] font-bold tracking-[0.04em] text-amber-200">
+            {t("Inscription Google : vous devrez compléter vos informations dans le profil réalisateur après connexion.")}
+          </p>
+
+          {status.message ? (
+            <div
+              className={`rounded-2xl px-4 py-3 text-xs font-extrabold uppercase tracking-[0.12em] border ${
+                status.type === "success"
+                  ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/30"
+                  : "bg-red-500/20 text-red-400 border-red-500/30"
+              }`}
+            >
+              {status.message}
             </div>
           ) : null}
         </form>

@@ -15,6 +15,7 @@ import createFilm from './Film.js';
 import createFilmAssignment from './FilmAssignment.js';
 import createFilmRating from './FilmRating.js';
 import createJuryProfile from './JuryProfile.js';
+import createModificationRequest from './ModificationRequest.js';
 import createNewsletter from './Newsletter.js';
 import createNotification from './Notifications.js';
 import createPartner from './Partner.js';
@@ -65,6 +66,7 @@ const Film = createFilm(sequelize);
 const FilmAssignment = createFilmAssignment(sequelize);
 const FilmRating = createFilmRating(sequelize);
 const JuryProfile = createJuryProfile(sequelize);
+const ModificationRequest = createModificationRequest(sequelize);
 const Newsletter = createNewsletter(sequelize);
 const Notification = createNotification(sequelize);
 const Partner = createPartner(sequelize);
@@ -87,6 +89,7 @@ const db = {
   FilmAssignment,
   FilmRating,
   JuryProfile,
+  ModificationRequest,
   Newsletter,
   Notification,
   Partner,
@@ -112,6 +115,7 @@ export {
   FilmAssignment,
   FilmRating,
   JuryProfile,
+  ModificationRequest,
   Newsletter,
   Notification,
   Partner,

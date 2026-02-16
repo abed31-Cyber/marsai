@@ -2,7 +2,7 @@ module.exports = {
   // Extract only source keys in FR; EN is maintained by translate.mjs.
   locales: ['fr'],
   output: 'src/locales/$LOCALE.json',
-  input: ['src/**/*.{js,jsx}'],
+  input: ['src/**/*.{js,jsx,ts,tsx,mjs,cjs}'],
   func: {
     list: ['t'],
   },

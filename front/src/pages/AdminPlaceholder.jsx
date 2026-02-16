@@ -20,9 +20,9 @@ export default function AdminPlaceholder() {
   const activeLabel = t(getActiveLabel(location.pathname));
 
   return (
-    <div className="min-h-screen w-full bg-white text-[#1E1E1E]">
-      <div className="flex min-h-screen w-full bg-[#EFF0F4]">
-        <aside className="flex w-[400px] flex-col gap-6 border-r border-[#D1D1D1] bg-[#282828] px-9 py-9 text-white">
+    <div className="min-h-screen w-full bg-white text-[#1E1E1E] ">
+      <div className="flex min-h-screen w-full bg-[#EFF0F4] ">
+        <aside className="flex w-[400px] flex-col gap-6 border-r border-[#D1D1D1] bg-[#282828] px-9 py-9 text-white max-[475px]: bg-amber-300">
           <div className="inline-flex items-center justify-center rounded-xl bg-[#246BAD] px-5 py-3 text-sm font-extrabold uppercase tracking-[0.12em]">
             {t("MARS.A.I")}
           </div>

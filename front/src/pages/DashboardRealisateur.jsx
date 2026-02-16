@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { Film, Play, Globe } from "lucide-react";
+import { CalendarDays, Clapperboard, Eye, Film, MapPin } from "lucide-react";
 import useNotifications from "../hooks/useNotifications";
 import NotificationToasts from "../component/NotificationToasts";
 import toast from "react-hot-toast";
@@ -43,6 +43,20 @@ const formatDateTime = (value) => {
   });
 };
 
+const formatCompact = (value) => {
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed) || parsed < 0) return "0";
+  return new Intl.NumberFormat("fr-FR", {
+    notation: "compact",
+    maximumFractionDigits: 1,
+  }).format(parsed);
+};
+
+const toSafeNumber = (value) => {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : 0;
+};
+
 const normalizeDateInput = (value) => {
   if (!value) return "";
   const raw = String(value).trim();
@@ -55,18 +69,18 @@ const normalizeDateInput = (value) => {
 const TYPE_META = {
   INFO: {
     label: "Info",
-    badge: "bg-[#D1FAE4] text-[#15803D]",
-    border: "border-[#C7F3DE]"
+    badge: "bg-[#2B7FFF]/20 text-[#8BB8FF]",
+    border: "border-[#2B7FFF]/35"
   },
   WARNING: {
     label: "Moderation",
-    badge: "bg-[#FFEEEC] text-[#FF5845]",
-    border: "border-[#FFD6D1]"
+    badge: "bg-[#9810FA]/20 text-[#D39CFF]",
+    border: "border-[#AD46FF]/35"
   },
   ERROR: {
     label: "Alerte",
     badge: "bg-[#FEE2E2] text-[#B91C1C]",
-    border: "border-[#FBCACA]"
+    border: "border-red-500/35"
   }
 };
 
@@ -183,7 +197,7 @@ export default function DashboardRealisateur() {
   const handleLogout = () => {
     localStorage.removeItem("marsai_user_id");
     localStorage.removeItem("marsai_user_role");
-    navigate("/login");
+    navigate("/");
   };
 
   const handleProfileChange = (field, value) => {
@@ -294,112 +308,181 @@ export default function DashboardRealisateur() {
     }, null);
   }, [films]);
 
+  const profileInitials = useMemo(() => {
+    const first = String(profile?.first_name || "").trim();
+    const last = String(profile?.last_name || "").trim();
+    const initials = `${first.charAt(0)}${last.charAt(0)}`.toUpperCase();
+    return initials || "R";
+  }, [profile]);
+
+  const memberSince = useMemo(() => {
+    const value = profile?.created_at || profile?.createdAt;
+    if (!value) return "Date indisponible";
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "Date indisponible";
+    return date.toLocaleDateString("fr-FR", {
+      month: "long",
+      year: "numeric",
+    });
+  }, [profile]);
+
+  const viewsCount = useMemo(
+    () =>
+      films.reduce(
+        (sum, film) =>
+          sum +
+          toSafeNumber(
+            film.views_total ??
+            film.total_views ??
+            film.view_count ??
+            film.views
+          ),
+        0
+      ),
+    [films]
+  );
+
   return (
     <>
-      <div className="min-h-screen bg-white text-[#1E1E1E]">
-      <section className="flex w-full items-center justify-center border-b border-[#D8D8D8] bg-white px-6 py-4">
-        <div className="flex w-full max-w-[1160px] items-center justify-between">
-          <div className="text-sm font-bold uppercase tracking-[0.21em] text-[#94A3B8]">
-            {t("espace realisateur / tableau de bord")}
-          </div>
-          <div className="flex items-center gap-6">
-            <div className="text-right">
-              <div className="text-lg font-extrabold uppercase tracking-[-0.04em] text-black">
-                {profile?.first_name || profile?.last_name ?
-                  `${profile?.first_name ?? ""} ${profile?.last_name ?? ""}`.trim() : t("REALISATEUR")
-                  }
+      <div className="font-system min-h-screen bg-[#050505] text-slate-100 selection:bg-[#2B7FFF]/30">
+      <section className="relative overflow-hidden">
+        <div className="absolute inset-0 bg-[linear-gradient(135deg,#1C398E_0%,#59168B_50%,#000000_100%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,#050505_0%,rgba(0,0,0,0)_100%)]" />
+        <div className="pointer-events-none absolute -left-24 -top-24 h-96 w-96 rounded-full bg-[#2B7FFF]/20 blur-[100px]" />
+        <div className="pointer-events-none absolute left-[32%] -top-10 h-96 w-96 rounded-full bg-[#AD46FF]/20 blur-[100px]" />
+
+        <div className="relative flex w-full justify-center px-6 pb-10 pt-6">
+          <div className="w-full max-w-[1160px]">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="text-[10px] font-bold uppercase tracking-[0.3em] text-white/70">
+                {t("espace realisateur / tableau de bord")}
               </div>
-              <div className="text-xs font-bold uppercase text-[#FF5845]">
-                {t("realisateur")}
-              </div>
-            </div>
-            <div className="h-10 w-10 overflow-hidden rounded-lg bg-[#E2E8F0]">
-              {profile?.avatar_url ?
-                <img src={profile.avatar_url} alt="" className="h-full w-full object-cover" /> :
-                null}
-            </div>
-            <button
+              <button
                 type="button"
                 onClick={handleLogout}
-                className="rounded-full border border-slate-300 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.2em] text-slate-500 hover:border-slate-400 hover:text-slate-600">
-              {t("Deconnexion")}
-            
+                className="rounded-full border border-white/20 bg-black/30 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.2em] text-white/80 transition hover:border-[#2B7FFF] hover:text-white"
+              >
+                {t("Deconnexion")}
               </button>
+            </div>
+
+            <div className="mt-8 flex flex-wrap items-end justify-between gap-8">
+              <div className="flex items-center gap-6">
+                <div className="relative h-32 w-32 shrink-0">
+                  <div className="absolute inset-0 rounded-full bg-[linear-gradient(135deg,#2B7FFF_0%,#9810FA_100%)] opacity-50 blur-2xl" />
+                  <div className="relative flex h-32 w-32 items-center justify-center overflow-hidden rounded-full border-4 border-[#050505] bg-[#111111]">
+                    {profile?.avatar_url ? (
+                      <img src={profile.avatar_url} alt="" className="h-full w-full object-cover" />
+                    ) : (
+                      <span className="text-5xl font-black uppercase tracking-[-0.05em] text-white">
+                        {profileInitials}
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <div>
+                  <p className="text-4xl font-black uppercase tracking-[-0.05em] text-white">
+                    {profile?.first_name || profile?.last_name ?
+                      `${profile?.first_name ?? ""} ${profile?.last_name ?? ""}`.trim() :
+                      t("REALISATEUR")}
+                  </p>
+                  <p className="mt-1 text-lg font-bold text-[#51A2FF]">@realisateur</p>
+                  <p className="mt-3 max-w-[520px] text-sm italic text-white/70">
+                    {profile?.bio || t("Réalisateur passionné par l'IA et la création visuelle.")}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={() =>
+                    navigate(`/FilmForm?user_id=${encodeURIComponent(userId || "")}`)
+                  }
+                  className="rounded-2xl bg-white px-6 py-3 text-[11px] font-extrabold uppercase tracking-[0.16em] text-black shadow-[0_20px_25px_-5px_rgba(0,0,0,0.15)] transition hover:bg-white/90"
+                >
+                  {t("Soumettre un film")}
+                </button>
+                <Link
+                  to={`/director/notifications?user_id=${encodeURIComponent(userId || "")}`}
+                  className="rounded-2xl border border-white/20 bg-white/5 px-6 py-3 text-[11px] font-extrabold uppercase tracking-[0.16em] text-white/80 transition hover:border-white/40 hover:text-white"
+                >
+                  {t("Notifications")}
+                </Link>
+              </div>
+            </div>
+
+            <div className="mt-6 flex flex-wrap gap-4 text-[11px] font-bold uppercase tracking-[0.16em] text-white/45">
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/20 px-4 py-2">
+                <MapPin size={14} className="text-[#2B7FFF]" />
+                {profile?.country || t("Pays non renseigne")}
+              </div>
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/20 px-4 py-2">
+                <CalendarDays size={14} className="text-[#AD46FF]" />
+                {t("Depuis")} {memberSince}
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="flex w-full justify-center bg-[#EFF0F4] px-6 py-12">
-        <div className="flex w-full max-w-[1160px] flex-col gap-10">
+      <section className="flex w-full justify-center bg-transparent px-6 py-12">
+        <div className="flex w-full max-w-[1160px] flex-col gap-9">
           <div className="grid gap-6 lg:grid-cols-3">
-            <div className="rounded-[24px] border border-[#D5DAE1] bg-white px-8 py-8 shadow-[0_4px_10px_rgba(0,0,0,0.05)]">
-              <div className="flex items-center justify-between">
-                   <Film />
-                <div className="text-xs font-bold uppercase tracking-[0.16em] text-[#64748B]">
-                  {t("Films")}
-                </div>
+            <div className="relative overflow-hidden rounded-[32px] border border-[#2B7FFF]/25 bg-[linear-gradient(135deg,rgba(21,93,252,0.2)_0%,rgba(28,57,142,0.1)_100%)] px-8 py-8 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.35)]">
+              <Film className="h-6 w-6 text-[#51A2FF]" />
+              <div className="mt-6 text-4xl font-black tracking-[-0.06em] text-white">
+                {formatCompact(films.length)}
               </div>
-              <div className="mt-10">
-                <div className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#64748B]">
-                  {t("Total soumissions")}
-                </div>
-                <div className="mt-3 text-3xl font-extrabold text-[#1E1E1E]">
-                  {films.length}
-                </div>
+              <div className="mt-2 text-[10px] font-bold uppercase tracking-[0.2em] text-white/45">
+                {t("Films publies")}
               </div>
             </div>
 
-            <button
-                type="button"
-                onClick={() =>
-                navigate(`/FilmForm?user_id=${encodeURIComponent(userId || "")}`)
-                }
-                className="rounded-[24px] bg-[#246BAD] px-8 py-8 text-left text-white shadow-[0_4px_10px_rgba(0,0,0,0.05)]">
+            <Link
+              to={`/FilmForm?user_id=${encodeURIComponent(userId || "")}`}
+              className="group relative overflow-hidden rounded-[32px] border border-[#F6339A]/25 bg-[linear-gradient(135deg,rgba(230,0,118,0.2)_0%,rgba(134,16,67,0.1)_100%)] px-8 py-8 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.35)] transition hover:border-[#FB64B6]/60"
+            >
+              <Clapperboard className="h-6 w-6 text-[#FB64B6]" />
+              <div className="mt-6 text-2xl font-black uppercase tracking-[-0.03em] text-white sm:text-3xl">
+                {t("Soumettre un film")}
+              </div>
+              <div className="mt-3 inline-flex items-center rounded-full border border-white/20 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.16em] text-white/90 transition group-hover:border-white/40">
+                {t("Ouvrir le formulaire")}
+              </div>
+            </Link>
 
-              <div className="flex items-center justify-between">
-                  <Play />          
-                <div className="text-xs font-bold uppercase tracking-[0.16em] text-[#CCCCCC]">
-                  {t("Action")}
-                </div>
+            <div className="relative overflow-hidden rounded-[32px] border border-[#AD46FF]/25 bg-[linear-gradient(135deg,rgba(152,16,250,0.2)_0%,rgba(89,22,139,0.1)_100%)] px-8 py-8 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.35)]">
+              <Eye className="h-6 w-6 text-[#C27AFF]" />
+              <div className="mt-6 text-4xl font-black tracking-[-0.06em] text-white">
+                {formatCompact(viewsCount)}
               </div>
-              <div className="mt-10">
-                <div className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#CCCCCC]">
-                  {t("Nouveau projet")}
-                </div>
-                <div className="mt-3 text-3xl font-extrabold uppercase text-white">
-                  {t("Soumettre un film")}
-                </div>
-              </div>
-            </button>
-
-            <div className="rounded-[24px] border border-[#D5DAE1] bg-white px-8 py-8 shadow-[0_4px_10px_rgba(0,0,0,0.05)]">
-              <div className="flex items-center justify-between">
-                  <Globe />
-                <div className="text-xs font-bold uppercase tracking-[0.16em] text-[#64748B]">
-                  {t("Statut")}
-                </div>
-              </div>
-              <div className="mt-10">
-                <div className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#64748B]">
-                  {t("Derniere mise a jour")}
-                </div>
-                <div className="mt-3 text-3xl font-extrabold uppercase text-[#1E1E1E]">
-                  {formatDate(latestUpdate)}
-                </div>
+              <div className="mt-2 text-[10px] font-bold uppercase tracking-[0.2em] text-white/45">
+                {t("Vues totales")}
               </div>
             </div>
           </div>
 
-          <section className="rounded-[24px] border border-[#D5DAE1] bg-white px-10 py-10 shadow-[0_4px_10px_rgba(0,0,0,0.05)]">
+          <div className="rounded-[24px] border border-white/10 bg-white/[0.03] px-6 py-4">
+            <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/40">
+              {t("Derniere mise a jour")}
+            </div>
+            <div className="mt-1 text-lg font-bold uppercase text-white">
+              {formatDate(latestUpdate)}
+            </div>
+          </div>
+
+          <section className="-mt-1 rounded-[24px] border border-white/10 bg-[#0f0f10] px-10 py-10 shadow-[0_4px_10px_rgba(0,0,0,0.05)] sm:-mt-2">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
-                <div className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#64748B]">
+                <div className="text-xs font-extrabold uppercase tracking-[0.16em] text-slate-300">
                   {t("Notifications")}
                 </div>
-                <h2 className="mt-2 text-2xl font-extrabold uppercase text-[#282828]">
+                <h2 className="mt-2 text-2xl font-extrabold uppercase text-white">
                   {t("Alertes & suivis")}
                 </h2>
-                <div className="mt-2 text-[10px] font-bold uppercase tracking-[0.18em] text-[#64748B]">
+                <div className="mt-2 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-300">
                   {unreadCount} {t("non lues")}
                 </div>
               </div>
@@ -407,7 +490,7 @@ export default function DashboardRealisateur() {
                 <button
                     type="button"
                     onClick={markAllRead}
-                    className="rounded-full border border-[#1E1E1E] px-5 py-2 text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#1E1E1E] transition hover:bg-[#1E1E1E] hover:text-white">
+                    className="rounded-full border border-white/20 px-5 py-2 text-[10px] font-extrabold uppercase tracking-[0.18em] text-slate-200 transition hover:border-[#2B7FFF] hover:text-[#8BB8FF]">
                   {t("Tout marquer lu")}
                 
                   </button>
@@ -415,7 +498,7 @@ export default function DashboardRealisateur() {
                     to={`/director/notifications?user_id=${encodeURIComponent(
                       userId || ""
                     )}`}
-                    className="rounded-full bg-[#246BAD] px-5 py-2 text-[10px] font-extrabold uppercase tracking-[0.18em] text-white">
+                    className="rounded-full bg-[linear-gradient(135deg,#2B7FFF_0%,#9810FA_100%)] px-5 py-2 text-[10px] font-extrabold uppercase tracking-[0.18em] text-white">
                   {t("Voir toutes")}
                 
                   </Link>
@@ -424,13 +507,13 @@ export default function DashboardRealisateur() {
 
             <div className="mt-6 space-y-4">
               {notificationsLoading ?
-                <div className="rounded-2xl border border-dashed border-[#D5DAE1] px-5 py-6 text-sm text-[#64748B]">
+                <div className="rounded-2xl border border-dashed border-white/20 px-5 py-6 text-sm text-slate-300">
                   {t("Chargement des notifications...")}
                 </div> :
                 null}
 
               {notificationsError ?
-                <div className="rounded-2xl border border-red-200 bg-red-50 px-5 py-6 text-sm text-red-700">
+                <div className="rounded-2xl border border-red-500/40 bg-red-950/20 px-5 py-6 text-sm text-red-200">
                   {notificationsError}
                 </div> :
                 null}
@@ -438,7 +521,7 @@ export default function DashboardRealisateur() {
               {!notificationsLoading &&
                 !notificationsError &&
                 notifications.length === 0 ?
-                <div className="rounded-2xl border border-dashed border-[#D5DAE1] px-5 py-6 text-sm text-[#64748B]">
+                <div className="rounded-2xl border border-dashed border-white/20 px-5 py-6 text-sm text-slate-300">
                   {t("Aucune notification pour le moment.")}
                 </div> :
                 null}
@@ -449,7 +532,7 @@ export default function DashboardRealisateur() {
                   return (
                     <div
                       key={notif.id}
-                      className={`flex flex-col gap-4 rounded-2xl border ${meta.border} bg-white px-5 py-5 shadow-[0_6px_16px_rgba(0,0,0,0.06)]`}>
+                      className={`flex flex-col gap-4 rounded-2xl border ${meta.border} bg-[#121214] px-5 py-5 shadow-[0_6px_16px_rgba(0,0,0,0.25)]`}>
 
                     <div className="flex flex-wrap items-center justify-between gap-4">
                       <div className="flex items-center gap-3">
@@ -460,21 +543,21 @@ export default function DashboardRealisateur() {
                         </span>
                         <span
                             className={`text-[10px] font-extrabold uppercase tracking-[0.18em] ${
-                            isRead ? "text-[#94A3B8]" : "text-[#1E1E1E]"}`
+                            isRead ? "text-slate-400" : "text-[#8BB8FF]"}`
                             }>
 
                           {isRead ? t("Lu") : t("Nouveau")}
                         </span>
                       </div>
-                      <span className="text-xs text-[#64748B]">
+                      <span className="text-xs text-slate-300">
                         {formatDateTime(notif.created_at)}
                       </span>
                     </div>
                     <div>
-                      <div className="text-base font-semibold text-[#1E1E1E]">
+                      <div className="text-base font-semibold text-white">
                         {notif.title}
                       </div>
-                      <p className="mt-2 text-sm text-[#4B5563]">
+                      <p className="mt-2 text-sm text-slate-300">
                         {notif.content}
                       </p>
                     </div>
@@ -483,7 +566,7 @@ export default function DashboardRealisateur() {
                         <button
                           type="button"
                           onClick={() => markRead(notif.id)}
-                          className="rounded-full border border-[#1E1E1E] px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#1E1E1E] transition hover:bg-[#1E1E1E] hover:text-white">
+                          className="rounded-full border border-white/20 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.18em] text-slate-200 transition hover:border-[#2B7FFF] hover:text-[#8BB8FF]">
                           {t("Marquer comme lu")}
                         
                         </button>
@@ -495,31 +578,31 @@ export default function DashboardRealisateur() {
             </div>
           </section>
 
-          <section className="rounded-[24px] border border-[#D5DAE1] bg-white px-10 py-10 shadow-[0_4px_10px_rgba(0,0,0,0.05)]">
+          <section className="rounded-[24px] border border-white/10 bg-[#0f0f10] px-10 py-10 shadow-[0_4px_10px_rgba(0,0,0,0.05)]">
             <div className="flex flex-wrap items-center justify-between gap-4">
-              <h2 className="text-lg font-extrabold uppercase tracking-[0.16em] text-[#282828]">
+              <h2 className="text-lg font-extrabold uppercase tracking-[0.16em] text-white">
                 {t("Mes projets en competition")}
               </h2>
-              <div className="rounded-[16px] bg-[#F2F2F2] px-4 py-2 text-[10px] font-bold uppercase tracking-[0.16em] text-[#64748B]">
+              <div className="rounded-[16px] bg-white/5 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-300">
                 {t("Les projets valides ne peuvent plus etre modifies.")}
               </div>
             </div>
 
             {loading ?
-              <div className="mt-6 text-xs font-semibold uppercase tracking-[0.2em] text-[#94A3B8]">
+              <div className="mt-6 text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">
                 {t("Chargement...")}
               </div> :
               null}
 
             {error ?
-              <div className="mt-6 rounded-2xl border border-[#FECACA] bg-[#FEE2E2] px-4 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#B91C1C]">
+              <div className="mt-6 rounded-2xl border border-red-500/40 bg-red-950/20 px-4 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-red-200">
                 {error}
               </div> :
               null}
 
             <div className="mt-8 space-y-6">
               {!films.length && !loading ?
-                <div className="rounded-2xl border border-dashed border-[#D5DAE1] px-5 py-6 text-sm text-[#94A3B8]">
+                <div className="rounded-2xl border border-dashed border-white/20 px-5 py-6 text-sm text-slate-400">
                   {t("Aucun film soumis pour le moment.")}
                 </div> :
                 null}
@@ -547,10 +630,10 @@ export default function DashboardRealisateur() {
                   return (
                     <div
                       key={film.id}
-                      className="flex flex-wrap items-center justify-between gap-6 rounded-[24px] bg-white px-6 py-5 shadow-[0_4px_10px_rgba(0,0,0,0.05)]">
+                      className="flex flex-wrap items-center justify-between gap-6 rounded-[24px] border border-white/10 bg-[#0f0f10] px-6 py-5 shadow-[0_4px_10px_rgba(0,0,0,0.05)]">
 
                     <div className="flex flex-wrap items-center gap-8">
-                      <div className="h-[150px] w-[253px] overflow-hidden rounded-[20px] bg-[#E2E8F0]">
+                      <div className="h-[150px] w-[253px] overflow-hidden rounded-[20px] bg-white/10">
                         {film.poster_url ?
                           <img
                             src={film.poster_url}
@@ -560,7 +643,7 @@ export default function DashboardRealisateur() {
                           null}
                       </div>
                       <div className="space-y-3">
-                        <div className="text-2xl font-extrabold uppercase text-black">
+                        <div className="text-2xl font-extrabold uppercase text-white">
                           {film.title || t("Film sans titre")}
                         </div>
                         <div className="flex flex-wrap gap-2">
@@ -568,18 +651,18 @@ export default function DashboardRealisateur() {
                             tools.map((tool) =>
                             <span
                               key={tool}
-                              className="rounded-full bg-[#F2F2F2] px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.08em] text-[#64748B]">
+                              className="rounded-full bg-white/5 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.08em] text-slate-300">
 
                                 {tool}
                               </span>
                             ) :
 
-                            <span className="rounded-full bg-[#F2F2F2] px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.08em] text-[#64748B]">
+                            <span className="rounded-full bg-white/5 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.08em] text-slate-300">
                               {t("sans outils")}
                             </span>
                             }
                         </div>
-                        <div className="text-xs font-extrabold uppercase tracking-[0.05em] text-[#64748B]">
+                        <div className="text-xs font-extrabold uppercase tracking-[0.05em] text-slate-300">
                           {t("Soumis le")} {formatDate(film.created_at)}
                         </div>
                       </div>
@@ -596,14 +679,14 @@ export default function DashboardRealisateur() {
                             to={`/FilmForm?film_id=${film.id}&user_id=${encodeURIComponent(
                               userId || ""
                             )}`}
-                            className="rounded-full border border-[#246BAD] px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#246BAD]">
+                            className="rounded-full border border-[#2B7FFF] px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#8BB8FF] transition hover:bg-[#2B7FFF]/10">
                           {t("Modifier")}
                         
                           </Link>
                         <button
                             type="button"
                             onClick={() => handleDelete(film.id)}
-                            className="rounded-full border border-[#FECACA] bg-[#FEE2E2] px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#B91C1C]">
+                            className="rounded-full border border-red-500/40 bg-red-950/20 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.2em] text-red-200">
                           {t("Supprimer")}
                         
                           </button>
@@ -615,19 +698,19 @@ export default function DashboardRealisateur() {
             </div>
           </section>
 
-          <section className="rounded-[24px] border border-[#D5DAE1] bg-white px-10 py-10 shadow-[0_4px_10px_rgba(0,0,0,0.05)]">
-            <div className="flex flex-wrap items-center justify-between gap-4">
+          <section className="rounded-[24px] border border-white/10 bg-[#0f0f10] px-10 py-10 shadow-[0_4px_10px_rgba(0,0,0,0.05)]">
+              <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-6">
-                <div className="h-16 w-16 overflow-hidden rounded-2xl bg-[#E2E8F0]">
+                <div className="h-16 w-16 overflow-hidden rounded-2xl bg-white/10">
                   {profile?.avatar_url ?
                     <img src={profile.avatar_url} alt="" className="h-full w-full object-cover" /> :
                     null}
                 </div>
                 <div>
-                  <div className="text-3xl font-extrabold uppercase text-[#282828]">
+                  <div className="text-3xl font-extrabold uppercase text-white">
                     {t("Mon profil realisateur")}
                   </div>
-                  <label className="mt-2 inline-flex cursor-pointer rounded-[16px] bg-[#F2F2F2] px-4 py-2 text-[10px] font-bold uppercase tracking-[0.16em] text-[#64748B]">
+                  <label className="mt-2 inline-flex cursor-pointer rounded-[16px] bg-white/5 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-300">
                     {t("Modifier ma photo de profil")}
                     <input
                         type="file"
@@ -645,14 +728,14 @@ export default function DashboardRealisateur() {
                   type="button"
                   onClick={handleProfileSave}
                   disabled={profileSaving || !profile}
-                  className="rounded-[16px] bg-[#246BAD] px-6 py-3 text-xs font-extrabold uppercase tracking-[0.14em] text-white shadow-[0_2px_4px_rgba(0,0,0,0.25)]">
+                  className="rounded-[16px] bg-[linear-gradient(135deg,#2B7FFF_0%,#9810FA_100%)] px-6 py-3 text-xs font-extrabold uppercase tracking-[0.14em] text-white shadow-[0_2px_4px_rgba(0,0,0,0.25)]">
 
                 {profileSaving ? t("Mise a jour...") : t("Mettre a jour")}
               </button>
             </div>
 
             {profileStatus ?
-              <div className="mt-4 text-xs font-semibold uppercase tracking-[0.16em] text-[#64748B]">
+              <div className="mt-4 text-xs font-semibold uppercase tracking-[0.16em] text-slate-300">
                 {profileStatus}
               </div> :
               null}
@@ -660,58 +743,58 @@ export default function DashboardRealisateur() {
             <div className="mt-8 space-y-6">
               <div className="grid gap-6 md:grid-cols-2">
                 <div className="space-y-2">
-                  <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#64748B]">
+                  <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-slate-300">
                     {t("Nom*")}
                   </label>
                   <input
                       type="text"
                       value={profile?.last_name ?? ""}
                       onChange={(event) => handleProfileChange("last_name", event.target.value)}
-                      className="w-full rounded-2xl border border-black/10 bg-[#F2F2F2] px-4 py-3 text-sm font-semibold uppercase tracking-[0.12em] text-[#282828] focus:outline-none" />
+                      className="w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold uppercase tracking-[0.12em] text-white focus:outline-none" />
 
                 </div>
                 <div className="space-y-2">
-                  <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#64748B]">
+                  <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-slate-300">
                     {t("Prenom*")}
                   </label>
                   <input
                       type="text"
                       value={profile?.first_name ?? ""}
                       onChange={(event) => handleProfileChange("first_name", event.target.value)}
-                      className="w-full rounded-2xl border border-black/10 bg-[#F2F2F2] px-4 py-3 text-sm font-semibold uppercase tracking-[0.12em] text-[#282828] focus:outline-none" />
+                      className="w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold uppercase tracking-[0.12em] text-white focus:outline-none" />
 
                 </div>
               </div>
 
               <div className="grid gap-6 md:grid-cols-3">
                 <div className="space-y-2">
-                  <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#64748B]">
+                  <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-slate-300">
                     {t("Email*")}
                   </label>
                   <input
                       type="email"
                       value={userEmail}
                       onChange={(event) => setUserEmail(event.target.value)}
-                      className="w-full rounded-2xl border border-black/10 bg-[#F2F2F2] px-4 py-3 text-sm font-semibold uppercase tracking-[0.12em] text-[#282828] focus:outline-none" />
+                      className="w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold uppercase tracking-[0.12em] text-white focus:outline-none" />
 
                 </div>
               </div>
                   <div className="grid gap-6 md:grid-cols-3">
                 <div className="space-y-2">
-                  <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#64748B]">
+                  <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-slate-300">
                     N° Téléphone*
                   </label>
                   <input
                     type="tel"
                     value={profile?.phone ?? ""}
                     onChange={(event) => handleProfileChange("phone", event.target.value)}
-                    className="w-full rounded-2xl border border-black/10 bg-[#F2F2F2] px-4 py-3 text-sm font-semibold uppercase tracking-[0.12em] text-[#282828] focus:outline-none"
+                    className="w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold uppercase tracking-[0.12em] text-white focus:outline-none"
                   />
                 </div>
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#64748B]">
+                <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-slate-300">
                   {t("Date de naissance*")}
                 </label>
                 <input
@@ -722,43 +805,43 @@ export default function DashboardRealisateur() {
                     ""
                     }
                     onChange={(event) => handleProfileChange("birth_date", event.target.value)}
-                    className="w-full rounded-2xl border border-black/10 bg-[#F2F2F2] px-4 py-3 text-sm font-semibold uppercase tracking-[0.12em] text-[#282828] focus:outline-none" />
+                    className="w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold uppercase tracking-[0.12em] text-white focus:outline-none" />
 
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#64748B]">
+                <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-slate-300">
                   {t("Pays*")}
                 </label>
                 <input
                     type="text"
                     value={profile?.country ?? ""}
                     onChange={(event) => handleProfileChange("country", event.target.value)}
-                    className="w-full rounded-2xl border border-black/10 bg-[#F2F2F2] px-4 py-3 text-sm font-semibold uppercase tracking-[0.12em] text-[#282828] focus:outline-none" />
+                    className="w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold uppercase tracking-[0.12em] text-white focus:outline-none" />
 
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#64748B]">
+                <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-slate-300">
                   {t("Ecole / formation*")}
                 </label>
                 <input
                     type="text"
                     value={profile?.school ?? ""}
                     onChange={(event) => handleProfileChange("school", event.target.value)}
-                    className="w-full rounded-2xl border border-black/10 bg-[#F2F2F2] px-4 py-3 text-sm font-semibold uppercase tracking-[0.12em] text-[#282828] focus:outline-none" />
+                    className="w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold uppercase tracking-[0.12em] text-white focus:outline-none" />
 
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#64748B]">
+                <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-slate-300">
                   {t("Ma biographie*")}
                 </label>
                 <textarea
                     rows={4}
                     value={profile?.bio ?? ""}
                     onChange={(event) => handleProfileChange("bio", event.target.value)}
-                    className="w-full rounded-2xl border border-black/10 bg-[#F2F2F2] px-4 py-3 text-sm font-semibold text-[#282828] focus:outline-none" />
+                    className="w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold text-white focus:outline-none" />
 
               </div>
             </div>

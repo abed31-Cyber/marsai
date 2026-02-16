@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
 import useNotifications from "../hooks/useNotifications";
 import NotificationToasts from "../component/NotificationToasts";
@@ -7,18 +7,18 @@ import { t } from "@i18n";
 const TYPE_META = {
   INFO: {
     label: "Info",
-    badge: "bg-[#D1FAE4] text-[#15803D]",
-    border: "border-[#C7F3DE]"
+    badge: "bg-[#2B7FFF]/20 text-[#8BB8FF]",
+    border: "border-[#2B7FFF]/35"
   },
   WARNING: {
     label: "Moderation",
-    badge: "bg-[#FFEEEC] text-[#FF5845]",
-    border: "border-[#FFD6D1]"
+    badge: "bg-[#9810FA]/20 text-[#D39CFF]",
+    border: "border-[#AD46FF]/35"
   },
   ERROR: {
     label: "Alerte",
-    badge: "bg-[#FEE2E2] text-[#B91C1C]",
-    border: "border-[#FBCACA]"
+    badge: "bg-red-950/30 text-red-200",
+    border: "border-red-500/40"
   }
 };
 
@@ -36,15 +36,15 @@ const formatDate = (value) => {
 };
 
 const StatCard = ({ value, label, meta }) =>
-<div className="flex flex-col gap-3 rounded-[24px] border border-[#D5DAE1] bg-white px-6 py-5 shadow-[0_4px_10px_rgba(0,0,0,0.05)]">
-    <div className="text-3xl font-extrabold uppercase text-[#1E1E1E]">
+<div className="flex flex-col gap-3 rounded-[24px] border border-white/10 bg-[#0f0f10] px-6 py-5 shadow-[0_12px_24px_rgba(0,0,0,0.28)]">
+    <div className="text-3xl font-extrabold uppercase text-white">
       {value}
     </div>
-    <div className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#64748B]">
+    <div className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-white/45">
       {label}
     </div>
     {meta ?
-  <div className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#333333]">
+  <div className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-slate-300">
         {meta}
       </div> :
   null}
@@ -93,52 +93,53 @@ export default function DirectorNotifications() {
     loadProfile();
   }, [userId]);
 
+  const directorName = useMemo(() => {
+    if (directorProfile?.first_name || directorProfile?.last_name) {
+      return `${directorProfile?.first_name ?? ""} ${directorProfile?.last_name ?? ""}`.trim();
+    }
+    return t("Realisateur");
+  }, [directorProfile]);
+
+  const directorInitials = useMemo(() => {
+    const first = String(directorProfile?.first_name || "").trim();
+    const last = String(directorProfile?.last_name || "").trim();
+    const initials = `${first.charAt(0)}${last.charAt(0)}`.toUpperCase();
+    return initials || "R";
+  }, [directorProfile]);
+
   return (
-    <div className="min-h-screen w-full bg-white text-[#1E1E1E]">
-      <div className="flex min-h-screen w-full bg-[#EFF0F4]">
-        <aside className="flex w-[360px] flex-col gap-6 border-r border-[#D1D1D1] bg-[#282828] px-9 py-9 text-white">
-          <div className="inline-flex items-center justify-center rounded-xl bg-[#246BAD] px-5 py-3 text-sm font-extrabold uppercase tracking-[0.12em]">
-            {t("MARS.A.I")}
+    <div className="font-system min-h-screen w-full bg-[#050505] text-slate-100 selection:bg-[#2B7FFF]/30">
+      <section className="relative overflow-hidden">
+        <div className="absolute inset-0 bg-[linear-gradient(135deg,#1C398E_0%,#59168B_50%,#000000_100%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,#050505_0%,rgba(0,0,0,0)_100%)]" />
+        <div className="pointer-events-none absolute -left-24 -top-24 h-96 w-96 rounded-full bg-[#2B7FFF]/20 blur-[100px]" />
+        <div className="pointer-events-none absolute left-[32%] -top-10 h-96 w-96 rounded-full bg-[#AD46FF]/20 blur-[100px]" />
+
+        <div className="relative mx-auto w-full max-w-[1160px] px-6 pb-10 pt-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="text-[10px] font-bold uppercase tracking-[0.3em] text-white/70">
+              {t("espace realisateur / notifications")}
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <Link
+                to={`/director${userId ? `?user_id=${encodeURIComponent(userId)}` : ""}`}
+                className="rounded-full border border-white/20 bg-black/20 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.2em] text-white/80 transition hover:border-[#2B7FFF] hover:text-white"
+              >
+                {t("Dashboard")}
+              </Link>
+            </div>
           </div>
 
-          <nav className="mt-6 flex flex-col gap-4">
-            <Link
-              to="/director"
-              className="flex items-center gap-5 rounded-[20px] px-7 py-5 text-left text-xs font-extrabold uppercase tracking-[0.2em] text-[#64748B] transition hover:bg-white/5">
-
-              <span className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-white/10">
-                <span className="h-4 w-4 rounded-[4px] border border-white/60" />
-              </span>
-              {t("Dashboard")}
-            </Link>
-            <Link
-              to={`/director/notifications?user_id=${encodeURIComponent(userId)}`}
-              className="flex items-center gap-5 rounded-[20px] bg-[#246BAD] px-7 py-5 text-left text-xs font-extrabold uppercase tracking-[0.2em] text-white transition">
-
-              <span className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-white/20">
-                <span className="h-4 w-4 rounded-[4px] border border-white/60" />
-              </span>
-              {t("Notifications")}
-            </Link>
-          </nav>
-
-          <div className="mt-auto rounded-[24px] border border-white/10 bg-white/5 p-6 text-xs uppercase tracking-[0.18em] text-[#A9B1BF]">
-            {t("Acces rapide aux alertes de selection officielle et moderation.")}
-          </div>
-        </aside>
-
-        <main className="flex-1 px-8 py-10">
-          <header className="flex flex-wrap items-start justify-between gap-6">
+          <div className="mt-7 flex flex-wrap items-start justify-between gap-6">
             <div>
-              <div className="text-xs font-extrabold uppercase tracking-[0.25em] text-[#64748B]">
+              <div className="text-xs font-extrabold uppercase tracking-[0.25em] text-white/45">
                 {t("Realisateur")}
               </div>
-              <h1 className="mt-3 text-4xl font-extrabold uppercase text-[#1E1E1E]">
+              <h1 className="mt-3 text-4xl font-extrabold uppercase text-white">
                 {t("Notifications")}
               </h1>
-              <p className="mt-2 max-w-xl text-sm text-[#5B6675]">
+              <p className="mt-2 max-w-xl text-sm text-white/70">
                 {t("Les selections officielles apparaissent uniquement apres validation\n                finale. Les emails sont envoyes en meme temps que les pop-ups.")}
-              
               </p>
             </div>
 
@@ -146,33 +147,36 @@ export default function DirectorNotifications() {
               <button
                 type="button"
                 onClick={() => refresh({ isPoll: false })}
-                className="rounded-full border border-[#1E1E1E] px-5 py-2 text-xs font-extrabold uppercase tracking-[0.18em] text-[#1E1E1E] transition hover:bg-[#1E1E1E] hover:text-white">
+                className="rounded-full border border-white/20 px-5 py-2 text-xs font-extrabold uppercase tracking-[0.18em] text-slate-200 transition hover:border-[#2B7FFF] hover:text-[#8BB8FF]"
+              >
                 {t("Actualiser")}
-              
               </button>
+
               <Link
                 to={`/director${userId ? `?user_id=${encodeURIComponent(userId)}` : ""}`}
-                className="flex items-center gap-3 rounded-full bg-white px-4 py-2 shadow-sm transition hover:bg-[#F8FAFC]">
-
-                <div className="h-9 w-9 overflow-hidden rounded-full bg-[#E2E8F0]">
+                className="flex items-center gap-3 rounded-full border border-white/15 bg-white/5 px-4 py-2 shadow-sm transition hover:border-[#2B7FFF]/60"
+              >
+                <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-[#111217] text-[11px] font-extrabold text-white">
                   {directorProfile?.avatar_url ?
                   <img
                     src={directorProfile.avatar_url}
                     alt=""
                     className="h-full w-full object-cover" /> :
 
-                  null}
+                  directorInitials}
                 </div>
-                <span className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#1E1E1E]">
-                  {directorProfile?.first_name || directorProfile?.last_name ?
-                  `${directorProfile?.first_name ?? ""} ${directorProfile?.last_name ?? ""}`.trim() : t("Realisateur")
-                  }
+                <span className="text-xs font-extrabold uppercase tracking-[0.16em] text-white">
+                  {directorName}
                 </span>
               </Link>
             </div>
-          </header>
+          </div>
+        </div>
+      </section>
 
-          <section className="mt-10 grid gap-5 md:grid-cols-3">
+      <main className="relative z-10 -mt-2 pb-16">
+        <div className="mx-auto w-full max-w-[1160px] px-6">
+          <section className="grid gap-5 md:grid-cols-3">
             <StatCard
               value={unreadCount}
               label="Notifications non lues"
@@ -190,38 +194,38 @@ export default function DirectorNotifications() {
 
           </section>
 
-          <section className="mt-10 rounded-[32px] border border-[#D5DAE1] bg-white p-6 shadow-[0_12px_28px_rgba(0,0,0,0.08)]">
+          <section className="mt-8 rounded-[32px] border border-white/10 bg-[#0f0f10] p-6 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.35)]">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
-                <h2 className="text-lg font-extrabold uppercase tracking-[0.12em] text-[#1E1E1E]">
+                <h2 className="text-lg font-extrabold uppercase tracking-[0.12em] text-white">
                   {t("Flux complet")}
                 </h2>
-                <p className="mt-2 text-xs text-[#64748B]">
+                <p className="mt-2 text-xs text-slate-300">
                   {t("Tous les evenements pour vos films, avec statut de lecture.")}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={markAllRead}
-                className="rounded-full bg-[#246BAD] px-5 py-2 text-xs font-extrabold uppercase tracking-[0.18em] text-white transition hover:bg-[#1E4F7A]">
+                className="rounded-full bg-[linear-gradient(135deg,#2B7FFF_0%,#9810FA_100%)] px-5 py-2 text-xs font-extrabold uppercase tracking-[0.18em] text-white transition hover:brightness-110"
+              >
                 {t("Tout marquer lu")}
-              
               </button>
             </div>
 
             <div className="mt-6 space-y-4">
               {loading ?
-              <div className="rounded-2xl border border-dashed border-[#D5DAE1] px-5 py-6 text-sm text-[#64748B]">
+              <div className="rounded-2xl border border-dashed border-white/20 px-5 py-6 text-sm text-slate-300">
                   {t("Chargement des notifications...")}
                 </div> :
               null}
               {error ?
-              <div className="rounded-2xl border border-red-200 bg-red-50 px-5 py-6 text-sm text-red-700">
+              <div className="rounded-2xl border border-red-500/40 bg-red-950/20 px-5 py-6 text-sm text-red-200">
                   {error}
                 </div> :
               null}
               {!loading && !error && notifications.length === 0 ?
-              <div className="rounded-2xl border border-dashed border-[#D5DAE1] px-5 py-6 text-sm text-[#64748B]">
+              <div className="rounded-2xl border border-dashed border-white/20 px-5 py-6 text-sm text-slate-300">
                   {t("Aucune notification pour le moment.")}
                 </div> :
               null}
@@ -232,7 +236,7 @@ export default function DirectorNotifications() {
                 return (
                   <div
                     key={notif.id}
-                    className={`notification-card flex flex-col gap-4 rounded-2xl border ${meta.border} bg-white px-5 py-5 shadow-[0_6px_16px_rgba(0,0,0,0.06)]`}
+                    className={`notification-card flex flex-col gap-4 rounded-2xl border ${meta.border} bg-[#121214] px-5 py-5 shadow-[0_6px_16px_rgba(0,0,0,0.25)]`}
                     style={{ animationDelay: `${Math.min(index, 6) * 80}ms` }}>
 
                     <div className="flex flex-wrap items-center justify-between gap-4">
@@ -243,24 +247,24 @@ export default function DirectorNotifications() {
                           {meta.label}
                         </span>
                         {isRead ?
-                        <span className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#64748B]">
+                        <span className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-slate-400">
                             {t("Lu")}
                           </span> :
 
-                        <span className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#1E1E1E]">
+                        <span className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#8BB8FF]">
                             {t("Nouveau")}
                           </span>
                         }
                       </div>
-                      <span className="text-xs text-[#64748B]">
+                      <span className="text-xs text-slate-300">
                         {formatDate(notif.created_at)}
                       </span>
                     </div>
                     <div>
-                      <h3 className="text-base font-semibold text-[#1E1E1E]">
+                      <h3 className="text-base font-semibold text-white">
                         {notif.title}
                       </h3>
-                      <p className="mt-2 text-sm text-[#4B4440]">
+                      <p className="mt-2 text-sm text-slate-300">
                         {notif.content}
                       </p>
                     </div>
@@ -269,9 +273,9 @@ export default function DirectorNotifications() {
                         <button
                         type="button"
                         onClick={() => markRead(notif.id)}
-                        className="rounded-full border border-[#1E1E1E] px-4 py-2 text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#1E1E1E] transition hover:bg-[#1E1E1E] hover:text-white">
+                        className="rounded-full border border-white/20 px-4 py-2 text-[11px] font-extrabold uppercase tracking-[0.18em] text-slate-200 transition hover:border-[#2B7FFF] hover:text-[#8BB8FF]">
                           {t("Marquer comme lu")}
-                        
+
                       </button>
                       </div> :
                     null}
@@ -280,8 +284,8 @@ export default function DirectorNotifications() {
               })}
             </div>
           </section>
-        </main>
-      </div>
+        </div>
+      </main>
 
       <NotificationToasts toasts={toasts} onDismiss={dismissToast} />
     </div>);

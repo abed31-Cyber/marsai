@@ -1,45 +1,168 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import AdminLayout from "./AdminLayout";
 import StatsCard from "./StatsCard";
-import RecentActivity from "./RecentActivity";
 import QuickActions from "./QuickActions";
+import RecentActivity from "./RecentActivity";
 import SelectionPeriodAdmin from "./SelectionPeriodAdmin";
 import ComiteDistributionPanel from "./ComiteDistributionPanel";
 import GridScan from "./components/GridScan";
 import BlurText from "../reactbits/BlurText";
-import { Film, Clock, Users, Handshake, Zap } from "lucide-react";
+import { Film, Star, Shield, Zap, Users } from "lucide-react";
 import { t } from "@i18n";
+import TopList from "../../features/admin/dashboard/TopList";
+import { COMITE_FILM_REQUEST_TYPE, MODERATION_LABELS } from "../../features/admin/dashboard/constants";
+import {
+  getModerationLabel,
+  getRequestType,
+  payloadPreview,
+  renderModerationPrimary,
+  renderModerationSecondary,
+  safeNumber,
+} from "../../features/admin/dashboard/utils";
+import {
+  deleteModerationItem,
+  fetchAdminModerationCollection,
+  fetchAdminStats,
+  fetchPendingModificationRequests,
+  restoreModerationItem,
+  reviewModificationRequest,
+} from "../../features/admin/dashboard/api";
 
 export default function Dashboard() {
-  const [stats, setStats] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const adminUserId =
+    typeof window !== "undefined" ? String(localStorage.getItem("marsai_user_id") || "") : "";
 
-  const mockStats = {
-    totalFilms: 156,
-    filmsEnAttente: 23,
-    totalUsers: 342,
-    newUsersThisMonth: 28,
-    totalPartners: 15,
-    newsletters: 8
+  const authHeaders = useMemo(
+    () => (adminUserId ? { "x-user-id": adminUserId } : {}),
+    [adminUserId]
+  );
+
+  const [stats, setStats] = useState(null);
+  const [statsLoading, setStatsLoading] = useState(false);
+  const [statsError, setStatsError] = useState("");
+
+  const [activeModerationTab, setActiveModerationTab] = useState("films");
+  const [moderation, setModeration] = useState({ films: [], comments: [], ratings: [] });
+  const [moderationLoading, setModerationLoading] = useState(false);
+  const [moderationError, setModerationError] = useState("");
+  const [moderationActionKey, setModerationActionKey] = useState("");
+
+  const [requests, setRequests] = useState([]);
+  const [requestsLoading, setRequestsLoading] = useState(false);
+  const [requestsError, setRequestsError] = useState("");
+  const [requestActionId, setRequestActionId] = useState(null);
+  const [rejectReasons, setRejectReasons] = useState({});
+
+  const loadStats = async () => {
+    if (!adminUserId) return;
+    setStatsLoading(true);
+    setStatsError("");
+    try {
+      const payload = await fetchAdminStats(authHeaders);
+      setStats(payload || null);
+    } catch (error) {
+      setStatsError(error.message || t("Impossible de charger les statistiques."));
+    } finally {
+      setStatsLoading(false);
+    }
+  };
+
+  const loadModeration = async () => {
+    if (!adminUserId) return;
+    setModerationLoading(true);
+    setModerationError("");
+    try {
+      const [films, comments, ratings] = await Promise.all([
+        fetchAdminModerationCollection(authHeaders, "films", { includeDeleted: true, limit: 120 }),
+        fetchAdminModerationCollection(authHeaders, "comments", { includeDeleted: true, limit: 120 }),
+        fetchAdminModerationCollection(authHeaders, "ratings", { includeDeleted: true, limit: 120 }),
+      ]);
+      setModeration({
+        films: Array.isArray(films) ? films : [],
+        comments: Array.isArray(comments) ? comments : [],
+        ratings: Array.isArray(ratings) ? ratings : [],
+      });
+    } catch (error) {
+      setModerationError(error.message || t("Impossible de charger les données de modération."));
+    } finally {
+      setModerationLoading(false);
+    }
+  };
+
+  const loadRequests = async () => {
+    if (!adminUserId) return;
+    setRequestsLoading(true);
+    setRequestsError("");
+    try {
+      const payload = await fetchPendingModificationRequests(authHeaders, {
+        status: "PENDING",
+        limit: 100,
+      });
+      setRequests(Array.isArray(payload) ? payload : []);
+    } catch (error) {
+      setRequestsError(error.message || t("Impossible de charger les demandes de modification."));
+    } finally {
+      setRequestsLoading(false);
+    }
+  };
+
+  const loadAll = async () => {
+    await Promise.all([loadStats(), loadModeration(), loadRequests()]);
   };
 
   useEffect(() => {
-    const fetchStats = () => {
-      setLoading(true);
-      setTimeout(() => {
-        setStats(mockStats);
-        setLoading(false);
-      }, 800);
-    };
-    fetchStats();
-  }, []);
+    if (!adminUserId) return;
+    loadAll();
+  }, [adminUserId]);
+
+  const onModerationAction = async (tab, id, action) => {
+    const key = `${tab}:${id}:${action}`;
+    setModerationActionKey(key);
+    try {
+      if (action === "delete") {
+        await deleteModerationItem(authHeaders, tab, id);
+      } else {
+        await restoreModerationItem(authHeaders, tab, id);
+      }
+      await Promise.all([loadModeration(), loadStats()]);
+    } catch (error) {
+      setModerationError(error.message || t("Action de modération impossible."));
+    } finally {
+      setModerationActionKey("");
+    }
+  };
+
+  const onReviewRequest = async (request, decision) => {
+    if (!request?.id) return;
+    const reason = String(rejectReasons[request.id] || "").trim();
+    if (decision === "REJECT" && !reason) {
+      setRequestsError(t("Un motif de refus est obligatoire."));
+      return;
+    }
+
+    setRequestActionId(request.id);
+    setRequestsError("");
+    try {
+      await reviewModificationRequest(authHeaders, request.id, {
+        decision,
+        reason: decision === "REJECT" ? reason : undefined,
+      });
+      setRejectReasons((prev) => ({ ...prev, [request.id]: "" }));
+      await Promise.all([loadRequests(), loadStats()]);
+    } catch (error) {
+      setRequestsError(error.message || t("Impossible de traiter la demande."));
+    } finally {
+      setRequestActionId(null);
+    }
+  };
+
+  const totals = stats?.totals || {};
+  const activeRows = moderation[activeModerationTab] || [];
 
   return (
     <AdminLayout>
       <div className="font-system min-h-screen bg-[#050505] text-slate-200 selection:bg-cyan-500/30">
-        
-        {/* Header Section with BlurText */}
-        <div className="px-6 pt-8 pb-6 lg:px-8 max-w-[1600px] mx-auto">
+        <div className="px-6 pt-8 pb-10 lg:px-8 max-w-[1600px] mx-auto">
           <div className="flex flex-col gap-2 mb-8">
             <div className="flex items-center gap-3">
               <div className="p-2 rounded bg-cyan-500/10 border border-cyan-500/20 shadow-[0_0_15px_rgba(0,242,255,0.3)]">
@@ -54,10 +177,9 @@ export default function Dashboard() {
             </p>
           </div>
 
-          {/* GridScan Visualization Container */}
-          <div className="relative w-full h-[250px] lg:h-[300px] mb-8 rounded-2xl overflow-hidden border border-white/10 bg-[#0a0a0a] shadow-2xl">
+          <div className="relative w-full h-[220px] lg:h-[260px] mb-8 rounded-2xl overflow-hidden border border-white/10 bg-[#0a0a0a] shadow-2xl">
             <div className="absolute top-4 left-4 z-10 px-3 py-1 bg-black/50 backdrop-blur border border-white/10 rounded-full text-xs font-mono text-cyan-400">
-              {t("\u25CF FLUX DE DONN\xC9ES EN TEMPS R\xC9EL")}
+              {t("● FLUX DE DONNÉES EN TEMPS RÉEL")}
             </div>
             <GridScan
               sensitivity={0.4}
@@ -69,71 +191,309 @@ export default function Dashboard() {
               bloomIntensity={0.8}
               noiseIntensity={0.02}
               scanOnClick={true}
-              className="absolute inset-0" />
-
+              className="absolute inset-0"
+            />
           </div>
 
-          {/* Stats Grid */}
+          {statsError ? (
+            <div className="mb-6 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+              {statsError}
+            </div>
+          ) : null}
+
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-            {loading ?
-            [...Array(4)].map((_, i) =>
-            <div key={i} className="h-40 rounded-2xl bg-white/5 animate-pulse border border-white/5" />
-            ) :
-
-            <>
+            {statsLoading ? (
+              [...Array(4)].map((_, i) => (
+                <div key={i} className="h-40 rounded-2xl bg-white/5 animate-pulse border border-white/5" />
+              ))
+            ) : (
+              <>
                 <StatsCard
-                icon={Film}
-                label="Soumissions Totales"
-                value={stats.totalFilms}
-                trend="+12%"
-                trendUp={true}
-                color="cyan" />
-
+                  icon={Film}
+                  label={t("Films soumis")}
+                  value={safeNumber(totals.submittedFilms ?? totals.films)}
+                  color="cyan"
+                />
                 <StatsCard
-                icon={Clock}
-                label="En Attente"
-                value={stats.filmsEnAttente}
-                trend="Urgent"
-                trendUp={false}
-                color="orange" />
-
+                  icon={Users}
+                  label={t("Inscriptions")}
+                  value={safeNumber(totals.registrations)}
+                  color="orange"
+                />
                 <StatsCard
-                icon={Users}
-                label="Utilisateurs"
-                value={stats.totalUsers}
-                trend="+28"
-                trendUp={true}
-                color="green" />
-
+                  icon={Star}
+                  label={t("Films votés")}
+                  value={safeNumber(totals.votedFilms)}
+                  color="green"
+                />
                 <StatsCard
-                icon={Handshake}
-                label="Partenaires"
-                value={stats.totalPartners}
-                color="purple" />
-
+                  icon={Shield}
+                  label={t("Demandes en attente")}
+                  value={requests.length}
+                  color="purple"
+                />
               </>
-            }
+            )}
           </div>
 
-          {/* Main Dashboard Grid */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
-            {/* Left Column (Actions & Selection) - 4 Cols */}
-            <div className="lg:col-span-4 space-y-6">
+            <div className="lg:col-span-4">
               <QuickActions />
-              <SelectionPeriodAdmin />
+            </div>
+            <div className="lg:col-span-8 space-y-6">
+              <div className="rounded-2xl border border-white/10 bg-[#09090b]/80 p-6 space-y-4">
+                <h3 className="text-lg font-bold uppercase tracking-wider text-white">
+                  {t("Statistiques administrateur")}
+                </h3>
+                <p className="text-xs text-slate-400">
+                  {t("Répartition homme/femme, inscriptions, pays, outils IA et musiques déclarés.")}
+                </p>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <TopList title={t("Répartition par genre")} items={stats?.genderBreakdown || []} />
+                  <TopList title={t("Provenance des films")} items={stats?.filmsByCountry || []} />
+                  <TopList title={t("Outils IA les plus utilisés")} items={stats?.mostUsedAiTools || []} />
+                  <TopList
+                    title={t("Musiques / crédits les plus utilisés")}
+                    items={stats?.mostUsedMusicCredits || []}
+                  />
+                </div>
+              </div>
+              <RecentActivity />
+            </div>
+          </div>
+
+          <div className="mb-8">
+            <SelectionPeriodAdmin showQuickAction />
+          </div>
+
+          <div className="mb-8 overflow-hidden rounded-2xl border border-white/10 bg-[#09090b]/80 p-6">
+            <h3 className="text-lg font-bold uppercase tracking-wider text-white">
+              {t("Management comité")}
+            </h3>
+            <p className="mt-1 text-xs text-slate-400">
+              {t("Attribution des films aux membres du comité.")}
+            </p>
+            <div className="mt-6">
+              <ComiteDistributionPanel showHeader={false} />
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-white/10 bg-[#09090b]/80 p-6 mb-8">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h3 className="text-lg font-bold uppercase tracking-wider text-white">
+                  {t("Modération globale")}
+                </h3>
+                <p className="text-xs text-slate-400">
+                  {t("Suppression et restauration sur tous les films, commentaires et notes.")}
+                </p>
+              </div>
+              <div className="inline-flex rounded-xl border border-white/10 bg-black/30 p-1">
+                {Object.keys(MODERATION_LABELS).map((tab) => (
+                  <button
+                    key={tab}
+                    type="button"
+                    onClick={() => setActiveModerationTab(tab)}
+                    className={`rounded-lg px-3 py-2 text-xs font-bold uppercase tracking-[0.12em] transition ${
+                      activeModerationTab === tab
+                        ? "bg-cyan-500/20 text-cyan-200"
+                        : "text-slate-400 hover:text-white"
+                    }`}
+                  >
+                    {getModerationLabel(tab)}
+                  </button>
+                ))}
+              </div>
             </div>
 
-            {/* Right Column (Activity & Comite) - 8 Cols */}
-            <div className="lg:col-span-8 space-y-6">
-              <RecentActivity />
-              {/* Wrapping Comite Panel in MarsIA Card Style */}
-              <div className="bg-[#09090b]/80 backdrop-blur-md rounded-2xl border border-white/10 overflow-hidden">
-                <ComiteDistributionPanel showHeader={true} />
+            {moderationError ? (
+              <div className="mt-4 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+                {moderationError}
               </div>
+            ) : null}
+
+            <div className="mt-4 overflow-hidden rounded-xl border border-white/10">
+              <table className="min-w-full text-sm">
+                <thead className="bg-black/40 text-slate-300">
+                  <tr>
+                    <th className="px-4 py-3 text-left uppercase tracking-[0.12em] text-xs">{t("Contenu")}</th>
+                    <th className="px-4 py-3 text-left uppercase tracking-[0.12em] text-xs">{t("Détails")}</th>
+                    <th className="px-4 py-3 text-left uppercase tracking-[0.12em] text-xs">{t("État")}</th>
+                    <th className="px-4 py-3 text-right uppercase tracking-[0.12em] text-xs">{t("Action")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {moderationLoading ? (
+                    <tr>
+                      <td colSpan={4} className="px-4 py-6 text-center text-slate-400">
+                        {t("Chargement...")}
+                      </td>
+                    </tr>
+                  ) : null}
+                  {!moderationLoading && !activeRows.length ? (
+                    <tr>
+                      <td colSpan={4} className="px-4 py-6 text-center text-slate-500">
+                        {t("Aucune donnée.")}
+                      </td>
+                    </tr>
+                  ) : null}
+                  {!moderationLoading &&
+                    activeRows.map((row) => {
+                      const isDeleted = Boolean(row.deleted_at);
+                      const action = isDeleted ? "restore" : "delete";
+                      const key = `${activeModerationTab}:${row.id}:${action}`;
+                      const processing = moderationActionKey === key;
+
+                      return (
+                        <tr key={`${activeModerationTab}-${row.id}`} className="border-t border-white/5">
+                          <td className="px-4 py-3 text-slate-200">
+                            <span className="line-clamp-2 break-all">
+                              {renderModerationPrimary(activeModerationTab, row)}
+                            </span>
+                          </td>
+                          <td className="px-4 py-3 text-slate-400">
+                            <span className="line-clamp-2">{renderModerationSecondary(activeModerationTab, row)}</span>
+                          </td>
+                          <td className="px-4 py-3">
+                            <span
+                              className={`inline-flex rounded-full px-2 py-1 text-[10px] font-extrabold uppercase tracking-[0.12em] ${
+                                isDeleted
+                                  ? "bg-orange-500/20 text-orange-200"
+                                  : "bg-green-500/20 text-green-200"
+                              }`}
+                            >
+                              {isDeleted ? t("Supprimé") : t("Actif")}
+                            </span>
+                          </td>
+                          <td className="px-4 py-3 text-right">
+                            <button
+                              type="button"
+                              disabled={processing}
+                              onClick={() => onModerationAction(activeModerationTab, row.id, action)}
+                              className={`rounded-lg px-3 py-2 text-xs font-bold uppercase tracking-[0.12em] transition ${
+                                isDeleted
+                                  ? "bg-green-500/20 text-green-200 hover:bg-green-500/30"
+                                  : "bg-red-500/20 text-red-200 hover:bg-red-500/30"
+                              } disabled:opacity-50`}
+                            >
+                              {processing ? "..." : isDeleted ? t("Annuler suppression") : t("Supprimer")}
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-white/10 bg-[#09090b]/80 p-6">
+            <h3 className="text-lg font-bold uppercase tracking-wider text-white">
+              {t("Demandes en attente")}
+            </h3>
+            <p className="mt-1 text-xs text-slate-400">
+              {t("Validation ou refus des demandes réalisateurs et comité.")}
+            </p>
+
+            {requestsError ? (
+              <div className="mt-4 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+                {requestsError}
+              </div>
+            ) : null}
+
+            <div className="mt-4 space-y-4">
+              {requestsLoading ? (
+                <div className="rounded-xl border border-white/10 px-4 py-4 text-sm text-slate-400">
+                  {t("Chargement des demandes...")}
+                </div>
+              ) : null}
+              {!requestsLoading && !requests.length ? (
+                <div className="rounded-xl border border-dashed border-white/10 px-4 py-4 text-sm text-slate-500">
+                  {t("Aucune demande en attente.")}
+                </div>
+              ) : null}
+
+              {!requestsLoading &&
+                requests.map((request) => {
+                  const processing = requestActionId === request.id;
+                  const previewLines = payloadPreview(request.requested_payload);
+                  const isComiteFilmRequest = getRequestType(request) === COMITE_FILM_REQUEST_TYPE;
+                  return (
+                    <div
+                      key={`request-${request.id}`}
+                      className="rounded-xl border border-white/10 bg-black/20 p-4"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                          <div className="text-sm font-bold text-white">
+                            {isComiteFilmRequest
+                              ? t("Demande de films supplémentaires (comité)")
+                              : `${t("Film")}: ${request?.film?.title || `#${request.entity_id}`}`}
+                          </div>
+                          <div className="text-xs text-slate-400">
+                            {t("Demande")} #{request.id} - {isComiteFilmRequest ? t("Membre") : t("Auteur")}:{" "}
+                            {request?.requester?.email || `user:${request.requester_user_id}`}
+                          </div>
+                        </div>
+                        <span className="rounded-full bg-yellow-500/20 px-2 py-1 text-[10px] font-extrabold uppercase tracking-[0.12em] text-yellow-200">
+                          PENDING
+                        </span>
+                      </div>
+
+                      <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3">
+                        {previewLines.length ? (
+                          previewLines.map((line) => (
+                            <div
+                              key={`${request.id}-${line}`}
+                              className="rounded-lg border border-white/5 bg-white/[0.02] px-3 py-2 text-xs text-slate-300"
+                            >
+                              {line}
+                            </div>
+                          ))
+                        ) : (
+                          <div className="rounded-lg border border-white/5 bg-white/[0.02] px-3 py-2 text-xs text-slate-400">
+                            {t("Aucun champ modifié détecté.")}
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="mt-3 grid grid-cols-1 md:grid-cols-[1fr_auto_auto] gap-2">
+                        <input
+                          type="text"
+                          placeholder={t("Motif de refus (obligatoire en cas de refus)")}
+                          value={rejectReasons[request.id] || ""}
+                          onChange={(event) =>
+                            setRejectReasons((prev) => ({
+                              ...prev,
+                              [request.id]: event.target.value,
+                            }))
+                          }
+                          className="rounded-lg border border-white/10 bg-black/40 px-3 py-2 text-sm text-white outline-none focus:border-cyan-400"
+                        />
+                        <button
+                          type="button"
+                          disabled={processing}
+                          onClick={() => onReviewRequest(request, "APPROVE")}
+                          className="rounded-lg bg-green-500/20 px-4 py-2 text-xs font-bold uppercase tracking-[0.12em] text-green-200 hover:bg-green-500/30 disabled:opacity-50"
+                        >
+                          {processing ? "..." : t("Valider")}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={processing}
+                          onClick={() => onReviewRequest(request, "REJECT")}
+                          className="rounded-lg bg-red-500/20 px-4 py-2 text-xs font-bold uppercase tracking-[0.12em] text-red-200 hover:bg-red-500/30 disabled:opacity-50"
+                        >
+                          {processing ? "..." : t("Refuser")}
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
             </div>
           </div>
         </div>
       </div>
-    </AdminLayout>);
-
+    </AdminLayout>
+  );
 }
