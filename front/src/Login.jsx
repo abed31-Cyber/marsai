@@ -12,7 +12,7 @@ const loginSchema = z.object({
 
 export default function Login() {
   const [loading, setLoading] = useState(false);
-  const [status, setStatus] = useState("");
+  const [status, setStatus] = useState({ type: "", message: "" });
   const navigate = useNavigate();
 
   const completeAuth = (data) => {
@@ -40,7 +40,7 @@ export default function Login() {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    setStatus("");
+    setStatus({ type: "", message: "" });
     setLoading(true);
 
     const form = new FormData(event.target);
@@ -51,7 +51,10 @@ export default function Login() {
 
     const parsed = loginSchema.safeParse(payload);
     if (!parsed.success) {
-      setStatus(parsed.error.issues[0]?.message || "Merci de renseigner email et mot de passe.");
+      setStatus({
+        type: "error",
+        message: parsed.error.issues[0]?.message || "Merci de renseigner email et mot de passe.",
+      });
       setLoading(false);
       return;
     }
@@ -87,7 +90,7 @@ export default function Login() {
       completeAuth(data);
 
     } catch (err) {
-      setStatus(err.message || "Erreur lors de la connexion.");
+      setStatus({ type: "error", message: err.message || "Erreur lors de la connexion." });
     } finally {
       setLoading(false);
     }
@@ -155,15 +158,37 @@ export default function Login() {
 
           <GoogleAuthButton
             onAuthSuccess={(data) => {
-              setStatus("");
+              if (data?.created) {
+                setStatus({
+                  type: "success",
+                  message: t("Inscription Google réussie. Complétez votre profil réalisateur dans votre espace après connexion."),
+                });
+                setTimeout(() => {
+                  completeAuth(data);
+                }, 2200);
+                return;
+              }
+
+              setStatus({ type: "", message: "" });
               completeAuth(data);
             }}
-            onAuthError={(message) => setStatus(message || t("Erreur lors de la connexion Google."))}
+            onAuthError={(message) =>
+              setStatus({ type: "error", message: message || t("Erreur lors de la connexion Google.") })
+            }
           />
+          <p className="rounded-2xl border border-amber-400/30 bg-amber-500/10 px-4 py-3 text-[11px] font-bold tracking-[0.04em] text-amber-200">
+            {t("Inscription Google : vous devrez compléter vos informations dans le profil réalisateur après connexion.")}
+          </p>
 
-          {status ? (
-            <div className="rounded-2xl bg-red-500/20 px-4 py-3 text-xs font-extrabold uppercase tracking-[0.12em] text-red-400 border border-red-500/30">
-              {status}
+          {status.message ? (
+            <div
+              className={`rounded-2xl px-4 py-3 text-xs font-extrabold uppercase tracking-[0.12em] border ${
+                status.type === "success"
+                  ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/30"
+                  : "bg-red-500/20 text-red-400 border-red-500/30"
+              }`}
+            >
+              {status.message}
             </div>
           ) : null}
         </form>

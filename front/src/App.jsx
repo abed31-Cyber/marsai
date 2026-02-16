@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes, useLocation } from "react-router";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useEffect } from "react";
 import { Toaster } from "react-hot-toast";
@@ -43,6 +43,7 @@ const PUBLIC_CHROME_PATHS = new Set([
   "/winners",
   "/register",
   "/login",
+  "/explorer",
   "/ex",
 ]);
 const PRIVATE_LAYOUT_PREFIXES = ["/admin", "/director", "/comite", "/filmform", "/test"];
@@ -61,7 +62,7 @@ function AppShell() {
   const showPublicBackground = showNavbar && isPublicChromePath;
 
   useEffect(() => {
-    if (normalizedPath !== "/ex") return undefined;
+    if (normalizedPath !== "/explorer") return undefined;
 
     const applyLegacyTranslations = () => {
       const translated = t("Valider");
@@ -116,7 +117,8 @@ function AppShell() {
         {/* Routes Opérationnelles */}
         <Route path="/FilmForm" element={<FilmForm />} />
         <Route path="/comite" element={<ComiteDashboard />} />
-        <Route path="/ex" element={<Explore/>}/>
+        <Route path="/explorer" element={<Explore />} />
+        <Route path="/ex" element={<Navigate to="/explorer" replace />} />
         <Route path="/films" element={<FilmsCatalog />} />
         <Route path="/film/:id" element={<FilmDetail />} />
         <Route path="/films/:id" element={<FilmDetail />} />
