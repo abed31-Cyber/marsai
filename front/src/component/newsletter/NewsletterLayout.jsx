@@ -26,7 +26,7 @@ export default function NewslettersLayout() {
       // });
       const headers = new Headers()
       headers.append("Content-type","application/json")
-      const res = await fetch("http://localhost:3000/newsletters", {
+      const res = await fetch("/api/newsletters", {
         body: JSON.stringify({
           email: email,
           language_pref: ['fr', 'en'].includes(lang) ? lang : 'fr',
