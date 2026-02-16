@@ -624,5 +624,20 @@
   "Aucun ID de film valide.": "No valid film ID.",
   "Erreur attribution manuelle": "Manual assignment error",
   "Attributions réinitialisées": "Assignments reset",
-  "Erreur réinitialisation": "Reset error"
+  "Erreur réinitialisation": "Reset error",
+  "Statut demande": "Status request",
+  "Membre": "Member",
+  "Homme": "Man",
+  "Femme": "Woman",
+  "Non renseigné": "Not filled in",
+  "Commentaires": "Comments",
+  "Notes": "Notes",
+  "Film": "Film",
+  "Films soumis": "Films submitted",
+  "Provenance des films": "Origin of films",
+  "Contenu": "Content",
+  "Actif": "Active",
+  "Refuser": "Refuse",
+  "Action rapide: gerer la periode": "Quick action: gerrating the period",
+  "Attribution des films": "Attribution of films"
 }
