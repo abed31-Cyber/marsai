@@ -395,7 +395,7 @@ router.patch(
         updates.poster_url = `/uploads/${req.files.poster[0].filename}`;
       }
       if (req.files?.video?.[0]) {
-        updates.video_file_url = `/uploads/${req.files.video[0].filename}`;
+        updates.video_linkYt_url = `/uploads/${req.files.video[0].filename}`;
       }
       if (req.files?.subtitles?.[0]) {
         updates.subtitles = `/uploads/${req.files.subtitles[0].filename}`;
