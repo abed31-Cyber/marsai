@@ -302,13 +302,12 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
         {membersWithStats.map((member, index) =>
         <div
           key={member.id}
-          className="marsia-glass group flex flex-wrap items-center justify-between gap-6 rounded-2xl px-5 py-5 
-                       border border-white/5 hover:border-white/10 transition-all duration-300"
+          className="marsia-glass group flex flex-col gap-5 overflow-hidden rounded-2xl border border-white/5 px-4 py-5 transition-all duration-300 hover:border-white/10 sm:px-5 xl:flex-row xl:items-center xl:justify-between"
 
 
           style={{ animationDelay: `${index * 100}ms` }}>
 
-            <div className="flex items-center gap-5">
+            <div className="min-w-0 flex items-center gap-4 sm:gap-5">
               {/* Avatar */}
               <div
               className="relative flex h-16 w-16 items-center justify-center rounded-xl text-2xl font-bold uppercase text-white 
@@ -335,11 +334,11 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
               </div>
               
               {/* Info */}
-              <div className="space-y-1">
-                <div className="text-base font-semibold text-[#f1f5f9]">
+              <div className="min-w-0 space-y-1">
+                <div className="truncate text-base font-semibold text-[#f1f5f9]">
                   {member.name}
                 </div>
-                <div className="flex items-center gap-2 text-xs text-[#64748b]">
+                <div className="flex flex-wrap items-center gap-2 text-xs text-[#64748b]">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#22f2a2]" />
                   {t("Activit\xE9 :")} {member.activity}
                 </div>
@@ -347,8 +346,8 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
             </div>
 
             {/* Progress Section */}
-            <div className="flex flex-1 items-center justify-end gap-6">
-              <div className="w-64 space-y-2">
+            <div className="flex w-full flex-col gap-4 sm:flex-row sm:items-center sm:justify-between xl:w-auto xl:flex-1 xl:justify-end">
+              <div className="w-full space-y-2 sm:max-w-xs">
                 <div className="flex items-center justify-between text-xs font-medium">
                   <span className={member.color === COMPLETED_COLOR ? 'text-[#22f2a2]' : 'text-[#00f2ff]'}>
                     {member.percent}{t("%")}
@@ -364,7 +363,7 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
               </div>
               
               {/* Status Indicator */}
-              <div className={`flex h-12 w-12 items-center justify-center rounded-xl transition-all duration-300 ${
+              <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl transition-all duration-300 ${
             member.color === COMPLETED_COLOR ?
             'bg-[#22f2a2]/10 border border-[#22f2a2]/30' :
             'bg-white/5 border border-white/10'}`
