@@ -192,7 +192,7 @@ export default function Explore() {
                 className="rounded-full  flex justify-center mt-20">
 
                 <input
-                    className="rounded-full border  text-amber-50"
+                    className="rounded-full border  text-amber-50 max-[475px]:bg-amber-400"
                     // placeholder="Recherche un film, un réalisateur"
                     name="id"
                 />

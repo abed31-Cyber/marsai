@@ -38,7 +38,7 @@ export default function LanguageSwitch() {
   const current = (i18n.resolvedLanguage || i18n.language || 'fr').split('-')[0];
 
   return (
-    <div className="fixed right-6 top-6 z-50 flex items-center gap-2 rounded-full border border-white/10 bg-black/40 p-1.5 backdrop-blur-md shadow-lg transition-all hover:bg-black/60 hover:border-white/20">
+    <div className="fixed right-6 top-6 z-50  flex items-center gap-2 rounded-full border border-white/10 bg-black/40 p-1.5 backdrop-blur-md shadow-lg transition-all hover:bg-black/60 hover:border-white/20 max-[475px]:mr-10">
       {LANGS.map(({ code, Flag, label }) => {
         const isActive = current === code;
         return (

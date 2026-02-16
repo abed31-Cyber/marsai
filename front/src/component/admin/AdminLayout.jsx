@@ -83,7 +83,7 @@ export default function AdminLayout({ children }) {
     const media = window.matchMedia("(max-width: 1024px)");
     const update = () => {
       setIsMobile(media.matches);
-      if (media.matches) setSidebarOpen(false);
+      setSidebarOpen(!media.matches);
     };
     update();
     if (media.addEventListener) {

@@ -26,7 +26,7 @@ const toResultError = (error) => {
 };
 
 const getResendClient = async () => {
-  if (resendClientPromise) return resendClientPromise;
+  if (resendClientPromise) return resendClientPromise;  //What ???? why is this here and whats the reason
 
   resendClientPromise = (async () => {
     if (!process.env.RESEND_API_KEY) {

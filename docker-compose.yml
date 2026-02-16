@@ -78,7 +78,7 @@ services:
       - /app/front/node_modules
     depends_on:
       - bergamot
-    command: sh -c "npm install --include=dev && npm run host:i18n"
+    command: sh -c "npm ci --include=dev && npm run host:i18n"
 
   bergamot:
     image: mozilla/translation-service:latest
