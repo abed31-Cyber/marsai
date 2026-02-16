@@ -132,7 +132,7 @@ const createFilm = (sequelize) => {
           isRemoteOrUploadPath,
         },
       },
-      video_file_url: {
+      video_linkYt_url: {
         type: DataTypes.STRING,
         validate: {
           isRemoteOrUploadPath,
