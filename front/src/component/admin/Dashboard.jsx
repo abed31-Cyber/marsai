@@ -266,7 +266,7 @@ export default function Dashboard() {
             <SelectionPeriodAdmin showQuickAction />
           </div>
 
-          <div className="rounded-2xl border border-white/10 bg-[#09090b]/80 p-6 mb-8">
+          <div className="mb-8 overflow-hidden rounded-2xl border border-white/10 bg-[#09090b]/80 p-6">
             <h3 className="text-lg font-bold uppercase tracking-wider text-white">
               {t("Management comité")}
             </h3>

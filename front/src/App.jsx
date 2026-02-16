@@ -45,14 +45,20 @@ const PUBLIC_CHROME_PATHS = new Set([
   "/login",
   "/ex",
 ]);
+const PRIVATE_LAYOUT_PREFIXES = ["/admin", "/director", "/comite", "/filmform", "/test"];
 
 function AppShell() {
   const location = useLocation();
   const { i18n, t } = useTranslation();
   const normalizedPath = (location.pathname || "").toLowerCase();
   const isFilmDetailPath = normalizedPath.startsWith("/film/");
+  const isPrivateLayoutPath = PRIVATE_LAYOUT_PREFIXES.some((prefix) =>
+    normalizedPath.startsWith(prefix)
+  );
   const isPublicChromePath =
     PUBLIC_CHROME_PATHS.has(normalizedPath) || isFilmDetailPath;
+  const showNavbar = !isPrivateLayoutPath;
+  const showPublicBackground = showNavbar && isPublicChromePath;
 
   useEffect(() => {
     if (normalizedPath !== "/ex") return undefined;
@@ -81,14 +87,18 @@ function AppShell() {
 
   return (
     <div className="font-jakarta">
-      <div className="fixed top-24 right-6 z-[60]">
-        <LanguageSwitch />
-      </div>
-      <Navbar />
-      <CookieConsent />
-      {isPublicChromePath ? <SpaceBackground /> : null}
+      {showNavbar ? (
+        <>
+          <div className="fixed top-24 right-6 z-[60]">
+            <LanguageSwitch />
+          </div>
+          <Navbar />
+          <CookieConsent />
+        </>
+      ) : null}
+      {showPublicBackground ? <SpaceBackground /> : null}
 
-      <div className={isPublicChromePath ? "" : "pt-24"}>
+      <div className={showNavbar && !isPublicChromePath ? "pt-24" : ""}>
         <Routes key={i18n.resolvedLanguage || i18n.language}>
           {/* --- ROUTE PRINCIPALE (VITRINE) --- */}
           <Route path="/" element={<Home />} />
