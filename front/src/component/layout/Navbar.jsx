@@ -78,7 +78,7 @@ export default function Navbar() {
   };
 
   const navLinks = [
-    { name: "Compétition", href: "/ex", sectionId: null, sub: "La sélection officielle", gradient: "from-orange-500 to-red-600" },
+    { name: "Explorer", href: "/explorer", sectionId: null, sub: "Tous les films", gradient: "from-orange-500 to-red-600" },
     { name: "Vision", href: "/#vision", sectionId: "vision", sub: "Nos objectifs", gradient: "from-blue-400 to-purple-600" },
     { name: "Jury", href: "/#jury", sectionId: "jury", sub: "Les experts", gradient: "from-pink-500 to-rose-500" },
     { name: "Agenda", href: "/#agenda", sectionId: "agenda", sub: "Conférences & Soirée", gradient: "from-green-400 to-teal-600" },
@@ -144,7 +144,7 @@ export default function Navbar() {
                 className="hidden items-center gap-2 rounded-full border border-cyan-400/30 bg-cyan-500/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.12em] text-cyan-100 transition hover:border-cyan-300 hover:bg-cyan-400/20 md:inline-flex"
               >
                 <LogIn className="h-3.5 w-3.5" />
-                Connexion
+                Mon espace
               </Link>
             ) : null}
 
@@ -212,6 +212,29 @@ export default function Navbar() {
                 </div>
               ))}
 
+              {showGuestActions ? (
+                <div className="mt-8 grid grid-cols-2 gap-3 lg:hidden">
+                  {showDesktopLogin ? (
+                    <Link
+                      to="/login"
+                      onClick={() => setIsMenuOpen(false)}
+                      className="rounded-full border border-white/20 px-4 py-2 text-center text-xs font-bold uppercase tracking-[0.1em] text-white transition hover:border-orange-500 hover:text-orange-400"
+                    >
+                      Connexion
+                    </Link>
+                  ) : null}
+                  {showDesktopRegister ? (
+                    <Link
+                      to="/register"
+                      onClick={() => setIsMenuOpen(false)}
+                      className="rounded-full bg-orange-500 px-4 py-2 text-center text-xs font-bold uppercase tracking-[0.1em] text-white transition hover:bg-orange-600"
+                    >
+                      Inscription
+                    </Link>
+                  ) : null}
+                </div>
+              ) : null}
+
               {showDashboardShortcut ? (
                 <div className="mt-8 lg:hidden">
                   <Link
@@ -219,7 +242,7 @@ export default function Navbar() {
                     onClick={() => setIsMenuOpen(false)}
                     className="inline-flex rounded-full border border-cyan-400/40 bg-cyan-500/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.12em] text-cyan-100 transition hover:bg-cyan-400/20"
                   >
-                    Coonexion
+                    Mon espace
                   </Link>
                 </div>
               ) : null}
@@ -265,7 +288,7 @@ export default function Navbar() {
                     onClick={() => setIsMenuOpen(false)}
                     className="group flex items-center justify-between border-b border-cyan-500/20 py-4 text-cyan-100 transition-colors hover:border-cyan-300 hover:text-cyan-300"
                   >
-                    <span className="text-xl font-bold">Connexion</span>
+                    <span className="text-xl font-bold">Mon espace</span>
                     <ArrowRight className="opacity-0 transition-opacity group-hover:opacity-100" />
                   </Link>
                 ) : null}

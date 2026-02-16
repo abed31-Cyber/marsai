@@ -52,7 +52,8 @@ const buildDirectorDefaultsFromGoogle = (tokenInfo, email) => {
     first_name: normalizeNamePart(guessedFirstName, 'Google'),
     last_name: normalizeNamePart(guessedLastName, 'User'),
     country: 'Unknown',
-    phone: 'N/A',
+    // Must match DirectorProfil phone validator: /^[0-9+()\\s.-]{6,30}$/.
+    phone: '+0000000000',
     school: 'Google',
     social_links: tokenInfo?.picture ? String(tokenInfo.picture) : '',
     birth_date: new Date('2000-01-01T00:00:00.000Z'),
