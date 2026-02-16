@@ -637,6 +637,14 @@
   "Objectif": "Objective",
   "Statut demande": "Status request",
   "Membre": "Member",
+  "Statut demande": "Status request",
+  "Membre": "Member",
+  "Homme": "Man",
+  "Femme": "Woman",
+  "Non renseigné": "Not filled in",
+  "Commentaires": "Comments",
+  "Notes": "Notes",
+  "Film": "Film",
   "Films soumis": "Films submitted",
   "Provenance des films": "Origin of films",
   "Contenu": "Content",
@@ -666,4 +674,7 @@
   "Vues totales": "Total views",
   "espace realisateur / notifications": "realizer space / notifications",
   "Erreur de saisie": "Error of seizure"
+  "Refuser": "Refuse",
+  "Action rapide: gerer la periode": "Quick action: gerrating the period",
+  "Attribution des films": "Attribution of films"
 }
