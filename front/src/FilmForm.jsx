@@ -20,6 +20,13 @@ const AI_TOOL_OPTIONS = [
   "Stable Diffusion",
   "Krea.AI"];
 
+const onInvalid = (formErrors) => {
+  const firstError =
+    Object.values(formErrors)?.[0]?.message ||
+    "Veuillez remplir les champs obligatoires.";
+
+  toast.error(firstError);
+};
 
 const parseDelimitedList = (value) => {
   if (!value) return [];
@@ -596,9 +603,7 @@ export default function FilmSubmissionForm() {
       setSubmitStatus("❌ " + err.message);
     }
   };
-  const onInvalid = () => {
-    toast.error("Vous devez remplir tous les champs obligatoires");
-  };
+ 
 
 
 
@@ -846,7 +851,7 @@ export default function FilmSubmissionForm() {
                 className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
                 placeholder={t("Titre du film")} />
 
-              {errors.title && <p className="text-red-300 text-xs mt-1">{errors.title.message}</p>}
+              
             </div>
 
             <div className="flex-1">
@@ -858,7 +863,7 @@ export default function FilmSubmissionForm() {
                 className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
                 placeholder={t("English title")} />
 
-              {errors.title_en && <p className="text-red-300 text-xs mt-1">{errors.title_en.message}</p>}
+              
             </div>
           </div>
 
@@ -874,8 +879,7 @@ export default function FilmSubmissionForm() {
                 className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
                 placeholder={t("2026")} />
 
-              {errors.year && <p className="text-red-300 text-xs mt-1">{errors.year.message}</p>}
-            </div>
+              
 
             <div className="flex-1">
               <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="duration_seconds">{t("Dur\xE9e* (secondes)")}</label>
@@ -885,9 +889,9 @@ export default function FilmSubmissionForm() {
                 type="number"
                 min="1"
                 className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
-                placeholder={t("900")} />
+                placeholder={t("60")} />
 
-              {errors.duration_seconds && <p className="text-red-300 text-xs mt-1">{errors.duration_seconds.message}</p>}
+              
             </div>
           </div>
 
@@ -901,7 +905,7 @@ export default function FilmSubmissionForm() {
                 className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
                 placeholder={t("France")} />
 
-              {errors.country && <p className="text-red-300 text-xs mt-1">{errors.country.message}</p>}
+              
             </div>
 
             <div className="flex-1">
@@ -912,15 +916,16 @@ export default function FilmSubmissionForm() {
                 LANGUE DE DIFFUSION*
               </label>
               <input
-                {...register("language", { required: "La langue de diffusion est requise" })}
-                id="language"
-                type="text"
-                className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600"
-                placeholder="Français"
-              />
-              {errors.language && (
-                <p className="text-red-300 text-xs mt-1">{errors.language.message}</p>
-              )}
+  {...register("language", {
+    required: "La langue de diffusion est requise",
+  })}
+  id="language"
+  type="text"
+  className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600"
+  placeholder={t("Français")}
+/>
+
+              
             </div>
 
             <div className="flex-1">
@@ -930,29 +935,21 @@ export default function FilmSubmissionForm() {
               >
                 LANGUE ORIGINALE*
               </label>
-              <input
-                {...register("original_language", { required: true })}
-                id="original_language"
-                type="text"
-                className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
-                placeholder={t("Fran\xE7ais")} />
+             <input
+  {...register("original_language", {
+    required: "La langue originale est requise",
+  })}
+  id="original_language"
+  type="text"
+  className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
+  placeholder={t("Français")}
+/>
 
-              {errors.original_language && <p className="text-red-300 text-xs mt-1">{errors.original_language.message}</p>}
             </div>
 
           </div>
 
-          {/* <div>
-              <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="language">Langue* (interface / soumission)</label>
-              <input
-                {...register("language", { required: "La langue est requise" })}
-                id="language"
-                type="text"
-                className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
-                placeholder="Français"
-              />
-              {errors.language && <p className="text-red-300 text-xs mt-1">{errors.language.message}</p>}
-             </div> */}
+          
 
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
@@ -965,7 +962,7 @@ export default function FilmSubmissionForm() {
                 className="w-full rounded-md border border-gray-300 bg-gray-100 py-3 px-4 text-sm placeholder-gray-400 resize-none focus:outline-none focus:ring-2 focus:ring-indigo-600"
                 placeholder={t("R\xE9sum\xE9 du film...")} />
 
-              {errors.synopsis && <p className="text-red-300 text-xs mt-1">{errors.synopsis.message}</p>}
+              
             </div>
 
             <div>
@@ -977,7 +974,7 @@ export default function FilmSubmissionForm() {
                 className="w-full rounded-md border border-gray-300 bg-gray-100 py-3 px-4 text-sm placeholder-gray-400 resize-none focus:outline-none focus:ring-2 focus:ring-indigo-600"
                 placeholder={t("English synopsis...")} />
 
-              {errors.synopsis_en && <p className="text-red-300 text-xs mt-1">{errors.synopsis_en.message}</p>}
+              
             </div>
           </div>
 
@@ -1255,7 +1252,7 @@ export default function FilmSubmissionForm() {
 
                 </label>
               </div>
-              {errors.ai_classification && <p className="text-red-400 text-xs mt-1">{errors.ai_classification.message}</p>}
+              
             </div>
 
             <div>
@@ -1316,7 +1313,7 @@ export default function FilmSubmissionForm() {
               </div>
               <input type="hidden" {...register("ai_stack", { required: true })} />
               <input type="hidden" {...register("ai_tools")} />
-              {errors.ai_stack && <p className="text-red-400 text-xs mt-1">{errors.ai_stack.message}</p>}
+              
             </div>
 
             <div>
@@ -1328,7 +1325,7 @@ export default function FilmSubmissionForm() {
                 className="w-full rounded-md border border-gray-700 bg-gray-800 py-2 px-3 text-sm placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-600"
                 placeholder={t("Workflow, \xE9tapes, prompts...")} />
 
-              {errors.ai_methodology && <p className="text-red-400 text-xs mt-1">{errors.ai_methodology.message}</p>}
+              
             </div>
           </div>
         </fieldset>
@@ -1345,7 +1342,7 @@ export default function FilmSubmissionForm() {
                 type="text"
                 className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
                 placeholder={t("Jean")} />
-              {errors.director_first_name && <p className="text-red-300 text-xs mt-1">{errors.director_first_name.message}</p>}
+              
             </div>
 
             <div>
@@ -1356,7 +1353,7 @@ export default function FilmSubmissionForm() {
                 type="text"
                 className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
                 placeholder={t("Dupont")} />
-              {errors.director_last_name && <p className="text-red-300 text-xs mt-1">{errors.director_last_name.message}</p>}
+              
             </div>
           </div>
 
@@ -1369,7 +1366,7 @@ export default function FilmSubmissionForm() {
                 type="email"
                 className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
                 placeholder={t("jean.dupont@email.com")} />
-              {errors.director_email && <p className="text-red-300 text-xs mt-1">{errors.director_email.message}</p>}
+              
             </div>
 
             <div>
@@ -1584,9 +1581,9 @@ export default function FilmSubmissionForm() {
                   />
                   <span>{t("Je certifie d\xE9tenir les droits d'auteur de cette \u0153uvre*.")}</span>
                 </label>
-                {errors.rights_confirmed &&
-                  <p className="text-red-300 text-xs">{errors.rights_confirmed.message}</p>
-                }
+      
+                  
+                
 
                 <label className="flex items-start gap-3 text-xs text-gray-600 m-px">
 
@@ -1598,9 +1595,8 @@ export default function FilmSubmissionForm() {
                   />
                   <span>{t("J'accepte le r\xE8glement du festival*.")}</span>
                 </label>
-                {errors.rules_acceptation &&
-                  <p className="text-red-300 text-xs ">{errors.rules_acceptation.message}</p>
-                }
+                
+                
 
                 <label className="flex items-start gap-3 text-xs text-gray-600">
                   <input
