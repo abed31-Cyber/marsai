@@ -1563,7 +1563,6 @@ export default function FilmSubmissionForm() {
               </div>
             </div>
             <input type="hidden" {...register("director_social_links", { required: true })} />
-            {errors.director_social_links && <p className="text-red-300 text-xs mt-2">{errors.director_social_links.message}</p>}
           </div>
         </fieldset>
 
