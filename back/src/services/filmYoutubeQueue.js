@@ -4,6 +4,7 @@ import { Queue, Worker } from 'bullmq';
 import IORedis from 'ioredis';
 import db from '../models/index.js';
 import { uploadVideoAndReviewForSubmission } from './youtubeSubmissionService.js';
+import { getUserYoutubeRefreshToken } from './userYoutubeOAuthService.js';
 import {
   updateFilmSubmissionTask,
   completeFilmSubmissionTask,
@@ -104,6 +105,23 @@ const updateTaskProgress = (taskId, payload) => {
   });
 };
 
+const failOAuthPrecondition = async ({ film, taskId, message }) => {
+  await film
+    .update({
+      yt_status: 'OAUTH_REQUIRED',
+      yt_reason_message: message,
+      selection_status: 'PENDING',
+      updated_at: new Date(),
+    })
+    .catch(() => {});
+
+  failFilmSubmissionTask(taskId, {
+    statusCode: 412,
+    message,
+    status: 'OAUTH_REQUIRED',
+  });
+};
+
 const processJob = async (jobPayload) => {
   const { filmId, taskId, localVideoPath, title, synopsis } = jobPayload;
   const resolvedVideoPath = normalizeUploadPath(localVideoPath);
@@ -135,6 +153,33 @@ const processJob = async (jobPayload) => {
     return { ok: false, reason: 'video_missing' };
   }
 
+  const ownerUserId = Number(film.user_id);
+  if (!Number.isFinite(ownerUserId) || ownerUserId <= 0) {
+    const message = 'Impossible de traiter ce film: propriétaire introuvable pour OAuth YouTube.';
+    await failOAuthPrecondition({ film, taskId, message });
+    await deleteFileQuietly(resolvedVideoPath);
+    return { ok: false, reason: 'owner_missing' };
+  }
+
+  let oauthCredentials = null;
+  try {
+    oauthCredentials = await getUserYoutubeRefreshToken(ownerUserId);
+  } catch (error) {
+    const message =
+      error?.message || "Impossible de lire les identifiants YouTube du réalisateur.";
+    await failOAuthPrecondition({ film, taskId, message });
+    await deleteFileQuietly(resolvedVideoPath);
+    return { ok: false, reason: 'oauth_unreadable' };
+  }
+
+  if (!oauthCredentials?.refreshToken) {
+    const message =
+      'Compte YouTube non connecté pour ce réalisateur. Connectez votre chaîne dans le dashboard puis relancez la soumission.';
+    await failOAuthPrecondition({ film, taskId, message });
+    await deleteFileQuietly(resolvedVideoPath);
+    return { ok: false, reason: 'oauth_missing' };
+  }
+
   try {
     await film.update({
       yt_status: 'UPLOADING',
@@ -153,6 +198,7 @@ const processJob = async (jobPayload) => {
       originalFilename: path.basename(resolvedVideoPath || ''),
       title,
       synopsis,
+      refreshToken: oauthCredentials.refreshToken,
       onProgress: (payload) => updateTaskProgress(taskId, payload),
     });
 

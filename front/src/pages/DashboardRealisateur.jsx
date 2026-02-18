@@ -93,12 +93,20 @@ export default function DashboardRealisateur() {
   const [profileSaving, setProfileSaving] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [youtubeStatus, setYoutubeStatus] = useState({
+    loading: false,
+    connected: false,
+    channelTitle: "",
+    connectedAt: "",
+    error: "",
+  });
   const navigate = useNavigate();
 
+  const searchParams =
+    typeof window !== "undefined" ? new URLSearchParams(window.location.search) : new URLSearchParams();
   const storedUserId =
-  typeof window !== "undefined" ? localStorage.getItem("marsai_user_id") : null;
-  const userId =
-  new URLSearchParams(window.location.search).get("user_id") || storedUserId;
+    typeof window !== "undefined" ? localStorage.getItem("marsai_user_id") : null;
+  const userId = searchParams.get("user_id") || storedUserId;
 
   const {
     notifications,
@@ -155,10 +163,99 @@ export default function DashboardRealisateur() {
     }
   };
 
+  const fetchYoutubeStatus = async () => {
+    if (!userId) return;
+    setYoutubeStatus((prev) => ({ ...prev, loading: true, error: "" }));
+    try {
+      const response = await fetch("/api/auth/youtube/status", {
+        headers: {
+          "x-user-id": userId
+        }
+      });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const payload = await response.json();
+      setYoutubeStatus({
+        loading: false,
+        connected: Boolean(payload?.connected),
+        channelTitle: String(payload?.channel_title || "").trim(),
+        connectedAt: String(payload?.connected_at || "").trim(),
+        error: "",
+      });
+    } catch (err) {
+      setYoutubeStatus({
+        loading: false,
+        connected: false,
+        channelTitle: "",
+        connectedAt: "",
+        error: err.message || "Erreur connexion YouTube",
+      });
+    }
+  };
+
+  const handleYoutubeConnect = async () => {
+    if (!userId) return;
+    const toastId = toast.loading("Connexion YouTube...");
+    try {
+      const response = await fetch("/api/auth/youtube/connect?return_to=/director", {
+        headers: {
+          "x-user-id": userId
+        }
+      });
+      const payload = await response.json().catch(() => null);
+      if (!response.ok || !payload?.auth_url) {
+        throw new Error(payload?.message || `HTTP ${response.status}`);
+      }
+      toast.success("Redirection vers Google...", { id: toastId });
+      window.location.assign(payload.auth_url);
+    } catch (err) {
+      toast.error(err.message || "Impossible de connecter YouTube.", { id: toastId });
+    }
+  };
+
+  const handleYoutubeDisconnect = async () => {
+    if (!userId) return;
+    const toastId = toast.loading("Déconnexion YouTube...");
+    try {
+      const response = await fetch("/api/auth/youtube/disconnect", {
+        method: "DELETE",
+        headers: {
+          "x-user-id": userId
+        }
+      });
+      if (!response.ok) {
+        const raw = await response.text();
+        throw new Error(raw || `HTTP ${response.status}`);
+      }
+      toast.success("Chaîne YouTube déconnectée.", { id: toastId });
+      await fetchYoutubeStatus();
+    } catch (err) {
+      toast.error(err.message || "Impossible de déconnecter YouTube.", { id: toastId });
+    }
+  };
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const status = params.get("youtube_oauth");
+    if (!status) return;
+    const message = params.get("youtube_message") || "";
+    if (status === "success") {
+      toast.success(message || "Chaîne YouTube connectée.");
+    } else {
+      toast.error(message || "Connexion YouTube échouée.");
+    }
+    params.delete("youtube_oauth");
+    params.delete("youtube_message");
+    const nextQuery = params.toString();
+    const nextUrl = `${window.location.pathname}${nextQuery ? `?${nextQuery}` : ""}${window.location.hash || ""}`;
+    window.history.replaceState({}, "", nextUrl);
+  }, []);
+
   useEffect(() => {
     fetchFilms();
     fetchProfile();
     fetchUser();
+    fetchYoutubeStatus();
   }, [userId]);
 
     const handleDelete = async (filmId) => {
@@ -395,6 +492,22 @@ export default function DashboardRealisateur() {
               </div>
 
               <div className="flex flex-wrap gap-3">
+                {youtubeStatus.connected ?
+                  <button
+                    type="button"
+                    onClick={handleYoutubeDisconnect}
+                    disabled={youtubeStatus.loading}
+                    className="rounded-2xl border border-red-500/40 bg-red-950/20 px-6 py-3 text-[11px] font-extrabold uppercase tracking-[0.16em] text-red-200 transition hover:border-red-400 disabled:cursor-not-allowed disabled:opacity-50">
+                    {youtubeStatus.loading ? "Chargement..." : "Deconnecter YouTube"}
+                  </button> :
+                  <button
+                    type="button"
+                    onClick={handleYoutubeConnect}
+                    disabled={youtubeStatus.loading}
+                    className="rounded-2xl border border-[#2B7FFF] bg-[#2B7FFF]/10 px-6 py-3 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#8BB8FF] transition hover:bg-[#2B7FFF]/20 disabled:cursor-not-allowed disabled:opacity-50">
+                    {youtubeStatus.loading ? "Chargement..." : "Connecter YouTube"}
+                  </button>
+                }
                 <button
                   type="button"
                   onClick={() =>
@@ -421,6 +534,13 @@ export default function DashboardRealisateur() {
               <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/20 px-4 py-2">
                 <CalendarDays size={14} className="text-[#AD46FF]" />
                 {t("Depuis")} {memberSince}
+              </div>
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/20 px-4 py-2">
+                <span className={`h-2.5 w-2.5 rounded-full ${youtubeStatus.connected ? "bg-emerald-400" : "bg-slate-500"}`} />
+                {youtubeStatus.connected ?
+                  `YouTube: ${youtubeStatus.channelTitle || "connecte"}` :
+                  "YouTube: non connecte"
+                }
               </div>
             </div>
           </div>

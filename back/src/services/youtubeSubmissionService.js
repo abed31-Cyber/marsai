@@ -5,6 +5,21 @@ const YOUTUBE_UPLOAD_ENDPOINT = 'https://www.googleapis.com/upload/youtube/v3/vi
 const YOUTUBE_VIDEOS_ENDPOINT = 'https://www.googleapis.com/youtube/v3/videos';
 const GOOGLE_TOKEN_ENDPOINT = 'https://oauth2.googleapis.com/token';
 
+const getYoutubeClientId = () =>
+  String(
+    process.env.YOUTUBE_OAUTH_CLIENT_ID ||
+      process.env.YOUTUBE_CLIENT_ID ||
+      process.env.GOOGLE_CLIENT_ID ||
+      ''
+  ).trim();
+
+const getYoutubeClientSecret = () =>
+  String(
+    process.env.YOUTUBE_OAUTH_CLIENT_SECRET ||
+      process.env.YOUTUBE_CLIENT_SECRET ||
+      ''
+  ).trim();
+
 const toIntOrDefault = (value, fallback) => {
   const parsed = Number.parseInt(String(value ?? ''), 10);
   if (!Number.isFinite(parsed) || parsed <= 0) return fallback;
@@ -93,12 +108,13 @@ const looksLikeYoutubeReference = (input) => {
 };
 
 const ensureYoutubeUploadConfig = () => {
-  const required = [
-    'YOUTUBE_CLIENT_ID',
-    'YOUTUBE_CLIENT_SECRET',
-    'YOUTUBE_REFRESH_TOKEN',
-  ];
-  const missing = required.filter((key) => !String(process.env[key] || '').trim());
+  const missing = [];
+  if (!getYoutubeClientId()) {
+    missing.push('YOUTUBE_OAUTH_CLIENT_ID|YOUTUBE_CLIENT_ID|GOOGLE_CLIENT_ID');
+  }
+  if (!getYoutubeClientSecret()) {
+    missing.push('YOUTUBE_OAUTH_CLIENT_SECRET|YOUTUBE_CLIENT_SECRET');
+  }
   if (missing.length) {
     return {
       ok: false,
@@ -109,11 +125,24 @@ const ensureYoutubeUploadConfig = () => {
   return { ok: true };
 };
 
-const getOAuthAccessToken = async () => {
+const resolveRefreshToken = (refreshToken) =>
+  String(refreshToken || process.env.YOUTUBE_REFRESH_TOKEN || '').trim();
+
+const getOAuthAccessToken = async ({ refreshToken } = {}) => {
+  const resolvedRefreshToken = resolveRefreshToken(refreshToken);
+  if (!resolvedRefreshToken) {
+    throw buildServiceError({
+      code: 'YOUTUBE_OAUTH_MISSING_REFRESH_TOKEN',
+      message:
+        'Aucun refresh token YouTube disponible. Connectez votre chaîne YouTube dans votre espace réalisateur.',
+      httpStatus: 412,
+    });
+  }
+
   const payload = new URLSearchParams({
-    client_id: process.env.YOUTUBE_CLIENT_ID,
-    client_secret: process.env.YOUTUBE_CLIENT_SECRET,
-    refresh_token: process.env.YOUTUBE_REFRESH_TOKEN,
+    client_id: getYoutubeClientId(),
+    client_secret: getYoutubeClientSecret(),
+    refresh_token: resolvedRefreshToken,
     grant_type: 'refresh_token',
   });
 
@@ -394,6 +423,7 @@ export const uploadVideoAndReviewForSubmission = async ({
   mimeType,
   title,
   synopsis,
+  refreshToken,
   onProgress,
 }) => {
   const config = ensureYoutubeUploadConfig();
@@ -421,7 +451,7 @@ export const uploadVideoAndReviewForSubmission = async ({
       progress: 40,
       message: 'Authentification YouTube en cours...',
     });
-    const accessToken = await getOAuthAccessToken();
+    const accessToken = await getOAuthAccessToken({ refreshToken });
     const metadata = buildUploadMetadata({ title, synopsis });
     emitProgress(onProgress, {
       stage: 'youtube_init',
@@ -520,7 +550,11 @@ export const uploadVideoAndReviewForSubmission = async ({
   }
 };
 
-export const deleteUploadedYouTubeVideo = async ({ videoId, videoUrl } = {}) => {
+export const deleteUploadedYouTubeVideo = async ({
+  videoId,
+  videoUrl,
+  refreshToken,
+} = {}) => {
   const source = String(videoId || videoUrl || '').trim();
   if (!source) {
     return {
@@ -558,7 +592,7 @@ export const deleteUploadedYouTubeVideo = async ({ videoId, videoUrl } = {}) => 
     });
   }
 
-  const accessToken = await getOAuthAccessToken();
+  const accessToken = await getOAuthAccessToken({ refreshToken });
   const endpoint = new URL(YOUTUBE_VIDEOS_ENDPOINT);
   endpoint.searchParams.set('id', resolvedVideoId);
 

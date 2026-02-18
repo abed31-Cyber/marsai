@@ -7,6 +7,7 @@ import multer from 'multer';
 import path from 'path';
 import validateRequest from '../middleware/validate.js';
 import { deleteUploadedYouTubeVideo } from '../services/youtubeSubmissionService.js';
+import { getUserYoutubeRefreshToken } from '../services/userYoutubeOAuthService.js';
 import {
   z,
   safeText,
@@ -530,9 +531,28 @@ router.delete('/:id', authMiddleware, validateRequest({ params: filmIdParams }),
       .map((value) => String(value || '').trim())
       .filter(Boolean);
 
+    let youtubeRefreshToken = null;
+    const ownerUserId = Number(film.user_id);
+    if (Number.isFinite(ownerUserId) && ownerUserId > 0) {
+      try {
+        const oauth = await getUserYoutubeRefreshToken(ownerUserId);
+        youtubeRefreshToken = oauth?.refreshToken || null;
+      } catch (oauthError) {
+        return res.status(500).json({
+          error: 'YOUTUBE_OAUTH_TOKEN_ERROR',
+          message:
+            oauthError?.message ||
+            "Impossible de lire le token YouTube du réalisateur pour supprimer la vidéo.",
+        });
+      }
+    }
+
     let youtubeDeleteResult = { deleted: false, skipped: true };
     for (const source of youtubeSources) {
-      youtubeDeleteResult = await deleteUploadedYouTubeVideo({ videoUrl: source });
+      youtubeDeleteResult = await deleteUploadedYouTubeVideo({
+        videoUrl: source,
+        refreshToken: youtubeRefreshToken,
+      });
       if (youtubeDeleteResult.skipped !== true) {
         break;
       }

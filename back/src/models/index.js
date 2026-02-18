@@ -23,6 +23,7 @@ import createPlaylist from './Playlist.js';
 import createPrices from './Prices.js';
 import createSelectionPeriod from './SelectionPeriod.js';
 import createUser from './User.js';
+import createUserYoutubeOAuth from './UserYoutubeOAuth.js';
 
 
 const __filename = fileURLToPath(import.meta.url);
@@ -74,6 +75,7 @@ const Playlist = createPlaylist(sequelize);
 const Prices = createPrices(sequelize);
 const SelectionPeriod = createSelectionPeriod(sequelize);
 const User = createUser(sequelize);
+const UserYoutubeOAuth = createUserYoutubeOAuth(sequelize);
 
 const db = {
   sequelize,
@@ -97,6 +99,7 @@ const db = {
   Prices,
   SelectionPeriod,
   User,
+  UserYoutubeOAuth,
 };
 
 applyAssociations(db);
@@ -123,6 +126,7 @@ export {
   Prices,
   SelectionPeriod,
   User,
+  UserYoutubeOAuth,
 };
 
 export default db;
