@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Search, Users, ShieldUser, Clapperboard } from "lucide-react";
 import AdminLayout from "./AdminLayout";
 import { t } from "@i18n";
+import { Link } from "react-router"
 
 const normalize = (value) => String(value ?? "").trim().toLowerCase();
 
@@ -95,6 +96,10 @@ export default function UsersPage() {
     });
   }, [activeList, query]);
 
+  const clique = () => {
+    // Navigate("/")
+  }
+
   return (
     <AdminLayout>
       <div className="min-h-screen bg-[#050505] text-slate-200 selection:bg-cyan-500/30">
@@ -130,11 +135,10 @@ export default function UsersPage() {
             <button
               type="button"
               onClick={() => setActiveTab("all")}
-              className={`rounded-2xl border p-4 text-left transition ${
-                activeTab === "all"
+              className={`rounded-2xl border p-4 text-left transition ${activeTab === "all"
                   ? "border-cyan-500/40 bg-cyan-500/10"
                   : "border-white/10 bg-[#09090b]/80 hover:border-white/20"
-              }`}
+                }`}
             >
               <div className="flex items-center gap-2 text-cyan-300">
                 <Users className="h-4 w-4" />
@@ -146,11 +150,10 @@ export default function UsersPage() {
             <button
               type="button"
               onClick={() => setActiveTab("comite")}
-              className={`rounded-2xl border p-4 text-left transition ${
-                activeTab === "comite"
+              className={`rounded-2xl border p-4 text-left transition ${activeTab === "comite"
                   ? "border-green-500/40 bg-green-500/10"
                   : "border-white/10 bg-[#09090b]/80 hover:border-white/20"
-              }`}
+                }`}
             >
               <div className="flex items-center gap-2 text-green-300">
                 <ShieldUser className="h-4 w-4" />
@@ -162,11 +165,10 @@ export default function UsersPage() {
             <button
               type="button"
               onClick={() => setActiveTab("directors")}
-              className={`rounded-2xl border p-4 text-left transition ${
-                activeTab === "directors"
+              className={`rounded-2xl border p-4 text-left transition ${activeTab === "directors"
                   ? "border-orange-500/40 bg-orange-500/10"
                   : "border-white/10 bg-[#09090b]/80 hover:border-white/20"
-              }`}
+                }`}
             >
               <div className="flex items-center gap-2 text-orange-300">
                 <Clapperboard className="h-4 w-4" />
@@ -182,6 +184,14 @@ export default function UsersPage() {
             </div>
           ) : null}
 
+            <button
+            onClick={clique}
+            className="border radius rounded-md">
+              <Link
+              redirect to="/createrole">
+              A jouter un compte
+                </Link>
+            </button>
           <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#09090b]/80">
             <div className="overflow-x-auto">
               <table className="min-w-full text-sm">
@@ -219,9 +229,8 @@ export default function UsersPage() {
                           <td className="px-4 py-3 text-slate-300">{user?.email || "-"}</td>
                           <td className="px-4 py-3">
                             <span
-                              className={`inline-flex rounded-full px-2 py-1 text-[10px] font-extrabold uppercase tracking-[0.12em] ${
-                                ROLE_BADGES[role] || ROLE_BADGES.visitor
-                              }`}
+                              className={`inline-flex rounded-full px-2 py-1 text-[10px] font-extrabold uppercase tracking-[0.12em] ${ROLE_BADGES[role] || ROLE_BADGES.visitor
+                                }`}
                             >
                               {ROLE_LABELS[role] || role}
                             </span>
@@ -233,6 +242,10 @@ export default function UsersPage() {
                 </tbody>
               </table>
             </div>
+          </div>
+          <div className="flex">
+
+        
           </div>
         </div>
       </div>

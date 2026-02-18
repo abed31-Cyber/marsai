@@ -135,7 +135,6 @@ export const FilmFormSchema = z.object({
   country: safeText(80),
   language: safeText(80),
   original_language: safeText(80),
-  video_url: safeUrlOptional,
   music_credits: safeLongText(2000),
   director_first_name: safeText(80),
   director_last_name: safeText(80),

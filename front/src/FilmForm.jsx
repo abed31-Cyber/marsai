@@ -1,7 +1,6 @@
 import { useForm } from "react-hook-form";
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router";
-import ReactPlayer from "react-player";
 import Tooltip from "./component/sharedComponent/Tooltip.jsx";
 import toast from "react-hot-toast";
 import { FilmFormSchema } from "./validation/schemas.js";
@@ -160,11 +159,28 @@ const normalizeAiClassification = (value) => {
   return trimmed;
 };
 
-const formatMetric = (value) => {
-  if (value === null || value === undefined) return "—";
-  const parsed = Number(value);
-  if (!Number.isFinite(parsed)) return "—";
-  return new Intl.NumberFormat("fr-FR").format(parsed);
+const extractSubmissionIssues = (payload) => {
+  const detailIssues = Array.isArray(payload?.details) ?
+    payload.details.map((item) => `${item.path || "champ"}: ${item.message || "invalide"}`) :
+    [];
+  const fieldIssues = Array.isArray(payload?.fields) ?
+    payload.fields.map((field) => `Champ manquant: ${field}`) :
+    [];
+  const warningIssues = Array.isArray(payload?.warnings) ?
+    payload.warnings.map((warning) => `Avertissement: ${warning}`) :
+    [];
+  return [...detailIssues, ...fieldIssues, ...warningIssues];
+};
+
+const extractSubmissionMessage = (payload, fallback = "Soumission échouée.") => {
+  const base =
+    payload?.detail ||
+    payload?.message ||
+    payload?.error ||
+    fallback;
+  const reason = String(payload?.reason || "").trim();
+  if (!reason) return base;
+  return `${base} (${reason})`;
 };
 
 const SECTION_TITLE_CLASS =
@@ -180,6 +196,13 @@ export default function FilmSubmissionForm() {
   });
   const [submitStatus, setSubmitStatus] = useState("");
   const [submitIssues, setSubmitIssues] = useState([]);
+  const [isSubmittingForm, setIsSubmittingForm] = useState(false);
+  const [submissionProgress, setSubmissionProgress] = useState({
+    active: false,
+    progress: 0,
+    message: "",
+    stage: "",
+  });
   const navigate = useNavigate();
   const location = useLocation();
   const params = useParams();
@@ -188,7 +211,6 @@ export default function FilmSubmissionForm() {
     [location.search]
   );
   const subtitlesSource = watch("subtitles_source", "upload");
-  const videoUrl = watch("video_url", "");
   const filmId =
     searchParams.get("film_id") ||
     searchParams.get("id") ||
@@ -214,10 +236,6 @@ export default function FilmSubmissionForm() {
   const [aiStackQuery, setAiStackQuery] = useState("");
   const [aiStackOpen, setAiStackOpen] = useState(false);
   const [aiStackSelected, setAiStackSelected] = useState([]);
-  const [youtubeInspection, setYoutubeInspection] = useState(null);
-  const [youtubeInspectionError, setYoutubeInspectionError] = useState("");
-  const [youtubeInspectionLoading, setYoutubeInspectionLoading] = useState(false);
-  const [youtubePlaybackRate, setYoutubePlaybackRate] = useState(1);
 
   const handleAddCollaborator = () => {
     if (
@@ -329,66 +347,25 @@ export default function FilmSubmissionForm() {
     setAiStackSelected((prev) => prev.filter((item) => item !== tool));
   };
 
-  const inspectYoutubeVideo = async (rawUrl, { silent = false } = {}) => {
-    const value = String(rawUrl || "").trim();
-
-    if (!value) {
-      setYoutubeInspection(null);
-      setYoutubeInspectionError("");
-      return null;
+  const handleSubmissionFailure = (payload, fallbackMessage) => {
+    const issues = extractSubmissionIssues(payload);
+    if (issues.length) {
+      setSubmitIssues(issues);
     }
-
-    setYoutubeInspectionLoading(true);
-    setYoutubeInspectionError("");
-
-    try {
-      const response = await fetch(
-        `/api/youtube/inspect?url=${encodeURIComponent(value)}`
-      );
-      const payload = await response.json().catch(() => null);
-
-      if (!response.ok) {
-        const message =
-          payload?.message ||
-          payload?.error ||
-          `HTTP ${response.status}`;
-        throw new Error(message);
-      }
-
-      setYoutubeInspection(payload);
-      return payload;
-    } catch (error) {
-      const message = error?.message || "Vérification YouTube impossible.";
-      setYoutubeInspection(null);
-      setYoutubeInspectionError(message);
-      if (!silent) {
-        toast.error(message);
-      }
-      return null;
-    } finally {
-      setYoutubeInspectionLoading(false);
-    }
+    throw new Error(extractSubmissionMessage(payload, fallbackMessage));
   };
-
-  useEffect(() => {
-    const value = String(videoUrl || "").trim();
-    if (!value) {
-      setYoutubeInspection(null);
-      setYoutubeInspectionError("");
-      setYoutubeInspectionLoading(false);
-      return;
-    }
-
-    const timer = setTimeout(() => {
-      inspectYoutubeVideo(value, { silent: true });
-    }, 700);
-
-    return () => clearTimeout(timer);
-  }, [videoUrl]);
 
   const onSubmit = async (data) => {
     try {
-      setSubmitStatus(""); // reset status
+      setSubmitStatus("");
+      setSubmitIssues([]);
+      setSubmissionProgress({
+        active: false,
+        progress: 0,
+        message: "",
+        stage: "",
+      });
+      setIsSubmittingForm(true);
       // ✅ Validation globale "champs obligatoires"
       const missing =
         !data.title?.trim() ||
@@ -411,15 +388,12 @@ export default function FilmSubmissionForm() {
         !data.rules_acceptation ||
         // poster obligatoire uniquement en création (pas forcément en edit)
         (!isEditMode && (!data.poster || !data.poster.length));
-      setSubmitIssues([]);
-
       const normalizedAiTools = Array.isArray(data.ai_tools) ?
         data.ai_tools :
         data.ai_tools ?
           [data.ai_tools] :
           [];
       const computedLanguage =
-        data.language && String(data.language).trim() ||
         data.original_language && String(data.original_language).trim() ||
         "Français";
 
@@ -456,26 +430,13 @@ export default function FilmSubmissionForm() {
 
       const safe = parsed.data;
 
-      // Optionnel : exiger une vidéo ou un lien youtube
-      // (tu peux enlever si pas demandé par le cahier des charges)
       const hasVideoFile = data.video && data.video.length;
-      const hasYoutube = data.video_url && String(data.video_url).trim().length > 0;
-      const videoMissing = !hasVideoFile && !hasYoutube;
+      const videoMissing = !isEditMode && !hasVideoFile;
 
       if (missing || videoMissing) {
         toast.error("Vous devez remplir tous les champs obligatoires");
         setSubmitStatus("Vous devez remplir tous les champs obligatoires");
         return;
-      }
-
-      if (hasYoutube) {
-        const inspected = await inspectYoutubeVideo(data.video_url, { silent: true });
-        if (!inspected) {
-          const message = t("Lien YouTube invalide ou vidéo inaccessible.");
-          setSubmitStatus(message);
-          toast.error(message);
-          return;
-        }
       }
 
       const formData = new FormData();
@@ -493,7 +454,6 @@ export default function FilmSubmissionForm() {
       appendIfPresent("country", safe.country);
       appendIfPresent("language", safe.language);
       appendIfPresent("original_language", safe.original_language);
-      appendIfPresent("video_url", safe.video_url);
       appendIfPresent("music_credits", safe.music_credits);
       appendIfPresent("director_first_name", safe.director_first_name);
       appendIfPresent("director_last_name", safe.director_last_name);
@@ -555,8 +515,18 @@ export default function FilmSubmissionForm() {
       if (!userId) {
         throw new Error("Veuillez vous inscrire avant de soumettre un film.");
       }
+
+      if (!isEditMode) {
+        setSubmissionProgress({
+          active: true,
+          progress: 8,
+          message: "Téléversement du fichier vers le serveur...",
+          stage: "uploading",
+        });
+      }
+
       const res = await fetch(
-        isEditMode ? `/api/films/${filmId}` : "/api/films-submissions/submit",
+        isEditMode ? `/api/films/${filmId}` : "/api/films-submissions/submit-async",
         {
           method: isEditMode ? "PATCH" : "POST",
           headers: {
@@ -566,45 +536,46 @@ export default function FilmSubmissionForm() {
         }
       );
 
+      const responsePayload = await res.json().catch(() => null);
+
       if (!res.ok) {
-        const raw = await res.text();
-        let errorPayload = null;
-        try {
-          errorPayload = raw ? JSON.parse(raw) : null;
-        } catch {
-          // ignore non-JSON error body
-        }
-
-        const detailIssues = Array.isArray(errorPayload?.details) ?
-          errorPayload.details.map((item) => `${item.path || "champ"}: ${item.message || "invalide"}`) :
-          [];
-        const fieldIssues = Array.isArray(errorPayload?.fields) ?
-          errorPayload.fields.map((field) => `Champ manquant: ${field}`) :
-          [];
-        const allIssues = [...detailIssues, ...fieldIssues];
-        if (allIssues.length) {
-          setSubmitIssues(allIssues);
-        }
-
-        const message =
-          errorPayload?.detail ||
-          errorPayload?.message ||
-          errorPayload?.error ||
-          raw ||
-          `HTTP ${res.status}`;
-        throw new Error(message);
+        handleSubmissionFailure(responsePayload, `HTTP ${res.status}`);
       }
 
+      if (!isEditMode) {
+        const initialProgress = Number(responsePayload?.progress);
+        const queuedMessage =
+          responsePayload?.message ||
+          "Soumission finalisée. Le traitement YouTube se fait en arrière-plan.";
 
-      const result = await res.json();
-      console.log("Film envoyé:", result);
+        setSubmissionProgress({
+          active: true,
+          progress: Number.isFinite(initialProgress) ? initialProgress : 30,
+          message: queuedMessage,
+          stage: responsePayload?.stage || "queued",
+        });
+        setSubmitStatus(queuedMessage);
+        setSubmitIssues([]);
+        toast.success(queuedMessage);
+        navigate("/director");
+        return;
+      }
 
+      console.log("Film envoyé:", responsePayload);
       setSubmitStatus(isEditMode ? "Film modifie avec succes !" : "Film soumis avec succès !");
       setSubmitIssues([]);
       navigate("/director");
     } catch (err) {
       console.error("Erreur fetch:", err);
       setSubmitStatus("❌ " + err.message);
+      setSubmissionProgress((prev) => ({
+        ...prev,
+        active: prev.active,
+        stage: "failed",
+        message: err?.message || prev.message,
+      }));
+    } finally {
+      setIsSubmittingForm(false);
     }
   };
   const onInvalid = () => {
@@ -675,9 +646,7 @@ export default function FilmSubmissionForm() {
           year: film.year ?? "",
           duration_seconds: film.duration_seconds ?? "",
           country: film.country ?? "",
-          language: film.language ?? "",
           original_language: film.original_language ?? "",
-          video_url: film.video_url ?? "",
           music_credits: parsedMusic.join("\n"),
           director_first_name: film.director_first_name ?? "",
           director_last_name: film.director_last_name ?? "",
@@ -894,7 +863,7 @@ export default function FilmSubmissionForm() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <div className="flex-1">
               <label className="block text-xs uppercase font-semibold text-slate-400 mb-1" htmlFor="country">{t("Pays d\u2019origine*")}</label>
               <input
@@ -905,25 +874,6 @@ export default function FilmSubmissionForm() {
                 placeholder={t("France")} />
 
               {errors.country && <p className="text-red-300 text-xs mt-1">{errors.country.message}</p>}
-            </div>
-
-            <div className="flex-1">
-              <label
-                className="block text-xs font-semibold text-slate-400 mb-1"
-                htmlFor="language"
-              >
-                LANGUE DE DIFFUSION*
-              </label>
-              <input
-                {...register("language", { required: "La langue de diffusion est requise" })}
-                id="language"
-                type="text"
-                className="w-full rounded-md border border-white/15 bg-[#111217] py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#51A2FF]"
-                placeholder="Français"
-              />
-              {errors.language && (
-                <p className="text-red-300 text-xs mt-1">{errors.language.message}</p>
-              )}
             </div>
 
             <div className="flex-1">
@@ -1022,118 +972,23 @@ export default function FilmSubmissionForm() {
         </p>
         {/* 02. Média & Diffusion */}
         <fieldset className={SECTION_CARD_CLASS}>
-          <div>
-            <label className="block text-xs uppercase font-semibold text-slate-400 mb-1" htmlFor="youtube_link">{t("Lien YouTube")}</label>
-            <input
-              {...register("video_url")}
-              id="youtube_link"
-              type="url"
-              className="w-full rounded-md border border-white/15 bg-[#111217] py-2 px-3 text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#51A2FF]"
-              placeholder={t("https://youtube.com/...")} />
-
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => inspectYoutubeVideo(videoUrl)}
-                className="rounded-md bg-[linear-gradient(135deg,#2B7FFF_0%,#9810FA_100%)] px-3 py-2 text-xs font-semibold text-white transition hover:opacity-90"
-                disabled={youtubeInspectionLoading}>
-                {youtubeInspectionLoading ? t("Vérification en cours...") : t("Vérifier la vidéo YouTube")}
-              </button>
-
-              {youtubeInspection?.videoId &&
-                <span className="text-xs text-slate-300">
-                  {t("ID vidéo")} : <span className="font-mono">{youtubeInspection.videoId}</span>
-                </span>
-              }
+          {isEditMode ?
+            <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+              {t("La vidéo ne peut pas être remplacée en mode édition. Créez une nouvelle soumission pour changer la vidéo.")}
+            </div> :
+            <div>
+              <label className="block text-xs uppercase font-semibold text-slate-400 mb-1" htmlFor="video">{t("Fichier vidéo *")}</label>
+              <input
+                {...register("video")}
+                id="video"
+                type="file"
+                accept="video/*"
+                className="w-full rounded-md border border-white/15 bg-[#111217] py-2 px-3 text-sm file:mr-4 file:rounded-md file:border-0 file:bg-[#1b1f2a] file:text-slate-200 file:px-4 file:py-2 file:text-xs file:font-semibold" />
+              <p className="mt-2 text-xs text-slate-400">
+                {t("Votre vidéo sera uploadée automatiquement sur YouTube. La soumission est validée uniquement après contrôle automatique (droits, restrictions, contenu sensible).")}
+              </p>
             </div>
-
-            {youtubeInspectionError &&
-              <p className="mt-2 text-xs font-semibold text-red-600">{youtubeInspectionError}</p>
-            }
-
-            {youtubeInspection &&
-              <div className="mt-4 rounded-md border border-white/10 bg-[#101116] p-4 space-y-3">
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
-                  <div className="rounded-md bg-[#09090b]/80 p-2 border border-white/10">
-                    <p className="text-slate-400">{t("Vues")}</p>
-                    <p className="font-semibold text-slate-100">{formatMetric(youtubeInspection.statistics?.viewCount)}</p>
-                  </div>
-                  <div className="rounded-md bg-[#09090b]/80 p-2 border border-white/10">
-                    <p className="text-slate-400">{t("Likes")}</p>
-                    <p className="font-semibold text-slate-100">{formatMetric(youtubeInspection.statistics?.likeCount)}</p>
-                  </div>
-                  <div className="rounded-md bg-[#09090b]/80 p-2 border border-white/10">
-                    <p className="text-slate-400">{t("Durée")}</p>
-                    <p className="font-semibold text-slate-100">{youtubeInspection.duration?.label || "—"}</p>
-                  </div>
-                  <div className="rounded-md bg-[#09090b]/80 p-2 border border-white/10">
-                    <p className="text-slate-400">{t("Statut")}</p>
-                    <p className="font-semibold text-slate-100">{youtubeInspection.status?.privacyStatus || "—"}</p>
-                  </div>
-                </div>
-
-                <div className="text-xs">
-                  <p className="font-semibold text-slate-200">{youtubeInspection.title || "—"}</p>
-                  <p className="text-slate-400">{youtubeInspection.channelTitle || "—"}</p>
-                </div>
-
-                {youtubeInspection.warnings?.length ?
-                  <ul className="list-disc pl-5 text-xs text-amber-700 space-y-1">
-                    {youtubeInspection.warnings.map((warning) =>
-                      <li key={warning}>{warning}</li>
-                    )}
-                  </ul> :
-                  <p className="text-xs text-green-700">{t("Aucune alerte bloquante détectée par les vérifications YouTube de base.")}</p>
-                }
-
-                <p className="text-[11px] text-slate-300">
-                  {t("Note : l'API YouTube standard ne permet pas de certifier automatiquement les droits d'auteur ni le caractère légal du contenu.")}
-                </p>
-
-                <div className="flex items-center gap-2">
-                  <label className="text-xs font-semibold text-slate-300" htmlFor="youtube_speed">
-                    {t("Vitesse")}
-                  </label>
-                  <select
-                    id="youtube_speed"
-                    value={youtubePlaybackRate}
-                    onChange={(event) => setYoutubePlaybackRate(Number(event.target.value))}
-                    className="rounded-md border border-white/15 bg-[#09090b]/80 px-2 py-1 text-xs text-slate-200 focus:outline-none focus:ring-2 focus:ring-[#51A2FF]">
-                    <option value={1}>x1</option>
-                    <option value={1.5}>x1.5</option>
-                    <option value={2}>x2</option>
-                  </select>
-                </div>
-
-                <div className="overflow-hidden rounded-md border border-white/10 bg-black aspect-video">
-                  <ReactPlayer
-                    src={`https://www.youtube.com/watch?v=${youtubeInspection.videoId}`}
-                    width="100%"
-                    height="100%"
-                    controls
-                    playbackRate={youtubePlaybackRate}
-                    config={{
-                      youtube: {
-                        playerVars: { rel: 0, modestbranding: 1 },
-                      },
-                    }}
-                  />
-                </div>
-              </div>
-            }
-
-          </div>
-
-          <div>
-            <label className="block text-xs uppercase font-semibold text-slate-400 mb-1" htmlFor="video">{t("Fichier vid\xE9o")}</label>
-            <input
-              {...register("video")}
-              id="video"
-              type="file"
-              accept="video/*"
-              className="w-full rounded-md border border-white/15 bg-[#111217] py-2 px-3 text-sm file:mr-4 file:rounded-md file:border-0 file:bg-[#1b1f2a] file:text-slate-200 file:px-4 file:py-2 file:text-xs file:font-semibold" />
-
-          </div>
+          }
 
           <div>
             <label
@@ -1630,11 +1485,31 @@ export default function FilmSubmissionForm() {
                 {t("En soumettant, vous certifiez d\xE9tenir les droits d'auteur de cette \u0153uvre.")}
               </div>
 
+              {submissionProgress.active && !isEditMode ?
+                <div className="mx-auto mt-5 w-full max-w-[560px] rounded-xl border border-white/15 bg-[#111217] px-4 py-3">
+                  <div className="mb-2 flex items-center justify-between gap-4 text-xs text-slate-300">
+                    <span className="truncate">{submissionProgress.message || "Traitement en cours..."}</span>
+                    <span className="font-semibold text-[#8BB8FF]">{submissionProgress.progress}%</span>
+                  </div>
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
+                    <div
+                      className="h-full rounded-full bg-[linear-gradient(135deg,#2B7FFF_0%,#9810FA_100%)] transition-all duration-300"
+                      style={{ width: `${submissionProgress.progress}%` }}
+                    />
+                  </div>
+                </div> :
+                null
+              }
+
               <button
                 type="submit"
-                className="mx-auto mt-6 block rounded-md bg-[linear-gradient(135deg,#2B7FFF_0%,#9810FA_100%)] px-10 py-3 text-sm font-semibold text-white transition hover:opacity-90">
+                disabled={isSubmittingForm}
+                className="mx-auto mt-6 block rounded-md bg-[linear-gradient(135deg,#2B7FFF_0%,#9810FA_100%)] px-10 py-3 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60">
 
-                {isEditMode ? t("Enregistrer les modifications") : t("Finaliser ma soumission")}
+                {isSubmittingForm ?
+                  t("Envoi en cours...") :
+                  isEditMode ? t("Enregistrer les modifications") : t("Finaliser ma soumission")
+                }
               </button>
 
               {submitStatus &&

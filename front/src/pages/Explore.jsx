@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
 import { Search, SlidersHorizontal } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -19,29 +19,24 @@ const DEFAULT_AI_TOOLS = [
   "Krea.AI",
 ];
 
-const splitTools = (value) =>
+const parseDelimitedValues = (value) =>
   String(value || "")
     .split(/[\n,;]+/)
     .map((item) => item.trim())
     .filter(Boolean);
 
 const extractFilmTools = (film) => {
-  const rawTools = [
-    ...(Array.isArray(film?.ai_tools) ? film.ai_tools : []),
-    ...splitTools(film?.ai_tool_name),
-    ...splitTools(film?.ai_stack),
+  const values = [
+    ...parseDelimitedValues(film?.ai_tool_name),
+    ...parseDelimitedValues(film?.ai_stack),
   ];
-
   const unique = new Map();
-  rawTools.forEach((tool) => {
-    const cleaned = String(tool || "").trim();
-    if (!cleaned) return;
-    const key = cleaned.toLowerCase();
-    if (!unique.has(key)) {
-      unique.set(key, cleaned);
+  values.forEach((tool) => {
+    const normalized = tool.toLowerCase();
+    if (!unique.has(normalized)) {
+      unique.set(normalized, tool);
     }
   });
-
   return [...unique.values()];
 };
 
@@ -70,7 +65,7 @@ export default function Explore() {
         }
 
         const payload = await response.json();
-        const rawItems = Array.isArray(payload) ? payload : payload?.items || [];
+        const rawItems = Array.isArray(payload) ? payload : payload?.items || payload?.film || [];
         const mappedItems = rawItems.map((item) => {
           const mapped = toCompetitionFilm(item, { lang: uiLang });
           return {
@@ -106,7 +101,6 @@ export default function Explore() {
         }
       });
     });
-
     return [...allTools.values()].sort((a, b) => a.localeCompare(b, "fr", { sensitivity: "base" }));
   }, [films]);
 
@@ -136,8 +130,8 @@ export default function Explore() {
 
   return (
     <div className="min-h-screen bg-[#050505] text-white font-sans">
-      <div className="container mx-auto px-6 pt-32 pb-14">
-        <div className="mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+      <div className="container mx-auto px-4 pb-14 pt-28 sm:px-6">
+        <div className="mb-8 flex flex-col gap-4 md:mb-10 md:flex-row md:items-end md:justify-between">
           <div>
             <span className="mb-2 inline-flex items-center gap-2 text-sm font-mono uppercase tracking-widest text-cyan-400">
               <SlidersHorizontal className="h-4 w-4" /> Explorer
@@ -149,7 +143,7 @@ export default function Explore() {
           </div>
         </div>
 
-        <div className="mb-8 grid grid-cols-1 gap-3 rounded-2xl border border-white/10 bg-white/5 p-4 md:grid-cols-[1fr_280px] md:gap-4">
+        <div className="mb-8 grid grid-cols-1 gap-3 rounded-2xl border border-white/10 bg-white/5 p-4 md:grid-cols-[1fr_300px] md:gap-4">
           <label className="flex h-11 items-center gap-2 rounded-xl border border-white/10 bg-[#0e1118] px-3 text-sm text-slate-300 focus-within:border-cyan-400">
             <Search className="h-4 w-4 text-slate-500" />
             <input
@@ -194,11 +188,11 @@ export default function Explore() {
         ) : null}
 
         {!loading && filteredFilms.length ? (
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {filteredFilms.map((film) => (
               <Link
                 key={film.id || `${film.title}-${film.directorName}`}
-                to={`/film/${film.id}`}
+                to={film.id ? `/film/${film.id}` : "/explorer"}
                 className="group block overflow-hidden rounded-2xl border border-white/10 bg-[#0b0d12] transition hover:-translate-y-1 hover:border-cyan-400/50"
               >
                 <div className="relative aspect-video overflow-hidden">
