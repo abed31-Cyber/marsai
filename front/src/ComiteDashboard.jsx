@@ -256,7 +256,6 @@ export default function ComiteDashboard() {
   const open = () =>{
     const bar = document.getElementById("bar")
     bar.classList.toggle("ml-80")
-    console.log("rhahim")
 
 
   }
