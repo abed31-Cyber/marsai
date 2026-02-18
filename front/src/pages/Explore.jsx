@@ -184,6 +184,7 @@ export default function Explore() {
         {!loading && !filteredFilms.length ? (
           <div className="rounded-2xl border border-white/10 bg-white/5 px-6 py-12 text-center text-slate-300">
             Aucun film ne correspond à ce filtre.
+                <input type="list" className="text-white" name="role" placeholder="role" />
           </div>
         ) : null}
 

@@ -56,19 +56,38 @@ export default function Createrole() {
         fettest();
     }
 
+    const Admin = () => {
+        const ad = "admin"
+        setRole(ad)
+    }
+    const Comite = () => {
+        const comit = "comite"
+        console.log(comit)
+        setRole(comit)
+    }
+    
+
 
     return (
         <div>
-           
+
             <form
-                className="flex flex-col "
-                onSubmit={valid}>
+                className="flex  justify-center "
+                onSubmit={valid}
+            >
                 <input type="text" className="text-white" name="mail" placeholder="email" />
                 <input type="text" className="text-white" name="pass" placeholder="password" />
-                <input type="text" className="text-white" name="role" placeholder="role" />
+                <select className="text-white"  name="country">
+             
+                    <option onClick={Comite} value="comite">Comite</option>
+                    <option onClick={Admin}  value="admin">Admin</option>
 
-                <button>Valider</button>
+                </select>
+               <button>Valider</button>
             </form>
+
+
+
         </div>
     )
 }
