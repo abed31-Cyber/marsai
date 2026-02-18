@@ -1,96 +1,42 @@
-import { Navigate } from "react-router"
-import { useState } from "react"
-import { useEffect } from "react"
+import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router";
+import { Search, SlidersHorizontal } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import Footer from "../component/layout/Footer";
+import { toCompetitionFilm } from "../utils/competitionFilms";
 
-export default function Explore() {
-    const [tableau, setTableau] = useState([])
-    const [film, setFilm] = useState([])
-    const [nombre, setNombre] = useState("")
-    const [chat, setChat] = useState([])
-    const [ia, setIa] = useState("")
-    const [filtre, setFiltre] = useState("")
-    const [fil, setFil] = useState([])
-    const [, setStatus] = useState({ type: "", message: "" })
+const DEFAULT_AI_TOOLS = [
+  "ChatGPT",
+  "Claude",
+  "Midjourney",
+  "DALL-E-3",
+  "Runway Gen-2",
+  "Pika Labs",
+  "Luma Dream Machine",
+  "Suno AI",
+  "Eleven Labs",
+  "Stable Diffusion",
+  "Krea.AI",
+];
 
-    const fetfilm = async () => {
+const parseDelimitedValues = (value) =>
+  String(value || "")
+    .split(/[\n,;]+/)
+    .map((item) => item.trim())
+    .filter(Boolean);
 
-        try {
-            const response = await fetch("/api/films/" + nombre, {
-                method: "GET",
-                headers: { "Content-Type": "application/json" },
-
-            });
-
-            if (!response.ok) {
-                throw new Error('Erreur${response.status}')
-            }
-            const test = await response.json();
-            setFilm(test[0])
-        } catch (err) {
-            setStatus({
-                type: "error",
-                message: err.message || "Erreur lors de la récuperation.",
-            })
-        }
+const extractFilmTools = (film) => {
+  const values = [
+    ...parseDelimitedValues(film?.ai_tool_name),
+    ...parseDelimitedValues(film?.ai_stack),
+  ];
+  const unique = new Map();
+  values.forEach((tool) => {
+    const normalized = tool.toLowerCase();
+    if (!unique.has(normalized)) {
+      unique.set(normalized, tool);
     }
-    const fetPost = async () => {
-
-        try {
-            const response = await fetch("/api/films", {
-                method: "GET",
-                headers: { "Content-Type": "application/json" },
-
-            });
-
-            if (!response.ok) {
-                throw new Error('Erreur${response.status}')
-            }
-            const parsed = await response.json();
-           setTableau(parsed)
-
-        } catch (err) {
-            setStatus({
-                type: "error",
-                message: err.message || "Erreur lors de la récuperation.",
-            })
-        }
-    }
-    const fetchat = async () => {
-
-        try {
-            const response = await fetch("/api/films/film/" + ia, {
-                method: "GET",
-                headers: { "Content-Type": "application/json" },
-
-            });
-
-            if (!response.ok) {
-                throw new Error('Erreur${response.status}')
-            }
-            const test = await response.json();
-            setChat(test)
-        } catch (err) {
-            setStatus({
-                type: "error",
-                message: err.message || "Erreur lors de la récuperation.",
-            })
-        }
-    }
-    const fetFiltre = async () => {
-
-        try {
-            const response = await fetch("http://localhost:3000/films/filtre/" + filtre, {
-                method: "GET",
-                headers: { "Content-Type": "application/json" },
-
-            });
-
-            if (!response.ok) {
-                throw new Error('Erreur${response.status}')
-            }
-            const parsed = await response.json();
-           setFil(parsed.film)
-
+  });
   return [...unique.values()];
 };
 
@@ -117,178 +63,9 @@ export default function Explore() {
         if (!response.ok) {
           throw new Error(`HTTP ${response.status}`);
         }
-    }
-
-    const clique = (event) => {
-        event.preventDefault();
-
-        const form = new FormData(event.target);
-        const id = form.get("id");
-        setNombre(id);
-    }
-    const cliquage = () => {
-        setIa("chatgpt")
-    }
-    const tool = () => {
-        setIa("	ToolName")
-    }
-      const claude = () => {
-        setIa("	claude")
-   }
-      const mid = () => {
-        setIa("	midjourney")
-    }
-    
-    const input = (event) => {
-        const form = new FormData();
-       form.append("id", event.target.value)
-        setFiltre(event.target.value)
-
-
-    }
-    useEffect(() => {
-        fetfilm();
-    }, [nombre])
-
-    useEffect(() => {
-        fetchat();
-    }, [ia])
-
-    useEffect(() => {
-        fetFiltre();
-    }, [filtre])
-
-    useEffect(() => {
-
-        fetfilm();
-        // fetPost();
-        // fetchat();
-        // fetFiltre();
-
-    }, []
-    )
-
-
-    const olala = tableau.map((film) => {
-        return (
-            <div className="grid-rows-5">
-                <h2>{film.title}</h2>
-                {/* <h1>{film.synopsis}</h1> */}
-                <img src={film.poster_url} alt="" />
-            </div>
-        )
-    })
-    const test = chat.map((film) => {
-        return (
-            <div className="grid-rows-5">
-                <div>
-                    <h2 className="text-blue-500">{film.title}</h2>
-                    {/* <h1 className="text-red-500">{film.synopsis}</h1> */}
-                    <img src={film.poster_url} alt="" />
-                </div>
-            </div >
-        )
-    })
-    const test1 = fil.map((film) => {
-        return (
-            <div className="grid-rows-5">
-                <h2 className="text-amber-300">{film.title}</h2>
-                {/* <h1 className="text-emerald-400">{film.synopsis}</h1> */}
-                <img src={film.poster_url} alt="" />
-            </div>
-        )
-    })
-
-    return (
-        <div >
-            <form
-                onSubmit={clique}
-                onInput={input}
-                className="rounded-full  flex justify-center mt-20">
-
-                <input
-                    className="rounded-full border  text-amber-50 "
-                    // placeholder="Recherche un film, un réalisateur"
-                    name="id"
-                />
-
-
-                <button
-                    className="text-amber-50">Valider</button>
-            </form>
-            <div className=" justify-end"> 
-
-                <button
-                    className="bg-amber-50 flex justify-center"
-                    onClick={cliquage}
-                >ChatGPT</button>
-
-                <button
-                    className="bg-amber-50 flex justify-center"
-                    onClick={tool}
-                >ToolName</button>
-
-                <button
-                    className="bg-amber-50 flex justify-center"
-                    onClick={claude}
-                >Claude</button>
-
-                <button
-                    className="bg-amber-50 flex justify-center"
-                    onClick={mid}
-                >Midjourney</button>
-
-                <button
-                    className="bg-amber-50 flex justify-center"
-                    onClick={tool}
-                >DALL-E-3</button>
-
-                <button
-                    className="bg-amber-50 flex justify-center"
-                    onClick={tool}
-                >Runway Gen-2</button>
-
-                <button
-                    className="bg-amber-50 flex justify-center"
-                    onClick={tool}
-                >Pika Labs</button>
-
-                <button
-                    className="bg-amber-50 flex justify-center"
-                    onClick={tool}
-                >Luma Dream Machine</button>
-
-                <button
-                    className="bg-amber-50 flex justify-center"
-                    onClick={tool}
-                >Suno AI</button>
-
-                <button
-                    className="bg-amber-50 flex justify-center"
-                    onClick={tool}
-                >Eleven Labs</button>
-
-                <button
-                    className="bg-amber-50 flex justify-center"
-                    onClick={tool}
-                >Stable Diffusion</button>
-            </div>
-
-
-
-            {test}
-            {test1}
-
-
-
-
-            {/* <img src={fil[0].poster_url} alt="" /> */}
-            {/* <img src={film.poster_url} alt="" /> */}
-
-            {/* <p className="text-blue-500">{film.title}</p> */}
 
         const payload = await response.json();
-        const rawItems = Array.isArray(payload) ? payload : payload?.items || [];
+        const rawItems = Array.isArray(payload) ? payload : payload?.items || payload?.film || [];
         const mappedItems = rawItems.map((item) => {
           const mapped = toCompetitionFilm(item, { lang: uiLang });
           return {
@@ -324,7 +101,6 @@ export default function Explore() {
         }
       });
     });
-
     return [...allTools.values()].sort((a, b) => a.localeCompare(b, "fr", { sensitivity: "base" }));
   }, [films]);
 
@@ -354,8 +130,8 @@ export default function Explore() {
 
   return (
     <div className="min-h-screen bg-[#050505] text-white font-sans">
-      <div className="container mx-auto px-6 pt-32 pb-14">
-        <div className="mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+      <div className="container mx-auto px-4 pb-14 pt-28 sm:px-6">
+        <div className="mb-8 flex flex-col gap-4 md:mb-10 md:flex-row md:items-end md:justify-between">
           <div>
             <span className="mb-2 inline-flex items-center gap-2 text-sm font-mono uppercase tracking-widest text-cyan-400">
               <SlidersHorizontal className="h-4 w-4" /> Explorer
@@ -367,7 +143,7 @@ export default function Explore() {
           </div>
         </div>
 
-        <div className="mb-8 grid grid-cols-1 gap-3 rounded-2xl border border-white/10 bg-white/5 p-4 md:grid-cols-[1fr_280px] md:gap-4">
+        <div className="mb-8 grid grid-cols-1 gap-3 rounded-2xl border border-white/10 bg-white/5 p-4 md:grid-cols-[1fr_300px] md:gap-4">
           <label className="flex h-11 items-center gap-2 rounded-xl border border-white/10 bg-[#0e1118] px-3 text-sm text-slate-300 focus-within:border-cyan-400">
             <Search className="h-4 w-4 text-slate-500" />
             <input
@@ -412,11 +188,11 @@ export default function Explore() {
         ) : null}
 
         {!loading && filteredFilms.length ? (
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {filteredFilms.map((film) => (
               <Link
                 key={film.id || `${film.title}-${film.directorName}`}
-                to={`/film/${film.id}`}
+                to={film.id ? `/film/${film.id}` : "/explorer"}
                 className="group block overflow-hidden rounded-2xl border border-white/10 bg-[#0b0d12] transition hover:-translate-y-1 hover:border-cyan-400/50"
               >
                 <div className="relative aspect-video overflow-hidden">

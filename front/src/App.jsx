@@ -44,7 +44,9 @@ const PUBLIC_CHROME_PATHS = new Set([
   "/winners",
   "/register",
   "/login",
+  "/explorer",
   "/explore",
+  "/ex",
 ]);
 const PRIVATE_LAYOUT_PREFIXES = ["/admin", "/director", "/comite", "/filmform", "/test"];
     
@@ -117,7 +119,9 @@ function AppShell() {
         {/* Routes Opérationnelles */}
         <Route path="/FilmForm" element={<FilmForm />} />
         <Route path="/comite" element={<ComiteDashboard />} />
-        <Route path="/explore" element={<Explore/>}/>
+        <Route path="/explorer" element={<Explore />} />
+        <Route path="/explore" element={<Navigate to="/explorer" replace />} />
+        <Route path="/ex" element={<Navigate to="/explorer" replace />} />
         <Route path="/films" element={<FilmsCatalog />} />
         <Route path="/film/:id" element={<FilmDetail />} />
         <Route path="/films/:id" element={<FilmDetail />} />
