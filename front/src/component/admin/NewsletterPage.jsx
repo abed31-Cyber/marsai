@@ -1,7 +1,8 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import AdminLayout from "./AdminLayout";
-import { Mail, Send, CheckCircle, AlertTriangle, Users } from "lucide-react";
+import { Mail, Send, AlertTriangle, Users } from "lucide-react";
 import api from "../../api"; // Assurez-vous que le chemin est correct vers votre instance axios
+import toast from "react-hot-toast";
 
 export default function NewsletterPage() {
   const [formData, setFormData] = useState({
@@ -12,6 +13,17 @@ export default function NewsletterPage() {
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState(null); // 'success' | 'error' | null
   const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    if (!message || !status) return;
+    if (status === "success") {
+      toast.success(message);
+      return;
+    }
+    if (status === "error") {
+      toast.error(message);
+    }
+  }, [status, message]);
 
   const handleChange = (e) => {
     setFormData({
@@ -29,6 +41,7 @@ export default function NewsletterPage() {
     }
 
     if (!window.confirm("Êtes-vous sûr de vouloir envoyer cette newsletter à TOUS les abonnés ?")) {
+      toast("Envoi annulé.");
       return;
     }
 
@@ -82,20 +95,6 @@ export default function NewsletterPage() {
 
                 <form onSubmit={handleSubmit} className="relative z-10 flex flex-col gap-6">
                   
-                  {/* Status Messages */}
-                  {status === "success" && (
-                    <div className="bg-green-500/10 border border-green-500/20 text-green-400 p-4 rounded-lg flex items-center gap-3">
-                      <CheckCircle size={20} />
-                      {message}
-                    </div>
-                  )}
-                  {status === "error" && (
-                    <div className="bg-red-500/10 border border-red-500/20 text-red-400 p-4 rounded-lg flex items-center gap-3">
-                      <AlertTriangle size={20} />
-                      {message}
-                    </div>
-                  )}
-
                   {/* Fields */}
                   <div className="flex flex-col gap-2">
                     <label className="text-sm font-medium text-slate-300">Nom de la campagne (Interne)</label>

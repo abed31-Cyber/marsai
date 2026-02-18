@@ -594,12 +594,6 @@ export default function DashboardRealisateur() {
               </div> :
               null}
 
-            {error ?
-              <div className="mt-6 rounded-2xl border border-red-500/40 bg-red-950/20 px-4 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-red-200">
-                {error}
-              </div> :
-              null}
-
             <div className="mt-8 space-y-6">
               {!films.length && !loading ?
                 <div className="rounded-2xl border border-dashed border-white/20 px-5 py-6 text-sm text-slate-400">

@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Globe, Handshake, Image as ImageIcon, Search } from "lucide-react";
 import AdminLayout from "./AdminLayout";
 import { t } from "@i18n";
+import toast from "react-hot-toast";
 
 const normalize = (value) => String(value ?? "").trim().toLowerCase();
 
@@ -23,6 +24,11 @@ export default function PartnersPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
+
+  useEffect(() => {
+    if (!error) return;
+    toast.error(error);
+  }, [error]);
 
   useEffect(() => {
     const loadPartners = async () => {
@@ -126,12 +132,6 @@ export default function PartnersPage() {
               <div className="mt-2 text-2xl font-black text-white">{withLogo}</div>
             </div>
           </div>
-
-          {error ? (
-            <div className="mb-6 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200">
-              {error}
-            </div>
-          ) : null}
 
           <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#09090b]/80">
             <div className="overflow-x-auto">

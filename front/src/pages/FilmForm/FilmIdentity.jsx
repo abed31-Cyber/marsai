@@ -16,7 +16,7 @@ function FilmIdentity({
         {t("01. IDENTITÉ DU FILM")}
       </p>
       
-      <fieldset className="bg-white rounded-lg shadow-md p-8 space-y-6">
+      <div className="bg-white rounded-lg shadow-md p-8 space-y-6">
         <div className="flex flex-col md:flex-row md:space-x-8 gap-4">
           <div className="flex-1">
             <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="title">
@@ -194,7 +194,7 @@ function FilmIdentity({
           </div>
           <input type="hidden" {...register("music_credits", { required: true })} />
         </div>
-      </fieldset>
+      </div>
     </>
   );
 }

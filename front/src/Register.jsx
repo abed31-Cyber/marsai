@@ -1,9 +1,10 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { User, Mail, Lock, Earth, School, Calendar, FileUser, ArrowLeft, Phone } from "lucide-react";
 import { useNavigate } from "react-router";
 import { t } from "i18next";
 import { z } from "zod";
 import GoogleAuthButton from "./component/auth/GoogleAuthButton.jsx";
+import toast from "react-hot-toast";
 
 const registerSchema = z.object({
   first_name: z.string().min(1),
@@ -21,6 +22,17 @@ export default function Register() {
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState({ type: "", message: "" });
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!status?.message) return;
+    if (status.type === "success") {
+      toast.success(status.message);
+      return;
+    }
+    if (status.type === "error") {
+      toast.error(status.message);
+    }
+  }, [status]);
 
   const completeAuth = (data) => {
     if (data?.id) {
@@ -312,18 +324,6 @@ export default function Register() {
             >
               {loading ? t("Envoi...") : t("Creer mon profil")}
             </button>
-
-            {status.message ? (
-              <div
-                className={`rounded-2xl px-4 py-3 text-xs font-extrabold uppercase tracking-[0.12em] border ${
-                  status.type === "success"
-                    ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/30"
-                    : "bg-red-500/20 text-red-400 border-red-500/30"
-                }`}
-              >
-                {status.message}
-              </div>
-            ) : null}
 
             <div className="border-t border-white/10 pt-6 text-center text-[11px] font-extrabold uppercase tracking-[0.16em] text-slate-500">
               {t("Deja inscrit ? Connectez-vous ici")}

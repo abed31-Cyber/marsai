@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import useNotifications from "../hooks/useNotifications";
 import NotificationToasts from "../component/NotificationToasts";
 import { t } from "@i18n";
+import toast from "react-hot-toast";
 
 const TYPE_META = {
   INFO: {
@@ -92,6 +93,11 @@ export default function DirectorNotifications() {
     };
     loadProfile();
   }, [userId]);
+
+  useEffect(() => {
+    if (!error) return;
+    toast.error(error);
+  }, [error]);
 
   const directorName = useMemo(() => {
     if (directorProfile?.first_name || directorProfile?.last_name) {
@@ -217,11 +223,6 @@ export default function DirectorNotifications() {
               {loading ?
               <div className="rounded-2xl border border-dashed border-white/20 px-5 py-6 text-sm text-slate-300">
                   {t("Chargement des notifications...")}
-                </div> :
-              null}
-              {error ?
-              <div className="rounded-2xl border border-red-500/40 bg-red-950/20 px-5 py-6 text-sm text-red-200">
-                  {error}
                 </div> :
               null}
               {!loading && !error && notifications.length === 0 ?

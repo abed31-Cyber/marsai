@@ -10,6 +10,7 @@ import {
   normalizeMediaUrl,
   toCompetitionFilm,
 } from "../utils/competitionFilms";
+import toast from "react-hot-toast";
 
 const fallbackDirectorProfile = {
   bio: "Profil réalisateur non renseigné.",
@@ -68,6 +69,11 @@ export default function FilmDetail() {
   const playerSectionRef = useRef(null);
   const html5VideoRef = useRef(null);
   const youtubeIframeRef = useRef(null);
+
+  useEffect(() => {
+    if (!error) return;
+    toast.error(error);
+  }, [error]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -180,8 +186,9 @@ export default function FilmDetail() {
     if (!navigator?.clipboard?.writeText) return;
     try {
       await navigator.clipboard.writeText(window.location.href);
+      toast.success("Lien copié.");
     } catch {
-      // ignore clipboard errors
+      toast.error("Impossible de copier le lien.");
     }
   };
 
@@ -249,7 +256,6 @@ export default function FilmDetail() {
       <div className="min-h-screen flex items-center justify-center text-white bg-black px-6">
         <div className="text-center">
           <h1 className="text-4xl font-bold mb-4">Film introuvable</h1>
-          {error ? <p className="text-slate-300 mb-6">{error}</p> : null}
           <Link to="/films" className="text-orange-500 hover:underline">
             Retour au catalogue
           </Link>

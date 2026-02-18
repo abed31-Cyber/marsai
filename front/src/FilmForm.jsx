@@ -1033,10 +1033,6 @@ export default function FilmSubmissionForm() {
               }
             </div>
 
-            {youtubeInspectionError &&
-              <p className="mt-2 text-xs font-semibold text-red-600">{youtubeInspectionError}</p>
-            }
-
             {youtubeInspection &&
               <div className="mt-4 rounded-md border border-white/10 bg-[#101116] p-4 space-y-3">
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
@@ -1610,9 +1606,6 @@ export default function FilmSubmissionForm() {
                 {isEditMode ? t("Enregistrer les modifications") : t("Finaliser ma soumission")}
               </button>
 
-              {submitStatus &&
-                <p className="mt-4 text-center font-semibold text-[#8BB8FF]">{submitStatus}</p>
-              }
           </form>
         </div>
       </main>

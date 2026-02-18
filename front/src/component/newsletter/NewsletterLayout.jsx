@@ -1,12 +1,22 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import api from '../../api';
+import toast from "react-hot-toast";
 
 export default function NewslettersLayout() {
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
   const { i18n } = useTranslation();
+
+  useEffect(() => {
+    if (!message) return;
+    if (message.includes("réussie")) {
+      toast.success(message);
+      return;
+    }
+    toast.error(message);
+  }, [message]);
 
   const handleSubmit = async () => {
     console.log(email)
@@ -65,11 +75,6 @@ export default function NewslettersLayout() {
         <button disabled={loading} className="w-full py-3 bg-orange-500 text-white font-bold rounded-lg hover:bg-orange-600 transition-colors text-sm disabled:opacity-50 disabled:cursor-not-allowed" onClick={handleSubmit}>
           S'inscrire
         </button>
-        {message && (
-          <p className={`text-xs mt-2 ${message.includes('réussie') ? 'text-green-500' : 'text-red-500'}`}>
-            {message}
-          </p>
-        )}
       </div>
     </div>
   );

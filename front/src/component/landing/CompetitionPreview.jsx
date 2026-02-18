@@ -1,15 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
-import {
-  Play,
-  ArrowRight,
-  ChevronLeft,
-  ChevronRight,
-  AlertCircle,
-} from "lucide-react";
+import { Play, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { t } from "@i18n";
 import { Link } from "react-router";
 import { toCompetitionFilm } from "../../utils/competitionFilms";
+import toast from "react-hot-toast";
 
 export default function CompetitionPreview() {
   const { i18n } = useTranslation();
@@ -18,6 +13,11 @@ export default function CompetitionPreview() {
   const [films, setFilms] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!error) return;
+    toast.error(error);
+  }, [error]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -104,13 +104,6 @@ export default function CompetitionPreview() {
             </button>
           </div>
         </div>
-
-        {error ? (
-          <div className="mb-8 rounded-xl border border-red-500/30 bg-red-950/20 px-4 py-3 text-sm text-red-200 flex items-center gap-2">
-            <AlertCircle className="w-4 h-4" />
-            {error}
-          </div>
-        ) : null}
 
         {loading ? (
           <div className="rounded-2xl border border-white/10 bg-white/5 px-6 py-12 text-center text-slate-300">

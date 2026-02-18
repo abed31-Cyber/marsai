@@ -4,6 +4,7 @@ import { Play, Shuffle, Trophy, Film } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import Footer from "../component/layout/Footer";
 import { toCompetitionFilm } from "../utils/competitionFilms";
+import toast from "react-hot-toast";
 
 export default function FilmsCatalog() {
   const { i18n } = useTranslation();
@@ -17,6 +18,11 @@ export default function FilmsCatalog() {
   const [randomLoading, setRandomLoading] = useState(false);
   const navigate = useNavigate();
   const itemsPerPage = 20;
+
+  useEffect(() => {
+    if (!error) return;
+    toast.error(error);
+  }, [error]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -130,12 +136,6 @@ export default function FilmsCatalog() {
             </Link>
           </div>
         </div>
-
-        {error ? (
-          <div className="mb-8 rounded-xl border border-red-500/30 bg-red-950/20 px-4 py-3 text-sm text-red-200">
-            {error}
-          </div>
-        ) : null}
 
         {loading ? (
           <div className="rounded-2xl border border-white/10 bg-white/5 px-6 py-12 text-center text-slate-300">

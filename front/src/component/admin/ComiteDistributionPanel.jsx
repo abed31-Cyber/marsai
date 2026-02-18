@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Users, Zap, Settings, RefreshCw, UserPlus, Hash } from "lucide-react";
 import { manualAssignSchema } from "../../validation/schemas.js";
 import { t } from "@i18n";
+import toast from "react-hot-toast";
 
 const DEFAULT_MEMBER_COLOR = "#64748b";
 const COMPLETED_COLOR = "#22f2a2";
@@ -141,6 +142,16 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
   useEffect(() => {
     fetchData();
   }, []);
+
+  useEffect(() => {
+    if (!error) return;
+    toast.error(error);
+  }, [error]);
+
+  useEffect(() => {
+    if (!message) return;
+    toast.success(message);
+  }, [message]);
 
   const handleAutoAssign = async () => {
     if (!members.length) {
@@ -557,22 +568,6 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
 
               <RefreshCw className="w-3 h-3 animate-spin" />
               {t("Chargement des donn\xE9es...")}
-            </div>
-          }
-          {error &&
-          <div className="mt-4 p-3 rounded-xl bg-[#ef4444]/10 border border-[#ef4444]/30 
-                           text-xs font-medium text-[#ef4444]">
-
-
-              {error}
-            </div>
-          }
-          {message &&
-          <div className="mt-4 p-3 rounded-xl bg-[#22f2a2]/10 border border-[#22f2a2]/30 
-                           text-xs font-medium text-[#22f2a2]">
-
-
-              {message}
             </div>
           }
         </div>

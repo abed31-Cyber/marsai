@@ -14,6 +14,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { t } from "@i18n";
+import toast from "react-hot-toast";
 
 const normalizeStatus = (value) =>
 String(value ?? "").
@@ -150,6 +151,27 @@ export default function ComiteDashboard() {
   useEffect(() => {
     loadLatestFilmRequest();
   }, [userId]);
+
+  useEffect(() => {
+    if (!error) return;
+    toast.error(error);
+  }, [error]);
+
+  useEffect(() => {
+    if (!filmRequestError) return;
+    toast.error(filmRequestError);
+  }, [filmRequestError]);
+
+  useEffect(() => {
+    if (!filmRequestMessage) return;
+    toast.success(filmRequestMessage);
+  }, [filmRequestMessage]);
+
+  useEffect(() => {
+    if (filmRequestStatus !== "REJECTED") return;
+    const reason = filmRequestRejectionReason || "Aucun motif fourni par l administrateur.";
+    toast.error(`Motif du refus : ${reason}`);
+  }, [filmRequestStatus, filmRequestRejectionReason]);
 
   const groups = useMemo(() => groupFilms(data?.films || []), [data]);
   const customLists = useMemo(
@@ -407,23 +429,6 @@ export default function ComiteDashboard() {
               </div>
             ) : null}
 
-            {filmRequestStatus === "REJECTED" ? (
-              <div className="rounded-2xl border border-red-500/40 bg-red-950/20 px-4 py-3 text-xs font-semibold tracking-[0.06em] text-red-200">
-                Motif du refus : {filmRequestRejectionReason || "Aucun motif fourni par l administrateur."}
-              </div>
-            ) : null}
-
-            {filmRequestMessage ? (
-              <div className="rounded-2xl border border-green-500/40 bg-green-950/20 px-4 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-green-200">
-                {filmRequestMessage}
-              </div>
-            ) : null}
-
-            {filmRequestError ? (
-              <div className="rounded-2xl border border-red-500/40 bg-red-950/20 px-4 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-red-200">
-                {filmRequestError}
-              </div>
-            ) : null}
           </div>
 
           <section className="mt-7 rounded-[24px] border border-white/10 bg-[#0f0f10] px-7 py-7 shadow-[0_4px_10px_rgba(0,0,0,0.05)] sm:mt-8 sm:px-10 sm:py-10 md:px-12">
@@ -474,12 +479,6 @@ export default function ComiteDashboard() {
                 </button>
               ))}
             </div>
-
-            {error ? (
-              <div className="mt-6 rounded-2xl border border-red-500/40 bg-red-950/20 px-4 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-red-200">
-                {t("Erreur API :")} {error}
-              </div>
-            ) : null}
 
             <div ref={filmSectionRef} className="mt-8 space-y-4">
               {tabItems[activeTab].length === 0 ? (

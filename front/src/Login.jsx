@@ -1,9 +1,10 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Mail, LockKeyhole } from "lucide-react";
 import { t } from "i18next";
 import { useNavigate } from "react-router";
 import { z } from "zod";
 import GoogleAuthButton from "./component/auth/GoogleAuthButton.jsx";
+import toast from "react-hot-toast";
 
 const loginSchema = z.object({
   email: z.string().email(),
@@ -14,6 +15,17 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState({ type: "", message: "" });
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!status?.message) return;
+    if (status.type === "success") {
+      toast.success(status.message);
+      return;
+    }
+    if (status.type === "error") {
+      toast.error(status.message);
+    }
+  }, [status]);
 
   const completeAuth = (data) => {
     if (data?.id) {
@@ -180,17 +192,6 @@ export default function Login() {
             {t("Inscription Google : vous devrez compléter vos informations dans le profil réalisateur après connexion.")}
           </p>
 
-          {status.message ? (
-            <div
-              className={`rounded-2xl px-4 py-3 text-xs font-extrabold uppercase tracking-[0.12em] border ${
-                status.type === "success"
-                  ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/30"
-                  : "bg-red-500/20 text-red-400 border-red-500/30"
-              }`}
-            >
-              {status.message}
-            </div>
-          ) : null}
         </form>
       </div>
     </div>
