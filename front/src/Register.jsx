@@ -135,11 +135,25 @@ export default function Register() {
           >
             <GoogleAuthButton
               onAuthSuccess={(data) => {
+                if (data?.created) {
+                  setStatus({
+                    type: "success",
+                    message: t("Inscription Google réussie. Complétez votre profil réalisateur dans votre espace après connexion."),
+                  });
+                  setTimeout(() => {
+                    completeAuth(data);
+                  }, 2200);
+                  return;
+                }
+
                 setStatus({ type: "success", message: t("Compte connecté avec Google.") });
                 completeAuth(data);
               }}
               onAuthError={(message) => setStatus({ type: "error", message: message || t("Erreur de connexion Google.") })}
             />
+            <p className="rounded-2xl border border-amber-400/30 bg-amber-500/10 px-4 py-3 text-[11px] font-bold tracking-[0.04em] text-amber-200">
+              {t("Inscription Google : vous devrez compléter vos informations dans le profil réalisateur après connexion.")}
+            </p>
 
             <div className="relative py-2">
               <div className="h-px w-full bg-white/10" />

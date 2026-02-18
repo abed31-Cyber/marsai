@@ -297,7 +297,7 @@ export const submitFilm = async (req, res) => {
       language: toNullableString(language),
       original_language: toNullableString(original_language),
       video_url: youtubeReview.videoUrl,
-      video_file_url: null,
+      video_linkYt_url: null,
 
       poster_url: `/uploads/${poster.filename}`,
       subtitles: subtitlesFile ? `/uploads/${subtitlesFile.filename}` : null,

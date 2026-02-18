@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes, useLocation } from "react-router";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useEffect } from "react";
 import { Toaster } from "react-hot-toast";
@@ -7,7 +7,6 @@ import { Toaster } from "react-hot-toast";
 import Register from "./Register";
 import Login from "./Login";
 import FilmForm from "./pages/FilmForm/FilmForm";
-import Header from "./pages/FilmForm/Header";
 import JuryScreeningPage from "./pages/JuryScreeningPage";
 import ComiteDashboard from "./ComiteDashboard";
 import DirectorNotifications from "./pages/DirectorNotifications";
@@ -44,19 +43,26 @@ const PUBLIC_CHROME_PATHS = new Set([
   "/winners",
   "/register",
   "/login",
+  "/explorer",
   "/ex",
 ]);
+const PRIVATE_LAYOUT_PREFIXES = ["/admin", "/director", "/comite", "/filmform", "/test"];
 
 function AppShell() {
   const location = useLocation();
   const { i18n, t } = useTranslation();
   const normalizedPath = (location.pathname || "").toLowerCase();
   const isFilmDetailPath = normalizedPath.startsWith("/film/");
+  const isPrivateLayoutPath = PRIVATE_LAYOUT_PREFIXES.some((prefix) =>
+    normalizedPath.startsWith(prefix)
+  );
   const isPublicChromePath =
     PUBLIC_CHROME_PATHS.has(normalizedPath) || isFilmDetailPath;
+  const showNavbar = !isPrivateLayoutPath;
+  const showPublicBackground = showNavbar && isPublicChromePath;
 
   useEffect(() => {
-    if (normalizedPath !== "/ex") return undefined;
+    if (normalizedPath !== "/explorer") return undefined;
 
     const applyLegacyTranslations = () => {
       const translated = t("Valider");
@@ -82,14 +88,18 @@ function AppShell() {
 
   return (
     <div className="font-jakarta">
-      <div className="fixed top-24 right-6 z-[60]">
-        <LanguageSwitch />
-      </div>
-      <Navbar />
-      <CookieConsent />
-      {isPublicChromePath ? <SpaceBackground /> : null}
+      {showNavbar ? (
+        <>
+          <div className="fixed top-24 right-6 z-[60]">
+            <LanguageSwitch />
+          </div>
+          <Navbar />
+          <CookieConsent />
+        </>
+      ) : null}
+      {showPublicBackground ? <SpaceBackground /> : null}
 
-      <div className={isPublicChromePath ? "" : "pt-24"}>
+      <div className={showNavbar && !isPublicChromePath ? "pt-24" : ""}>
         <Routes key={i18n.resolvedLanguage || i18n.language}>
           {/* --- ROUTE PRINCIPALE (VITRINE) --- */}
           <Route path="/" element={<Home />} />
@@ -107,7 +117,8 @@ function AppShell() {
         {/* Routes Opérationnelles */}
         <Route path="/FilmForm" element={<FilmForm />} />
         <Route path="/comite" element={<ComiteDashboard />} />
-        <Route path="/ex" element={<Explore/>}/>
+        <Route path="/explorer" element={<Explore />} />
+        <Route path="/ex" element={<Navigate to="/explorer" replace />} />
         <Route path="/films" element={<FilmsCatalog />} />
         <Route path="/film/:id" element={<FilmDetail />} />
         <Route path="/films/:id" element={<FilmDetail />} />
