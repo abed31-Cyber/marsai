@@ -184,6 +184,14 @@ export default function UsersPage() {
             </div>
           ) : null}
 
+            <button
+            onClick={clique}
+            className="border radius rounded-md">
+              <Link
+              redirect to="/createrole">
+              A jouter un compte
+                </Link>
+            </button>
           <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#09090b]/80">
             <div className="overflow-x-auto">
               <table className="min-w-full text-sm">
@@ -237,14 +245,6 @@ export default function UsersPage() {
           </div>
           <div className="flex">
 
-            <button
-            onClick={clique}
-            className="border radius">
-              <Link
-              redirect to="/createrole">
-              A jouter un compte
-                </Link>
-            </button>
         
           </div>
         </div>

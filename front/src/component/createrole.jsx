@@ -59,7 +59,7 @@ export default function Createrole() {
 
     return (
         <div>
-            <h1 className="text-red-50 ">Salut mec</h1>
+           
             <form
                 className="flex flex-col "
                 onSubmit={valid}>
