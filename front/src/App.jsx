@@ -36,6 +36,7 @@ import NewsletterPage from "./component/admin/NewsletterPage";
 import PartnersPage from "./component/admin/PartnersPage";
 import Explore from "./pages/Explore";
 import LanguageSwitch from "./component/layout/LanguageSwitch";
+import Createrole from "./component/createrole";
 
 const PUBLIC_CHROME_PATHS = new Set([
   "/",
@@ -43,10 +44,10 @@ const PUBLIC_CHROME_PATHS = new Set([
   "/winners",
   "/register",
   "/login",
-  "/ex",
+  "/explore",
 ]);
 const PRIVATE_LAYOUT_PREFIXES = ["/admin", "/director", "/comite", "/filmform", "/test"];
-
+    
 function AppShell() {
   const location = useLocation();
   const { i18n, t } = useTranslation();
@@ -116,7 +117,7 @@ function AppShell() {
         {/* Routes Opérationnelles */}
         <Route path="/FilmForm" element={<FilmForm />} />
         <Route path="/comite" element={<ComiteDashboard />} />
-        <Route path="/ex" element={<Explore/>}/>
+        <Route path="/explore" element={<Explore/>}/>
         <Route path="/films" element={<FilmsCatalog />} />
         <Route path="/film/:id" element={<FilmDetail />} />
         <Route path="/films/:id" element={<FilmDetail />} />
@@ -135,6 +136,8 @@ function AppShell() {
         <Route path="/admin/results" element={<AdminPlaceholder />} />
         <Route path="/admin/events" element={<AdminPlaceholder />} />
         <Route path="/admin/settings" element={<AdminPlaceholder />} />
+        <Route path="/createrole" element={<Createrole/>}/>
+       
 
           {/* --- ESPACE RÉALISATEUR --- */}
           <Route path="/director" element={<DashboardRealisateur />} />

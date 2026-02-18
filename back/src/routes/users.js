@@ -63,35 +63,37 @@ router.patch(
   authMiddleware,
   validateRequest({ params: userIdParams, body: updateEmailSchema }),
   async function (req, res, next) {
-  try {
-    const authId = Number(req.user?.id);
-    const userId = Number(req.params.id);
-    if (!Number.isFinite(authId) || authId <= 0) {
-      return res.status(401).json({ error: 'UNAUTHORIZED', message: 'user_id required' });
-    }
-
-    if (authId !== userId) {
-      const authUser = await User.findByPk(authId);
-      if (!authUser || authUser.role !== 'admin') {
-        return res.status(403).json({ error: 'FORBIDDEN', message: 'not owner' });
+    try {
+      const authId = Number(req.user?.id);
+      const userId = Number(req.params.id);
+      if (!Number.isFinite(authId) || authId <= 0) {
+        return res.status(401).json({ error: 'UNAUTHORIZED', message: 'user_id required' });
       }
+
+      if (authId !== userId) {
+        const authUser = await User.findByPk(authId);
+        if (!authUser || authUser.role !== 'admin') {
+          return res.status(403).json({ error: 'FORBIDDEN', message: 'not owner' });
+        }
+      }
+
+      const { email } = req.body;
+
+      const existing = await User.findOne({ where: { email } });
+      if (existing && existing.id !== userId) {
+        return res.status(409).json({ error: 'CONFLICT', message: 'email already in use' });
+      }
+
+      const user = await User.findByPk(userId);
+      if (!user) return res.status(404).json({ message: 'User not found' });
+
+      await user.update({ email });
+      res.json({ id: user.id, email: user.email, role: user.role });
+    } catch (error) {
+      next(error);
     }
+  });
 
-    const { email } = req.body;
 
-    const existing = await User.findOne({ where: { email } });
-    if (existing && existing.id !== userId) {
-      return res.status(409).json({ error: 'CONFLICT', message: 'email already in use' });
-    }
-
-    const user = await User.findByPk(userId);
-    if (!user) return res.status(404).json({ message: 'User not found' });
-
-    await user.update({ email });
-    res.json({ id: user.id, email: user.email, role: user.role });
-  } catch (error) {
-    next(error);
-  }
-});
 
 export default router;

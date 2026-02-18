@@ -26,8 +26,6 @@ export default function Explore() {
             }
             const test = await response.json();
             setFilm(test[0])
-            console.log(test)
-
         } catch (err) {
             setStatus({
                 type: "error",
@@ -48,8 +46,7 @@ export default function Explore() {
                 throw new Error('Erreur${response.status}')
             }
             const parsed = await response.json();
-            // console.log(parsed)
-            setTableau(parsed)
+           setTableau(parsed)
 
         } catch (err) {
             setStatus({
@@ -72,8 +69,6 @@ export default function Explore() {
             }
             const test = await response.json();
             setChat(test)
-            console.log(test)
-
         } catch (err) {
             setStatus({
                 type: "error",
@@ -94,9 +89,7 @@ export default function Explore() {
                 throw new Error('Erreur${response.status}')
             }
             const parsed = await response.json();
-            console.log(parsed.film[0])
-            console.log("rhahim")
-            setFil(parsed.film)
+           setFil(parsed.film)
 
 
         } catch (err) {
@@ -113,22 +106,25 @@ export default function Explore() {
         const form = new FormData(event.target);
         const id = form.get("id");
         setNombre(id);
-        console.log(id)
     }
     const cliquage = () => {
         setIa("chatgpt")
-        console.log("rhahim")
     }
     const tool = () => {
         setIa("	ToolName")
-        console.log("rhahim")
     }
+      const claude = () => {
+        setIa("	claude")
+   }
+      const mid = () => {
+        setIa("	midjourney")
+    }
+    
     const input = (event) => {
         const form = new FormData();
-        // console.log(event.target)
-        form.append("id", event.target.value)
+       form.append("id", event.target.value)
         setFiltre(event.target.value)
-        // fetFiltre();
+
 
     }
     useEffect(() => {
@@ -158,7 +154,7 @@ export default function Explore() {
         return (
             <div className="grid-rows-5">
                 <h2>{film.title}</h2>
-                <h1>{film.synopsis}</h1>
+                {/* <h1>{film.synopsis}</h1> */}
                 <img src={film.poster_url} alt="" />
             </div>
         )
@@ -168,7 +164,7 @@ export default function Explore() {
             <div className="grid-rows-5">
                 <div>
                     <h2 className="text-blue-500">{film.title}</h2>
-                    <h1 className="text-red-500">{film.synopsis}</h1>
+                    {/* <h1 className="text-red-500">{film.synopsis}</h1> */}
                     <img src={film.poster_url} alt="" />
                 </div>
             </div >
@@ -178,7 +174,7 @@ export default function Explore() {
         return (
             <div className="grid-rows-5">
                 <h2 className="text-amber-300">{film.title}</h2>
-                <h1 className="text-emerald-400">{film.synopsis}</h1>
+                {/* <h1 className="text-emerald-400">{film.synopsis}</h1> */}
                 <img src={film.poster_url} alt="" />
             </div>
         )
@@ -192,7 +188,7 @@ export default function Explore() {
                 className="rounded-full  flex justify-center mt-20">
 
                 <input
-                    className="rounded-full border  text-amber-50 max-[475px]:bg-amber-400"
+                    className="rounded-full border  text-amber-50 "
                     // placeholder="Recherche un film, un réalisateur"
                     name="id"
                 />
@@ -201,22 +197,69 @@ export default function Explore() {
                 <button
                     className="text-amber-50">Valider</button>
             </form>
+            <div className=" justify-end"> 
 
-            <button
-                className="bg-amber-50 flex justify-center"
-                onClick={cliquage}
-            >ChatGPT</button>
+                <button
+                    className="bg-amber-50 flex justify-center"
+                    onClick={cliquage}
+                >ChatGPT</button>
 
-            <button
-                className="bg-amber-50 flex justify-center"
-                onClick={tool}
-            >ToolName</button>
+                <button
+                    className="bg-amber-50 flex justify-center"
+                    onClick={tool}
+                >ToolName</button>
 
-            {/* {olala} */}
+                <button
+                    className="bg-amber-50 flex justify-center"
+                    onClick={claude}
+                >Claude</button>
+
+                <button
+                    className="bg-amber-50 flex justify-center"
+                    onClick={mid}
+                >Midjourney</button>
+
+                <button
+                    className="bg-amber-50 flex justify-center"
+                    onClick={tool}
+                >DALL-E-3</button>
+
+                <button
+                    className="bg-amber-50 flex justify-center"
+                    onClick={tool}
+                >Runway Gen-2</button>
+
+                <button
+                    className="bg-amber-50 flex justify-center"
+                    onClick={tool}
+                >Pika Labs</button>
+
+                <button
+                    className="bg-amber-50 flex justify-center"
+                    onClick={tool}
+                >Luma Dream Machine</button>
+
+                <button
+                    className="bg-amber-50 flex justify-center"
+                    onClick={tool}
+                >Suno AI</button>
+
+                <button
+                    className="bg-amber-50 flex justify-center"
+                    onClick={tool}
+                >Eleven Labs</button>
+
+                <button
+                    className="bg-amber-50 flex justify-center"
+                    onClick={tool}
+                >Stable Diffusion</button>
+            </div>
+
+
 
             {test}
             {test1}
-            
+
 
 
 
