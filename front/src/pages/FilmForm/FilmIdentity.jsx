@@ -155,7 +155,7 @@ function FilmIdentity({
         </div>
 
         <div>
-          <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="music_credits">
+          <label className="block text-xs lowercase text-gray-500 mb-1 text-justify" htmlFor="music_credits">
             {t("Droits d'auteurs musique / banques de sons*")}
             <Tooltip text="Si vous utilisez une musique dans votre film, il vous faut en être l'ayant droit ou avoir acquis l'autorisation d'usage auprès de l'auteur ou de ses ayants droit. Une preuve pourra vous être demandée par notre équipe. De nombreuses musiques sont par ailleurs libres de droit, par exemple la bibliothèque audio de YouTube. En suivant, merci d'indiquer les crédits musicaux, licences ou banques de sons utilisées" />
           </label>

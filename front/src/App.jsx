@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes, useLocation } from "react-router";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useEffect } from "react";
 import { Toaster } from "react-hot-toast";
@@ -62,7 +62,7 @@ function AppShell() {
   const showPublicBackground = showNavbar && isPublicChromePath;
 
   useEffect(() => {
-    if (normalizedPath !== "/ex") return undefined;
+    if (normalizedPath !== "/explorer") return undefined;
 
     const applyLegacyTranslations = () => {
       const translated = t("Valider");
