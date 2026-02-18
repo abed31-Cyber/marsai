@@ -526,9 +526,18 @@ router.delete('/:id', authMiddleware, validateRequest({ params: filmIdParams }),
       return res.status(403).json({ error: 'FORBIDDEN', message: 'not owner' });
     }
 
-    const youtubeDeleteResult = await deleteUploadedYouTubeVideo({
-      videoUrl: film.video_url,
-    });
+    const youtubeSources = [film.video_url, film.video_linkYt_url]
+      .map((value) => String(value || '').trim())
+      .filter(Boolean);
+
+    let youtubeDeleteResult = { deleted: false, skipped: true };
+    for (const source of youtubeSources) {
+      youtubeDeleteResult = await deleteUploadedYouTubeVideo({ videoUrl: source });
+      if (youtubeDeleteResult.skipped !== true) {
+        break;
+      }
+    }
+
     if (youtubeDeleteResult.deleted === false && youtubeDeleteResult.skipped !== true) {
       return res.status(502).json({
         error: 'YOUTUBE_DELETE_FAILED',

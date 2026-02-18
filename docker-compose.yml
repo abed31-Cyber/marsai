@@ -27,6 +27,24 @@ services:
     depends_on:
       - db
 
+  redis:
+    image: redis:7-alpine
+    container_name: marsai_redis
+    restart: unless-stopped
+    environment:
+      REDIS_PASSWORD: "${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}"
+    command:
+      - sh
+      - -c
+      - exec redis-server --appendonly yes --save 60 1000 --requirepass "$$REDIS_PASSWORD"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
   api:
     build:
       context: ./back
@@ -47,16 +65,56 @@ services:
       YOUTUBE_CLIENT_ID: "${YOUTUBE_CLIENT_ID:-}"
       YOUTUBE_CLIENT_SECRET: "${YOUTUBE_CLIENT_SECRET:-}"
       YOUTUBE_REFRESH_TOKEN: "${YOUTUBE_REFRESH_TOKEN:-}"
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_DB: 0
+      REDIS_PASSWORD: "${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}"
       CHOKIDAR_USEPOLLING: "true"
     ports:
       - "3000:3000"
     depends_on:
       db:
         condition: service_healthy
+      redis:
+        condition: service_healthy
     volumes:
       - ./back:/app/back
       - /app/back/node_modules
     command: sh -c "npm install --include=dev && npm run db:migrate:docker && npm run db:seed:all:docker && npm run dev"
+
+  api_worker:
+    build:
+      context: ./back
+      dockerfile: Dockerfile
+    container_name: marsai_api_worker
+    restart: unless-stopped
+    working_dir: /app/back
+    environment:
+      DB_HOST: db
+      DB_NAME: marsai
+      DB_USER: user
+      DB_PASSWORD: user
+      NODE_ENV: development
+      NPM_CONFIG_PRODUCTION: "false"
+      YOUTUBE_API_KEY: "${YOUTUBE_API_KEY:-}"
+      GOOGLE_CLIENT_ID: "${GOOGLE_CLIENT_ID:-}"
+      YOUTUBE_CLIENT_ID: "${YOUTUBE_CLIENT_ID:-}"
+      YOUTUBE_CLIENT_SECRET: "${YOUTUBE_CLIENT_SECRET:-}"
+      YOUTUBE_REFRESH_TOKEN: "${YOUTUBE_REFRESH_TOKEN:-}"
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_DB: 0
+      REDIS_PASSWORD: "${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}"
+      CHOKIDAR_USEPOLLING: "true"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./back:/app/back
+      - /app/back/node_modules
+    command: sh -c "npm install --include=dev && npm run worker:youtube"
 
   front:
     image: node:20-alpine
@@ -94,3 +152,4 @@ services:
 
 volumes:
   db_data:
+  redis_data:
