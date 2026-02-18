@@ -166,8 +166,6 @@
   "Connexion Google impossible.": "Connexion Google impossible.",
   "Impossible de charger Google Auth.": "Impossible de charger Google Auth.",
   "Connexion Google...": "Connexion Google...",
-  "Inscription Google : vous devrez compléter vos informations dans le profil réalisateur après connexion.": "Inscription Google : vous devrez compléter vos informations dans le profil réalisateur après connexion.",
-  "Inscription Google réussie. Complétez votre profil réalisateur dans votre espace après connexion.": "Inscription Google réussie. Complétez votre profil réalisateur dans votre espace après connexion.",
   "Programmation": "Programmation",
   "Deux Journées": "Deux Journées",
   "D'Immersion": "D'Immersion",
@@ -390,7 +388,9 @@
   "Connexion...": "Connexion...",
   "Se connecter": "Se connecter",
   "ou": "ou",
+  "Inscription Google réussie. Complétez votre profil réalisateur dans votre espace après connexion.": "Inscription Google réussie. Complétez votre profil réalisateur dans votre espace après connexion.",
   "Erreur lors de la connexion Google.": "Erreur lors de la connexion Google.",
+  "Inscription Google : vous devrez compléter vos informations dans le profil réalisateur après connexion.": "Inscription Google : vous devrez compléter vos informations dans le profil réalisateur après connexion.",
   "Attribution des films": "Attribution des films",
   "MARS.A.I": "MARS.A.I",
   "Back-office officiel": "Back-office officiel",
@@ -462,7 +462,6 @@
   "Tous les evenements pour vos films, avec statut de lecture.": "Tous les evenements pour vos films, avec statut de lecture.",
   "05. CERTIFICATIONS": "05. CERTIFICATIONS",
   "Ce champ est obligatoire": "Ce champ est obligatoire",
-  "J'accepte le": "J'accepte le",
   "règlement intérieur du festival": "règlement intérieur du festival",
   "Vous devez accepter le règlement": "Vous devez accepter le règlement",
   "01. IDENTITÉ DU FILM": "01. IDENTITÉ DU FILM",
@@ -558,5 +557,6 @@
   "Mentions legales": "Mentions legales",
   "zola": "zola",
   "bonjour page test": "bonjour page test",
-  "Erreur de saisie": "Erreur de saisie"
+  "Erreur de saisie": "Erreur de saisie",
+  "J'accepte le": "J'accepte le"
 }

@@ -6,6 +6,10 @@ import Tooltip from "./component/sharedComponent/Tooltip.jsx";
 import toast from "react-hot-toast";
 import { FilmFormSchema } from "./validation/schemas.js";
 import { t } from "@i18n";
+import { Link } from "react-router";
+import InternalRegulations from "./component/sharedComponent/internalRegulations";
+
+
 
 const AI_TOOL_OPTIONS = [
   "ChatGPT",
@@ -884,7 +888,7 @@ export default function FilmSubmissionForm() {
                 type="number"
                 min="1"
                 className="w-full rounded-md border border-white/15 bg-[#111217] py-2 px-3 text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#51A2FF]"
-                placeholder={t("900")} />
+                placeholder={t("60")} />
 
               {errors.duration_seconds && <p className="text-red-300 text-xs mt-1">{errors.duration_seconds.message}</p>}
             </div>
@@ -941,20 +945,7 @@ export default function FilmSubmissionForm() {
 
           </div>
 
-          {/* <div>
-              <label className="block text-xs uppercase font-semibold text-slate-400 mb-1" htmlFor="language">Langue* (interface / soumission)</label>
-              <input
-                {...register("language", { required: "La langue est requise" })}
-                id="language"
-                type="text"
-                className="w-full rounded-md border border-white/15 bg-[#111217] py-2 px-3 text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#51A2FF]"
-                placeholder="Français"
-              />
-              {errors.language && <p className="text-red-300 text-xs mt-1">{errors.language.message}</p>}
-             </div> */}
-
-
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-12">
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-12">
             <div>
               <label className="block text-xs uppercase font-semibold text-slate-400 mb-1" htmlFor="synopsis">{t("Description / Synopsis* (FR)")}</label>
               <textarea
@@ -1607,11 +1598,22 @@ export default function FilmSubmissionForm() {
                     {...register("rules_acceptation", { required: true })}
                     className="mt-0.5 h-4 w-4 rounded border-white/15 text-[#2B7FFF] focus:ring-[#51A2FF]"
                   />
-                  <span>{t("J'accepte le r\xE8glement du festival*.")}</span>
-                </label>
+                  <span>{t("J'accepte le")} {" "}
+                    <Link
+                    to="/internalRegulations"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#246BAD] underline hover:text-[#1b4f7a]"
+                    >
+                      {t("règlement du festival")}
+                    </Link>
+                    *
+                  </span>
+                
                 {errors.rules_acceptation &&
                   <p className="text-red-300 text-xs ">{errors.rules_acceptation.message}</p>
                 }
+                </label>
 
                 <label className="flex items-start gap-3 text-xs text-slate-300">
                   <input
