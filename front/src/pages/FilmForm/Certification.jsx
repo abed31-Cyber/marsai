@@ -1,5 +1,6 @@
 import { t } from "@i18n";
 import { Link } from "react-router";
+import { internalRegulations } from "../../component/sharedComponent/internalRegulations.jsx";
 
 function Certification({ register, errors }) {
   return (
@@ -35,7 +36,7 @@ function Certification({ register, errors }) {
           <span>
             {t("J'accepte le")}{" "}
             <Link
-              to="/internal-regulations"
+              to="/internalRegulations"
               target="_blank"
               className="text-[#246BAD] underline hover:text-[#1b4f7a]"
             >

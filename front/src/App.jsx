@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { Toaster } from "react-hot-toast";
 
 
+
 import Register from "./Register";
 import Login from "./Login";
 import FilmForm from "./pages/FilmForm/FilmForm";
@@ -22,6 +23,7 @@ import CookieConsent from "./component/sharedComponent/ui/CookiesConsent";
 import FAQ from "./pages/FAQ";
 import MentionsLegales from "./pages/MentionsLegales";
 import Confidentialite from "./pages/Confidentialite";
+import InternalRegulations from "./component/sharedComponent/internalRegulations";
 
 
 // Import de la Page d'Accueil (Vitrine)
@@ -112,7 +114,7 @@ function AppShell() {
         <Route path="faq" element={<FAQ />} />
         <Route path="mentions-legales" element={<MentionsLegales />} />
         <Route path="confidentialite" element={<Confidentialite />} />
-        
+        <Route path="/internalRegulations" element={<InternalRegulations/>}/>
         {/* Route de Test (Jury) */}
         <Route path="test" element={<JuryScreeningPage />} />
         

@@ -453,7 +453,6 @@
   "Tous les evenements pour vos films, avec statut de lecture.": "Tous les evenements pour vos films, avec statut de lecture.",
   "05. CERTIFICATIONS": "05. CERTIFICATIONS",
   "Ce champ est obligatoire": "Ce champ est obligatoire",
-  "J'accepte le": "J'accepte le",
   "règlement intérieur du festival": "règlement intérieur du festival",
   "Vous devez accepter le règlement": "Vous devez accepter le règlement",
   "01. IDENTITÉ DU FILM": "01. IDENTITÉ DU FILM",
@@ -547,6 +546,7 @@
   "zola": "zola",
   "bonjour page test": "bonjour page test",
   "Erreur de saisie": "Erreur de saisie",
+  "J'accepte le": "J'accepte le"
   "Lien YouTube invalide ou vidéo inaccessible.": "Lien YouTube invalide ou vidéo inaccessible.",
   "Lien YouTube": "Lien YouTube",
   "https://youtube.com/...": "https://youtube.com/...",
