@@ -355,6 +355,24 @@ export default function FilmSubmissionForm() {
     throw new Error(extractSubmissionMessage(payload, fallbackMessage));
   };
 
+  const ensureYoutubeConnected = async (userId) => {
+    const response = await fetch("/api/auth/youtube/status", {
+      headers: {
+        "x-user-id": userId
+      }
+    });
+
+    const payload = await response.json().catch(() => null);
+    if (!response.ok) {
+      throw new Error(payload?.message || `HTTP ${response.status}`);
+    }
+    if (!payload?.connected) {
+      throw new Error(
+        "Connectez votre chaîne YouTube dans votre profil réalisateur avant de finaliser la soumission."
+      );
+    }
+  };
+
   const onSubmit = async (data) => {
     try {
       setSubmitStatus("");
@@ -514,6 +532,10 @@ export default function FilmSubmissionForm() {
       const userId = userIdFromQuery || storedUserId;
       if (!userId) {
         throw new Error("Veuillez vous inscrire avant de soumettre un film.");
+      }
+
+      if (!isEditMode) {
+        await ensureYoutubeConnected(userId);
       }
 
       if (!isEditMode) {

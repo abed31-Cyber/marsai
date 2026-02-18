@@ -3,6 +3,10 @@ import db from "../models/index.js";
 import { uploadVideoAndReviewForSubmission } from "../services/youtubeSubmissionService.js";
 import { enqueueFilmYoutubeUpload } from "../services/filmYoutubeQueue.js";
 import {
+  getUserYoutubeOauthRecord,
+  getUserYoutubeRefreshToken,
+} from "../services/userYoutubeOAuthService.js";
+import {
   createFilmSubmissionTask,
   getFilmSubmissionTask,
 } from "../services/filmSubmissionProgressStore.js";
@@ -52,11 +56,75 @@ const reportProgress = (req, payload) => {
   callback(payload);
 };
 
+const collectUploadedFilePaths = (req) => {
+  const fileGroups = req?.files && typeof req.files === "object" ? Object.values(req.files) : [];
+  return fileGroups
+    .flatMap((group) => (Array.isArray(group) ? group : []))
+    .map((file) => String(file?.path || "").trim())
+    .filter(Boolean);
+};
+
+const cleanupRequestFiles = async (req) => {
+  const filePaths = collectUploadedFilePaths(req);
+  if (!filePaths.length) return;
+  await Promise.all(filePaths.map((filePath) => deleteFileQuietly(filePath)));
+};
+
+const buildHttpError = ({ status = 500, code = "INTERNAL_ERROR", message }) => {
+  const error = new Error(message || "Erreur interne");
+  error.status = status;
+  error.code = code;
+  return error;
+};
+
+const requireAuthenticatedDirector = async (req) => {
+  const authUserId = Number(req.user?.id);
+  if (!Number.isFinite(authUserId) || authUserId <= 0) {
+    throw buildHttpError({
+      status: 401,
+      code: "UNAUTHORIZED",
+      message: "Non autorisé",
+    });
+  }
+
+  const user = await User.findByPk(authUserId);
+  if (!user) {
+    throw buildHttpError({
+      status: 401,
+      code: "UNAUTHORIZED",
+      message: "Utilisateur introuvable.",
+    });
+  }
+
+  const role = String(user.role || "").toLowerCase();
+  if (!["director", "admin"].includes(role)) {
+    throw buildHttpError({
+      status: 403,
+      code: "FORBIDDEN",
+      message: "Seuls les réalisateurs peuvent soumettre un film.",
+    });
+  }
+
+  return { userId: authUserId, user };
+};
+
+const requireYoutubeOAuthConnection = async (userId) => {
+  const oauth = await getUserYoutubeOauthRecord(userId);
+  if (!oauth) {
+    throw buildHttpError({
+      status: 412,
+      code: "YOUTUBE_OAUTH_REQUIRED",
+      message:
+        "Connectez votre chaîne YouTube dans votre profil réalisateur avant de soumettre un film.",
+    });
+  }
+};
+
 export const submitFilm = async (req, res) => {
+  let shouldCleanupRequestFiles = true;
   try {
-    if (!req.user) {
-      return res.status(401).json({ message: "Non autorisé" });
-    }
+    const { userId: authUserId } = await requireAuthenticatedDirector(req);
+    await requireYoutubeOAuthConnection(authUserId);
 
     reportProgress(req, {
       stage: "validation",
@@ -188,6 +256,16 @@ export const submitFilm = async (req, res) => {
       message: "Upload YouTube en attente...",
     });
 
+    const oauthCredentials = await getUserYoutubeRefreshToken(authUserId);
+    if (!oauthCredentials?.refreshToken) {
+      throw buildHttpError({
+        status: 412,
+        code: "YOUTUBE_OAUTH_REQUIRED",
+        message:
+          "Connectez votre chaîne YouTube dans votre profil réalisateur avant de soumettre un film.",
+      });
+    }
+
     let youtubeReview = null;
     try {
       youtubeReview = await uploadVideoAndReviewForSubmission({
@@ -197,6 +275,7 @@ export const submitFilm = async (req, res) => {
         mimeType: videoFile.mimetype,
         title,
         synopsis,
+        refreshToken: oauthCredentials.refreshToken,
         onProgress: (payload) => reportProgress(req, payload),
       });
     } finally {
@@ -226,16 +305,8 @@ export const submitFilm = async (req, res) => {
     const aiToolsRaw = ai_tools ?? ai_tools_alt ?? [];
     const aiTools = Array.isArray(aiToolsRaw) ? aiToolsRaw : [aiToolsRaw];
 
-    let safeUserId = req.user?.id ?? null;
-    if (safeUserId != null) {
-      const existingUser = await User.findByPk(safeUserId);
-      if (!existingUser) {
-        safeUserId = null;
-      }
-    }
-
     const film = await Film.create({
-      user_id: safeUserId,
+      user_id: authUserId,
 
       title: toNullableString(title),
       title_en: toNullableString(title_en),
@@ -280,6 +351,7 @@ export const submitFilm = async (req, res) => {
       created_at: new Date(),
       updated_at: new Date()
     });
+    shouldCleanupRequestFiles = false;
 
     if (collaborators && Array.isArray(collaborators) && collaborators.length) {
       const qi = db.sequelize.getQueryInterface();
@@ -324,12 +396,16 @@ export const submitFilm = async (req, res) => {
     });
 
   } catch (error) {
+    if (shouldCleanupRequestFiles) {
+      await cleanupRequestFiles(req);
+    }
     console.error(error);
     const sqlMessage = error?.parent?.sqlMessage || error?.original?.sqlMessage || null;
     const detail = sqlMessage || error?.message || null;
     const statusCode = Number(error?.status || error?.statusCode) || 500;
 
     res.status(statusCode).json({
+      ...(error?.code ? { error: error.code } : {}),
       message: statusCode >= 500 ? "Erreur soumission film" : (error?.message || "Soumission refusée"),
       ...(error?.reason ? { reason: error.reason } : {}),
       ...(Array.isArray(error?.details) ? { details: error.details } : {}),
@@ -343,10 +419,10 @@ export const submitFilm = async (req, res) => {
 };
 
 export const submitFilmAsync = async (req, res) => {
+  let shouldCleanupRequestFiles = true;
   try {
-    if (!req.user) {
-      return res.status(401).json({ message: "Non autorisé" });
-    }
+    const { userId: authUserId } = await requireAuthenticatedDirector(req);
+    await requireYoutubeOAuthConnection(authUserId);
 
     const {
       title,
@@ -459,16 +535,8 @@ export const submitFilmAsync = async (req, res) => {
     const aiToolsRaw = ai_tools ?? ai_tools_alt ?? [];
     const aiTools = Array.isArray(aiToolsRaw) ? aiToolsRaw : [aiToolsRaw];
 
-    let safeUserId = req.user?.id ?? null;
-    if (safeUserId != null) {
-      const existingUser = await User.findByPk(safeUserId);
-      if (!existingUser) {
-        safeUserId = null;
-      }
-    }
-
     const film = await Film.create({
-      user_id: safeUserId,
+      user_id: authUserId,
 
       title: toNullableString(title),
       title_en: toNullableString(title_en),
@@ -512,6 +580,7 @@ export const submitFilmAsync = async (req, res) => {
       created_at: new Date(),
       updated_at: new Date(),
     });
+    shouldCleanupRequestFiles = false;
 
     if (collaborators && Array.isArray(collaborators) && collaborators.length) {
       const qi = db.sequelize.getQueryInterface();
@@ -537,7 +606,6 @@ export const submitFilmAsync = async (req, res) => {
       await qi.bulkInsert("collaborators", rows);
     }
 
-    const authUserId = Number(req.user?.id);
     const task = createFilmSubmissionTask({
       userId: Number.isFinite(authUserId) ? authUserId : null,
       initialMessage: "Soumission enregistrée. Upload YouTube en file d'attente.",
@@ -565,11 +633,15 @@ export const submitFilmAsync = async (req, res) => {
       queue: queueMeta,
     });
   } catch (error) {
+    if (shouldCleanupRequestFiles) {
+      await cleanupRequestFiles(req);
+    }
     const sqlMessage = error?.parent?.sqlMessage || error?.original?.sqlMessage || null;
     const detail = sqlMessage || error?.message || null;
     const statusCode = Number(error?.status || error?.statusCode) || 500;
 
     return res.status(statusCode).json({
+      ...(error?.code ? { error: error.code } : {}),
       message: statusCode >= 500 ? "Erreur soumission film" : (error?.message || "Soumission refusée"),
       ...(error?.reason ? { reason: error.reason } : {}),
       ...(Array.isArray(error?.details) ? { details: error.details } : {}),
