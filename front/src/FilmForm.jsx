@@ -828,7 +828,7 @@ export default function FilmSubmissionForm() {
           {t("IDENTIT\xC9 DU FILM")}
         </p>
         {/* 01. Identité du film */}
-        <fieldset className={SECTION_CARD_CLASS}>
+        <div className={SECTION_CARD_CLASS}>
 
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <div className="flex-1">
@@ -985,7 +985,7 @@ export default function FilmSubmissionForm() {
             </div>
             <input type="hidden" {...register("music_credits", { required: true })} />
           </div>
-        </fieldset>
+        </div>
 
 
         <p className={SECTION_TITLE_CLASS}>
@@ -993,7 +993,7 @@ export default function FilmSubmissionForm() {
           {t("M\xC9DIA & DIFFUSION")}
         </p>
         {/* 02. Média & Diffusion */}
-        <fieldset className={SECTION_CARD_CLASS}>
+        <div className={SECTION_CARD_CLASS}>
           {isEditMode ?
             <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
               {t("La vidéo ne peut pas être remplacée en mode édition. Créez une nouvelle soumission pour changer la vidéo.")}
@@ -1089,7 +1089,7 @@ export default function FilmSubmissionForm() {
 
             }
           </div>
-        </fieldset>
+        </div>
 
 
         <p className={SECTION_TITLE_CLASS}>
@@ -1097,7 +1097,7 @@ export default function FilmSubmissionForm() {
           {t("D\xC9CLARATION TECHNOLOGIQUE")}
         </p>
         {/* 03. Déclaration technologique */}
-        <fieldset className={`${SECTION_CARD_CLASS} border-[#AD46FF]/40 text-slate-300`}>
+        <div className={`${SECTION_CARD_CLASS} border-[#AD46FF]/40 text-slate-300`}>
 
           <p className="text-xs border border-white/15 rounded-md p-4 leading-tight">
             {t("MARS.A.I exige une transparence totale sur l'utilisation de l'intelligence artificielle.\n            S\xE9lectionnez tous les outils g\xE9n\xE9ratifs sollicit\xE9s dans votre processus cr\xE9atif.")}
@@ -1204,14 +1204,14 @@ export default function FilmSubmissionForm() {
               {errors.ai_methodology && <p className="text-red-400 text-xs mt-1">{errors.ai_methodology.message}</p>}
             </div>
           </div>
-        </fieldset>
+        </div>
 
         <p className={SECTION_TITLE_CLASS}>
           <span className={SECTION_TITLE_INDEX_CLASS}>04</span>
           {t("COORDONN\xC9ES DU R\xC9ALISATEUR")}
         </p>
         {/* 04. Coordonnées du réalisateur */}
-        <fieldset className={SECTION_CARD_CLASS}>
+        <div className={SECTION_CARD_CLASS}>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs uppercase font-semibold text-slate-400 mb-1" htmlFor="director_first_name">{t("Pr\xE9nom*")}</label>
@@ -1444,7 +1444,7 @@ export default function FilmSubmissionForm() {
             <input type="hidden" {...register("director_social_links", { required: true })} />
             {errors.director_social_links && <p className="text-red-300 text-xs mt-2">{errors.director_social_links.message}</p>}
           </div>
-        </fieldset>
+        </div>
 
 
 
@@ -1453,7 +1453,7 @@ export default function FilmSubmissionForm() {
                 {t("CERTIFICATIONS")}
               </p>
               {/* 05. Certifications */}
-              <fieldset className={SECTION_CARD_CLASS}>
+              <div className={SECTION_CARD_CLASS}>
 
                 <label className="flex items-start gap-3 text-xs text-slate-300 m-px">
                   <input
@@ -1500,7 +1500,7 @@ export default function FilmSubmissionForm() {
 
                   <span>{t("J'autorise l'utilisation d'extraits \xE0 des fins de promotion.")}</span>
                 </label>
-              </fieldset>
+              </div>
 
               {/* Footer */}
               <div className="text-center text-xs italic text-slate-300 mt-6">
