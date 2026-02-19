@@ -39,6 +39,7 @@ import PartnersPage from "./component/admin/PartnersPage";
 import Explore from "./pages/Explore";
 import LanguageSwitch from "./component/layout/LanguageSwitch";
 import Createrole from "./component/createrole";
+import Chat from "./pages/chatgpt";
 
 const PUBLIC_CHROME_PATHS = new Set([
   "/",
@@ -128,6 +129,7 @@ function AppShell() {
         <Route path="/film/:id" element={<FilmDetail />} />
         <Route path="/films/:id" element={<FilmDetail />} />
         <Route path="/winners" element={<Winners />} />
+        <Route path="chat" element={<Chat/>}/>
 
         {/* --- ESPACE ADMIN --- */}
         <Route path="/admin/dashboard" element={<Dashboard />} />

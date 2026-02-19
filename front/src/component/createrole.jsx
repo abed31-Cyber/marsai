@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router";
 import { useState } from "react";
+import { KeyRound, Mail } from 'lucide-react';
 
 
 
@@ -62,29 +63,49 @@ export default function Createrole() {
     }
     const Comite = () => {
         const comit = "comite"
-        console.log(comit)
         setRole(comit)
     }
-    
+
 
 
     return (
-        <div>
+        <div className="min-h-screen bg-[#050505] text-white relative overflow-hidden">
+            {/* Background Gradient Header */}
+            <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-[#1C398E] via-[#59168B] to-black" />
+            <div className="absolute top-[-96px] left-[-96px] w-[384px] h-[384px] bg-[#2B7FFF]/20 blur-[100px] rounded-full" />
+            <div className="absolute top-[32px] right-[-96px] w-[384px] h-[384px] bg-[#AD46FF]/20 blur-[100px] rounded-full" />
 
-            <form
-                className="flex  justify-center "
-                onSubmit={valid}
-            >
-                <input type="text" className="text-white" name="mail" placeholder="email" />
-                <input type="text" className="text-white" name="pass" placeholder="password" />
-                <select className="text-white"  name="country">
-             
-                    <option onClick={Comite} value="comite">Comite</option>
-                    <option onClick={Admin}  value="admin">Admin</option>
 
-                </select>
-               <button>Valider</button>
-            </form>
+            <div className="  relative max-w-[1024px] mx-auto pt-[224px] px-6 pb-24">
+                <form
+                    className="grid justify-center h-100      max-[475px]:grid  "
+                    onSubmit={valid}
+                >
+                    <div className="flex flex-col">
+                        <label >Email</label>
+                        <div className="flex border rounded-2xl h-10 bg-[#AD46FF]/20">
+                            <Mail className="pl-1 h-10"/>
+                            <input type="text" className="pl-1" name="mail" placeholder="email" />
+                        </div>
+                    </div>
+
+                    <div className="flex flex-col">
+                        <label >Password</label>
+                        <div className="flex border rounded-2xl h-10 bg-[#AD46FF]/20">
+                            <KeyRound className="pl-1 h-10" />
+                            <input type="text" className=" pl-1" name="pass" placeholder="password" />
+                        </div>
+                    </div>
+                    <select className="text-white" name="country">
+                        <option onClick={Comite} value="comite">Comite</option>
+                        <option onClick={Admin} value="admin">Admin</option>
+
+                    </select>
+                    <button>Valider</button>
+                </form>
+
+            </div>
+
 
 
 
