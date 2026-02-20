@@ -60,7 +60,7 @@ const seeder = {
           last_name: 'Fontaine',
           country: 'France',
           phone: '+33 6 12 34 56 78',
-          school: 'La Fémis – École nationale supérieure des métiers de l'image et du son',
+          school: "La Fémis – École nationale supérieure des métiers de l'image et du son",
           social_links: 'instagram:https://instagram.com/marie.fontaine.films|x:https://x.com/mariefontaine',
           birth_date: new Date('1993-04-15'),
           bio: 'Réalisatrice spécialisée dans le cinéma génératif et les nouvelles narrations assistées par IA. Diplômée de La Fémis, ses œuvres ont été sélectionnées dans plusieurs festivals internationaux.',
