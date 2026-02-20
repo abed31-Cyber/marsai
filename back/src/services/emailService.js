@@ -1,15 +1,6 @@
-// Validation des variables d'environnement au demarrage.
-if (!process.env.RESEND_API_KEY) {
-  console.warn('[email] RESEND_API_KEY missing in environment, email sending is disabled.');
-} else if (!process.env.RESEND_API_KEY.startsWith('re_')) {
-  console.warn('[email] RESEND_API_KEY looks invalid (expected prefix "re_").');
-}
 
-if (!process.env.RESEND_SEGMENT_ID) {
-  console.warn('[email] RESEND_SEGMENT_ID missing in environment, contact sync and broadcasts are limited.');
-}
 
-const SEGMENT_ID = process.env.RESEND_SEGMENT_ID;
+// Validation lazy : on ne valide pas au top-level car dotenv n'est peut-etre pas encore charge.
 let resendClientPromise = null;
 
 const providerUnavailable = (details) => ({
@@ -45,7 +36,7 @@ export const sendEmail = async ({ to, subject, html }) => {
   try {
     const resend = await getResendClient();
     const response = await resend.emails.send({
-      from: 'Mars.AI <newsletter@resend.dev>',
+      from: 'Mars.AI <onboarding@resend.dev>',
       to,
       subject,
       html,
@@ -66,7 +57,7 @@ export const sendEmail = async ({ to, subject, html }) => {
 export const addContact = async ({ email, firstName, lastName, segmentId }) => {
   try {
     const resend = await getResendClient();
-    const sid = segmentId || SEGMENT_ID;
+    const sid = segmentId || process.env.RESEND_SEGMENT_ID;
     const response = await resend.contacts.create({
       email,
       firstName,
@@ -89,11 +80,23 @@ export const addContact = async ({ email, firstName, lastName, segmentId }) => {
 // Creates and sends a newsletter broadcast to a segment.
 export const sendBroadcast = async ({ subject, html, name, segmentId }) => {
   try {
+    const targetSegmentId = segmentId || process.env.RESEND_SEGMENT_ID;
+    if (!targetSegmentId) {
+      return { 
+        success: false, 
+        error: { 
+          code: 'MISSING_SEGMENT_ID', 
+          message: 'Target segment ID is missing. Configure RESEND_SEGMENT_ID or provide a segmentId.' 
+        } 
+      };
+    }
+
     const resend = await getResendClient();
 
     const createResponse = await resend.broadcasts.create({
-      segmentId: segmentId || SEGMENT_ID,
-      from: 'Mars.AI <newsletter@resend.dev>', // Doit correspondre à un domaine vérifié
+      segmentId: targetSegmentId,
+      // Si vous n'avez pas de domaine vérifié, utilisez 'onboarding@resend.dev'
+      from: 'Mars.AI <onboarding@resend.dev>', 
       subject,
       html,
       name: name || subject, // Nom interne pour le dashboard Resend

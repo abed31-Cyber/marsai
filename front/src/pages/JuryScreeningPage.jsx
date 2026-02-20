@@ -628,7 +628,7 @@ export default function JuryScreeningPage() {
 
   return (
     <div className="min-h-screen bg-white text-slate-900">
-      <div className="mx-auto max-w-[1320px] px-4 py-6">
+      <div className="mx-auto max-w-330 px-4 py-6">
         <header className="flex items-center justify-between">
           <button
             type="button"
@@ -812,7 +812,7 @@ export default function JuryScreeningPage() {
 
             <section className="overflow-hidden rounded-3xl bg-slate-100 shadow-sm ring-1 ring-slate-200">
               <div
-                className="relative aspect-[16/7] w-full"
+                className="relative aspect-16/7 w-full"
                 onPointerDown={handlePressStart}
                 onPointerUp={handlePressEnd}
                 onPointerLeave={handlePressEnd}
@@ -846,7 +846,7 @@ export default function JuryScreeningPage() {
                   src="https://images.unsplash.com/photo-1529421306624-4f0c9b7b6222?auto=format&fit=crop&w=1600&q=70" />
 
                 }
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/15 via-transparent to-transparent" />
+                <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/15 via-transparent to-transparent" />
 
                 {isFast && !isYoutubeSource ?
                 <div className="pointer-events-none absolute left-4 top-4 rounded-full bg-black/70 px-3 py-1 text-xs font-bold uppercase tracking-widest text-white">
@@ -986,14 +986,14 @@ export default function JuryScreeningPage() {
                   type="button"
                   onClick={handleSaveReview}
                   disabled={reviewSaving || !selectedFilm}
-                  className="min-w-[190px] rounded-xl bg-blue-600 px-6 py-4 text-sm font-extrabold uppercase tracking-wide text-white shadow-[0_10px_18px_rgba(0,0,0,0.10)] active:translate-y-[1px] disabled:cursor-not-allowed disabled:opacity-70">
+                  className="min-w-47.5 rounded-xl bg-blue-600 px-6 py-4 text-sm font-extrabold uppercase tracking-wide text-white shadow-[0_10px_18px_rgba(0,0,0,0.10)] active:translate-y-px disabled:cursor-not-allowed disabled:opacity-70">
                   {t("VALIDER")} 
                   <br /> {t("MA")} <br /> {t("NOTE")}
                 </button>
 
                 <button
                   type="button"
-                  className="min-w-[190px] rounded-xl bg-slate-900 px-6 py-4 text-sm font-extrabold uppercase tracking-wide text-white shadow-[0_10px_18px_rgba(0,0,0,0.10)] active:translate-y-[1px]">
+                  className="min-w-47.5 rounded-xl bg-slate-900 px-6 py-4 text-sm font-extrabold uppercase tracking-wide text-white shadow-[0_10px_18px_rgba(0,0,0,0.10)] active:translate-y-px">
                   {t("VISIONNER")} 
                   <br /> {t("LE")} <br /> {t("SUIVANT")}
                 </button>
@@ -1014,7 +1014,7 @@ export default function JuryScreeningPage() {
                 <button
                   type="button"
                   onClick={() => handleUpdateStatus("selected")}
-                  className="rounded-xl bg-emerald-500 px-6 py-3 text-sm font-extrabold uppercase tracking-wide text-white shadow-sm active:translate-y-[1px]">
+                  className="rounded-xl bg-emerald-500 px-6 py-3 text-sm font-extrabold uppercase tracking-wide text-white shadow-sm active:translate-y-px">
                   {t("S\xC9LECTIONNER")}
                 
                 </button>
@@ -1022,7 +1022,7 @@ export default function JuryScreeningPage() {
                 <button
                   type="button"
                   onClick={() => handleUpdateStatus("refused")}
-                  className="rounded-xl bg-red-500 px-6 py-3 text-sm font-extrabold uppercase tracking-wide text-white shadow-sm active:translate-y-[1px]">
+                  className="rounded-xl bg-red-500 px-6 py-3 text-sm font-extrabold uppercase tracking-wide text-white shadow-sm active:translate-y-px">
                   {t("REFUSER")}
                 
                 </button>
@@ -1032,7 +1032,7 @@ export default function JuryScreeningPage() {
                   key={list.id}
                   type="button"
                   onClick={() => handleAssignList(list.id)}
-                  className="rounded-xl bg-slate-800 px-5 py-3 text-xs font-extrabold uppercase tracking-wide text-white shadow-sm active:translate-y-[1px]">
+                  className="rounded-xl bg-slate-800 px-5 py-3 text-xs font-extrabold uppercase tracking-wide text-white shadow-sm active:translate-y-px">
 
                     {list.name}
                   </button>
@@ -1041,7 +1041,7 @@ export default function JuryScreeningPage() {
                 <button
                   type="button"
                   onClick={() => setListModalOpen(true)}
-                  className="rounded-xl border border-slate-300 bg-white px-5 py-3 text-xs font-extrabold uppercase tracking-wide text-slate-700 shadow-sm active:translate-y-[1px]">
+                  className="rounded-xl border border-slate-300 bg-white px-5 py-3 text-xs font-extrabold uppercase tracking-wide text-slate-700 shadow-sm active:translate-y-px">
                   {t("+ Nouvelle liste")}
                 
                 </button>

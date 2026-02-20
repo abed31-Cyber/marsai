@@ -1,72 +1,34 @@
 import React from "react";
-import ChromaGrid from "../reactbits/Chromagrid"; // Ajuste le chemin selon où tu l'as mis
+import ChromaGrid from "../reactbits/Chromagrid";
 import { Gavel } from "lucide-react";
+import { useSiteContent } from "../../context/SiteContentContext";
 
+/**
+ * @param {Object} props
+ * @param {Array} props.siteData.jury - Liste des membres du jury avec leurs détails (image, name, job, role)
+ * @returns {JSX.Element section} - Section présentant le jury officiel avec une grille Chroma et un design moderne
+ * 
+ * Cette section utilise les données du contexte pour afficher les membres du jury dans une grille stylisée avec des effets de lumière et un design contemporain.
+ */
 export default function SectionJury() {
+  const { siteData } = useSiteContent();
   
-  // Données du Jury (Tu pourras mettre de vraies photos plus tard)
-  const juryMembers = [
-    {
-      image: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?q=80&w=1000&auto=format&fit=crop",
-      title: "Dr. Ava Turing",
-      subtitle: "Chercheuse IA & Éthique",
-      handle: "Présidente",
-      borderColor: "#f97316", // Orange
-      gradient: "linear-gradient(145deg, rgba(249,115,22,0.2), #000)",
-      url: "/jury/ava-turing" // Lien vers page détail si besoin
-    },
-    {
-      image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=1000&auto=format&fit=crop",
-      title: "Marcus Neo",
-      subtitle: "Réalisateur Génératif",
-      handle: "Jury Image",
-      borderColor: "#00f2ff", // Cyan
-      gradient: "linear-gradient(145deg, rgba(0, 242, 255, 0.2), #000)",
-      url: "/jury/marcus-neo"
-    },
-    {
-      image: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=1000&auto=format&fit=crop",
-      title: "Elena Code",
-      subtitle: "Scénariste & Prompt Artist",
-      handle: "Jury Narration",
-      borderColor: "#a855f7", // Violet
-      gradient: "linear-gradient(145deg, rgba(168, 85, 247, 0.2), #000)",
-      url: "/jury/elena-code"
-    },
-    {
-      image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=1000&auto=format&fit=crop",
-      title: "David Synth",
-      subtitle: "Compositeur Algorithmique",
-      handle: "Jury Son",
-      borderColor: "#f97316", // Orange
-      gradient: "linear-gradient(145deg, rgba(249,115,22,0.2), #000)",
-      url: "/jury/david-synth"
-    },
-    {
-      image: "https://images.unsplash.com/photo-1664575602276-acd073f104c1?q=80&w=1000&auto=format&fit=crop",
-      title: "Sarah GPU",
-      subtitle: "Ingénieure VFX",
-      handle: "Jury Tech",
-      borderColor: "#00f2ff", // Cyan
-      gradient: "linear-gradient(145deg, rgba(0, 242, 255, 0.2), #000)",
-      url: "/jury/sarah-gpu"
-    },
-    {
-      image: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?q=80&w=1000&auto=format&fit=crop",
-      title: "Kenji Sora",
-      subtitle: "Pionnier Vidéo IA",
-      handle: "Invité",
-      borderColor: "#a855f7", // Violet
-      gradient: "linear-gradient(145deg, rgba(168, 85, 247, 0.2), #000)",
-      url: "/jury/kenji-sora"
-    }
-  ];
+  // Transformation des données du contexte pour ChromaGrid
+  const juryMembers = siteData.jury.map(member => ({
+    image: member.image,
+    title: member.name, // "Dr. Ava Turing"
+    subtitle: member.job, // "Chercheuse IA & Éthique"
+    handle: member.role, // "Présidente"
+    borderColor: "#f97316", // Par défaut (tu pourrais stocker la couleur dans le CMS aussi)
+    gradient: "linear-gradient(145deg, rgba(249,115,22,0.2), #000)",
+    url: "#"
+  }));
 
   return (
     <section id="jury" className="relative w-full py-24 bg-[#050505] overflow-hidden">
       
       {/* Background Decor */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-orange-500/5 rounded-full blur-[120px] pointer-events-none" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-150 h-150 bg-orange-500/5 rounded-full blur-[120px] pointer-events-none" />
 
       <div className="container mx-auto px-6 relative z-10">
         
@@ -80,7 +42,7 @@ export default function SectionJury() {
           </div>
           <h2 className="text-3xl md:text-5xl font-black uppercase tracking-tighter text-white">
             Le Jury <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-purple-600">
+            <span className="text-transparent bg-clip-text bg-linear-to-r from-orange-400 to-purple-600">
               Officiel 2026
             </span>
           </h2>

@@ -7,6 +7,7 @@
     "i18n:extract": "i18next-parser --config i18next-parser.config.cjs",
     "dev": "nodemon ./bin/www",
     "dev:i18n": "npm run i18n:extract && nodemon ./bin/www",
+    "sync-contacts": "node scripts/syncResendContacts.js",
     "db:migrate:docker": "sequelize-cli db:migrate --config config/config.docker.json",
     "db:seed:all:docker": "sequelize-cli db:seed:all --config config/config.docker.json"
   },

@@ -1,5 +1,6 @@
 import React from "react";
 import { Building2, Users, Trophy, MapPin } from "lucide-react";
+import { useSiteContent } from "../../context/SiteContentContext";
 import laPlateformeImg from "../../../image/laplateforme.png";
 import laplateformeleslieu from "../../../image/laplateformeleslieu.png";
 import cncImg from "../../../image/partner/CNC.png";
@@ -13,7 +14,8 @@ import unescoImg from "../../../image/partner/unesco.jpg";
 import { t } from "@i18n";
 
 export default function PartnersSection() {
-  // Liste des partenaires
+  const { siteData } = useSiteContent();
+  // Liste des partenaires (Legacy - replaced by context)
   const partners = [
     { name: "CNC", logo: cncImg },
     { name: "SACD", logo: sacdImg },
@@ -51,18 +53,18 @@ export default function PartnersSection() {
                 </span>
               </h2>
               <p className="text-slate-400 text-lg leading-relaxed mb-8">
-                {t("Un campus numérique de 4000m² au cœur de la Joliette. C'est ici, dans cet ancien bâtiment industriel reconverti, que se jouera l'avenir du cinéma synthétique.")}
+                {siteData.venue?.description || t("Un campus numérique de 4000m² au cœur de la Joliette...")}
               </p>
               
               {/* Stats rapides */}
               <div className="flex gap-8 border-t border-white/10 pt-8">
                 <div>
-                  <p className="text-3xl font-bold text-white">{t("+600")}</p>
-                  <p className="text-xs text-slate-500 uppercase tracking-wider">{t("Participants")}</p>
+                  <p className="text-3xl font-bold text-white">{siteData.venue?.stat1?.value || "+600"}</p>
+                  <p className="text-xs text-slate-500 uppercase tracking-wider">{t(siteData.venue?.stat1?.label) || t("Participants")}</p>
                 </div>
                 <div>
-                  <p className="text-3xl font-bold text-white">4000m²</p>
-                  <p className="text-xs text-slate-500 uppercase tracking-wider">{t("D'Innovation")}</p>
+                  <p className="text-3xl font-bold text-white">{siteData.venue?.stat2?.value || "4000m²"}</p>
+                  <p className="text-xs text-slate-500 uppercase tracking-wider">{t(siteData.venue?.stat2?.label) || t("D'Innovation")}</p>
                 </div>
               </div>
             </div>
@@ -89,16 +91,14 @@ export default function PartnersSection() {
           </h3>
           
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {partners.map((partner, index) => (
+            {siteData.partners.map((partner, index) => (
               <div 
                 key={index}
-                className="h-24 flex items-center justify-center bg-[#09090b] border border-white/5 rounded-xl hover:bg-white/5 hover:border-white/20 transition-all duration-300 group cursor-pointer p-6"
+                className="h-24 flex items-center justify-center bg-[#09090b] border border-white/5 rounded-xl hover:bg-white/5 hover:border-white/20 transition-all duration-300 group cursor-pointer"
               >
-                  <img 
-                    src={partner.logo} 
-                    alt={partner.name} 
-                    className="w-full h-full object-contain filter grayscale opacity-50 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-300" 
-                  />
+                <span className="text-slate-500 font-black text-xl tracking-tighter group-hover:text-white transition-colors uppercase">
+                  {partner}
+                </span>
               </div>
             ))}
           </div>

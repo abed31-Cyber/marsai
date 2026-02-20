@@ -124,11 +124,40 @@ router.post('/broadcast', validateRequest({ body: broadcastSchema }), async func
         if (!result.success) {
             const code = result?.error?.code || 'BROADCAST_FAILED';
             const message = result?.error?.message || 'Unable to send broadcast.';
+            const details = result?.error?.details; // Capture extra details if any
             const status = code === 'EMAIL_PROVIDER_UNAVAILABLE' ? 503 : 500;
-            return res.status(status).json({ error: code, message });
+            return res.status(status).json({ error: code, message, details });
         }
 
         res.json({ message: "Broadcast sent successfully", data: result.data });
+    } catch (error) {
+        next(error);
+    }
+});
+
+// Endpoint pour synchroniser les contacts
+router.post('/sync', async function (req, res, next) {
+    try {
+        const subscribers = await Newsletter.findAll();
+        let successCount = 0;
+        let failCount = 0;
+
+        for (const sub of subscribers) {
+            const result = await addContact({ email: sub.email });
+            if (result.success) {
+                successCount++;
+            } else {
+                failCount++;
+                console.error(`Sync failed for ${sub.email}:`, result.error);
+            }
+            // Petit délai pour evitar le rate limit en boucle rapide
+            await new Promise(r => setTimeout(r, 200)); 
+        }
+
+        res.json({ 
+            message: "Synchronization completed", 
+            stats: { total: subscribers.length, success: successCount, failed: failCount } 
+        });
     } catch (error) {
         next(error);
     }

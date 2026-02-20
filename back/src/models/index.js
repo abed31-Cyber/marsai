@@ -22,6 +22,7 @@ import createPartner from './Partner.js';
 import createPlaylist from './Playlist.js';
 import createPrices from './Prices.js';
 import createSelectionPeriod from './SelectionPeriod.js';
+import createSiteContent from './SiteContent.js';
 import createUser from './User.js';
 
 
@@ -73,6 +74,7 @@ const Partner = createPartner(sequelize);
 const Playlist = createPlaylist(sequelize);
 const Prices = createPrices(sequelize);
 const SelectionPeriod = createSelectionPeriod(sequelize);
+const SiteContent = createSiteContent(sequelize);
 const User = createUser(sequelize);
 
 const db = {
@@ -96,6 +98,7 @@ const db = {
   Playlist,
   Prices,
   SelectionPeriod,
+  SiteContent,
   User,
 };
 
@@ -122,6 +125,7 @@ export {
   Playlist,
   Prices,
   SelectionPeriod,
+  SiteContent,
   User,
 };
 

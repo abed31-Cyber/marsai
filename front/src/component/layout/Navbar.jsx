@@ -2,8 +2,11 @@ import React, { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router";
 import { Menu, X, Rocket, ArrowRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { useSiteContent } from "../../context/SiteContentContext";
 
 export default function Navbar() {
+  const { siteData } = useSiteContent();
+  const { general } = siteData;
   const { t } = useTranslation();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -68,7 +71,7 @@ export default function Navbar() {
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
           >
-            MARS<span className="text-orange-500">.AI</span>
+            {general.siteName}
           </Link>
 
           {/* --- RIGHT SIDE : AUTH + MENU TRIGGER --- */}

@@ -22,7 +22,7 @@ const safeNumber = (value) => {
 };
 
 const TopList = ({ title, items, emptyLabel = "Aucune donnee" }) => (
-  <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
+  <div className="rounded-xl border border-white/10 bg-white/2 p-4">
     <h4 className="text-sm font-extrabold uppercase tracking-[0.14em] text-white/90">{title}</h4>
     <div className="mt-3 space-y-2">
       {Array.isArray(items) && items.length ? (
@@ -242,7 +242,7 @@ export default function Dashboard() {
   return (
     <AdminLayout>
       <div className="font-system min-h-screen bg-[#050505] text-slate-200 selection:bg-cyan-500/30">
-        <div className="px-6 pt-8 pb-10 lg:px-8 max-w-[1600px] mx-auto">
+        <div className="px-6 pt-8 pb-10 lg:px-8 max-w-400 mx-auto">
           <div className="flex flex-col gap-2 mb-8">
             <div className="flex items-center gap-3">
               <div className="p-2 rounded bg-cyan-500/10 border border-cyan-500/20 shadow-[0_0_15px_rgba(0,242,255,0.3)]">
@@ -252,12 +252,12 @@ export default function Dashboard() {
                 <BlurText text={t("VUE D'ENSEMBLE")} delay={50} animateBy="letters" />
               </h1>
             </div>
-            <p className="text-slate-500 font-mono text-sm pl-[3.25rem]">
+            <p className="text-slate-500 font-mono text-sm pl-13">
               {t(":: ADMIN_CONSOLE // v2.4.0 // MARS_PROTOCOL")}
             </p>
           </div>
 
-          <div className="relative w-full h-[220px] lg:h-[260px] mb-8 rounded-2xl overflow-hidden border border-white/10 bg-[#0a0a0a] shadow-2xl">
+          <div className="relative w-full h-55 lg:h-65 mb-8 rounded-2xl overflow-hidden border border-white/10 bg-[#0a0a0a] shadow-2xl">
             <div className="absolute top-4 left-4 z-10 px-3 py-1 bg-black/50 backdrop-blur border border-white/10 rounded-full text-xs font-mono text-cyan-400">
               ● FLUX DE DONNEES EN TEMPS REEL
             </div>
@@ -522,13 +522,13 @@ export default function Dashboard() {
                           previewLines.map((line) => (
                             <div
                               key={`${request.id}-${line}`}
-                              className="rounded-lg border border-white/5 bg-white/[0.02] px-3 py-2 text-xs text-slate-300"
+                              className="rounded-lg border border-white/5 bg-white/2 px-3 py-2 text-xs text-slate-300"
                             >
                               {line}
                             </div>
                           ))
                         ) : (
-                          <div className="rounded-lg border border-white/5 bg-white/[0.02] px-3 py-2 text-xs text-slate-400">
+                          <div className="rounded-lg border border-white/5 bg-white/2 px-3 py-2 text-xs text-slate-400">
                             Aucun champ modifie detecte.
                           </div>
                         )}

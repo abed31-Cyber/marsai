@@ -1,8 +1,12 @@
 import React from "react";
 import { Calendar, Clock, MapPin, ArrowUpRight, Mic, Video, Film, Trophy, Sparkles, MonitorPlay, Users } from "lucide-react";
 import { t } from "@i18n";
+import { useSiteContent } from "../../context/SiteContentContext";
 
 export default function AgendaPreview() {
+  const { siteData } = useSiteContent();
+  const { agenda } = siteData;
+
   return (
     <section className="relative w-full py-24 bg-[#050505] text-white overflow-hidden">
       
@@ -17,9 +21,9 @@ export default function AgendaPreview() {
             <Calendar className="w-4 h-4" /> {t("Programmation")}
           </span>
           <h2 className="text-3xl md:text-5xl font-black uppercase tracking-tighter text-white">
-            {t("Deux Journ\xE9es")} <br />
+            {agenda.titleLine1 || t("Deux Journées")} <br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-indigo-500">
-              {t("D'Immersion")}
+              {agenda.titleLine2 || t("D'Immersion")}
             </span>
           </h2>
         </div>
@@ -37,9 +41,9 @@ export default function AgendaPreview() {
                   <Mic className="w-8 h-8" strokeWidth={1.5} />
                 </div>
                 <div className="flex-1">
-                  <h3 className="text-2xl font-bold text-white mb-3 uppercase tracking-tight">{t("Tables Rondes & Talks")}</h3>
+                  <h3 className="text-2xl font-bold text-white mb-3 uppercase tracking-tight">{agenda.item1?.title || t("Tables Rondes & Talks")}</h3>
                   <p className="text-slate-400 text-sm leading-relaxed mb-6 border-l-2 border-cyan-500/20 pl-4">
-                    {t("Des \xE9changes sans filtre sur l'\xE9thique, le droit d'auteur et l'avenir des studios face \xE0 l'IA g\xE9n\xE9rative. Confrontations d'id\xE9es et interrogations stimulantes.")}
+                    {agenda.item1?.desc || t("Des échanges sans filtre...")}
                   </p>
                   
                   <div className="space-y-3">
@@ -62,9 +66,9 @@ export default function AgendaPreview() {
                   <Film className="w-8 h-8" strokeWidth={1.5} />
                 </div>
                 <div className="flex-1">
-                  <h3 className="text-2xl font-bold text-white mb-3 uppercase tracking-tight">{t("Projections")}</h3>
+                  <h3 className="text-2xl font-bold text-white mb-3 uppercase tracking-tight">{agenda.item2?.title || t("Projections")}</h3>
                   <p className="text-slate-400 text-sm leading-relaxed mb-6 border-l-2 border-rose-500/20 pl-4">
-                    {t("Une sélection pointue des meilleures œuvres générées par IA. Le cinéma de demain, aujourd'hui sur grand écran.")}
+                     {agenda.item2?.desc || t("Une sélection pointue...")}
                   </p>
                   
                   <div className="grid grid-cols-2 gap-4">
@@ -94,9 +98,9 @@ export default function AgendaPreview() {
                   <MonitorPlay className="w-8 h-8" strokeWidth={1.5} />
                 </div>
                 <div className="flex-1">
-                  <h3 className="text-2xl font-bold text-white mb-3 uppercase tracking-tight">{t("Masterclasses")}</h3>
+                  <h3 className="text-2xl font-bold text-white mb-3 uppercase tracking-tight">{agenda.item3?.title || t("Masterclasses")}</h3>
                   <p className="text-slate-400 text-sm leading-relaxed mb-4 border-l-2 border-purple-500/20 pl-4">
-                   {t("Workshops pratiques pour maîtriser ComfyUI, Runway et Pika. Scénario, création et post-production assistée par IA.")}
+                   {agenda.item3?.desc || t("Workshops pratiques...")}
                   </p>
                   <p className="flex items-center gap-2 text-xs font-mono text-purple-300">
                     <Clock className="w-3 h-3" /> {t("14:00 - 18:00 • Labo Créatif")}
@@ -113,9 +117,9 @@ export default function AgendaPreview() {
                   <Video className="w-8 h-8" strokeWidth={1.5} />
                 </div>
                 <div className="flex-1">
-                  <h3 className="text-2xl font-bold text-white mb-3 uppercase tracking-tight">{t("Demo Zone")}</h3>
+                  <h3 className="text-2xl font-bold text-white mb-3 uppercase tracking-tight">{agenda.item4?.title || t("Demo Zone")}</h3>
                   <p className="text-slate-400 text-sm leading-relaxed border-l-2 border-indigo-500/20 pl-4">
-                    {t("Découvrez les derniers outils en temps réel et testez les innovations hardware.")}
+                    {agenda.item4?.desc || t("Découvrez les derniers outils...")}
                   </p>
                 </div>
               </div>
@@ -137,10 +141,10 @@ export default function AgendaPreview() {
                     <span className="text-xs font-bold text-amber-500 uppercase tracking-widest">{t("Cérémonie de Clôture")}</span>
                   </div>
                   <h3 className="text-2xl font-black text-white mb-2 uppercase tracking-tight">
-                    {t("Remise des Mars d'Or")}
+                    {agenda.item5?.title || t("Remise des Mars d'Or")}
                   </h3>
                   <p className="text-amber-200/60 text-sm leading-relaxed">
-                    {t("En présence d'un jury international de cinéastes et créateurs de renom.")}
+                    {agenda.item5?.desc || t("En présence d'un jury international...")}
                   </p>
                 </div>
                 <ArrowUpRight className="w-6 h-6 text-amber-500/50 group-hover:text-amber-400 group-hover:translate-x-1 group-hover:-translate-y-1 transition-all" />

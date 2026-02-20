@@ -15,9 +15,11 @@ import {
   Menu,
   X,
   Rocket,
-  Satellite } from
+  Satellite, 
+  Palette} from
 "lucide-react";
 import "./admin.css";
+import AdminSiteManagement from "./AdminSiteManagement";
 
 /**
  * Layout principal pour le dashboard admin - MarsIA Theme
@@ -66,6 +68,12 @@ export default function AdminLayout({ children }) {
     path: "/admin/newsletters",
     label: "Newsletters",
     icon: Mail
+  },
+
+  {
+    path: "/admin/cms",
+    label: "Gestion du Site", 
+    icon: Palette
   }];
 
 
@@ -105,7 +113,7 @@ export default function AdminLayout({ children }) {
         isMobile && !sidebarOpen ? "marsia-sidebar-mobile-closed" : ""}`}>
 
         {/* Ambient glow effect */}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#00f2ff]/5 via-transparent to-[#a855f7]/5 pointer-events-none" />
+        <div className="absolute inset-0 bg-linear-to-b from-[#00f2ff]/5 via-transparent to-[#a855f7]/5 pointer-events-none" />
         
         {/* Header Sidebar */}
         <div className="relative p-5 border-b border-white/10 flex items-center justify-between">
@@ -186,7 +194,7 @@ export default function AdminLayout({ children }) {
 
         {/* System Status */}
         {sidebarOpen &&
-        <div className="px-4 py-3 mx-4 mb-4 rounded-xl bg-white/[0.02] border border-white/5">
+        <div className="px-4 py-3 mx-4 mb-4 rounded-xl bg-white/2 border border-white/5">
             <div className="flex items-center gap-2 mb-2">
               <Satellite className="w-4 h-4 text-[#22f2a2]" />
               <span className="text-[10px] text-[#64748b] uppercase tracking-widest">{t("System Status")}</span>
@@ -222,7 +230,7 @@ export default function AdminLayout({ children }) {
         </div>
 
         {/* Bottom glow */}
-        <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-[#a855f7]/10 to-transparent pointer-events-none" />
+        <div className="absolute bottom-0 left-0 right-0 h-32 bg-linear-to-t from-[#a855f7]/10 to-transparent pointer-events-none" />
       </aside>
 
       {isMobile && sidebarOpen ?
