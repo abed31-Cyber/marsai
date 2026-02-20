@@ -1,5 +1,6 @@
 import { t } from "@i18n";
 import { Link } from "react-router";
+import { internalRegulations } from "../../component/sharedComponent/internalRegulations.jsx";
 
 function Certification({ register, errors }) {
   return (
@@ -8,7 +9,7 @@ function Certification({ register, errors }) {
         {t("05. CERTIFICATIONS")}
       </p>
 
-      <fieldset className="bg-white rounded-lg shadow-md p-8 space-y-4">
+      <div className="bg-white rounded-lg shadow-md p-8 space-y-4">
 
         {/* Droits d’auteur */}
         <label className="flex items-start gap-3 text-xs text-gray-600">
@@ -35,7 +36,7 @@ function Certification({ register, errors }) {
           <span>
             {t("J'accepte le")}{" "}
             <Link
-              to="/internal-regulations"
+              to="/internalRegulations"
               target="_blank"
               className="text-[#246BAD] underline hover:text-[#1b4f7a]"
             >
@@ -62,7 +63,7 @@ function Certification({ register, errors }) {
           </span>
         </label>
 
-      </fieldset>
+      </div>
     </>
   );
 }

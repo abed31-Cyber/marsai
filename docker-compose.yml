@@ -27,8 +27,28 @@ services:
     depends_on:
       - db
 
+  redis:
+    image: redis:7-alpine
+    container_name: marsai_redis
+    restart: unless-stopped
+    environment:
+      REDIS_PASSWORD: "${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}"
+    command:
+      - sh
+      - -c
+      - exec redis-server --appendonly yes --save 60 1000 --requirepass "$$REDIS_PASSWORD"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
   api:
-    build: .
+    build:
+      context: ./back
+      dockerfile: Dockerfile
     container_name: marsai_api
     restart: unless-stopped
     working_dir: /app/back
@@ -40,23 +60,74 @@ services:
       NODE_ENV: development
       NPM_CONFIG_PRODUCTION: "false"
       PORT: 3000
+      RESEND_API_KEY: "${RESEND_API_KEY:-}"
+      RESEND_SEGMENT_ID: "${RESEND_SEGMENT_ID:-}"
       YOUTUBE_API_KEY: "${YOUTUBE_API_KEY:-}"
       GOOGLE_CLIENT_ID: "${GOOGLE_CLIENT_ID:-}"
+      YOUTUBE_OAUTH_CLIENT_ID: "${YOUTUBE_OAUTH_CLIENT_ID:-}"
+      YOUTUBE_OAUTH_CLIENT_SECRET: "${YOUTUBE_OAUTH_CLIENT_SECRET:-}"
       YOUTUBE_CLIENT_ID: "${YOUTUBE_CLIENT_ID:-}"
       YOUTUBE_CLIENT_SECRET: "${YOUTUBE_CLIENT_SECRET:-}"
       YOUTUBE_REFRESH_TOKEN: "${YOUTUBE_REFRESH_TOKEN:-}"
-      RESEND_API_KEY: "${RESEND_API_KEY:-}"
-      RESEND_SEGMENT_ID: "${RESEND_SEGMENT_ID:-}"
+      YOUTUBE_OAUTH_REDIRECT_URI: "${YOUTUBE_OAUTH_REDIRECT_URI:-http://localhost:3000/api/auth/youtube/callback}"
+      YOUTUBE_OAUTH_STATE_SECRET: "${YOUTUBE_OAUTH_STATE_SECRET:?Set YOUTUBE_OAUTH_STATE_SECRET in .env}"
+      YOUTUBE_TOKEN_ENCRYPTION_KEY: "${YOUTUBE_TOKEN_ENCRYPTION_KEY:?Set YOUTUBE_TOKEN_ENCRYPTION_KEY in .env}"
+      FRONTEND_BASE_URL: "${FRONTEND_BASE_URL:-http://localhost:5173}"
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_DB: 0
+      REDIS_PASSWORD: "${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}"
       CHOKIDAR_USEPOLLING: "true"
     ports:
       - "3000:3000"
     depends_on:
       db:
         condition: service_healthy
+      redis:
+        condition: service_healthy
     volumes:
       - ./back:/app/back
       - /app/back/node_modules
     command: sh -c "npm install --include=dev && npm run db:migrate:docker && npm run db:seed:all:docker && npm run dev"
+
+  api_worker:
+    build:
+      context: ./back
+      dockerfile: Dockerfile
+    container_name: marsai_api_worker
+    restart: unless-stopped
+    working_dir: /app/back
+    environment:
+      DB_HOST: db
+      DB_NAME: marsai
+      DB_USER: user
+      DB_PASSWORD: user
+      NODE_ENV: development
+      NPM_CONFIG_PRODUCTION: "false"
+      RESEND_API_KEY: "${RESEND_API_KEY:-}"
+      RESEND_SEGMENT_ID: "${RESEND_SEGMENT_ID:-}"
+      YOUTUBE_API_KEY: "${YOUTUBE_API_KEY:-}"
+      GOOGLE_CLIENT_ID: "${GOOGLE_CLIENT_ID:-}"
+      YOUTUBE_OAUTH_CLIENT_ID: "${YOUTUBE_OAUTH_CLIENT_ID:-}"
+      YOUTUBE_OAUTH_CLIENT_SECRET: "${YOUTUBE_OAUTH_CLIENT_SECRET:-}"
+      YOUTUBE_CLIENT_ID: "${YOUTUBE_CLIENT_ID:-}"
+      YOUTUBE_CLIENT_SECRET: "${YOUTUBE_CLIENT_SECRET:-}"
+      YOUTUBE_REFRESH_TOKEN: "${YOUTUBE_REFRESH_TOKEN:-}"
+      YOUTUBE_TOKEN_ENCRYPTION_KEY: "${YOUTUBE_TOKEN_ENCRYPTION_KEY:?Set YOUTUBE_TOKEN_ENCRYPTION_KEY in .env}"
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_DB: 0
+      REDIS_PASSWORD: "${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}"
+      CHOKIDAR_USEPOLLING: "true"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./back:/app/back
+      - /app/back/node_modules
+    command: sh -c "npm install --include=dev && npm run worker:youtube"
 
   front:
     image: node:20-alpine
@@ -67,7 +138,9 @@ services:
       CHOKIDAR_USEPOLLING: "true"
       NPM_CONFIG_PRODUCTION: "false"
       BERGAMOT_URL: "http://bergamot:8080"
-      VITE_API_TARGET: "http://localhost:3000"
+      BERGAMOT_WAIT_ATTEMPTS: "${BERGAMOT_WAIT_ATTEMPTS:-180}"
+      BERGAMOT_WAIT_DELAY_MS: "${BERGAMOT_WAIT_DELAY_MS:-2000}"
+      VITE_API_TARGET: "http://api:3000"
       VITE_GOOGLE_CLIENT_ID: "${VITE_GOOGLE_CLIENT_ID:-}"
     ports:
       - "5173:5173"
@@ -76,7 +149,7 @@ services:
       - /app/front/node_modules
     depends_on:
       - bergamot
-    command: sh -c "npm install --include=dev && npm run i18n:extract && npm run i18n:translate && npm run host"
+    command: sh -c "npm ci --include=dev && npm run host:i18n"
 
   bergamot:
     image: mozilla/translation-service:latest
@@ -92,3 +165,4 @@ services:
 
 volumes:
   db_data:
+  redis_data:

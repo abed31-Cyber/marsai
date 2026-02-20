@@ -1,71 +1,17 @@
 import { unlink } from "fs/promises";
 import db from "../models/index.js";
-import {
-  z,
-  safeText,
-  safeTextOptional,
-  safeLongText,
-  safeLongTextOptional,
-  safeEmail,
-  safeUrlOptional,
-  safePhoneOptional,
-  booleanLike,
-  booleanLikeOptional,
-  stringArray,
-  jsonArray,
-} from "../validation/common.js";
 import { uploadVideoAndReviewForSubmission } from "../services/youtubeSubmissionService.js";
+import { enqueueFilmYoutubeUpload } from "../services/filmYoutubeQueue.js";
+import {
+  getUserYoutubeOauthRecord,
+  getUserYoutubeRefreshToken,
+} from "../services/userYoutubeOAuthService.js";
 import {
   createFilmSubmissionTask,
-  updateFilmSubmissionTask,
-  completeFilmSubmissionTask,
-  failFilmSubmissionTask,
   getFilmSubmissionTask,
 } from "../services/filmSubmissionProgressStore.js";
 
 const { Film, User } = db;
-
-const collaboratorSchema = z
-  .object({
-    civility: safeTextOptional(20),
-    fullname: safeText(120),
-    profession: safeTextOptional(120),
-    email: safeEmail,
-    mobilephone: safePhoneOptional,
-  })
-  .strict();
-
-const filmSubmissionSchema = z
-  .object({
-    title: safeText(200),
-    title_en: safeText(200),
-    synopsis: safeLongText(3000),
-    synopsis_en: safeLongText(3000),
-    year: z.coerce.number().int().min(1900).max(2100),
-    duration_seconds: z.coerce.number().int().min(1).max(36000),
-    country: safeText(80),
-    language: safeText(80),
-    original_language: safeText(80),
-    video_url: safeUrlOptional,
-    music_credits: safeLongText(2000),
-    director_first_name: safeText(80),
-    director_last_name: safeText(80),
-    director_email: safeEmail,
-    director_phone: safePhoneOptional,
-    director_social_links: safeLongText(1000),
-    ai_classification: safeText(80),
-    ai_stack: safeLongText(1500),
-    ai_methodology: safeLongText(2000),
-    subtitles_source: z.enum(["upload", "mediawen"]).optional(),
-    subtitles_mediawen_ref: safeTextOptional(300),
-    rights_confirmed: booleanLike,
-    promo_consent: booleanLikeOptional,
-    rules_acceptation: booleanLike,
-    ai_tools: stringArray(safeText(80)).optional(),
-    "ai_tools[]": stringArray(safeText(80)).optional(),
-    collaborators: jsonArray(collaboratorSchema).optional(),
-  })
-  .strict();
 
 const toBoolean = (value) => {
   if (typeof value === "boolean") return value;
@@ -110,77 +56,81 @@ const reportProgress = (req, payload) => {
   callback(payload);
 };
 
-const normalizeErrorPayload = (payload, statusCode) => {
-  if (payload && typeof payload === "object") {
-    return {
-      statusCode,
-      message: payload.message || payload.error || "Soumission échouée.",
-      reason: payload.reason || null,
-      details: Array.isArray(payload.details) ? payload.details : [],
-      fields: Array.isArray(payload.fields) ? payload.fields : [],
-      warnings: Array.isArray(payload.warnings) ? payload.warnings : [],
-      checks: payload.checks && typeof payload.checks === "object" ? payload.checks : {},
-      error: payload.error || null,
-      status: payload.status || null,
-    };
-  }
-
-  return {
-    statusCode,
-    message: "Soumission échouée.",
-    reason: null,
-    details: [],
-    fields: [],
-    warnings: [],
-    checks: {},
-    error: null,
-    status: null,
-  };
+const collectUploadedFilePaths = (req) => {
+  const fileGroups = req?.files && typeof req.files === "object" ? Object.values(req.files) : [];
+  return fileGroups
+    .flatMap((group) => (Array.isArray(group) ? group : []))
+    .map((file) => String(file?.path || "").trim())
+    .filter(Boolean);
 };
 
-const executeSubmitFilmWithMockResponse = (req) =>
-  new Promise((resolve, reject) => {
-    const mockRes = {
-      _status: 200,
-      status(code) {
-        this._status = Number(code) || 500;
-        return this;
-      },
-      json(payload) {
-        resolve({
-          statusCode: this._status || 200,
-          payload,
-        });
-        return this;
-      },
-    };
+const cleanupRequestFiles = async (req) => {
+  const filePaths = collectUploadedFilePaths(req);
+  if (!filePaths.length) return;
+  await Promise.all(filePaths.map((filePath) => deleteFileQuietly(filePath)));
+};
 
-    Promise.resolve(submitFilm(req, mockRes)).catch(reject);
-  });
+const buildHttpError = ({ status = 500, code = "INTERNAL_ERROR", message }) => {
+  const error = new Error(message || "Erreur interne");
+  error.status = status;
+  error.code = code;
+  return error;
+};
+
+const requireAuthenticatedDirector = async (req) => {
+  const authUserId = Number(req.user?.id);
+  if (!Number.isFinite(authUserId) || authUserId <= 0) {
+    throw buildHttpError({
+      status: 401,
+      code: "UNAUTHORIZED",
+      message: "Non autorisé",
+    });
+  }
+
+  const user = await User.findByPk(authUserId);
+  if (!user) {
+    throw buildHttpError({
+      status: 401,
+      code: "UNAUTHORIZED",
+      message: "Utilisateur introuvable.",
+    });
+  }
+
+  const role = String(user.role || "").toLowerCase();
+  if (!["director", "admin"].includes(role)) {
+    throw buildHttpError({
+      status: 403,
+      code: "FORBIDDEN",
+      message: "Seuls les réalisateurs peuvent soumettre un film.",
+    });
+  }
+
+  return { userId: authUserId, user };
+};
+
+const requireYoutubeOAuthConnection = async (userId) => {
+  const oauth = await getUserYoutubeOauthRecord(userId);
+  if (!oauth) {
+    throw buildHttpError({
+      status: 412,
+      code: "YOUTUBE_OAUTH_REQUIRED",
+      message:
+        "Connectez votre chaîne YouTube dans votre profil réalisateur avant de soumettre un film.",
+    });
+  }
+};
 
 export const submitFilm = async (req, res) => {
+  let shouldCleanupRequestFiles = true;
   try {
-    if (!req.user) {
-      return res.status(401).json({ message: "Non autorisé" });
-    }
+    const { userId: authUserId } = await requireAuthenticatedDirector(req);
+    await requireYoutubeOAuthConnection(authUserId);
 
     reportProgress(req, {
       stage: "validation",
       progress: 8,
       message: "Validation du formulaire...",
     });
-
-    const parsed = filmSubmissionSchema.safeParse(req.body);
-    if (!parsed.success) {
-      return res.status(400).json({
-        message: "VALIDATION_ERROR",
-        details: parsed.error.issues.map((issue) => ({
-          path: issue.path.join("."),
-          message: issue.message,
-        })),
-      });
-    }
-    req.body = parsed.data;
 
     reportProgress(req, {
       stage: "validation",
@@ -306,6 +256,16 @@ export const submitFilm = async (req, res) => {
       message: "Upload YouTube en attente...",
     });
 
+    const oauthCredentials = await getUserYoutubeRefreshToken(authUserId);
+    if (!oauthCredentials?.refreshToken) {
+      throw buildHttpError({
+        status: 412,
+        code: "YOUTUBE_OAUTH_REQUIRED",
+        message:
+          "Connectez votre chaîne YouTube dans votre profil réalisateur avant de soumettre un film.",
+      });
+    }
+
     let youtubeReview = null;
     try {
       youtubeReview = await uploadVideoAndReviewForSubmission({
@@ -315,6 +275,7 @@ export const submitFilm = async (req, res) => {
         mimeType: videoFile.mimetype,
         title,
         synopsis,
+        refreshToken: oauthCredentials.refreshToken,
         onProgress: (payload) => reportProgress(req, payload),
       });
     } finally {
@@ -344,16 +305,8 @@ export const submitFilm = async (req, res) => {
     const aiToolsRaw = ai_tools ?? ai_tools_alt ?? [];
     const aiTools = Array.isArray(aiToolsRaw) ? aiToolsRaw : [aiToolsRaw];
 
-    let safeUserId = req.user?.id ?? null;
-    if (safeUserId != null) {
-      const existingUser = await User.findByPk(safeUserId);
-      if (!existingUser) {
-        safeUserId = null;
-      }
-    }
-
     const film = await Film.create({
-      user_id: safeUserId,
+      user_id: authUserId,
 
       title: toNullableString(title),
       title_en: toNullableString(title_en),
@@ -365,7 +318,7 @@ export const submitFilm = async (req, res) => {
       language: toNullableString(language),
       original_language: toNullableString(original_language),
       video_url: youtubeReview.videoUrl,
-      video_file_url: null,
+      video_linkYt_url: null,
 
       poster_url: `/uploads/${poster.filename}`,
       subtitles: subtitlesFile ? `/uploads/${subtitlesFile.filename}` : null,
@@ -398,6 +351,7 @@ export const submitFilm = async (req, res) => {
       created_at: new Date(),
       updated_at: new Date()
     });
+    shouldCleanupRequestFiles = false;
 
     if (collaborators && Array.isArray(collaborators) && collaborators.length) {
       const qi = db.sequelize.getQueryInterface();
@@ -442,12 +396,16 @@ export const submitFilm = async (req, res) => {
     });
 
   } catch (error) {
+    if (shouldCleanupRequestFiles) {
+      await cleanupRequestFiles(req);
+    }
     console.error(error);
     const sqlMessage = error?.parent?.sqlMessage || error?.original?.sqlMessage || null;
     const detail = sqlMessage || error?.message || null;
     const statusCode = Number(error?.status || error?.statusCode) || 500;
 
     res.status(statusCode).json({
+      ...(error?.code ? { error: error.code } : {}),
       message: statusCode >= 500 ? "Erreur soumission film" : (error?.message || "Soumission refusée"),
       ...(error?.reason ? { reason: error.reason } : {}),
       ...(Array.isArray(error?.details) ? { details: error.details } : {}),
@@ -461,64 +419,239 @@ export const submitFilm = async (req, res) => {
 };
 
 export const submitFilmAsync = async (req, res) => {
-  if (!req.user) {
-    return res.status(401).json({ message: "Non autorisé" });
-  }
+  let shouldCleanupRequestFiles = true;
+  try {
+    const { userId: authUserId } = await requireAuthenticatedDirector(req);
+    await requireYoutubeOAuthConnection(authUserId);
 
-  const userId = Number(req.user?.id);
-  const task = createFilmSubmissionTask({
-    userId: Number.isFinite(userId) ? userId : null,
-    initialMessage: "Fichier reçu. Démarrage du traitement...",
-  });
+    const {
+      title,
+      title_en,
+      synopsis,
+      synopsis_en,
+      year,
+      duration_seconds,
+      country,
+      language,
+      original_language,
+      video_url,
+      music_credits,
+      director_first_name,
+      director_last_name,
+      director_email,
+      director_phone,
+      director_social_links,
+      ai_classification,
+      ai_stack,
+      ai_methodology,
+      subtitles_source,
+      subtitles_mediawen_ref,
+      rights_confirmed,
+      promo_consent,
+      rules_acceptation,
+      collaborators,
+      ai_tools,
+      "ai_tools[]": ai_tools_alt,
+    } = req.body;
 
-  updateFilmSubmissionTask(task.id, {
-    progress: 30,
-    stage: "received",
-    message: "Fichier reçu par le serveur.",
-  });
+    const rightsConfirmed = toBoolean(rights_confirmed);
+    const rulesAccepted = toBoolean(rules_acceptation);
+    const promoConsent = toBoolean(promo_consent);
 
-  req.progressReporter = (payload) => {
-    const safeProgress = Number.isFinite(Number(payload?.progress)) ? Number(payload.progress) : 30;
-    updateFilmSubmissionTask(task.id, {
-      status: "processing",
-      progress: safeProgress,
-      stage: payload?.stage || "processing",
-      message: payload?.message || "Traitement en cours...",
-    });
-  };
-
-  res.status(202).json({
-    task_id: task.id,
-    status: "processing",
-    progress: 30,
-    message: "Fichier reçu. Upload YouTube en cours...",
-  });
-
-  setImmediate(async () => {
-    try {
-      const { statusCode, payload } = await executeSubmitFilmWithMockResponse(req);
-
-      if (statusCode >= 200 && statusCode < 300) {
-        completeFilmSubmissionTask(task.id, {
-          statusCode,
-          payload,
-        });
-        return;
-      }
-
-      failFilmSubmissionTask(task.id, normalizeErrorPayload(payload, statusCode));
-    } catch (error) {
-      failFilmSubmissionTask(task.id, {
-        statusCode: Number(error?.status || error?.statusCode) || 500,
-        message: error?.message || "Erreur interne pendant la soumission.",
-        reason: error?.reason || null,
-        details: Array.isArray(error?.details) ? error.details : [],
-        fields: Array.isArray(error?.fields) ? error.fields : [],
-        warnings: Array.isArray(error?.warnings) ? error.warnings : [],
-        checks: error?.checks && typeof error.checks === "object" ? error.checks : {},
+    if (!rulesAccepted || !rightsConfirmed) {
+      return res.status(400).json({
+        message: "Certifications obligatoires",
       });
     }
-  });
+
+    const poster = req.files?.poster?.[0];
+    if (!poster) {
+      return res.status(400).json({
+        message: "Vignette obligatoire",
+      });
+    }
+
+    const videoFile = req.files?.video?.[0] || null;
+    const manualVideoUrl = toNullableString(video_url);
+    if (manualVideoUrl) {
+      return res.status(400).json({
+        message: "Le lien YouTube manuel n'est plus accepté. Uploadez uniquement un fichier vidéo.",
+      });
+    }
+    if (!videoFile) {
+      return res.status(400).json({
+        message: "Fichier vidéo obligatoire. Il sera uploadé automatiquement sur YouTube.",
+      });
+    }
+
+    const durationValue = toNullableNumber(duration_seconds);
+    const yearValue = toNullableNumber(year);
+    const normalizedLanguage = toNullableString(language) || toNullableString(original_language);
+
+    const missingFields = [];
+    const requiredStrings = [
+      { value: toNullableString(title), label: "Titre (FR)" },
+      { value: toNullableString(title_en), label: "Titre (EN)" },
+      { value: toNullableString(synopsis), label: "Synopsis (FR)" },
+      { value: toNullableString(synopsis_en), label: "Synopsis (EN)" },
+      { value: toNullableString(country), label: "Pays" },
+      { value: normalizedLanguage, label: "Langue" },
+      { value: toNullableString(original_language), label: "Langue originale" },
+      { value: toNullableString(music_credits), label: "Droits musique / banques de sons" },
+      { value: toNullableString(director_first_name), label: "Prénom réalisateur" },
+      { value: toNullableString(director_last_name), label: "Nom réalisateur" },
+      { value: toNullableString(director_email), label: "Email réalisateur" },
+      { value: toNullableString(director_social_links), label: "Liens réseaux sociaux" },
+      { value: toNullableString(ai_classification), label: "Classification IA" },
+      { value: toNullableString(ai_stack), label: "Stack IA" },
+      { value: toNullableString(ai_methodology), label: "Méthodologie IA" },
+    ];
+    requiredStrings.forEach((field) => {
+      if (!field.value) missingFields.push(field.label);
+    });
+    if (!durationValue) missingFields.push("Durée");
+    if (!yearValue) missingFields.push("Année");
+    if (missingFields.length) {
+      return res.status(400).json({
+        message: "Champs obligatoires manquants",
+        fields: missingFields,
+      });
+    }
+
+    const normalizedSubtitlesSource = toNullableString(subtitles_source);
+    const normalizedSubtitlesMediawenRef = toNullableString(subtitles_mediawen_ref);
+    const subtitlesFile = req.files?.subtitles?.[0] || null;
+    if (normalizedSubtitlesSource === "upload" && !subtitlesFile) {
+      return res.status(400).json({
+        message: "Fichier .SRT obligatoire si l'option sous-titres est 'upload'.",
+      });
+    }
+    if (normalizedSubtitlesSource === "mediawen" && !normalizedSubtitlesMediawenRef) {
+      return res.status(400).json({
+        message: "Référence Mediawen obligatoire si l'option Mediawen est sélectionnée.",
+      });
+    }
+
+    const aiToolsRaw = ai_tools ?? ai_tools_alt ?? [];
+    const aiTools = Array.isArray(aiToolsRaw) ? aiToolsRaw : [aiToolsRaw];
+
+    const film = await Film.create({
+      user_id: authUserId,
+
+      title: toNullableString(title),
+      title_en: toNullableString(title_en),
+      synopsis: toNullableString(synopsis),
+      synopsis_en: toNullableString(synopsis_en),
+      year: yearValue,
+      duration_seconds: durationValue,
+      country: toNullableString(country),
+      language: normalizedLanguage,
+      original_language: toNullableString(original_language),
+      video_url: null,
+      video_linkYt_url: `/uploads/${videoFile.filename}`,
+
+      poster_url: `/uploads/${poster.filename}`,
+      subtitles: subtitlesFile ? `/uploads/${subtitlesFile.filename}` : null,
+      subtitles_source: normalizedSubtitlesSource || (subtitlesFile ? "upload" : null),
+      subtitles_mediawen_ref: normalizedSubtitlesMediawenRef,
+
+      music_credits: toNullableString(music_credits),
+      director_first_name: toNullableString(director_first_name),
+      director_last_name: toNullableString(director_last_name),
+      director_email: toNullableString(director_email),
+      director_phone: toNullableString(director_phone),
+      director_social_links: toNullableString(director_social_links),
+
+      rights_confirmed: rightsConfirmed,
+      promo_consent: promoConsent,
+      rules_acceptation: rulesAccepted,
+      rules_accepted_at: rulesAccepted ? toSqlTime() : null,
+
+      ai_tool_name: aiTools.length ? aiTools.join(", ") : null,
+      ai_classification: toNullableString(ai_classification),
+      ai_stack: toNullableString(ai_stack),
+      ai_methodology: toNullableString(ai_methodology),
+
+      yt_status: "QUEUED",
+      yt_reason_message: "Upload YouTube en file d'attente.",
+      selection_status: "PENDING",
+      view_count: 0,
+
+      created_at: new Date(),
+      updated_at: new Date(),
+    });
+    shouldCleanupRequestFiles = false;
+
+    if (collaborators && Array.isArray(collaborators) && collaborators.length) {
+      const qi = db.sequelize.getQueryInterface();
+      const collaboratorTable = await qi.describeTable("collaborators");
+      const hasMobilePhone = Boolean(collaboratorTable?.mobilephone);
+
+      const rows = collaborators.map((c) => {
+        const row = {
+          film_id: film.id,
+          civility: toNullableString(c.civility),
+          fullname: toNullableString(c.fullname),
+          profession: toNullableString(c.profession),
+          email: toNullableString(c.email),
+        };
+
+        if (hasMobilePhone) {
+          row.mobilephone = toNullableString(c.mobilephone) || "";
+        }
+
+        return row;
+      });
+
+      await qi.bulkInsert("collaborators", rows);
+    }
+
+    const task = createFilmSubmissionTask({
+      userId: Number.isFinite(authUserId) ? authUserId : null,
+      initialMessage: "Soumission enregistrée. Upload YouTube en file d'attente.",
+    });
+
+    const queueMeta = await enqueueFilmYoutubeUpload({
+      filmId: film.id,
+      taskId: task.id,
+      localVideoPath: videoFile.path,
+      title: toNullableString(title),
+      synopsis: toNullableString(synopsis),
+    });
+
+    return res.status(202).json({
+      task_id: task.id,
+      status: "queued",
+      progress: 30,
+      stage: "queued",
+      message: "Soumission finalisée. Le traitement YouTube se fait en arrière-plan.",
+      film: {
+        id: film.id,
+        selection_status: film.selection_status,
+        yt_status: film.yt_status,
+      },
+      queue: queueMeta,
+    });
+  } catch (error) {
+    if (shouldCleanupRequestFiles) {
+      await cleanupRequestFiles(req);
+    }
+    const sqlMessage = error?.parent?.sqlMessage || error?.original?.sqlMessage || null;
+    const detail = sqlMessage || error?.message || null;
+    const statusCode = Number(error?.status || error?.statusCode) || 500;
+
+    return res.status(statusCode).json({
+      ...(error?.code ? { error: error.code } : {}),
+      message: statusCode >= 500 ? "Erreur soumission film" : (error?.message || "Soumission refusée"),
+      ...(error?.reason ? { reason: error.reason } : {}),
+      ...(Array.isArray(error?.details) ? { details: error.details } : {}),
+      ...(Array.isArray(error?.fields) ? { fields: error.fields } : {}),
+      ...(Array.isArray(error?.warnings) ? { warnings: error.warnings } : {}),
+      ...(error?.checks && typeof error.checks === "object" ? { checks: error.checks } : {}),
+      ...(error?.status ? { status: error.status } : {}),
+      ...(process.env.NODE_ENV !== "production" && detail ? { detail } : {}),
+    });
+  }
 };
 
 export const getFilmSubmissionStatus = async (req, res) => {

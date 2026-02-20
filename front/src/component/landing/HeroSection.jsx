@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { ArrowRight, Info, Sparkles, Clock, Ticket, Users, Eye } from "lucide-react";
 import { useSiteContent } from "../../context/SiteContentContext";
 import MarsBackground from "./MarsBackground";
@@ -6,31 +6,16 @@ import test5 from "../../../image/test5.png";
 
 
 import { t } from "@i18n";
-import { Link, useNavigate } from "react-router";
-import NotificationToasts from "../NotificationToasts";
+import { useNavigate } from "react-router";
 
 
 export default function HeroSection() {
   const { siteData } = useSiteContent();
   const { hero, general } = siteData;
   const navigate = useNavigate();
-  const [toasts, setToasts] = useState([]);
 
   const handleParticipate = () => {
-    const userId = localStorage.getItem("marsai_user_id");
-    if (userId) {
-      navigate("/FilmForm");
-    } else {
-      setToasts((prev) => [
-        ...prev,
-        {
-          id: Date.now(),
-          type: "INFO",
-          title: t("Compte requis"),
-          content: t("Veuillez vous connecter ou vous inscrire."),
-        },
-      ]);
-    }
+    navigate("/register");
   };
 
   const [timeLeft, setTimeLeft] = useState({
@@ -85,11 +70,6 @@ export default function HeroSection() {
        
     
     <section className="relative w-full min-h-screen flex flex-col justify-center overflow-hidden bg-transparent text-white font-sans">
-      <NotificationToasts
-        toasts={toasts}
-        onDismiss={(id) => setToasts((prev) => prev.filter((t) => t.id !== id))}
-      />
-
       {/* --- ZONE D'ARRIÈRE-PLAN HYBRIDE --- */}
   
 

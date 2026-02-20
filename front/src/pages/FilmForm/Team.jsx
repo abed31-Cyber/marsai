@@ -15,7 +15,7 @@ function Team({
         {t("04. COORDONNÉES DU RÉALISATEUR")}
       </p>
       
-      <fieldset className="bg-white rounded-lg shadow-md p-8 space-y-6">
+      <div className="bg-white rounded-lg shadow-md p-8 space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="director_first_name">
@@ -287,7 +287,7 @@ function Team({
           <input type="hidden" {...register("director_social_links", { required: true })} />
           {errors.director_social_links && <p className="text-red-300 text-xs mt-2">{errors.director_social_links.message}</p>}
         </div>
-      </fieldset>
+      </div>
     </>
   );
 }

@@ -16,7 +16,7 @@ function FilmIdentity({
         {t("01. IDENTITÉ DU FILM")}
       </p>
       
-      <fieldset className="bg-white rounded-lg shadow-md p-8 space-y-6">
+      <div className="bg-white rounded-lg shadow-md p-8 space-y-6">
         <div className="flex flex-col md:flex-row md:space-x-8 gap-4">
           <div className="flex-1">
             <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="title">
@@ -74,7 +74,7 @@ function FilmIdentity({
               type="number"
               min="1"
               className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
-              placeholder={t("900")}
+              placeholder={t("60")}
             />
             {errors.duration_seconds && <p className="text-red-300 text-xs mt-1">{errors.duration_seconds.message}</p>}
           </div>
@@ -155,7 +155,7 @@ function FilmIdentity({
         </div>
 
         <div>
-          <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="music_credits">
+          <label className="block text-xs lowercase text-gray-500 mb-1 text-justify" htmlFor="music_credits">
             {t("Droits d'auteurs musique / banques de sons*")}
             <Tooltip text="Si vous utilisez une musique dans votre film, il vous faut en être l'ayant droit ou avoir acquis l'autorisation d'usage auprès de l'auteur ou de ses ayants droit. Une preuve pourra vous être demandée par notre équipe. De nombreuses musiques sont par ailleurs libres de droit, par exemple la bibliothèque audio de YouTube. En suivant, merci d'indiquer les crédits musicaux, licences ou banques de sons utilisées" />
           </label>
@@ -194,7 +194,7 @@ function FilmIdentity({
           </div>
           <input type="hidden" {...register("music_credits", { required: true })} />
         </div>
-      </fieldset>
+      </div>
     </>
   );
 }

@@ -10,11 +10,17 @@ const applyAssociations = (models) => {
     Annotation,
     FilmRating,
     ModificationRequest,
+    UserYoutubeOAuth,
   } = models;
 
   if (User && DirectorProfil) {
     User.hasOne(DirectorProfil, { foreignKey: 'user_id' });
     DirectorProfil.belongsTo(User, { foreignKey: 'user_id' });
+  }
+
+  if (User && UserYoutubeOAuth) {
+    User.hasOne(UserYoutubeOAuth, { foreignKey: 'user_id', as: 'youtubeOAuth' });
+    UserYoutubeOAuth.belongsTo(User, { foreignKey: 'user_id', as: 'user' });
   }
 
   // Associations pour Film

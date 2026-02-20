@@ -12,11 +12,11 @@ const toInitial = (value) => {
 };
 
 const toDisplayName = (user) => {
-  if (!user) return "Membre";
+  if (!user) return t("Membre");
   if (user.fullname) return user.fullname;
   if (user.name) return user.name;
   if (user.email) return user.email.split("@")[0];
-  return `Membre ${user.id ?? ""}`.trim();
+  return `${t("Membre")} ${user.id ?? ""}`.trim();
 };
 
 const parseIdList = (value) =>
@@ -90,7 +90,7 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
         name: toDisplayName(member),
         email: member.email,
         initial: toInitial(toDisplayName(member)),
-        activity: assignedCount === total && total > 0 ? "Termine" : "il y a 2h",
+        activity: assignedCount === total && total > 0 ? t("Terminé") : t("Il y a 2h"),
         assigned: assignedCount,
         total,
         percent,
@@ -132,7 +132,7 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
         setManualMember(comiteMembers[0].id);
       }
     } catch (err) {
-      setError(err.message || "Erreur lors du chargement");
+      setError(err.message || t("Erreur lors du chargement"));
     } finally {
       setLoading(false);
     }
@@ -144,11 +144,11 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
 
   const handleAutoAssign = async () => {
     if (!members.length) {
-      setError("Aucun membre du comite disponible.");
+      setError(t("Aucun membre du comité disponible."));
       return;
     }
     if (!unassignedFilms.length) {
-      setError("Aucun film disponible pour attribution.");
+      setError(t("Aucun film disponible pour attribution."));
       return;
     }
     setActionLoading(true);
@@ -169,11 +169,11 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const payload = await response.json();
       setMessage(
-        `Attribution automatique: ${payload?.total?.created ?? 0} films assignes.`
+        `${t("Attribution automatique")}: ${payload?.total?.created ?? 0} ${t("films assignés")}.`
       );
       await fetchData();
     } catch (err) {
-      setError(err.message || "Erreur attribution automatique");
+      setError(err.message || t("Erreur attribution automatique"));
     } finally {
       setActionLoading(false);
     }
@@ -181,7 +181,7 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
 
   const handleManualAssign = async () => {
     if (!manualMember) {
-      setError("Choisis un membre du comite.");
+      setError(t("Choisis un membre du comité."));
       return;
     }
     setActionLoading(true);
@@ -194,7 +194,7 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
         filmIdsRaw: manualFilmIds
       });
       if (!parsed.success) {
-        throw new Error(parsed.error.issues?.[0]?.message || "Données invalides.");
+        throw new Error(parsed.error.issues?.[0]?.message || t("Données invalides."));
       }
 
       const { memberId, count, filmIdsRaw } = parsed.data;
@@ -202,18 +202,18 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
       const parsedIds = hasManualList ? parseIdList(filmIdsRaw) : [];
 
       if (!members.some((member) => Number(member.id) === memberId)) {
-        throw new Error("Membre invalide.");
+        throw new Error(t("Membre invalide."));
       }
 
       if (hasManualList && !parsedIds.length) {
-        throw new Error("Liste d'IDs invalide.");
+        throw new Error(t("Liste d'IDs invalide."));
       }
 
       const uniqueManualIds = Array.from(new Set(parsedIds));
       const validManualIds = uniqueManualIds.filter((id) => validFilmIds.has(id));
 
       if (hasManualList && !validManualIds.length) {
-        throw new Error("Aucun ID de film valide.");
+        throw new Error(t("Aucun ID de film valide."));
       }
 
       const filmIds = hasManualList ?
@@ -221,7 +221,7 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
       unassignedFilms.slice(0, count);
 
       if (!filmIds.length) {
-        throw new Error("Aucun film disponible pour attribution.");
+        throw new Error(t("Aucun film disponible pour attribution."));
       }
 
       const response = await fetch("/api/admin/comite-assignments/manual", {
@@ -238,11 +238,11 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const payload = await response.json();
       setMessage(
-        `Attribution manuelle: ${payload?.total?.created ?? 0} films assignes.`
+        `${t("Attribution manuelle")}: ${payload?.total?.created ?? 0} ${t("films assignés")}.`
       );
       await fetchData();
     } catch (err) {
-      setError(err.message || "Erreur attribution manuelle");
+      setError(err.message || t("Erreur attribution manuelle"));
     } finally {
       setActionLoading(false);
     }
@@ -263,10 +263,10 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
       });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const payload = await response.json();
-      setMessage(`Attributions reinitialisees : ${payload?.deleted ?? 0}.`);
+      setMessage(`${t("Attributions réinitialisées")} : ${payload?.deleted ?? 0}.`);
       await fetchData();
     } catch (err) {
-      setError(err.message || "Erreur reinitialisation");
+      setError(err.message || t("Erreur réinitialisation"));
     } finally {
       setActionLoading(false);
     }
@@ -302,13 +302,12 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
         {membersWithStats.map((member, index) =>
         <div
           key={member.id}
-          className="marsia-glass group flex flex-wrap items-center justify-between gap-6 rounded-2xl px-5 py-5 
-                       border border-white/5 hover:border-white/10 transition-all duration-300"
+          className="marsia-glass group flex flex-col gap-5 overflow-hidden rounded-2xl border border-white/5 px-4 py-5 transition-all duration-300 hover:border-white/10 sm:px-5 xl:flex-row xl:items-center xl:justify-between"
 
 
           style={{ animationDelay: `${index * 100}ms` }}>
 
-            <div className="flex items-center gap-5">
+            <div className="min-w-0 flex items-center gap-4 sm:gap-5">
               {/* Avatar */}
               <div
               className="relative flex h-16 w-16 items-center justify-center rounded-xl text-2xl font-bold uppercase text-white 
@@ -335,11 +334,11 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
               </div>
               
               {/* Info */}
-              <div className="space-y-1">
-                <div className="text-base font-semibold text-[#f1f5f9]">
+              <div className="min-w-0 space-y-1">
+                <div className="truncate text-base font-semibold text-[#f1f5f9]">
                   {member.name}
                 </div>
-                <div className="flex items-center gap-2 text-xs text-[#64748b]">
+                <div className="flex flex-wrap items-center gap-2 text-xs text-[#64748b]">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#22f2a2]" />
                   {t("Activit\xE9 :")} {member.activity}
                 </div>
@@ -347,8 +346,8 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
             </div>
 
             {/* Progress Section */}
-            <div className="flex flex-1 items-center justify-end gap-6">
-              <div className="w-64 space-y-2">
+            <div className="flex w-full flex-col gap-4 sm:flex-row sm:items-center sm:justify-between xl:w-auto xl:flex-1 xl:justify-end">
+              <div className="w-full space-y-2 sm:max-w-xs">
                 <div className="flex items-center justify-between text-xs font-medium">
                   <span className={member.color === COMPLETED_COLOR ? 'text-[#22f2a2]' : 'text-[#00f2ff]'}>
                     {member.percent}{t("%")}
@@ -364,7 +363,7 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
               </div>
               
               {/* Status Indicator */}
-              <div className={`flex h-12 w-12 items-center justify-center rounded-xl transition-all duration-300 ${
+              <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl transition-all duration-300 ${
             member.color === COMPLETED_COLOR ?
             'bg-[#22f2a2]/10 border border-[#22f2a2]/30' :
             'bg-white/5 border border-white/10'}`

@@ -6,6 +6,7 @@ import { sendEmail, addContact, sendBroadcast } from '../services/emailService.j
 
 const router = express.Router();
 
+//SENDS THE EMAILS 
 const renderWelcomeEmailHtml = async (email) => {
   const fallbackHtml = `
     <h1>Bienvenue sur Mars.AI</h1>
