@@ -1,4 +1,7 @@
+import { ALL } from 'dns';
+import { exit } from 'process';
 import { Resend } from 'resend';
+import { success } from 'zod';
 
 const providerUnavailable = (details) => ({
   code: 'EMAIL_PROVIDER_UNAVAILABLE',
@@ -87,6 +90,28 @@ export const addContact = async ({ email, firstName, lastName, segmentId }) => {
   }
 };
 
+export const getContacts = async ({ segmentId }) => {
+  try {
+    const resend = await getResendClient();
+    const contactId  = await resend.contacts.get({ email: ALL })
+    const sid = String(segmentId || getDefaultSegmentId() || '').trim() || null;
+
+    const response = await resend.contacts.segments.add({
+      contactId : contactId,
+      segmentId : sid,
+    });
+    
+    if (response?.error) {
+      return { success: false, error: toResultError(response.error) };
+    }
+
+    return { success: true, data: response?.data ?? response};
+  } catch (error) {
+    console.error(error)
+  }
+}
+
+
 // Creates and sends a newsletter broadcast to a segment.
 export const sendBroadcast = async ({ subject, html, name, segmentId }) => {
   try {
@@ -106,26 +131,31 @@ export const sendBroadcast = async ({ subject, html, name, segmentId }) => {
 
     const createResponse = await resend.broadcasts.create({
       segmentId: sid,
-      from: 'Mars.AI <newsletter@resend.dev>',
+      from: 'Mars.AI <billy@whiletrue.fr>',
       subject,
       html,
       name: name || subject,
     });
 
     if (createResponse?.error) {
+      console.log("Erreur createResponse")
+      console.log(createResponse)
+      
       return { success: false, error: toResultError(createResponse.error) };
     }
-
+    
     const broadcastId = createResponse?.data?.id;
     if (!broadcastId) {
+      console.log("Erreur  ,issing borqdcqst id")
       return {
         success: false,
         error: providerUnavailable('Missing broadcast id in provider response'),
       };
     }
-
+    
     const sendResponse = await resend.broadcasts.send(broadcastId);
     if (sendResponse?.error) {
+      console.log("Erreur sendResponse")
       return { success: false, error: toResultError(sendResponse.error) };
     }
 

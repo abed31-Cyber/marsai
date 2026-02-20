@@ -2,7 +2,7 @@ import express from 'express';
 import { Newsletter } from '../models/index.js';
 import validateRequest from '../middleware/validate.js';
 import { z, safeEmail, dateString } from '../validation/common.js';
-import { sendEmail, addContact, sendBroadcast } from '../services/emailService.js';
+import { sendEmail, addContact, sendBroadcast, getContacts } from '../services/emailService.js';
 
 const router = express.Router();
 
@@ -42,6 +42,7 @@ router.get('/', async function (req, res, next) {
     }
 
 });
+
 
 // Post creat a newsletter
 const newsletterSchema = z
@@ -107,20 +108,27 @@ const broadcastSchema = z.object({
     subject: z.string().min(1, "Subject is required"),
     content: z.string().min(1, "Content (HTML) is required"),
     name: z.string().optional()
+
 }).strict();
 
 // Endpoint pour déclencher un broadcast
 router.post('/broadcast', validateRequest({ body: broadcastSchema }), async function (req, res, next) {
     try {
-        const { subject, content, name } = req.body;
+        const { subject, content, name, } = req.body;
         
         // Attention: Dans une vraie app, vérifier que l'utilisateur est ADMIN ici
+
+        const contacts = await getContacts({
+          segmentId : "711e7f05-9f39-4634-83ca-407e1aa2749d"
+        })
         
         const result = await sendBroadcast({
             subject,
             html: content,
             name // Nom interne de la campagne
         });
+
+        console.log(result)
 
         if (!result.success) {
             const code = result?.error?.code || 'BROADCAST_FAILED';
