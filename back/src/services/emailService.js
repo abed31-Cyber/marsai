@@ -1,4 +1,7 @@
-import { Resend } from 'resend';
+
+
+// Validation lazy : on ne valide pas au top-level car dotenv n'est peut-etre pas encore charge.
+let resendClientPromise = null;
 
 const providerUnavailable = (details) => ({
   code: 'EMAIL_PROVIDER_UNAVAILABLE',
@@ -13,29 +16,17 @@ const toResultError = (error) => {
   return providerUnavailable(error.message || String(error));
 };
 
-let resendClientPromise = null;
-let segmentWarningLogged = false;
-
-const getResendApiKey = () => String(process.env.RESEND_API_KEY || '').trim();
-
-const getDefaultSegmentId = () => {
-  const segmentId = String(process.env.RESEND_SEGMENT_ID || '').trim();
-  if (!segmentId && !segmentWarningLogged) {
-    console.warn('[email] RESEND_SEGMENT_ID missing in environment, contact sync and broadcasts are limited.');
-    segmentWarningLogged = true;
-  }
-  return segmentId || null;
-};
-
 const getResendClient = async () => {
-  const apiKey = getResendApiKey();
-  if (!apiKey) {
-    throw providerUnavailable('RESEND_API_KEY missing in environment.');
-  }
+  if (resendClientPromise) return resendClientPromise;
 
-  if (!resendClientPromise) {
-    resendClientPromise = Promise.resolve(new Resend(apiKey));
-  }
+  resendClientPromise = (async () => {
+    if (!process.env.RESEND_API_KEY) {
+      throw new Error('RESEND_API_KEY is missing');
+    }
+
+    const { Resend } = await import('resend');
+    return new Resend(process.env.RESEND_API_KEY);
+  })();
 
   return resendClientPromise;
 };
@@ -45,7 +36,7 @@ export const sendEmail = async ({ to, subject, html }) => {
   try {
     const resend = await getResendClient();
     const response = await resend.emails.send({
-      from: 'Mars.AI <billy@whiletrue.fr>',
+      from: 'Mars.AI <onboarding@resend.dev>',
       to,
       subject,
       html,
@@ -66,8 +57,7 @@ export const sendEmail = async ({ to, subject, html }) => {
 export const addContact = async ({ email, firstName, lastName, segmentId }) => {
   try {
     const resend = await getResendClient();
-    const sid = String(segmentId || getDefaultSegmentId() || '').trim() || null;
-
+    const sid = segmentId || process.env.RESEND_SEGMENT_ID;
     const response = await resend.contacts.create({
       email,
       firstName,
@@ -90,26 +80,26 @@ export const addContact = async ({ email, firstName, lastName, segmentId }) => {
 // Creates and sends a newsletter broadcast to a segment.
 export const sendBroadcast = async ({ subject, html, name, segmentId }) => {
   try {
-    const resend = await getResendClient();
-    const sid = String(segmentId || getDefaultSegmentId() || '').trim() || null;
-
-    if (!sid) {
-      return {
-        success: false,
-        error: {
-          code: 'EMAIL_SEGMENT_ID_MISSING',
-          message: 'RESEND_SEGMENT_ID is required to send a broadcast.',
-          details: 'Set RESEND_SEGMENT_ID in environment or pass segmentId.',
-        },
+    const targetSegmentId = segmentId || process.env.RESEND_SEGMENT_ID;
+    if (!targetSegmentId) {
+      return { 
+        success: false, 
+        error: { 
+          code: 'MISSING_SEGMENT_ID', 
+          message: 'Target segment ID is missing. Configure RESEND_SEGMENT_ID or provide a segmentId.' 
+        } 
       };
     }
 
+    const resend = await getResendClient();
+
     const createResponse = await resend.broadcasts.create({
-      segmentId: sid,
-      from: 'Mars.AI <newsletter@resend.dev>',
+      segmentId: targetSegmentId,
+      // Si vous n'avez pas de domaine vérifié, utilisez 'onboarding@resend.dev'
+      from: 'Mars.AI <onboarding@resend.dev>', 
       subject,
       html,
-      name: name || subject,
+      name: name || subject, // Nom interne pour le dashboard Resend
     });
 
     if (createResponse?.error) {
@@ -118,12 +108,10 @@ export const sendBroadcast = async ({ subject, html, name, segmentId }) => {
 
     const broadcastId = createResponse?.data?.id;
     if (!broadcastId) {
-      return {
-        success: false,
-        error: providerUnavailable('Missing broadcast id in provider response'),
-      };
+      return { success: false, error: providerUnavailable('Missing broadcast id in provider response') };
     }
 
+    // 2. Envoi du broadcast
     const sendResponse = await resend.broadcasts.send(broadcastId);
     if (sendResponse?.error) {
       return { success: false, error: toResultError(sendResponse.error) };
@@ -135,3 +123,4 @@ export const sendBroadcast = async ({ subject, html, name, segmentId }) => {
     return { success: false, error: toResultError(error) };
   }
 };
+
