@@ -356,7 +356,7 @@ router.post('/google', validateRequest({ body: googleAuthSchema }), async (req, 
 
       user = createdUser;
       created = true;
-    } else if (user.role === 'director') {
+    } else if (user.role === 'director' || user.role === 'realisateur') {
       const profile = await DirectorProfil.findByPk(user.id);
       if (!profile) {
         const profileDefaults = buildDirectorDefaultsFromGoogle(tokenInfo, email);
@@ -401,7 +401,7 @@ router.get(
         });
       }
 
-      if (!['director', 'admin'].includes(String(user.role || '').toLowerCase())) {
+      if (!['director', 'realisateur', 'admin'].includes(String(user.role || '').toLowerCase())) {
         return res.status(403).json({
           error: 'FORBIDDEN',
           message: 'Only directors can connect YouTube.',

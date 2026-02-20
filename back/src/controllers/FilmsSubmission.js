@@ -97,7 +97,7 @@ const requireAuthenticatedDirector = async (req) => {
   }
 
   const role = String(user.role || "").toLowerCase();
-  if (!["director", "admin"].includes(role)) {
+  if (!["director", "realisateur", "admin"].includes(role)) {
     throw buildHttpError({
       status: 403,
       code: "FORBIDDEN",
@@ -422,7 +422,8 @@ export const submitFilmAsync = async (req, res) => {
   let shouldCleanupRequestFiles = true;
   try {
     const { userId: authUserId } = await requireAuthenticatedDirector(req);
-    await requireYoutubeOAuthConnection(authUserId);
+    // YouTube OAuth connection is NOT required for async submission:
+    // the film is saved first, YouTube upload is handled in background queue.
 
     const {
       title,

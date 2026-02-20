@@ -357,22 +357,26 @@ export default function FilmSubmissionForm() {
   };
 
   const ensureYoutubeConnected = async (userId) => {
-    const response = await fetch("/api/auth/youtube/status", {
-      headers: {
-        "x-user-id": userId
-      }
-    });
+    try {
+      const response = await fetch("/api/auth/youtube/status", {
+        headers: {
+          "x-user-id": userId
+        }
+      });
 
-    const payload = await response.json().catch(() => null);
-    if (!response.ok) {
-      throw new Error(payload?.message || `HTTP ${response.status}`);
-    }
-    if (!payload?.connected) {
-      throw new Error(
-        "Connectez votre chaîne YouTube dans votre profil réalisateur avant de finaliser la soumission."
-      );
+      const payload = await response.json().catch(() => null);
+      if (!response.ok) {
+        console.warn("YouTube status check failed:", payload?.message);
+        return;
+      }
+      if (!payload?.connected) {
+        console.warn("YouTube non connecté — la soumission continue, l'upload YouTube sera traité en arrière-plan.");
+      }
+    } catch (error) {
+      console.warn("Impossible de vérifier le statut YouTube:", error.message);
     }
   };
+  
 
   const onSubmit = async (data) => {
     try {
@@ -595,12 +599,13 @@ export default function FilmSubmissionForm() {
     } catch (err) {
       console.error("Erreur fetch:", err);
       setSubmitStatus("❌ " + err.message);
-      setSubmissionProgress((prev) => ({
-        ...prev,
-        active: prev.active,
-        stage: "failed",
-        message: err?.message || prev.message,
-      }));
+      toast.error(err.message);
+      setSubmissionProgress({
+        active: false,
+        progress: 0,
+        message: "",
+        stage: "",
+      });
     } finally {
       setIsSubmittingForm(false);
     }

@@ -24,7 +24,7 @@ const seeder = {
           id: 50,
           email: 'realisateur@marsai-demo.fr',
           password: 'Demo2026',
-          role: 'realisateur',
+          role: 'director',
           created_at: now,
           updated_at: now,
         },

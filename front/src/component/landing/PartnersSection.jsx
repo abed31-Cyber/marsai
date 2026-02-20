@@ -48,7 +48,7 @@ export default function PartnersSection() {
               </a>
               <h2 className="text-4xl md:text-6xl font-black uppercase tracking-tighter text-white mb-6">
                 {t("La")} <br />
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-red-500">
+                <span className="text-transparent bg-clip-text bg-linear-to-r from-orange-400 to-red-500">
                   {t("Plateforme")}
                 </span>
               </h2>
@@ -75,7 +75,7 @@ export default function PartnersSection() {
               <img 
                 src={laplateformeleslieu}
                 alt={t("La Plateforme Marseille")} 
-                className="w-full h-[400px] object-cover grayscale group-hover:grayscale-0 transition-all duration-700"
+                className="w-full h-100 object-cover grayscale group-hover:grayscale-0 transition-all duration-700"
               />
               {/* Cadre néon décoratif */}
               <div className="absolute inset-4 border border-white/20 z-20 pointer-events-none" />

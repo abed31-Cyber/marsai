@@ -1,7 +1,7 @@
-const { DataTypes } = require('sequelize');
+import { DataTypes } from 'sequelize';
 
-module.exports = (sequelize) => {
-  const SiteContent = sequelize.define('SiteContent', {
+const SiteContent = (sequelize) => {
+  return sequelize.define('SiteContent', {
     id: {
       type: DataTypes.INTEGER,
       primaryKey: true,
@@ -23,6 +23,6 @@ module.exports = (sequelize) => {
     createdAt: 'created_at',
     updatedAt: 'updated_at'
   });
-
-  return SiteContent;
 };
+
+export default SiteContent;
