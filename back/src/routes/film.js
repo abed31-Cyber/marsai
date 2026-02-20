@@ -396,7 +396,7 @@ router.patch(
         updates.poster_url = `/uploads/${req.files.poster[0].filename}`;
       }
       if (req.files?.video?.[0]) {
-        updates.video_linkYt_url = `/uploads/${req.files.video[0].filename}`;
+        updates.video_url = `/uploads/${req.files.video[0].filename}`;
       }
       if (req.files?.subtitles?.[0]) {
         updates.subtitles = `/uploads/${req.files.subtitles[0].filename}`;
@@ -527,7 +527,7 @@ router.delete('/:id', authMiddleware, validateRequest({ params: filmIdParams }),
       return res.status(403).json({ error: 'FORBIDDEN', message: 'not owner' });
     }
 
-    const youtubeSources = [film.video_url, film.video_linkYt_url]
+    const youtubeSources = [film.video_url, film.video_url]
       .map((value) => String(value || '').trim())
       .filter(Boolean);
 

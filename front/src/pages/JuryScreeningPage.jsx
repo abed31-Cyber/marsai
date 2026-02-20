@@ -122,7 +122,7 @@ const buildYouTubeCandidates = (value) => {
 };
 
 const buildVideoCandidates = (film) => {
-  const fileSource = normalizeVideoUrl(film?.video_linkYt_url);
+  const fileSource = normalizeVideoUrl(film?.video_url);
   const youtubeOrRemoteSource = normalizeVideoUrl(film?.video_url);
 
   const expanded = [];
@@ -643,7 +643,7 @@ export default function JuryScreeningPage() {
   const filmCountLabel = remainingFilms.length || 0;
   const videoCandidates = useMemo(
     () => buildVideoCandidates(selectedFilm),
-    [selectedFilm?.id, selectedFilm?.video_linkYt_url, selectedFilm?.video_url]
+    [selectedFilm?.id, selectedFilm?.video_url, selectedFilm?.video_url]
   );
   const videoUrl = videoCandidates[videoSourceIndex] || "";
   const youtubeVideoId = useMemo(() => extractYouTubeVideoId(videoUrl), [videoUrl]);

@@ -14,7 +14,7 @@ const migration = {
     await addColumnIfMissing('original_language', { type: Sequelize.STRING });
     await addColumnIfMissing('subtitles_source', { type: Sequelize.STRING });
     await addColumnIfMissing('subtitles_mediawen_ref', { type: Sequelize.STRING });
-    await addColumnIfMissing('video_linkYt_url', { type: Sequelize.STRING });
+    await addColumnIfMissing('video_url', { type: Sequelize.STRING });
     await addColumnIfMissing('ai_classification', { type: Sequelize.STRING });
     await addColumnIfMissing('ai_stack', { type: Sequelize.TEXT });
     await addColumnIfMissing('ai_methodology', { type: Sequelize.TEXT });
@@ -42,7 +42,7 @@ const migration = {
     await removeColumnIfExists('ai_methodology');
     await removeColumnIfExists('ai_stack');
     await removeColumnIfExists('ai_classification');
-    await removeColumnIfExists('video_linkYt_url');
+    await removeColumnIfExists('video_url');
     await removeColumnIfExists('subtitles_mediawen_ref');
     await removeColumnIfExists('subtitles_source');
     await removeColumnIfExists('original_language');

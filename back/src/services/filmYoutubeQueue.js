@@ -138,7 +138,7 @@ const processJob = async (jobPayload) => {
   if (!resolvedVideoPath) {
     await film
       .update({
-        video_linkYt_url: null,
+        video_url: null,
         yt_status: 'ERROR',
         yt_reason_message: 'Fichier vidéo local introuvable pour upload YouTube.',
         selection_status: 'PENDING',
@@ -205,7 +205,7 @@ const processJob = async (jobPayload) => {
     if (youtubeReview?.approved) {
       await film.update({
         video_url: youtubeReview.videoUrl,
-        video_linkYt_url: null,
+        video_url: null,
         yt_status: youtubeReview.status || 'APPROVED',
         yt_reason_message: youtubeReview.reason || null,
         selection_status: 'SUBMITTED',
@@ -230,7 +230,7 @@ const processJob = async (jobPayload) => {
     }
 
     await film.update({
-      video_linkYt_url: null,
+      video_url: null,
       yt_status: youtubeReview?.status || 'REJECTED',
       yt_reason_message: youtubeReview?.reason || 'Verdict YouTube non approuvé.',
       selection_status: 'PENDING',
@@ -249,7 +249,7 @@ const processJob = async (jobPayload) => {
   } catch (error) {
     await film
       .update({
-        video_linkYt_url: null,
+        video_url: null,
         yt_status: String(error?.code || 'ERROR'),
         yt_reason_message: error?.message || 'Erreur YouTube inconnue.',
         selection_status: 'PENDING',
