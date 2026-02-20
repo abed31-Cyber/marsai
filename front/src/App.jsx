@@ -40,7 +40,6 @@ import SpaceBackground from "./component/layout/SpaceBackground";
 import CookieConsent from "./component/sharedComponent/ui/CookiesConsent";
 import LanguageSwitch from "./component/layout/LanguageSwitch";
 import Createrole from "./component/createrole";
-import Chat from "./pages/chatgpt";
 
 // --- IMPORT CONTEXT ---
 import { SiteContentProvider } from "./context/SiteContentContext";
@@ -134,7 +133,6 @@ function AppShell() {
           <Route path="/comite" element={<ComiteDashboard />} />
 
           {/* --- DIVERS --- */}
-          <Route path="/chat" element={<Chat />} />
           <Route path="/createrole" element={<Createrole />} />
 
           {/* --- ESPACE RÉALISATEUR --- */}

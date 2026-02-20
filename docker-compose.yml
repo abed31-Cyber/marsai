@@ -58,6 +58,8 @@ services:
       DB_USER: user
       DB_PASSWORD: user
       NODE_ENV: development
+      SEED_DEMO: "${SEED_DEMO:-true}"
+      SEED_DEMO_FILMS: "${SEED_DEMO_FILMS:-true}"
       NPM_CONFIG_PRODUCTION: "false"
       PORT: 3000
       RESEND_API_KEY: "${RESEND_API_KEY:-}"
