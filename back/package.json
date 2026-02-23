@@ -7,11 +7,15 @@
     "i18n:extract": "i18next-parser --config i18next-parser.config.cjs",
     "dev": "nodemon ./bin/www",
     "dev:i18n": "npm run i18n:extract && nodemon ./bin/www",
+    "sync-contacts": "node scripts/syncResendContacts.js",
     "worker:youtube": "node ./src/workers/filmYoutubeWorker.js",
     "test": "vitest run",
     "test:watch": "vitest",
     "db:migrate:docker": "sequelize-cli db:migrate --config config/config.docker.json",
-    "db:seed:all:docker": "sequelize-cli db:seed:all --config config/config.docker.json"
+    "db:seed:all:docker": "sequelize-cli db:seed:all --config config/config.docker.json",
+    "db:migrate": "sequelize-cli db:migrate --config config/config.json",
+    "db:seed:all": "sequelize-cli db:seed:all --config config/config.json",
+    "seed:demo": "SEED_DEMO=true SEED_DEMO_FILMS=true sequelize-cli db:seed:all --config config/config.json"
   },
   "dependencies": {
     "@react-email/components": "^1.0.7",

@@ -29,7 +29,7 @@ const createUser = (sequelize) => {
         },
       },
       role: {
-        type: DataTypes.ENUM('admin', 'comite', 'director', 'jury', 'visitor'),
+        type: DataTypes.ENUM('admin', 'comite', 'director', 'realisateur', 'jury', 'visitor'),
         allowNull: false,
       },
       created_at: {

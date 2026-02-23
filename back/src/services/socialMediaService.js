@@ -229,7 +229,7 @@ export class SocialMediaService {
    * @returns {Object} - Configuration complète de partage
    */
   static prepareShareData(film) {
-    const youtubeUrl = this.generateYouTubeUrl(film?.video_url || film?.video_url);
+    const youtubeUrl = this.generateYouTubeUrl(film?.video_file_url || film?.video_file_url);
     const filmPageUrl = this.generateFilmPageUrl(film.id);
     const shareContent = this.prepareShareContent(film);
     

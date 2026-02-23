@@ -1,76 +1,100 @@
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next'; // Si tu utilises i18next
+import { Loader2, CheckCircle, AlertCircle } from 'lucide-react';
 import api from '../../api';
 
 export default function NewslettersLayout() {
   const [email, setEmail] = useState("");
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(null); // null, { type: 'success' | 'error', text: '' }
   const [loading, setLoading] = useState(false);
   const { i18n } = useTranslation();
 
-  const handleSubmit = async () => {
-    console.log(email)
+  const handleSubmit = async (e) => {
+    e.preventDefault(); // Empêche le rechargement de la page
+    
     if (!email.trim()) {
-      setMessage("Veuillez entrer un email");
+      setMessage({ type: 'error', text: "Veuillez entrer un email valide." });
       return;
     }
 
     setLoading(true);
+    setMessage(null);
+
     try {
-      console.log(email)
-      const lang = (i18n.resolvedLanguage || i18n.language || 'fr').split('-')[0];
-      // const res = await api.post('/newsletters', {
-      //   email: email,
-      //   language_pref: ['fr', 'en'].includes(lang) ? lang : 'fr',
-      //   consent_at: new Date().toISOString()
-      // });
-      const headers = new Headers()
-      headers.append("Content-type","application/json")
-      const res = await fetch("/api/newsletters", {
-        body: JSON.stringify({
-          email: email,
-          language_pref: ['fr', 'en'].includes(lang) ? lang : 'fr',
-          consent_at: new Date().toISOString()
-        }),
-        headers,
-        method : "POST"
-      })
-      console.log(await res.json())
-      setMessage("Inscription réussie !");
-      setEmail("");
+      // Détection de la langue propre (fr ou en, par défaut fr)
+      const currentLang = i18n?.language || 'fr';
+      const lang = currentLang.startsWith('en') ? 'en' : 'fr';
+
+      await api.post('/newsletters', {
+        email: email,
+        language_pref: lang,
+        consent_at: new Date().toISOString()
+      });
+
+      setMessage({ type: 'success', text: "Inscription réussie ! Merci." });
+      setEmail(""); // Vide le champ (grâce à value={email})
 
     } catch (error) {
       console.error(error);
-      const errMsg = error.response?.data?.error;
-      if (errMsg === 'EMAIL_ALREADY_REGISTERED') {
-        setMessage("Cet email est déjà inscrit à la newsletter.");
+      const errorResponse = error.response?.data?.error;
+      
+      if (errorResponse === 'EMAIL_ALREADY_REGISTERED' || error.response?.status === 409) {
+        setMessage({ type: 'error', text: "Cet email est déjà inscrit." });
       } else {
-        setMessage(errMsg || "Le service est indisponible");
+        setMessage({ type: 'error', text: "Service indisponible, réessayez plus tard." });
       }
     } finally {
       setLoading(false);
     }
-  }
+  };
+
   return (
     <div>
-      <h4 className="font-bold mb-6 text-sm uppercase tracking-wider">Restez informé</h4>
+      <h4 className="font-bold mb-6 text-sm uppercase tracking-wider text-white border-l-2 border-orange-500 pl-3">
+        Restez informé
+      </h4>
 
-      <div className="flex flex-col gap-3">
-        <input
-          type="email"
-          onInput={(event) => setEmail(event.target.value)}
-          placeholder="Votre email"
-          className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:border-orange-500 text-sm text-white"
-        />
-        <button disabled={loading} className="w-full py-3 bg-orange-500 text-white font-bold rounded-lg hover:bg-orange-600 transition-colors text-sm disabled:opacity-50 disabled:cursor-not-allowed" onClick={handleSubmit}>
-          S'inscrire
+      {/* Utilisation d'une balise form pour gérer la touche "Entrée" */}
+      <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+        <div className="relative">
+          <input
+            type="email"
+            required
+            value={email} // Indispensable pour vider le champ après envoi
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="Votre email"
+            disabled={loading}
+            className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:border-orange-500 text-sm text-white placeholder-slate-500 transition-all disabled:opacity-50"
+          />
+        </div>
+
+        <button 
+          type="submit" 
+          disabled={loading} 
+          className="w-full py-3 bg-orange-500 text-white font-bold rounded-lg hover:bg-orange-600 transition-colors text-sm disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+        >
+          {loading ? (
+            <>
+              <Loader2 size={16} className="animate-spin" />
+              Envoi...
+            </>
+          ) : (
+            "S'inscrire"
+          )}
         </button>
+
+        {/* Message de feedback amélioré */}
         {message && (
-          <p className={`text-xs mt-2 ${message.includes('réussie') ? 'text-green-500' : 'text-red-500'}`}>
-            {message}
-          </p>
+          <div className={`text-xs mt-1 p-2 rounded border flex items-center gap-2 ${
+            message.type === 'success' 
+              ? 'bg-green-500/10 border-green-500/20 text-green-400' 
+              : 'bg-red-500/10 border-red-500/20 text-red-400'
+          }`}>
+            {message.type === 'success' ? <CheckCircle size={14}/> : <AlertCircle size={14}/>}
+            {message.text}
+          </div>
         )}
-      </div>
+      </form>
     </div>
   );
 }

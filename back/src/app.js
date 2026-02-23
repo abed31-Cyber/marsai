@@ -1,3 +1,4 @@
+import './config/loadEnv.js';
 import createError from 'http-errors';
 import express from 'express';
 import path from 'path';
@@ -6,13 +7,10 @@ import logger from 'morgan';
 import { fileURLToPath } from 'url';
 import cors from "cors";
 import i18nextMiddleware from 'i18next-http-middleware';
-import dotenv from 'dotenv';
 import multer from 'multer';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-
-dotenv.config({ path: path.join(__dirname, '../../.env') });
 
 import db from './models/index.js';
 
@@ -36,9 +34,11 @@ import comiteListsRouter from './routes/comiteLists.js';
 import comiteFilmsRouter from './routes/comiteFilms.js';
 import comiteAssignmentsRouter from './routes/comiteAssignments.js';
 import comiteRequestsRouter from './routes/comiteRequests.js';
+import siteContentRouter from './routes/siteContent.js';
 import youtubeRouter from './routes/youtube.js';
 import adminControlRouter from './routes/admin/index.js';
 import i18n from './middleware/i18n.js';
+
 
 const app = express();
 
@@ -109,6 +109,7 @@ apiRouter.use('/admin', adminControlRouter);
 apiRouter.use('/comite-lists', comiteListsRouter);
 apiRouter.use('/comite-films', comiteFilmsRouter);
 apiRouter.use('/comite-requests', comiteRequestsRouter);
+apiRouter.use('/site-content', siteContentRouter);
 app.use('/api', apiRouter);
 
 // catch 404 and forward to error handler

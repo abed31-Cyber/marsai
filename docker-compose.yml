@@ -58,8 +58,12 @@ services:
       DB_USER: user
       DB_PASSWORD: user
       NODE_ENV: development
+      SEED_DEMO: "${SEED_DEMO:-true}"
+      SEED_DEMO_FILMS: "${SEED_DEMO_FILMS:-true}"
       NPM_CONFIG_PRODUCTION: "false"
       PORT: 3000
+      RESEND_API_KEY: "${RESEND_API_KEY:-}"
+      RESEND_SEGMENT_ID: "${RESEND_SEGMENT_ID:-}"
       YOUTUBE_API_KEY: "${YOUTUBE_API_KEY:-}"
       GOOGLE_CLIENT_ID: "${GOOGLE_CLIENT_ID:-}"
       YOUTUBE_OAUTH_CLIENT_ID: "${YOUTUBE_OAUTH_CLIENT_ID:-}"
@@ -102,6 +106,8 @@ services:
       DB_PASSWORD: user
       NODE_ENV: development
       NPM_CONFIG_PRODUCTION: "false"
+      RESEND_API_KEY: "${RESEND_API_KEY:-}"
+      RESEND_SEGMENT_ID: "${RESEND_SEGMENT_ID:-}"
       YOUTUBE_API_KEY: "${YOUTUBE_API_KEY:-}"
       GOOGLE_CLIENT_ID: "${GOOGLE_CLIENT_ID:-}"
       YOUTUBE_OAUTH_CLIENT_ID: "${YOUTUBE_OAUTH_CLIENT_ID:-}"

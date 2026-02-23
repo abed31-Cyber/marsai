@@ -1,23 +1,6 @@
-import { Resend } from 'resend';
-const { RESEND_API_KEY,RESEND_SEGMENT_ID } = process.env;
 
-const resend = new Resend("re_RVKK1Zxq_KDiWjxCMhAfdKB2eajERg6o9")
-const RS_SEGMENT_ID = RESEND_SEGMENT_ID;
 
-// Validation des variables d'environnement au demarrage.
-// if (!RS_KEY) {
-//   console.warn('[email] RS_KEY missing in environment, email sending is disabled.');
-// } else if (!process.env.RS_KEY.startsWith('re_')) {
-//   console.warn('[email] RS_KEY looks invalid (expected prefix "re_").');
-// }
-
-//actual start of the code
-
-if (!RS_SEGMENT_ID) {
-  console.warn('[email] RESEND_SEGMENT_ID missing in environment, contact sync and broadcasts are limited.');
-}
-
-const SEGMENT_ID = RS_SEGMENT_ID;
+// Validation lazy : on ne valide pas au top-level car dotenv n'est peut-etre pas encore charge.
 let resendClientPromise = null;
 
 const providerUnavailable = (details) => ({
@@ -33,12 +16,27 @@ const toResultError = (error) => {
   return providerUnavailable(error.message || String(error));
 };
 
+const getResendClient = async () => {
+  if (resendClientPromise) return resendClientPromise;
+
+  resendClientPromise = (async () => {
+    if (!process.env.RESEND_API_KEY) {
+      throw new Error('RESEND_API_KEY is missing');
+    }
+
+    const { Resend } = await import('resend');
+    return new Resend(process.env.RESEND_API_KEY);
+  })();
+
+  return resendClientPromise;
+};
+
 // Sends a transactional email through Resend.
 export const sendEmail = async ({ to, subject, html }) => {
   try {
-    // const resend = await getResendClient();
+    const resend = await getResendClient();
     const response = await resend.emails.send({
-      from: 'Mars.AI <billy@whiletrue.fr>',
+      from: 'Mars.AI <onboarding@resend.dev>',
       to,
       subject,
       html,
@@ -58,7 +56,8 @@ export const sendEmail = async ({ to, subject, html }) => {
 // Adds a global Resend contact and attaches it to a segment.
 export const addContact = async ({ email, firstName, lastName, segmentId }) => {
   try {
-    const sid = segmentId || SEGMENT_ID;
+    const resend = await getResendClient();
+    const sid = segmentId || process.env.RESEND_SEGMENT_ID;
     const response = await resend.contacts.create({
       email,
       firstName,
@@ -81,9 +80,23 @@ export const addContact = async ({ email, firstName, lastName, segmentId }) => {
 // Creates and sends a newsletter broadcast to a segment.
 export const sendBroadcast = async ({ subject, html, name, segmentId }) => {
   try {
+    const targetSegmentId = segmentId || process.env.RESEND_SEGMENT_ID;
+    if (!targetSegmentId) {
+      return { 
+        success: false, 
+        error: { 
+          code: 'MISSING_SEGMENT_ID', 
+          message: 'Target segment ID is missing. Configure RESEND_SEGMENT_ID or provide a segmentId.' 
+        } 
+      };
+    }
+
+    const resend = await getResendClient();
+
     const createResponse = await resend.broadcasts.create({
-      segmentId: segmentId || SEGMENT_ID,
-      from: 'Mars.AI <newsletter@resend.dev>', // Doit correspondre à un domaine vérifié
+      segmentId: targetSegmentId,
+      // Si vous n'avez pas de domaine vérifié, utilisez 'onboarding@resend.dev'
+      from: 'Mars.AI <onboarding@resend.dev>', 
       subject,
       html,
       name: name || subject, // Nom interne pour le dashboard Resend
