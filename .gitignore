@@ -6,4 +6,7 @@ build/
 coverage/
 .vscode/
 *.log
-back/uploads/*front/node_modules/
+front/node_modules/
+back/uploads/
+front/image/
+
