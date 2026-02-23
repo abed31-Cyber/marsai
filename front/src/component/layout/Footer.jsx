@@ -56,6 +56,7 @@ export default function Footer() {
 
               <button className="w-full py-3 bg-orange-500 text-white font-bold rounded-lg hover:bg-orange-600 transition-colors text-sm">
                 {t("S'inscrire")}
+                <NewslettersLayout/>
               </button>
             </div>
           </div>
