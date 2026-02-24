@@ -52,7 +52,7 @@ const PUBLIC_CHROME_PATHS = new Set([
   "/explore",
   "/ex",
 ]);
-const PRIVATE_LAYOUT_PREFIXES = ["/admin", "/director", "/comite", "/filmform", "/test"];
+const PRIVATE_LAYOUT_PREFIXES = ["/admin", "/director", "/comite", "/filmform", "/test", "/createrole"];
     
 function AppShell() {
   const location = useLocation();
