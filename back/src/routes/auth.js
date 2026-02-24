@@ -63,6 +63,7 @@ const buildDirectorDefaultsFromGoogle = (tokenInfo, email) => {
     first_name: normalizeNamePart(guessedFirstName, 'Google'),
     last_name: normalizeNamePart(guessedLastName, 'User'),
     country: 'Unknown',
+    gender: 'other',
     // Must match DirectorProfil phone validator: /^[0-9+()\\s.-]{6,30}$/.
     phone: '+0000000000',
     school: 'Google',

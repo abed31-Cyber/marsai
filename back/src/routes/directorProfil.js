@@ -25,6 +25,8 @@ const directorIdParams = z.object({
   user_id: idParam,
 }).strict()
 
+const genderSchema = z.enum(['male', 'female', 'other'])
+
 const directorCreateSchema = z
   .object({
     first_name: safeText(80),
@@ -34,6 +36,7 @@ const directorCreateSchema = z
     country: safeText(80),
     phone: safeText(20),
     school: safeText(120),
+    gender: genderSchema,
     social_links: safeLongTextOptional(800),
     birth_date: dateString,
     bio: safeLongText(2000),
@@ -47,6 +50,7 @@ const directorUpdateSchema = z
     country: safeTextOptional(80),
     phone: safeTextOptional(20),
     school: safeTextOptional(120),
+    gender: genderSchema.optional(),
     social_links: safeLongTextOptional(800),
     birth_date: dateStringOptional,
     bio: safeLongTextOptional(2000),
@@ -89,6 +93,7 @@ router.post('/', validateRequest({ body: directorCreateSchema }), async (req, re
         country,
         phone,
         school,
+        gender,
         social_links,
         birth_date,
         bio,
@@ -120,6 +125,7 @@ router.post('/', validateRequest({ body: directorCreateSchema }), async (req, re
             country,
             phone,
             school,
+            gender,
             social_links: social_links || '',
             birth_date: parsedBirthDate,
             bio,

@@ -7,6 +7,7 @@ import NotificationToasts from "../component/NotificationToasts";
 import toast from "react-hot-toast";
 import { emailUpdateSchema, profileUpdateSchema } from "../validation/schemas.js";
 import { t } from "@i18n";
+import { getCountryOptions, isKnownCountryValue } from "../constants/countries.js";
 
 const normalizeStatus = (value) =>
   String(value ?? "").
@@ -103,6 +104,20 @@ export default function DashboardRealisateur() {
     error: "",
   });
   const navigate = useNavigate();
+  const countryOptions = useMemo(
+    () => getCountryOptions(i18n.resolvedLanguage || i18n.language || "fr"),
+    [i18n.resolvedLanguage, i18n.language]
+  );
+  const countryOptionsForField = useMemo(() => {
+    const normalized = String(profile?.country || "").trim();
+    if (!normalized || isKnownCountryValue(normalized)) {
+      return countryOptions;
+    }
+    return [
+      { code: `legacy-${normalized}`, value: normalized, label: normalized },
+      ...countryOptions,
+    ];
+  }, [countryOptions, profile?.country]);
 
   const searchParams =
     typeof window !== "undefined" ? new URLSearchParams(window.location.search) : new URLSearchParams();
@@ -963,11 +978,20 @@ export default function DashboardRealisateur() {
                   <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-slate-300">
                     {t("Pays*")}
                   </label>
-                  <input
-                    type="text"
+                  <select
                     value={profile?.country ?? ""}
                     onChange={(event) => handleProfileChange("country", event.target.value)}
-                    className="w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold uppercase tracking-[0.12em] text-white focus:outline-none" />
+                    className="w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold text-white focus:outline-none"
+                  >
+                    <option value="" className="bg-[#0a0d16] text-slate-400">
+                      {t("Sélectionnez un pays")}
+                    </option>
+                    {countryOptionsForField.map((country) => (
+                      <option key={country.code} value={country.value} className="bg-[#0a0d16] text-white">
+                        {country.label}
+                      </option>
+                    ))}
+                  </select>
 
                 </div>
 

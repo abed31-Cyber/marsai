@@ -132,7 +132,10 @@ services:
     command: sh -c "npm install --include=dev && npm run i18n:extract && npm run worker:youtube"
 
   front:
-    image: node:20-alpine
+    build:
+      context: ./front
+      dockerfile: Dockerfile
+      target: dev
     container_name: marsai_front
     working_dir: /app/front
     restart: unless-stopped
