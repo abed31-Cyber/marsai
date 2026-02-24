@@ -6,7 +6,7 @@ import { z, safeEmail, safeText, idParam } from '../validation/common.js';
 
 const router = express.Router();
 
-const roleSchema = z.enum(['admin', 'director', 'realisateur', 'comite', 'jury']);
+const roleSchema = z.enum(['admin', 'director', 'realisateur', 'comite']);
 const userIdParams = z.object({ id: idParam }).strict();
 const createUserSchema = z
   .object({
