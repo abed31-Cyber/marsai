@@ -11,6 +11,8 @@ import {
   toCompetitionFilm,
 } from "../utils/competitionFilms";
 
+import YoutubeShare from "../component/sharedComponent/YoutubeShare.jsx";
+
 const fallbackDirectorProfile = {
   bio: "Profil réalisateur non renseigné.",
   avatar_url: "",
@@ -270,7 +272,7 @@ export default function FilmDetail() {
       <div
         ref={playerSectionRef}
         className="relative w-full h-[60vh] md:h-[80vh] bg-black"
-      >
+        >
         {youtubeEmbedUrl ? (
           <iframe
             ref={youtubeIframeRef}
@@ -304,6 +306,8 @@ export default function FilmDetail() {
         >
           <ArrowLeft className="w-4 h-4" /> Retour
         </Link>
+          <YoutubeShare/>
+
       </div>
 
       <div className="container mx-auto px-6 relative -mt-32 z-10 pb-24">

@@ -6,7 +6,7 @@ import authMiddleware from '../middleware/auth.js';
 import validateRequest from '../middleware/validate.js';
 import { encryptYoutubeToken } from '../services/youtubeTokenCipher.js';
 import { z, safeEmail, safeText, safeTextOptional } from '../validation/common.js';
-import argon2 from "argon2";
+// import argon2 from "argon2";
 
 const router = express.Router();
 
@@ -304,11 +304,9 @@ router.post('/login', validateRequest({ body: loginSchema }), async (req, res) =
     if (!user) {
       return res.status(401).json({ error: 'invalid credentials' });
     }
-    const validPassword = await argon2.verify(user.password, password);
-    if (!validPassword) {
-      return res.status(401).json({ error:"invalid credentials"});
-
-    }
+  if (user.password !== password) {
+  return res.status(401).json({ error: "invalid credentials" });
+}
 
     return res.status(200).json({
       id: user.id,

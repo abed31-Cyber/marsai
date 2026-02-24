@@ -1,4 +1,4 @@
-import argon2 from 'argon2';
+// import argon2 from 'argon2';
 import { DataTypes } from 'sequelize';
 
 /**
@@ -48,17 +48,17 @@ const createUser = (sequelize) => {
     }
   );
 
-  // Hachage avant création
-  User.beforeCreate(async (user) => {
-    user.password = await argon2.hash(user.password);
-  });
+  // // Hachage avant création
+  // User.beforeCreate(async (user) => {
+  //   user.password = await argon2.hash(user.password);
+  // });
 
-  // Hachage avant mise à jour si le password change
-  User.beforeUpdate(async (user) => {
-    if (user.changed('password')) {
-      user.password = await argon2.hash(user.password);
-    }
-  });
+  // // Hachage avant mise à jour si le password change
+  // User.beforeUpdate(async (user) => {
+  //   if (user.changed('password')) {
+  //     user.password = await argon2.hash(user.password);
+  //   }
+  // });
 
   return User;
 };
