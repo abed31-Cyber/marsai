@@ -125,6 +125,7 @@ const failOAuthPrecondition = async ({ film, taskId, message }) => {
 const processJob = async (jobPayload) => {
   const { filmId, taskId, localVideoPath, title, synopsis } = jobPayload;
   const resolvedVideoPath = normalizeUploadPath(localVideoPath);
+  let keepLocalVideoForPlayback = false;
 
   const film = await Film.findByPk(filmId);
   if (!film) {
@@ -153,11 +154,14 @@ const processJob = async (jobPayload) => {
     return { ok: false, reason: 'video_missing' };
   }
 
+  const localVideoPublicUrl =
+    String(film.video_linkYt_url || '').trim() || `/uploads/${path.basename(resolvedVideoPath)}`;
+
   const ownerUserId = Number(film.user_id);
   if (!Number.isFinite(ownerUserId) || ownerUserId <= 0) {
     const message = 'Impossible de traiter ce film: propriétaire introuvable pour OAuth YouTube.';
     await failOAuthPrecondition({ film, taskId, message });
-    await deleteFileQuietly(resolvedVideoPath);
+    keepLocalVideoForPlayback = true;
     return { ok: false, reason: 'owner_missing' };
   }
 
@@ -168,7 +172,7 @@ const processJob = async (jobPayload) => {
     const message =
       error?.message || "Impossible de lire les identifiants YouTube du réalisateur.";
     await failOAuthPrecondition({ film, taskId, message });
-    await deleteFileQuietly(resolvedVideoPath);
+    keepLocalVideoForPlayback = true;
     return { ok: false, reason: 'oauth_unreadable' };
   }
 
@@ -176,7 +180,7 @@ const processJob = async (jobPayload) => {
     const message =
       'Compte YouTube non connecté pour ce réalisateur. Connectez votre chaîne dans le dashboard puis relancez la soumission.';
     await failOAuthPrecondition({ film, taskId, message });
-    await deleteFileQuietly(resolvedVideoPath);
+    keepLocalVideoForPlayback = true;
     return { ok: false, reason: 'oauth_missing' };
   }
 
@@ -229,6 +233,40 @@ const processJob = async (jobPayload) => {
       return { ok: true, approved: true };
     }
 
+    const normalizedReviewStatus = String(youtubeReview?.status || '').toUpperCase();
+    const isPendingReview = normalizedReviewStatus === 'PENDING_REVIEW';
+
+    if (isPendingReview) {
+      await film.update({
+        video_url: youtubeReview?.videoUrl || null,
+        // Keep local fallback while YouTube is still processing.
+        video_linkYt_url: localVideoPublicUrl,
+        yt_status: youtubeReview.status,
+        yt_reason_message: youtubeReview.reason || "Analyse YouTube en cours.",
+        selection_status: 'PENDING',
+        updated_at: new Date(),
+      });
+
+      completeFilmSubmissionTask(taskId, {
+        statusCode: 202,
+        payload: {
+          message:
+            "Upload YouTube terminé, analyse en cours. La source locale reste disponible pour le visionnage.",
+          film_id: film.id,
+          youtube: {
+            videoId: youtubeReview.videoId,
+            videoUrl: youtubeReview.videoUrl,
+            status: youtubeReview.status,
+            reason: youtubeReview.reason,
+            warnings: youtubeReview.warnings,
+          },
+        },
+      });
+
+      keepLocalVideoForPlayback = true;
+      return { ok: true, approved: false, pending: true };
+    }
+
     await film.update({
       video_file_url: null,
       yt_status: youtubeReview?.status || 'REJECTED',
@@ -245,6 +283,7 @@ const processJob = async (jobPayload) => {
       checks: youtubeReview?.checks || {},
       warnings: youtubeReview?.warnings || [],
     });
+    keepLocalVideoForPlayback = true;
     return { ok: true, approved: false };
   } catch (error) {
     await film
@@ -266,9 +305,12 @@ const processJob = async (jobPayload) => {
       warnings: Array.isArray(error?.warnings) ? error.warnings : [],
       checks: error?.checks && typeof error.checks === 'object' ? error.checks : {},
     });
+    keepLocalVideoForPlayback = true;
     return { ok: false, reason: 'processing_error' };
   } finally {
-    await deleteFileQuietly(resolvedVideoPath);
+    if (!keepLocalVideoForPlayback) {
+      await deleteFileQuietly(resolvedVideoPath);
+    }
   }
 };
 

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { Film, ShieldUser } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { t } from "@i18n";
 
 const normalizeStatus = (value) =>
@@ -62,6 +63,11 @@ const NAV_ITEMS = [
 { key: "selected", label: "Selectionnes", tab: "selected" },
 { key: "refused", label: "Refuses", tab: "refused" }];
 
+const parseUserId = (value) => {
+  const parsed = Number(String(value ?? "").trim());
+  if (!Number.isFinite(parsed) || parsed <= 0) return null;
+  return String(parsed);
+};
 
 const images = {
 
@@ -132,6 +138,7 @@ const StatCard = ({
 
 
 export default function ComiteDashboard() {
+  const { i18n } = useTranslation();
   const [data, setData] = useState({ counts: null, films: [] });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -146,17 +153,26 @@ export default function ComiteDashboard() {
   const navigate = useNavigate();
   const filmSectionRef = useRef(null);
 
+  const queryUserId =
+  typeof window !== "undefined" ? parseUserId(new URLSearchParams(window.location.search).get("user_id")) : null;
   const storedUserId =
-  typeof window !== "undefined" ? localStorage.getItem("marsai_user_id") : null;
-  const userId =
-  new URLSearchParams(window.location.search).get("user_id") ||
-  storedUserId ||
-  "2";
+  typeof window !== "undefined" ? parseUserId(localStorage.getItem("marsai_user_id")) : null;
+  const userId = queryUserId || storedUserId;
+
+  useEffect(() => {
+    if (!userId) return;
+    localStorage.setItem("marsai_user_id", userId);
+  }, [userId]);
 
   useEffect(() => {
     const load = async () => {
       setLoading(true);
       setError("");
+      if (!userId) {
+        setError("Session invalide. Reconnectez-vous.");
+        setLoading(false);
+        return;
+      }
       try {
         const [dashboardRes, listsRes] = await Promise.all([
         fetch(`/api/jury-profiles/dashboard?user_id=${encodeURIComponent(userId)}`),
@@ -180,6 +196,7 @@ export default function ComiteDashboard() {
   }, [userId]);
 
   const loadLatestFilmRequest = async () => {
+    if (!userId) return;
     try {
       const response = await fetch(
         `/api/comite-requests/latest?user_id=${encodeURIComponent(userId)}`
@@ -248,6 +265,7 @@ export default function ComiteDashboard() {
   const total = counts.notSeen + counts.toDiscuss + counts.selected + counts.refused;
   const completed = counts.selected + counts.refused;
   const progress = total > 0 ? Math.round(completed / total * 100) : 0;
+  const activeLang = (i18n.resolvedLanguage || i18n.language || "fr").split("-")[0];
 
   const handleNavClick = (item) => {
     setActiveNav(item.key);
@@ -255,6 +273,10 @@ export default function ComiteDashboard() {
       setActiveTab(item.tab);
     }
     if (item.key === "remaining") {
+      if (!userId) {
+        navigate("/login");
+        return;
+      }
       navigate(`/test?user_id=${encodeURIComponent(userId)}`);
       return;
     }
@@ -272,6 +294,10 @@ export default function ComiteDashboard() {
   };
 
   const handleRequestMoreFilms = async () => {
+    if (!userId) {
+      setFilmRequestError("Session invalide. Reconnectez-vous.");
+      return;
+    }
     setFilmRequestLoading(true);
     setFilmRequestMessage("");
     setFilmRequestError("");
@@ -379,6 +405,24 @@ export default function ComiteDashboard() {
               </div>
 
               <div className="flex items-center gap-6">
+                 <div className="inline-flex items-center rounded-full border border-white/10 bg-white/5 p-1">
+                  {["fr", "en"].map((lang) =>
+                  <button
+                    key={lang}
+                    type="button"
+                    onClick={() => i18n.changeLanguage(lang)}
+                    className={`rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-widest transition-all ${
+                    activeLang === lang ?
+                    "bg-[#00f2ff]/15 text-[#00f2ff] shadow-[0_0_12px_rgba(0,242,255,0.25)]" :
+                    "text-slate-400 hover:text-white hover:bg-white/8"}`
+                    }
+                    aria-pressed={activeLang === lang}
+                    title={lang === "fr" ? "Français" : "English"}>
+                      {lang.toUpperCase()}
+                    </button>
+                  )}
+                </div>
+
                  <div className="text-right hidden sm:block">
                   <p className="text-xs font-bold uppercase tracking-wider text-white">
                     {t("Expert Member")}
@@ -574,19 +618,27 @@ export default function ComiteDashboard() {
                      const isImportant = statusGroup === 'toDiscuss';
                      const isDone = statusGroup === 'selected' || statusGroup === 'refused';
                      
-                     return (
-                      <div
-                        key={film.id ?? film.title}
-                        role="button"
-                        tabIndex={0}
-                        onClick={() =>
-                        navigate(`/test?user_id=${encodeURIComponent(userId)}&film_id=${film.id}`)
-                        }
-                        onKeyDown={(event) => {
-                          if (event.key === "Enter" || event.key === " ") {
-                            navigate(`/test?user_id=${encodeURIComponent(userId)}&film_id=${film.id}`);
-                          }
-                        }}
+	                     return (
+	                      <div
+	                        key={film.id ?? film.title}
+	                        role="button"
+	                        tabIndex={0}
+	                        onClick={() => {
+	                        if (!userId) {
+	                          navigate("/login");
+	                          return;
+	                        }
+	                        navigate(`/test?user_id=${encodeURIComponent(userId)}&film_id=${film.id}`);
+	                      }}
+	                        onKeyDown={(event) => {
+	                          if (event.key === "Enter" || event.key === " ") {
+	                            if (!userId) {
+	                              navigate("/login");
+	                              return;
+	                            }
+	                            navigate(`/test?user_id=${encodeURIComponent(userId)}&film_id=${film.id}`);
+	                          }
+	                        }}
                         className={`group relative flex cursor-pointer flex-col gap-4 rounded-xl border bg-[#1a1d27]/50 p-4 transition-all duration-200 hover:bg-[#1a1d27] sm:flex-row sm:items-center sm:justify-between
                           ${isImportant ? 'border-amber-500/40 shadow-[0_0_15px_rgba(245,158,11,0.1)]' : 
                             isDone ? 'border-white/5 opacity-50 hover:opacity-100' :
