@@ -50,7 +50,7 @@ const migration = {
       subtitles: {
         type: Sequelize.STRING,
       },
-      video_linkYt_url: {
+      video_file_url: {
         type: Sequelize.STRING,
       },
       yt_status: {

@@ -454,7 +454,7 @@ export default function FilmSubmissionForm() {
       const safe = parsed.data;
 
       const hasVideoFile = data.video && data.video.length;
-      const hasVideoUrl = data.video_source === "url" && data.video_url?.trim();
+      const hasVideoUrl = data.video_source === "url" && data.video_file_url?.trim();
       const videoMissing = !isEditMode && !hasVideoFile && !hasVideoUrl;
 
       if (missing || videoMissing) {
@@ -518,8 +518,8 @@ export default function FilmSubmissionForm() {
       if (data.subtitles && data.subtitles.length) {
         formData.append("subtitles", data.subtitles[0]);
       }
-      if (data.video_source === "url" && data.video_url?.trim()) {
-        formData.append("video_url", data.video_url.trim());
+      if (data.video_source === "url" && data.video_file_url?.trim()) {
+        formData.append("video_file_url", data.video_file_url.trim());
       }
       // Champs boolean
       formData.append(
@@ -696,8 +696,8 @@ export default function FilmSubmissionForm() {
           ai_methodology: film.ai_methodology ?? "",
           subtitles_source: film.subtitles_source ?? "upload",
           subtitles_mediawen_ref: film.subtitles_mediawen_ref ?? "",
-          video_source: film.video_url ? "url" : "upload",
-          video_url: film.video_url ?? "",
+          video_source: film.video_file_url ? "url" : "upload",
+          video_file_url: film.video_file_url ?? "",
           rights_confirmed: Boolean(film.rights_confirmed),
           rules_acceptation: Boolean(film.rules_acceptation),
           promo_consent: Boolean(film.promo_consent),
@@ -1046,10 +1046,10 @@ export default function FilmSubmissionForm() {
                   </p>
                 </div> :
                 <div>
-                  <label className="block text-xs uppercase font-semibold text-slate-400 mb-1" htmlFor="video_url">{t("Lien YouTube de votre film *")}</label>
+                  <label className="block text-xs uppercase font-semibold text-slate-400 mb-1" htmlFor="video_file_url">{t("Lien YouTube de votre film *")}</label>
                   <input
-                    {...register("video_url")}
-                    id="video_url"
+                    {...register("video_file_url")}
+                    id="video_file_url"
                     type="url"
                     className="w-full rounded-md border border-white/15 bg-[#111217] py-2 px-3 text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#51A2FF]"
                     placeholder="https://www.youtube.com/watch?v=..." />

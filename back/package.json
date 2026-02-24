@@ -20,6 +20,7 @@
   "dependencies": {
     "@react-email/components": "^1.0.7",
     "@react-email/render": "^2.0.4",
+    "argon2": "^0.44.0",
     "bullmq": "^5.69.3",
     "cookie-parser": "~1.4.4",
     "cors": "^2.8.6",

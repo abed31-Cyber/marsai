@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import SocialMediaService from '../services/socialMediaService';
+
 
 /**
  * Composant de partage pour vidéos YouTube

@@ -129,8 +129,9 @@ const parseUserId = (value) => {
 };
 
 const buildVideoCandidates = (film) => {
-  const fileSource = normalizeVideoUrl(film?.video_file_url || film?.video_linkYt_url);
-  const youtubeOrRemoteSource = normalizeVideoUrl(film?.video_url);
+  // Prefer an explicitly uploaded file when present; fall back to video_file_url otherwise.
+  const fileSource = normalizeVideoUrl(film?.video_file_url ?? film?.video_file_url);
+  const youtubeOrRemoteSource = normalizeVideoUrl(film?.video_file_url);
 
   const expanded = [];
 
@@ -599,35 +600,35 @@ export default function JuryScreeningPage() {
     setIsFast(true);
   };
 
-  const handlePressEnd = () => {
-    if (isYoutubeSource) return;
-    setPlaybackRate(1);
-    setIsFast(false);
-  };
+const handlePressEnd = () => {
+  if (isYoutubeSource) return;
+  setPlaybackRate(1);
+  setIsFast(false);
+};
 
-  const filmCountLabel = remainingFilms.length || 0;
-  const videoCandidates = useMemo(
-    () => buildVideoCandidates(selectedFilm),
-    [selectedFilm?.id, selectedFilm?.video_file_url, selectedFilm?.video_linkYt_url, selectedFilm?.video_url]
+const filmCountLabel = remainingFilms.length || 0;
+const videoCandidates = useMemo(
+  () => buildVideoCandidates(selectedFilm),
+  [selectedFilm?.id, selectedFilm?.video_file_url]
+);
+const videoUrl = videoCandidates[videoSourceIndex] || "";
+const youtubeVideoId = useMemo(() => extractYouTubeVideoId(videoUrl), [videoUrl]);
+const isYoutubeSource = Boolean(youtubeVideoId);
+const youtubeEmbedUrl = youtubeVideoId
+  ? `https://www.youtube.com/embed/${youtubeVideoId}?rel=0&modestbranding=1&playsinline=1`
+  : "";
+
+const handleVideoError = useCallback(() => {
+  setVideoReady(false);
+  setVideoLoadError("");
+  if (videoSourceIndex + 1 < videoCandidates.length) {
+    setVideoSourceIndex(videoSourceIndex + 1);
+    return;
+  }
+  setVideoLoadError(
+    t("Impossible de lire cette vidéo. Vérifiez le lien YouTube ou le fichier uploadé. L'intégration YouTube peut aussi être désactivée par le propriétaire de la vidéo.")
   );
-  const videoUrl = videoCandidates[videoSourceIndex] || "";
-  const youtubeVideoId = useMemo(() => extractYouTubeVideoId(videoUrl), [videoUrl]);
-  const isYoutubeSource = Boolean(youtubeVideoId);
-  const youtubeEmbedUrl = youtubeVideoId ?
-    `https://www.youtube.com/embed/${youtubeVideoId}?rel=0&modestbranding=1&playsinline=1` :
-    "";
-
-  const handleVideoError = useCallback(() => {
-    setVideoReady(false);
-    if (videoSourceIndex + 1 < videoCandidates.length) {
-      setVideoSourceIndex((prev) => prev + 1);
-      setVideoLoadError("");
-      return;
-    }
-    setVideoLoadError(
-      t("Impossible de lire cette vidéo. Vérifiez le lien YouTube ou le fichier uploadé. L'intégration YouTube peut aussi être désactivée par le propriétaire de la vidéo.")
-    );
-  }, [videoCandidates.length, videoSourceIndex]);
+}, [videoCandidates.length, videoSourceIndex]);
 
   useEffect(() => {
     setVideoReady(false);
