@@ -10,8 +10,11 @@ import { useSiteContent } from "../../context/SiteContentContext";
  * 
  * Cette section utilise les données du contexte pour afficher les membres du jury dans une grille stylisée avec des effets de lumière et un design contemporain.
  */
+import { useScrollContext } from '../../context/ScrollContext';
+
 export default function SectionJury() {
   const { siteData } = useSiteContent();
+  const { juryRef } = useScrollContext();
   
   // Transformation des données du contexte pour ChromaGrid
   const juryMembers = siteData.jury.map(member => ({
@@ -25,7 +28,7 @@ export default function SectionJury() {
   }));
 
   return (
-    <section id="jury" className="relative w-full py-24 bg-[#050505] overflow-hidden">
+    <section id="jury" ref={juryRef} className="relative w-full py-24 overflow-hidden" style={{ backgroundColor: 'var(--theme-bg-deep)' }}>
       
       {/* Background Decor */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-150 h-150 bg-orange-500/5 rounded-full blur-[120px] pointer-events-none" />

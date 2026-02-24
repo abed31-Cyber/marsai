@@ -58,11 +58,13 @@ const createJuryProfile = (sequelize) => {
       },
       pdp_url: {
         type: DataTypes.TEXT,
-        allowNull: false,
+        allowNull: true, // Allow no photo
         validate: {
-          notEmpty: true,
-          len: [1, 2048],
-          isRemoteOrUploadPath,
+          len: [0, 2048], // Allow empty
+          isValidPath(value) {
+            if (!value) return; // Allow empty
+            isRemoteOrUploadPath(value);
+          }
         },
       },
       bio: {

@@ -56,9 +56,10 @@ export default function Navbar() {
     <>
       <nav
         className={`fixed top-0 left-0 w-full z-50 transition-all duration-500 border-b ${isScrolled && !isMenuOpen
-            ? "bg-[#050505]/80 backdrop-blur-md border-white/10 py-4"
+            ? "backdrop-blur-md py-4"
             : "bg-transparent border-transparent py-6"
           }`}
+        style={isScrolled && !isMenuOpen ? { backgroundColor: 'var(--theme-header-bg)', borderColor: 'var(--theme-border)' } : {}}
       >
         <div className="container mx-auto px-6 flex justify-between items-center relative z-50">
 
@@ -108,8 +109,9 @@ export default function Navbar() {
 
       {/* --- FULL SCREEN OVERLAY MENU --- */}
       <div
-        className={`fixed inset-0 z-40 bg-[#050505] transition-all duration-700 ease-[cubic-bezier(0.76,0,0.24,1)] ${isMenuOpen ? "opacity-100 visible" : "opacity-0 invisible pointer-events-none"
+        className={`fixed inset-0 z-40 transition-all duration-700 ease-[cubic-bezier(0.76,0,0.24,1)] ${isMenuOpen ? "opacity-100 visible" : "opacity-0 invisible pointer-events-none"
           }`}
+        style={{ backgroundColor: 'var(--theme-bg-deep)' }}
       >
         {/* Background Decor */}
         <div className="absolute top-0 right-0 w-[50vw] h-[50vw] bg-orange-500/5 rounded-full blur-[150px]" />
@@ -137,13 +139,13 @@ export default function Navbar() {
                     onClick={(e) => {
                       if (location.pathname === "/ex") { e.preventDefault(); handleScrollTo(link.id); }
                     }}
-                    className={`block text-5xl md:text-7xl lg:text-8xl font-black text-white hover:text-transparent bg-clip-text bg-gradient-to-r ${link.gradient} transition-all duration-500 uppercase tracking-tighter`}
+                    className={`block text-5xl md:text-7xl lg:text-8xl font-black text-white hover:text-transparent bg-clip-text bg-linear-to-r ${link.gradient} transition-all duration-500 uppercase tracking-tighter`}
                   >
                     {link.name}
                   </a>
 
                   {/* Subtitle / Description au survol */}
-                  <div className="hidden md:flex items-center gap-4 text-orange-500 opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-x-[-20px] group-hover:translate-x-2 pl-2">
+                  <div className="hidden md:flex items-center gap-4 text-orange-500 opacity-0 group-hover:opacity-100 transition-all duration-300 transform -translate-x-5 group-hover:translate-x-2 pl-2">
                     <ArrowRight className="w-6 h-6" />
                     <span className="font-mono text-sm tracking-widest uppercase">{link.sub}</span>
                   </div>
@@ -154,9 +156,9 @@ export default function Navbar() {
             {/* Col Droite : Infos Pratiques (Visible Desktop) */}
             <div className={`hidden lg:flex flex-col justify-center items-start pl-20 border-l border-white/5 transition-all duration-1000 delay-300 ${isMenuOpen ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-10'}`}>
                <div className="mb-12">
-                 <h4 className="text-sm font-mono text-slate-500 uppercase tracking-widest mb-4">{t("Prochain Événement")}</h4>
+                 <h4 className="text-sm font-mono text-t-muted uppercase tracking-widest mb-4">{t("Prochain Événement")}</h4>
                  <p className="text-3xl font-bold text-white mb-2">{t("15 & 16 Juin 2026")}</p>
-                 <p className="text-xl text-slate-400">{t("La Plateforme, Marseille")}</p>
+                 <p className="text-xl text-t-text-sub">{t("La Plateforme, Marseille")}</p>
                </div>
 
                <div className="flex flex-col gap-4 w-full max-w-sm">

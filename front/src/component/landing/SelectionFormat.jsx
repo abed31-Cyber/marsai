@@ -2,9 +2,16 @@ import React from "react";
 import { Clock, Film, Users, Trophy, Cpu, ArrowRight } from "lucide-react";
 import { t } from "@i18n";
 import { Link } from "react-router";
+import { useSiteContent } from "../../context/SiteContentContext";
+import { useScrollReveal, useStaggerReveal } from "../../hooks/useScrollReveal";
 
 export default function SelectionFormat() {
-  const steps = [
+  const { siteData } = useSiteContent();
+  const selectionData = siteData?.selectionFormat || {};
+  const sectionRef = useScrollReveal();
+  const gridRef = useStaggerReveal();
+
+  const defaultSteps = [
     {
       id: "01",
       label: "2 MOIS",
@@ -39,21 +46,36 @@ export default function SelectionFormat() {
     }
   ];
 
+  const steps = (selectionData.steps && selectionData.steps.length > 0)
+    ? selectionData.steps.map((step, i) => ({
+        ...defaultSteps[i % 4], // Merge styles
+        label: step.label,
+        title: step.title,
+        desc: step.desc,
+        id: defaultSteps[i % 4].id // Keep original ID/Icon/Color
+    }))
+    : defaultSteps;
+
   return (
-    <section className="relative w-full py-24 bg-[#050505] text-white overflow-hidden">
+    <section ref={sectionRef} className="relative w-full py-24 overflow-hidden scroll-reveal" style={{ backgroundColor: 'var(--theme-bg-deep)', color: 'var(--theme-text-primary)' }}>
       <div className="container mx-auto px-6">
         
         {/* Titre */}
         <div className="text-center mb-20">
-          <span className="text-[#00f2ff] font-mono text-sm tracking-widest uppercase mb-2 inline-flex items-center gap-2">
+          <span className="text-t-primary font-mono text-sm tracking-widest uppercase mb-2 inline-flex items-center gap-2">
             <Cpu className="w-4 h-4" /> {t("Processus")}
           </span>
           <h2 className="text-3xl md:text-5xl font-black uppercase tracking-tighter text-white">
             {t("Format de la")} <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#00f2ff] to-[#3b82f6]">
+            <span className="text-transparent bg-clip-text bg-linear-to-r from-t-primary to-blue-500">
               {t("Sélection")}
             </span>
           </h2>
+          {selectionData.text && (
+             <p className="max-w-2xl mx-auto text-t-text-sub mt-6 leading-relaxed text-lg">
+               {selectionData.text}
+             </p>
+          )}
         </div>
 
         {/* Timeline Container */}
@@ -61,18 +83,18 @@ export default function SelectionFormat() {
           
           {/* Ligne de connexion (Visible uniquement sur Desktop) */}
           <div className="hidden md:block absolute top-12 left-0 w-full h-1 bg-white/10 rounded-full">
-            <div className="absolute top-0 left-0 h-full w-3/4 bg-gradient-to-r from-blue-500 via-purple-500 to-orange-500 opacity-50 blur-[2px]" />
+            <div className="absolute top-0 left-0 h-full w-3/4 bg-linear-to-r from-blue-500 via-purple-500 to-orange-500 opacity-50 blur-[2px]" />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-12">
+            <div ref={gridRef} className="grid grid-cols-1 md:grid-cols-4 gap-12">
             {steps.map((step, index) => {
               const Icon = step.icon;
               return (
-                <div key={index} className="relative flex flex-col items-center text-center group">
+                <div key={index} className="stagger-item relative flex flex-col items-center text-center group">
                   
                   {/* Point de connexion (Le "Node") */}
                   <div 
-                    className="relative z-10 w-24 h-24 rounded-full bg-[#09090b] border border-white/10 flex items-center justify-center mb-6 transition-all duration-500 group-hover:scale-110 group-hover:border-white/30"
+                    className="relative z-10 w-24 h-24 rounded-full bg-t-surface border border-white/10 flex items-center justify-center mb-6 transition-all duration-500 group-hover:scale-110 group-hover:border-white/30"
                     style={{ boxShadow: `0 0 0 4px #050505` }} // Contour pour couper la ligne
                   >
                     {/* Cercle coloré intérieur */}
@@ -83,7 +105,7 @@ export default function SelectionFormat() {
                     <Icon className="w-8 h-8 relative z-20" style={{ color: step.color }} strokeWidth={1.5} />
                     
                     {/* Petit badge numéro */}
-                    <div className="absolute -top-2 -right-2 w-8 h-8 rounded-full bg-[#1a1a1a] border border-white/10 flex items-center justify-center text-xs font-mono text-slate-400">
+                    <div className="absolute -top-2 -right-2 w-8 h-8 rounded-full bg-t-elevated border border-white/10 flex items-center justify-center text-xs font-mono text-t-text-sub">
                       {step.id}
                     </div>
                   </div>
@@ -96,7 +118,7 @@ export default function SelectionFormat() {
                     <h3 className="text-xl font-bold text-white uppercase">
                       {step.title}
                     </h3>
-                    <p className="text-sm text-slate-400 leading-relaxed max-w-[200px] mx-auto">
+                    <p className="text-sm text-t-text-sub leading-relaxed max-w-50 mx-auto">
                       {step.desc}
                     </p>
                   </div>

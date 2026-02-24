@@ -13,12 +13,12 @@ export default function TopList({ title, items }) {
               key={`${title}-${item.label}`}
               className="flex items-center justify-between rounded-lg border border-white/5 bg-black/20 px-3 py-2 text-xs"
             >
-              <span className="max-w-[70%] truncate text-slate-300">{translateStatLabel(item.label)}</span>
+              <span className="max-w-[70%] truncate text-t-text-sub">{translateStatLabel(item.label)}</span>
               <span className="font-bold text-cyan-300">{item.count}</span>
             </div>
           ))
         ) : (
-          <div className="rounded-lg border border-dashed border-white/10 px-3 py-2 text-xs text-slate-500">
+          <div className="rounded-lg border border-dashed border-white/10 px-3 py-2 text-xs text-t-muted">
             {t("Aucune donnée.")}
           </div>
         )}

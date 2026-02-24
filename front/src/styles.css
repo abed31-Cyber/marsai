@@ -1,68 +1,382 @@
 @import "tailwindcss";
 
+/* ═══════════════════════════════════════════════════════════════════════════
+   DESIGN SYSTEM — MARS.AI 2026
+   ═══════════════════════════════════════════════════════════════════════════
+   Source unique de vérité pour TOUT le site (landing, admin, jury).
+   ThemeContext.jsx met à jour les variables au runtime.
+   Le mode (dark/light) est contrôlé via [data-theme] sur <html>.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ─── 1. Variables globales (mode sombre par défaut) ─── */
 :root {
-  color-scheme: light;
-  font-family: "plus jakarta sans", serif;
-  line-height: 1.4;
+  font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  line-height: 1.5;
   font-weight: 400;
+
+  /* Brand */
+  --theme-primary:        #00f2ff;
+  --theme-secondary:      #a855f7;
+  --theme-accent:         #FF9FFC;
+
+  /* Backgrounds — échelle de profondeur */
+  --theme-bg-deep:        #0a0c11;
+  --theme-bg-primary:     #0f1117;
+  --theme-bg-secondary:   #131721;
+  --theme-bg-tertiary:    #1a1d27;
+  --theme-bg-surface:     #09090b;
+  --theme-bg-elevated:    #1a1a1a;
+  --theme-bg-card:        rgba(15, 17, 23, 0.8);
+
+  /* Text */
+  --theme-text-primary:   #f1f5f9;
+  --theme-text-secondary: #94a3b8;
+  --theme-text-muted:     #64748b;
+
+  /* Buttons */
+  --theme-button-bg:      #00f2ff;
+  --theme-button-text:    #0a0c11;
+  --theme-button-hover-bg:#00d4e0;
+
+  /* Links */
+  --theme-link:           #00f2ff;
+  --theme-link-hover:     #38bdf8;
+
+  /* Structure */
+  --theme-header-bg:      #0f1117;
+  --theme-footer-bg:      #0a0c11;
+
+  /* Gradients */
+  --theme-gradient-start: #4f46e5;
+  --theme-gradient-end:   #0ea5e9;
+
+  /* Borders */
+  --theme-border:         rgba(255,255,255,0.1);
+  --theme-border-subtle:  rgba(255,255,255,0.05);
+
+  /* Overlays & Glass */
+  --theme-overlay:        rgba(0,0,0,0.4);
+  --theme-card-hover-bg:  rgba(255,255,255,0.05);
+  --theme-glass-bg:       rgba(255, 255, 255, 0.03);
+  --theme-glass-border:   rgba(255, 255, 255, 0.08);
+  --theme-glass-hover:    rgba(255, 255, 255, 0.06);
+
+  /* Semantic */
+  --theme-success:        #22f2a2;
+  --theme-warning:        #f97316;
+  --theme-danger:         #ef4444;
+  --theme-info:           #2B7FFF;
+  --theme-info-light:     #8BB8FF;
+  --theme-error:          #FF5845;
+
+  /* Compat legacy */
+  --primary-color: var(--theme-primary);
 }
 
-* {
-  box-sizing: border-box;
+/* ─── 2. Design Tokens Tailwind v4 ─── */
+@theme {
+  /* Colors — utilisables via bg-t-*, text-t-*, border-t-* */
+  --color-t-primary:       var(--theme-primary);
+  --color-t-secondary:     var(--theme-secondary);
+  --color-t-accent:        var(--theme-accent);
+
+  --color-t-bg-deep:       var(--theme-bg-deep);
+  --color-t-bg:            var(--theme-bg-primary);
+  --color-t-bg-alt:        var(--theme-bg-secondary);
+  --color-t-bg-tertiary:   var(--theme-bg-tertiary);
+  --color-t-surface:       var(--theme-bg-surface);
+  --color-t-elevated:      var(--theme-bg-elevated);
+  --color-t-card:          var(--theme-bg-card);
+  --color-t-overlay:       var(--theme-overlay);
+
+  --color-t-text:          var(--theme-text-primary);
+  --color-t-text-sub:      var(--theme-text-secondary);
+  --color-t-muted:         var(--theme-text-muted);
+
+  --color-t-link:          var(--theme-link);
+  --color-t-btn:           var(--theme-button-bg);
+  --color-t-btn-text:      var(--theme-button-text);
+  --color-t-border:        var(--theme-border);
+  --color-t-border-subtle: var(--theme-border-subtle);
+  --color-t-glass:         var(--theme-glass-bg);
+  --color-t-glass-border:  var(--theme-glass-border);
+  --color-t-glass-hover:   var(--theme-glass-hover);
+
+  --color-t-success:       var(--theme-success);
+  --color-t-warning:       var(--theme-warning);
+  --color-t-danger:        var(--theme-danger);
+  --color-t-info:          var(--theme-info);
+  --color-t-info-light:    var(--theme-info-light);
+  --color-t-error:         var(--theme-error);
+
+  /* Shadows */
+  --shadow-card:           0 1px 2px rgba(0,0,0,0.3), 0 4px 12px rgba(0,0,0,0.15);
+  --shadow-card-hover:     0 8px 30px rgba(0,0,0,0.35), 0 2px 8px rgba(0,0,0,0.2);
+  --shadow-elevated:       0 20px 60px rgba(0,0,0,0.5), 0 1px 0 rgba(255,255,255,0.03) inset;
+  --shadow-glow:           0 0 20px color-mix(in srgb, var(--theme-primary) 25%, transparent);
+  --shadow-glow-orange:    0 0 20px rgba(249,115,22,0.3);
 }
+
+/* ─── 3. Base & Reset ─── */
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
-  background: #000000;
-  color: #1f1f1f;
+  background-color: var(--theme-bg-deep);
+  color: var(--theme-text-primary);
+  transition: background-color 0.5s ease, color 0.5s ease;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
+/* ─── 4. Transitions structurelles douces ─── */
+section, main, footer, nav, header, aside, article {
+  transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   5. MODE CLAIR — Surcharges via variables CSS (pas de hacks [class*=])
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  --theme-bg-deep:        #f8fafc;
+  --theme-bg-primary:     #ffffff;
+  --theme-bg-secondary:   #f1f5f9;
+  --theme-bg-tertiary:    #e2e8f0;
+  --theme-bg-surface:     #f9fafb;
+  --theme-bg-elevated:    #f1f5f9;
+  --theme-bg-card:        rgba(255, 255, 255, 0.9);
+
+  --theme-text-primary:   #0f172a;
+  --theme-text-secondary: #475569;
+  --theme-text-muted:     #94a3b8;
+
+  --theme-button-text:    #ffffff;
+
+  --theme-header-bg:      #ffffff;
+  --theme-footer-bg:      #f8fafc;
+
+  --theme-border:         rgba(0,0,0,0.1);
+  --theme-border-subtle:  rgba(0,0,0,0.05);
+  --theme-overlay:        rgba(255,255,255,0.6);
+  --theme-card-hover-bg:  rgba(0,0,0,0.03);
+  --theme-glass-bg:       rgba(0, 0, 0, 0.02);
+  --theme-glass-border:   rgba(0, 0, 0, 0.06);
+  --theme-glass-hover:    rgba(0, 0, 0, 0.04);
+}
+
+/* ─── 5a. Compatibilité : surcharges pour les composants pas encore migrés ─── */
+[data-theme="light"] section,
+[data-theme="light"] main,
+[data-theme="light"] footer {
+  background-color: var(--theme-bg-deep);
+  color: var(--theme-text-primary);
+}
+
+[data-theme="light"] nav {
+  background-color: var(--theme-header-bg);
+}
+
+[data-theme="light"] h1,
+[data-theme="light"] h2,
+[data-theme="light"] h3,
+[data-theme="light"] h4,
+[data-theme="light"] h5,
+[data-theme="light"] h6 {
+  color: var(--theme-text-primary);
+}
+
+/* Cartes avec bg hardcodé (compat pendant la migration) */
+[data-theme="light"] [class*="bg-[#09090b]"],
+[data-theme="light"] [class*="bg-[#050505]"],
+[data-theme="light"] [class*="bg-[#0a0c11]"],
+[data-theme="light"] [class*="bg-[#0f1117]"],
+[data-theme="light"] [class*="bg-[#131721]"],
+[data-theme="light"] [class*="bg-[#0b0d12]"],
+[data-theme="light"] [class*="bg-[#0e1118]"],
+[data-theme="light"] [class*="bg-[#111827]"],
+[data-theme="light"] [class*="bg-[#1a1a1a]"] {
+  background-color: var(--theme-bg-secondary);
+}
+
+[data-theme="light"] [class*="text-white"] {
+  color: var(--theme-text-primary);
+}
+
+[data-theme="light"] [class*="text-slate-200"],
+[data-theme="light"] [class*="text-slate-300"] {
+  color: var(--theme-text-secondary);
+}
+
+[data-theme="light"] [class*="text-slate-400"],
+[data-theme="light"] [class*="text-slate-500"] {
+  color: var(--theme-text-muted);
+}
+
+[data-theme="light"] [class*="border-white/10"],
+[data-theme="light"] [class*="border-white/5"],
+[data-theme="light"] [class*="border-white/20"] {
+  border-color: var(--theme-border);
+}
+
+[data-theme="light"] [class*="bg-white/5"],
+[data-theme="light"] [class*="bg-white/2"],
+[data-theme="light"] [class*="bg-white/10"] {
+  background-color: var(--theme-card-hover-bg);
+}
+
+[data-theme="light"] [class*="bg-black/30"],
+[data-theme="light"] [class*="bg-black/40"],
+[data-theme="light"] [class*="bg-black/60"],
+[data-theme="light"] [class*="bg-black/70"] {
+  background-color: var(--theme-overlay);
+}
+
+[data-theme="light"] footer {
+  background-color: var(--theme-footer-bg);
+  border-top-color: var(--theme-border);
+}
+
+[data-theme="light"] nav[class*="bg-[#050505]"],
+[data-theme="light"] [class*="bg-[#050505]/80"] {
+  background-color: rgba(255,255,255,0.85);
+  backdrop-filter: blur(12px);
+}
+
+[data-theme="light"] [class*="from-[#050505]"] {
+  --tw-gradient-from: var(--theme-bg-deep);
+}
+
+[data-theme="light"] [class*="blur-["] {
+  opacity: 0.3;
+}
+
+[data-theme="light"] video + div,
+[data-theme="light"] [class*="bg-linear-to-t"][class*="from-[#050505]"] {
+  background: linear-gradient(to top, var(--theme-bg-deep), transparent);
+}
+
+[data-theme="light"] a[class*="text-white"],
+[data-theme="light"] button[class*="text-white"]:not([class*="bg-orange"]):not([class*="bg-cyan"]):not([class*="bg-blue"]):not([class*="bg-linear"]) {
+  color: var(--theme-text-primary);
+}
+
+[data-theme="light"] [class*="bg-orange-500"],
+[data-theme="light"] [class*="bg-cyan-500"],
+[data-theme="light"] [class*="bg-blue-500"],
+[data-theme="light"] [class*="bg-linear-to"] {
+  color: white;
+}
+
+[data-theme="light"] [class*="min-h-screen"][class*="bg-black"],
+[data-theme="light"] [class*="min-h-screen"][class*="bg-[#050505]"],
+[data-theme="light"] [class*="min-h-screen"][class*="bg-[#0a0c11]"] {
+  background-color: var(--theme-bg-deep);
+  color: var(--theme-text-primary);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   6. MODE SOMBRE — Override si l'admin a changé les couleurs
+   ═══════════════════════════════════════════════════════════════════════════ */
+[data-theme="dark"] body,
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   7. ANIMATIONS — Scroll Reveal & Micro-interactions
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Scroll Reveal */
+.scroll-reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.scroll-reveal.revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Stagger Items (enfants de useStaggerReveal) */
+.stagger-item {
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.stagger-item.revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Notification animations (existantes) */
 .notification-card {
   animation: reveal-up 0.55s ease-out both;
 }
-
 .notification-toast {
   animation: toast-in 0.35s ease-out both;
 }
 
 @keyframes reveal-up {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes toast-in {
-  from {
-    opacity: 0;
-    transform: translateY(-8px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+  from { opacity: 0; transform: translateY(-8px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-.app {
-  min-height: 100vh;
-  display: grid;
-  place-content: center;
-  gap: 0.75rem;
-  text-align: center;
-  padding: 2rem;
+@keyframes slide-in {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
-h1 {
-  font-size: clamp(2rem, 4vw, 3.25rem);
-  letter-spacing: 0.03em;
-  margin: 0;
-}
+/* ═══════════════════════════════════════════════════════════════════════════
+   8. TYPOGRAPHIE DE BASE
+   ═══════════════════════════════════════════════════════════════════════════ */
 
 p {
   margin: 0;
   font-size: 1rem;
+}
+
+h1 {
+  font-size: clamp(2rem, 4vw, 3.25rem);
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  text-wrap: balance;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   9. UTILITAIRES DESIGN SYSTEM
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Glass panel */
+.glass-panel {
+  background: var(--theme-glass-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--theme-glass-border);
+  border-radius: 1rem;
+}
+.glass-panel:hover {
+  background: var(--theme-glass-hover);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+/* Focus ring */
+.focus-ring:focus-visible {
+  outline: 2px solid var(--theme-primary);
+  outline-offset: 2px;
 }

@@ -10,11 +10,13 @@ import { useTranslation } from "react-i18next";
 import { t } from "@i18n";
 import { Link } from "react-router";
 import { toCompetitionFilm } from "../../utils/competitionFilms";
+import { useScrollReveal } from "../../hooks/useScrollReveal";
 
 export default function CompetitionPreview() {
   const { i18n } = useTranslation();
   const uiLang = i18n.resolvedLanguage || i18n.language || "fr";
   const scrollRef = useRef(null);
+  const revealRef = useScrollReveal();
   const [films, setFilms] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -67,7 +69,7 @@ export default function CompetitionPreview() {
   };
 
   return (
-    <section className="relative w-full py-24 bg-[#050505] text-white overflow-hidden">
+    <section ref={revealRef} className="relative w-full py-24 overflow-hidden scroll-reveal" style={{ backgroundColor: 'var(--theme-bg-deep)', color: 'var(--theme-text-primary)' }}>
       <div className="absolute left-[-10%] top-1/2 w-[400px] h-[400px] bg-orange-500/10 rounded-full blur-[120px] pointer-events-none" />
 
       <div className="container mx-auto px-6 relative">
@@ -113,13 +115,13 @@ export default function CompetitionPreview() {
         ) : null}
 
         {loading ? (
-          <div className="rounded-2xl border border-white/10 bg-white/5 px-6 py-12 text-center text-slate-300">
+          <div className="rounded-2xl border border-white/10 bg-white/5 px-6 py-12 text-center text-t-text-sub">
             Chargement des films sélectionnés...
           </div>
         ) : null}
 
         {!loading && films.length === 0 ? (
-          <div className="rounded-2xl border border-white/10 bg-white/5 px-6 py-12 text-center text-slate-300">
+          <div className="rounded-2xl border border-white/10 bg-white/5 px-6 py-12 text-center text-t-text-sub">
             Aucun film sélectionné n'est disponible pour le moment.
           </div>
         ) : null}
@@ -135,7 +137,7 @@ export default function CompetitionPreview() {
                 <Link
                   to={`/film/${film.id}`}
                   key={film.id}
-                  className="min-w-[300px] md:min-w-[400px] snap-center group relative rounded-2xl overflow-hidden bg-[#09090b] border border-white/5 hover:border-orange-500/50 transition-all duration-500"
+                  className="min-w-[300px] md:min-w-[400px] snap-center group relative rounded-2xl overflow-hidden bg-t-surface border border-white/5 hover:border-orange-500/50 transition-all duration-500"
                 >
                   <div className="relative h-[500px] w-full overflow-hidden">
                     <img
@@ -144,7 +146,7 @@ export default function CompetitionPreview() {
                       className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                     />
 
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#050505] via-transparent to-transparent opacity-90" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-t-bg-deep via-transparent to-transparent opacity-90" />
 
                     <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                       <div className="w-16 h-16 rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center hover:scale-110 transition-transform">
@@ -163,7 +165,7 @@ export default function CompetitionPreview() {
                     <h3 className="text-2xl font-bold text-white mb-1 group-hover:text-orange-400 transition-colors">
                       {film.title}
                     </h3>
-                    <p className="text-slate-400 text-sm">
+                    <p className="text-t-text-sub text-sm">
                       {t("de")} {film.directorName}
                     </p>
                   </div>
@@ -182,7 +184,7 @@ export default function CompetitionPreview() {
               </div>
             </div>
 
-            <div className="absolute top-0 right-0 h-full w-32 bg-gradient-to-l from-[#050505] to-transparent pointer-events-none md:hidden" />
+            <div className="absolute top-0 right-0 h-full w-32 bg-gradient-to-l from-t-bg-deep to-transparent pointer-events-none md:hidden" />
           </>
         ) : null}
       </div>

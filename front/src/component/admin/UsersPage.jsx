@@ -26,7 +26,7 @@ const ROLE_BADGES = {
   director: "bg-cyan-500/20 text-cyan-200",
   comite: "bg-green-500/20 text-green-200",
   jury: "bg-orange-500/20 text-orange-200",
-  visitor: "bg-slate-500/20 text-slate-200",
+  visitor: "bg-slate-500/20 text-t-text",
 };
 
 export default function UsersPage() {
@@ -102,31 +102,31 @@ export default function UsersPage() {
 
   return (
     <AdminLayout>
-      <div className="min-h-screen bg-[#050505] text-slate-200 selection:bg-cyan-500/30">
+      <div className="min-h-screen bg-t-bg-deep text-t-text selection:bg-cyan-500/30">
         <div className="mx-auto max-w-[1600px] px-6 pb-10 pt-8 lg:px-8">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <div className="rounded bg-cyan-500/10 p-2 shadow-[0_0_15px_rgba(0,242,255,0.3)] border border-cyan-500/20">
-                <Users className="h-6 w-6 text-[#00f2ff]" strokeWidth={2} />
+                <Users className="h-6 w-6 text-t-primary" strokeWidth={2} />
               </div>
               <div>
                 <h1 className="text-3xl font-black uppercase tracking-widest text-white lg:text-4xl">
                   {t("Utilisateurs")}
                 </h1>
-                <p className="font-mono text-xs text-slate-500">
+                <p className="font-mono text-xs text-t-muted">
                   {filteredUsers.length} / {activeList.length}
                 </p>
               </div>
             </div>
 
-            <label className="flex min-w-[280px] items-center gap-2 rounded-xl border border-white/10 bg-[#09090b]/80 px-3 py-2">
-              <Search className="h-4 w-4 text-slate-400" />
+            <label className="flex min-w-[280px] items-center gap-2 rounded-xl border border-white/10 bg-t-surface/80 px-3 py-2">
+              <Search className="h-4 w-4 text-t-text-sub" />
               <input
                 type="text"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Rechercher id, email, role..."
-                className="w-full bg-transparent text-sm text-white outline-none placeholder:text-slate-500"
+                className="w-full bg-transparent text-sm text-white outline-none placeholder:text-t-muted"
               />
             </label>
           </div>
@@ -137,7 +137,7 @@ export default function UsersPage() {
               onClick={() => setActiveTab("all")}
               className={`rounded-2xl border p-4 text-left transition ${activeTab === "all"
                   ? "border-cyan-500/40 bg-cyan-500/10"
-                  : "border-white/10 bg-[#09090b]/80 hover:border-white/20"
+                  : "border-white/10 bg-t-surface/80 hover:border-white/20"
                 }`}
             >
               <div className="flex items-center gap-2 text-cyan-300">
@@ -152,7 +152,7 @@ export default function UsersPage() {
               onClick={() => setActiveTab("comite")}
               className={`rounded-2xl border p-4 text-left transition ${activeTab === "comite"
                   ? "border-green-500/40 bg-green-500/10"
-                  : "border-white/10 bg-[#09090b]/80 hover:border-white/20"
+                  : "border-white/10 bg-t-surface/80 hover:border-white/20"
                 }`}
             >
               <div className="flex items-center gap-2 text-green-300">
@@ -167,7 +167,7 @@ export default function UsersPage() {
               onClick={() => setActiveTab("directors")}
               className={`rounded-2xl border p-4 text-left transition ${activeTab === "directors"
                   ? "border-orange-500/40 bg-orange-500/10"
-                  : "border-white/10 bg-[#09090b]/80 hover:border-white/20"
+                  : "border-white/10 bg-t-surface/80 hover:border-white/20"
                 }`}
             >
               <div className="flex items-center gap-2 text-orange-300">
@@ -192,10 +192,10 @@ export default function UsersPage() {
               A jouter un compte
                 </Link>
             </button>
-          <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#09090b]/80">
+          <div className="overflow-hidden rounded-2xl border border-white/10 bg-t-surface/80">
             <div className="overflow-x-auto">
               <table className="min-w-full text-sm">
-                <thead className="bg-black/40 text-slate-300">
+                <thead className="bg-black/40 text-t-text-sub">
                   <tr>
                     <th className="px-4 py-3 text-left text-xs uppercase tracking-[0.12em]">ID</th>
                     <th className="px-4 py-3 text-left text-xs uppercase tracking-[0.12em]">Email</th>
@@ -206,7 +206,7 @@ export default function UsersPage() {
                 <tbody>
                   {loading ? (
                     <tr>
-                      <td colSpan={4} className="px-4 py-8 text-center text-slate-400">
+                      <td colSpan={4} className="px-4 py-8 text-center text-t-text-sub">
                         Chargement...
                       </td>
                     </tr>
@@ -214,7 +214,7 @@ export default function UsersPage() {
 
                   {!loading && !filteredUsers.length ? (
                     <tr>
-                      <td colSpan={4} className="px-4 py-8 text-center text-slate-500">
+                      <td colSpan={4} className="px-4 py-8 text-center text-t-muted">
                         Aucun utilisateur trouve.
                       </td>
                     </tr>
@@ -225,8 +225,8 @@ export default function UsersPage() {
                       const role = normalize(user?.role) || "visitor";
                       return (
                         <tr key={user.id} className="border-t border-white/5">
-                          <td className="px-4 py-3 text-slate-100">{user?.id}</td>
-                          <td className="px-4 py-3 text-slate-300">{user?.email || "-"}</td>
+                          <td className="px-4 py-3 text-t-text">{user?.id}</td>
+                          <td className="px-4 py-3 text-t-text-sub">{user?.email || "-"}</td>
                           <td className="px-4 py-3">
                             <span
                               className={`inline-flex rounded-full px-2 py-1 text-[10px] font-extrabold uppercase tracking-[0.12em] ${ROLE_BADGES[role] || ROLE_BADGES.visitor
@@ -235,7 +235,7 @@ export default function UsersPage() {
                               {ROLE_LABELS[role] || role}
                             </span>
                           </td>
-                          <td className="px-4 py-3 text-slate-400">{formatDate(user?.created_at)}</td>
+                          <td className="px-4 py-3 text-t-text-sub">{formatDate(user?.created_at)}</td>
                         </tr>
                       );
                     })}
