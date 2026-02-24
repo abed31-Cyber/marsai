@@ -472,7 +472,9 @@ export default function FilmDetail() {
         >
           <ArrowLeft className="w-4 h-4" /> Retour
         </Link>
-          <YoutubeShare/>
+        <div className="absolute inset-x-4 top-24 z-30 max-h-[calc(100%-7rem)] overflow-y-auto lg:inset-x-auto lg:right-6 lg:w-[380px]">
+          <YoutubeShare film={film} />
+        </div>
 
       </div>
 
