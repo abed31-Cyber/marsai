@@ -1,5 +1,5 @@
 import { Op } from 'sequelize';
-import { sequelize, Film, ComiteListItem, ComiteList } from '../models/index.js';
+import { sequelize, Film, ComiteListItem, ComiteList, JuryProfile, User } from '../models/index.js';
 
 const NOT_SEEN_STATUSES = new Set([
   'pending',
@@ -34,6 +34,29 @@ const normalizeStatus = (value) =>
 
 const getFilmStatus = (film) => film?.selection_status ?? film?.status ?? null;
 
+const normalizeMediaUrl = (value) => {
+  const raw = String(value ?? '').trim();
+  if (!raw) return '';
+  if (/^https?:\/\//i.test(raw) || raw.startsWith('//')) return raw;
+  if (raw.startsWith('/')) return raw;
+  if (raw.startsWith('uploads/')) return `/${raw}`;
+  if (raw.includes('/uploads/')) return raw.slice(raw.indexOf('/uploads/'));
+  if (raw.includes('uploads/')) return `/${raw.slice(raw.indexOf('uploads/'))}`;
+  return raw;
+};
+
+const buildMemberProfile = (userId, profile, user) => {
+  if (!profile && !user) return null;
+  return {
+    user_id: userId,
+    first_name: String(profile?.first_name ?? '').trim(),
+    last_name: String(profile?.last_name ?? '').trim(),
+    job: String(profile?.job ?? '').trim(),
+    pdp_url: normalizeMediaUrl(profile?.pdp_url),
+    email: String(user?.email ?? '').trim(),
+  };
+};
+
 const getGroupForFilm = (film, listMap) => {
   const status = normalizeStatus(getFilmStatus(film));
   if (SELECTED_STATUSES.has(status)) return 'selected';
@@ -46,6 +69,13 @@ const getGroupForFilm = (film, listMap) => {
 
 export async function getComiteDashboard(userId) {
   const FilmAssignment = getAssignmentModel();
+  const [memberProfile, memberUser] = await Promise.all([
+    JuryProfile?.findByPk?.(userId, {
+      attributes: ['user_id', 'first_name', 'last_name', 'job', 'pdp_url'],
+    }),
+    User?.findByPk?.(userId, { attributes: ['id', 'email'] }),
+  ]);
+  const member = buildMemberProfile(userId, memberProfile, memberUser);
   let filmIds = [];
 
   if (FilmAssignment && userId != null) {
@@ -56,7 +86,11 @@ export async function getComiteDashboard(userId) {
 
     filmIds = assignedIds.map((item) => item.film_id).filter(Boolean);
     if (!filmIds.length) {
-      return { counts: { notSeen: 0, toDiscuss: 0, selected: 0, refused: 0 }, films: [] };
+      return {
+        counts: { notSeen: 0, toDiscuss: 0, selected: 0, refused: 0 },
+        films: [],
+        member,
+      };
     }
   }
 
@@ -120,5 +154,5 @@ export async function getComiteDashboard(userId) {
     refused: groups.refused.length,
   };
 
-  return { counts, films: enrichedFilms };
+  return { counts, films: enrichedFilms, member };
 }

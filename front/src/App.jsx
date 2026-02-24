@@ -131,6 +131,7 @@ function AppShell() {
           {/* --- PROCESSUS DÉPÔT & JURY --- */}
           <Route path="/FilmForm" element={<FilmForm />} />
           <Route path="/test" element={<JuryScreeningPage />} />
+          <Route path="/testg" element={<JuryScreeningPage />} />
           <Route path="/comite" element={<ComiteDashboard />} />
 
           {/* --- DIVERS --- */}

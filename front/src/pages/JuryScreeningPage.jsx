@@ -3,6 +3,7 @@ import { useNavigate } from "react-router";
 import { comiteStatusSchema, listNameSchema, safeId } from "../validation/schemas.js";
 import { t } from "@i18n";
 import toast from "react-hot-toast";
+import "./JuryScreeningPage.css";
 
 const normalizeStatus = (value) =>
 String(value ?? "").
@@ -121,21 +122,27 @@ const buildYouTubeCandidates = (value) => {
   ];
 };
 
+const parseUserId = (value) => {
+  const parsed = Number(String(value ?? "").trim());
+  if (!Number.isFinite(parsed) || parsed <= 0) return null;
+  return String(parsed);
+};
+
 const buildVideoCandidates = (film) => {
-  const fileSource = normalizeVideoUrl(film?.video_file_url);
-  const youtubeOrRemoteSource = normalizeVideoUrl(film?.video_url);
+  // Prefer an explicitly uploaded file when present; fall back to video_file_url otherwise.
+  const fileSource = normalizeVideoUrl(film?.video_file_url ?? film?.video_file_url);
+  const youtubeOrRemoteSource = normalizeVideoUrl(film?.video_file_url);
 
   const expanded = [];
 
-  // Priority rule requested: try YouTube first when provided.
+  // Prefer local uploaded file first for reliable committee playback.
+  if (fileSource) {
+    expanded.push(fileSource);
+  }
+
   if (youtubeOrRemoteSource) {
     expanded.push(...buildYouTubeCandidates(youtubeOrRemoteSource));
     expanded.push(youtubeOrRemoteSource);
-  }
-
-  // Fallback: uploaded file if YouTube fails.
-  if (fileSource) {
-    expanded.push(fileSource);
   }
 
   return Array.from(new Set(expanded.filter(Boolean)));
@@ -152,6 +159,7 @@ export default function JuryScreeningPage() {
   const [reviewError, setReviewError] = useState("");
   const [reviewStatus, setReviewStatus] = useState("");
   const [films, setFilms] = useState([]);
+  const [member, setMember] = useState(null);
   const [lists, setLists] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -166,14 +174,21 @@ export default function JuryScreeningPage() {
   const videoRef = useRef(null);
   const navigate = useNavigate();
 
-  const searchParams = new URLSearchParams(window.location.search);
+  const searchParams =
+  typeof window !== "undefined" ? new URLSearchParams(window.location.search) : new URLSearchParams();
+  const queryUserId = parseUserId(searchParams.get("user_id"));
   const storedUserId =
-  typeof window !== "undefined" ? localStorage.getItem("marsai_user_id") : null;
-  const userId = searchParams.get("user_id") || storedUserId || "2";
+  typeof window !== "undefined" ? parseUserId(localStorage.getItem("marsai_user_id")) : null;
+  const userId = queryUserId || storedUserId;
   const filmIdParamRaw = searchParams.get("film_id");
   const filmIdParam = Number.isFinite(Number(filmIdParamRaw)) ?
   Number(filmIdParamRaw) :
   null;
+
+  useEffect(() => {
+    if (!userId) return;
+    localStorage.setItem("marsai_user_id", userId);
+  }, [userId]);
 
   const fetchLists = async () => {
     const response = await fetch(
@@ -192,6 +207,7 @@ export default function JuryScreeningPage() {
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const payload = await response.json();
     setFilms(payload.films || []);
+    setMember(payload.member || null);
     return payload.films || [];
   };
 
@@ -199,6 +215,11 @@ export default function JuryScreeningPage() {
     const load = async () => {
       setLoading(true);
       setError("");
+      if (!userId) {
+        setError(t("Session invalide. Reconnectez-vous."));
+        setLoading(false);
+        return;
+      }
       try {
         const [filmsPayload] = await Promise.all([fetchFilms(), fetchLists()]);
         setSelectedId((prev) => {
@@ -208,7 +229,7 @@ export default function JuryScreeningPage() {
           return prev ?? filmsPayload?.[0]?.id ?? null;
         });
       } catch (err) {
-        setError(err.message || "Erreur inconnue");
+        setError(err.message || t("Erreur inconnue"));
       } finally {
         setLoading(false);
       }
@@ -257,6 +278,11 @@ export default function JuryScreeningPage() {
   }, [visibleFilms, selectedId]);
 
   const selectedFilm = films.find((f) => f.id === selectedId) ?? visibleFilms[0];
+  const memberPhotoUrl = normalizeVideoUrl(member?.pdp_url);
+  const memberName = `${String(member?.first_name ?? "").trim()} ${String(member?.last_name ?? "").trim()}`.trim();
+  const memberLabel = memberName || (userId ? `${t("MEMBRE")} ${userId}` : t("MEMBRE"));
+  const memberSubLabel = String(member?.email ?? "").trim() || t("Photo profil en attente");
+  const hasReviewableFilm = remainingFilms.length > 0 && Boolean(selectedFilm);
   const defaultList = lists.find((list) => list.is_default);
   const customLists = useMemo(
     () => lists.filter((list) => !list.is_default),
@@ -272,6 +298,10 @@ export default function JuryScreeningPage() {
       setReviewSaving(false);
       setReviewError("");
       setReviewStatus("");
+      return;
+    }
+    if (!userId) {
+      setReviewError(t("Session invalide. Reconnectez-vous."));
       return;
     }
 
@@ -313,7 +343,7 @@ export default function JuryScreeningPage() {
     const listIdResult = safeId.safeParse(listId);
     const filmIdResult = safeId.safeParse(selectedFilm.id);
     if (!listIdResult.success || !filmIdResult.success) {
-      setError("Liste invalide.");
+      setError(t("Liste invalide."));
       return;
     }
     const safeListId = listIdResult.data;
@@ -347,7 +377,7 @@ export default function JuryScreeningPage() {
       await fetchLists();
       setListModalOpen(false);
     } catch (err) {
-      setError(err.message || "Erreur lors de l'ajout à la liste");
+      setError(err.message || t("Erreur lors de l'ajout à la liste"));
     }
   };
 
@@ -361,7 +391,7 @@ export default function JuryScreeningPage() {
     const listIdResult = safeId.safeParse(selectedFilm.tri_list_id);
     const filmIdResult = safeId.safeParse(selectedFilm.id);
     if (!listIdResult.success || !filmIdResult.success) {
-      setError("Liste invalide.");
+      setError(t("Liste invalide."));
       return;
     }
     const safeListId = listIdResult.data;
@@ -391,14 +421,14 @@ export default function JuryScreeningPage() {
       );
       await fetchLists();
     } catch (err) {
-      setError(err.message || "Erreur lors du retrait de la liste");
+      setError(err.message || t("Erreur lors du retrait de la liste"));
     }
   };
 
   const handleCreateList = async () => {
     const nameResult = listNameSchema.safeParse({ name: newListName });
     if (!nameResult.success) {
-      setError(nameResult.error.issues?.[0]?.message || "Nom de liste invalide.");
+      setError(nameResult.error.issues?.[0]?.message || t("Nom de liste invalide."));
       return;
     }
     const name = nameResult.data.name;
@@ -429,7 +459,7 @@ export default function JuryScreeningPage() {
       }
       setNewListName("");
     } catch (err) {
-      setError(err.message || "Erreur lors de la création de la liste");
+      setError(err.message || t("Erreur lors de la création de la liste"));
     }
   };
 
@@ -437,7 +467,7 @@ export default function JuryScreeningPage() {
     setError("");
     const listIdResult = safeId.safeParse(listId);
     if (!listIdResult.success) {
-      setError("Liste invalide.");
+      setError(t("Liste invalide."));
       return;
     }
     const safeListId = listIdResult.data;
@@ -465,7 +495,7 @@ export default function JuryScreeningPage() {
 
       await fetchLists();
     } catch (err) {
-      setError(err.message || "Erreur lors de la suppression de la liste");
+      setError(err.message || t("Erreur lors de la suppression de la liste"));
     }
   };
 
@@ -475,13 +505,13 @@ export default function JuryScreeningPage() {
 
   const statusResult = comiteStatusSchema.safeParse({ status });
   if (!statusResult.success) {
-    setError(statusResult.error.issues?.[0]?.message || "Statut invalide.");
+    setError(statusResult.error.issues?.[0]?.message || t("Statut invalide."));
     return;
   }
 
   const filmIdResult = safeId.safeParse(selectedFilm.id);
   if (!filmIdResult.success) {
-    setError("Film invalide.");
+    setError(t("Film invalide."));
     return;
   }
 
@@ -514,11 +544,11 @@ export default function JuryScreeningPage() {
       )
     );
 
-    if (safeStatus === "selected") toast.success("Film sélectionné");
-    if (safeStatus === "refused") toast.success("Film refusé");
+    if (safeStatus === "selected") toast.success(t("Film sélectionné"));
+    if (safeStatus === "refused") toast.success(t("Film refusé"));
   } catch (e) {
-    toast.error("Action impossible");
-    setError(e.message || "Erreur lors de la mise à jour du statut");
+    toast.error(t("Action impossible"));
+    setError(e.message || t("Erreur lors de la mise à jour du statut"));
   }
 };
 
@@ -570,40 +600,53 @@ export default function JuryScreeningPage() {
     setIsFast(true);
   };
 
-  const handlePressEnd = () => {
-    if (isYoutubeSource) return;
-    setPlaybackRate(1);
-    setIsFast(false);
-  };
+const handlePressEnd = () => {
+  if (isYoutubeSource) return;
+  setPlaybackRate(1);
+  setIsFast(false);
+};
 
-  const filmCountLabel = remainingFilms.length || 0;
-  const videoCandidates = useMemo(
-    () => buildVideoCandidates(selectedFilm),
-    [selectedFilm?.id, selectedFilm?.video_file_url, selectedFilm?.video_url]
+const filmCountLabel = remainingFilms.length || 0;
+const videoCandidates = useMemo(
+  () => buildVideoCandidates(selectedFilm),
+  [selectedFilm?.id, selectedFilm?.video_file_url]
+);
+const videoUrl = videoCandidates[videoSourceIndex] || "";
+const youtubeVideoId = useMemo(() => extractYouTubeVideoId(videoUrl), [videoUrl]);
+const isYoutubeSource = Boolean(youtubeVideoId);
+const youtubeEmbedUrl = youtubeVideoId
+  ? `https://www.youtube.com/embed/${youtubeVideoId}?rel=0&modestbranding=1&playsinline=1`
+  : "";
+
+const handleVideoError = useCallback(() => {
+  setVideoReady(false);
+  setVideoLoadError("");
+  if (videoSourceIndex + 1 < videoCandidates.length) {
+    setVideoSourceIndex(videoSourceIndex + 1);
+    return;
+  }
+  setVideoLoadError(
+    t("Impossible de lire cette vidéo. Vérifiez le lien YouTube ou le fichier uploadé. L'intégration YouTube peut aussi être désactivée par le propriétaire de la vidéo.")
   );
-  const videoUrl = videoCandidates[videoSourceIndex] || "";
-  const youtubeVideoId = useMemo(() => extractYouTubeVideoId(videoUrl), [videoUrl]);
-  const isYoutubeSource = Boolean(youtubeVideoId);
-  const youtubeEmbedUrl = youtubeVideoId ?
-    `https://www.youtube.com/embed/${youtubeVideoId}?rel=0&modestbranding=1&playsinline=1` :
-    "";
-
-  const handleVideoError = useCallback(() => {
-    setVideoReady(false);
-    if (videoSourceIndex + 1 < videoCandidates.length) {
-      setVideoSourceIndex((prev) => prev + 1);
-      setVideoLoadError("");
-      return;
-    }
-    setVideoLoadError(
-      t("Impossible de lire cette vidéo. Vérifiez le lien YouTube ou le fichier uploadé. L'intégration YouTube peut aussi être désactivée par le propriétaire de la vidéo.")
-    );
-  }, [videoCandidates.length, videoSourceIndex]);
+}, [videoCandidates.length, videoSourceIndex]);
 
   useEffect(() => {
     setVideoReady(false);
     setVideoLoadError("");
   }, [videoUrl, videoSourceIndex, selectedFilm?.id]);
+
+  useEffect(() => {
+    if (videoUrl) return;
+    const reason = String(selectedFilm?.yt_reason_message || "").trim();
+    const status = String(selectedFilm?.yt_status || "").trim();
+    if (reason) {
+      setVideoLoadError(reason);
+      return;
+    }
+    if (status) {
+      setVideoLoadError(`${t("Statut YouTube")}: ${status}`);
+    }
+  }, [selectedFilm?.id, selectedFilm?.yt_reason_message, selectedFilm?.yt_status, videoUrl]);
 
   useEffect(() => {
     if (!videoUrl || videoReady) return;
@@ -627,61 +670,67 @@ export default function JuryScreeningPage() {
   }, [isYoutubeSource, playbackRate, videoUrl]);
 
   return (
-    <div className="min-h-screen bg-white text-slate-900">
-      <div className="mx-auto max-w-330 px-4 py-6">
+    <div className="jury-screening-page min-h-screen w-full bg-[#0a0c11] text-slate-100 font-['Outfit']">
+      <div className="jury-screening-shell mx-auto max-w-330 px-4 py-6">
         <header className="flex items-center justify-between">
           <button
             type="button"
             onClick={() =>
-            navigate(`/comite?user_id=${encodeURIComponent(userId)}`)
+            userId ?
+            navigate(`/comite?user_id=${encodeURIComponent(userId)}`) :
+            navigate("/comite")
             }
-            className="group inline-flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm font-semibold text-slate-600 shadow-sm ring-1 ring-slate-200 hover:bg-slate-50">
+            className="jury-btn jury-btn-outline group inline-flex items-center gap-2 px-3 py-2 text-sm font-semibold text-slate-100">
 
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-slate-50 ring-1 ring-slate-200 group-hover:bg-white">
+            <span className="grid h-8 w-8 place-items-center rounded-lg bg-white/5 ring-1 ring-white/10 group-hover:bg-white/10">
               <ChevronLeftIcon className="h-4 w-4" />
             </span>
             <span className="hidden sm:inline tracking-widest">{t("RETOUR")}</span>
           </button>
 
           <div className="flex items-center">
-            <span className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-extrabold tracking-widest text-white shadow-sm">
-              {t("MARS.AI")}
+            <span className="inline-flex items-center rounded-xl border border-cyan-400/30 bg-[#111827]/80 px-4 py-2 text-sm font-black tracking-[0.24em] text-white shadow-[0_0_24px_rgba(0,242,255,0.18)] font-['Orbitron']">
+              MARS<span className="text-[#00f2ff]">.AI</span>
             </span>
           </div>
 
           <div className="flex items-center gap-3">
             <div className="text-right">
-              <div className="text-sm font-extrabold tracking-wide">{t("MEMBRE")} {userId}</div>
-              <div className="text-[11px] font-bold uppercase tracking-widest text-red-500">
-                {t("COMIT\xC9")}
+              <div className="text-sm font-extrabold tracking-wide text-slate-100">{memberLabel}</div>
+              <div className="text-[11px] font-bold uppercase tracking-widest text-[#00f2ff]">
+                {memberSubLabel}
               </div>
             </div>
-            <div className="h-10 w-10 overflow-hidden rounded-full ring-2 ring-slate-200">
+            <div className="h-11 w-11 overflow-hidden rounded-full ring-2 ring-white/20 bg-[#111827]">
+              {memberPhotoUrl ?
               <img
-                alt={t("avatar")}
+                alt={memberLabel}
                 className="h-full w-full object-cover"
-                src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=70" />
-
+                src={memberPhotoUrl} /> :
+              <div className="jury-avatar-empty h-full w-full">
+                  <UserIcon className="h-4 w-4" />
+                </div>
+              }
             </div>
           </div>
         </header>
 
         <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[330px_1fr]">
-          <aside className="rounded-2xl bg-slate-50 p-4 ring-1 ring-slate-200">
+          <aside className="jury-sidebar rounded-2xl bg-slate-50 p-4 ring-1 ring-slate-200">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-extrabold uppercase tracking-widest text-slate-500">
                 {t("FILE DE VISIONNAGE")}
               </h2>
-              <span className="rounded-full bg-red-500 px-3 py-1 text-xs font-extrabold text-white">
+              <span className="rounded-full bg-linear-to-r from-blue-600 to-cyan-500 px-3 py-1 text-xs font-extrabold text-white shadow-[0_0_18px_rgba(59,130,246,0.35)]">
                 {filmCountLabel} {t("FILMS")}
               </span>
             </div>
 
             <div className="mt-4">
-              <div className="flex items-center gap-2 rounded-xl bg-white px-3 py-2 ring-1 ring-slate-200">
+              <div className="jury-search-wrap flex items-center gap-2 rounded-xl bg-white px-3 py-2 ring-1 ring-slate-200">
                 <SearchIcon className="h-4 w-4 text-slate-400" />
                 <input
-                  className="w-full bg-transparent text-sm outline-none placeholder:text-slate-400"
+                  className="jury-search-input w-full bg-transparent text-sm outline-none placeholder:text-slate-400"
                   placeholder={t("RECHERCHER UN FILM...")}
                   value={search}
                   onChange={(event) => setSearch(event.target.value)} />
@@ -689,7 +738,7 @@ export default function JuryScreeningPage() {
               </div>
             </div>
 
-            <div className="mt-4 flex gap-2 rounded-xl bg-white p-1 ring-1 ring-slate-200">
+            <div className="jury-tabs mt-4 flex gap-2 rounded-xl bg-white p-1 ring-1 ring-slate-200">
               <TabButton
                 active={activeTab === "A_VOIR"}
                 onClick={() => setActiveTab("A_VOIR")}>
@@ -736,10 +785,10 @@ export default function JuryScreeningPage() {
                     type="button"
                     onClick={() => setSelectedId(film.id)}
                     className={[
-                    "w-full rounded-2xl p-3 text-left ring-1 transition",
+                    "jury-film-item w-full rounded-2xl p-3 text-left ring-1 transition",
                     isSelected ?
-                    "bg-blue-600 text-white ring-blue-600" :
-                    "bg-white text-slate-900 ring-slate-200 hover:bg-slate-50"].
+                    "jury-film-item-active text-white ring-cyan-400/50" :
+                    "jury-film-item-idle text-slate-100 ring-white/10"].
                     join(" ")}>
 
                       <div className="flex items-center gap-3">
@@ -766,7 +815,7 @@ export default function JuryScreeningPage() {
                           isSelected ? "text-white/80" : "text-slate-500"].
                           join(" ")}>
 
-                            {film.tri_list_name ? `Liste : ${film.tri_list_name}` : t("Sans liste")}
+                            {film.tri_list_name ? `${t("Liste")} : ${film.tri_list_name}` : t("Sans liste")}
                           </div>
                         </div>
                       </div>
@@ -778,7 +827,7 @@ export default function JuryScreeningPage() {
           </aside>
 
           <main className="space-y-6">
-            <section className="rounded-2xl bg-white p-2">
+            <section className="jury-card jury-hero-card rounded-2xl bg-white p-2">
               <div className="flex flex-col items-center text-center">
                 <div className="grid h-20 w-20 place-items-center rounded-full bg-white shadow-[0_14px_30px_rgba(0,0,0,0.10)] ring-1 ring-slate-200">
                   <div className="grid h-14 w-14 place-items-center rounded-full ring-2 ring-blue-600">
@@ -796,10 +845,10 @@ export default function JuryScreeningPage() {
                 </p>
 
                 <div className="mt-6 flex w-full max-w-2xl items-center justify-between px-4">
-                  <StatBlock value={remainingFilms.length} label="FILMS À NOTER" />
+                  <StatBlock value={remainingFilms.length} label={t("FILMS À NOTER")} />
                   <div className="h-10 w-px bg-slate-200" />
                   <div className="text-center">
-                    <div className="text-3xl font-extrabold tracking-tight text-red-500">
+                    <div className="text-3xl font-extrabold tracking-tight text-[#00f2ff]">
                       {t("15 JUIN 2026")}
                     </div>
                     <div className="mt-1 text-xs font-extrabold uppercase tracking-[0.25em] text-slate-400">
@@ -810,80 +859,92 @@ export default function JuryScreeningPage() {
               </div>
             </section>
 
-            <section className="overflow-hidden rounded-3xl bg-slate-100 shadow-sm ring-1 ring-slate-200">
-              <div
+            {hasReviewableFilm ?
+            <section className="jury-card jury-player-card overflow-hidden rounded-3xl bg-slate-100 shadow-sm ring-1 ring-slate-200">
+                <div
                 className="relative aspect-16/7 w-full"
                 onPointerDown={handlePressStart}
                 onPointerUp={handlePressEnd}
                 onPointerLeave={handlePressEnd}
                 onPointerCancel={handlePressEnd}>
 
-                {videoUrl && !videoLoadError ?
-                isYoutubeSource ?
-                <iframe
-                  title={selectedFilm?.title || "video"}
-                  src={youtubeEmbedUrl}
-                  className="absolute inset-0 h-full w-full"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  referrerPolicy="strict-origin-when-cross-origin"
-                  allowFullScreen
-                  onLoad={() => setVideoReady(true)} /> :
-                <video
-                  ref={videoRef}
-                  src={videoUrl}
-                  className="absolute inset-0 h-full w-full"
-                  controls
-                  preload="metadata"
-                  playsInline
-                  onLoadedData={() => setVideoReady(true)}
-                  onCanPlay={() => setVideoReady(true)}
-                  onError={handleVideoError} /> :
+                  {videoUrl && !videoLoadError ?
+                  isYoutubeSource ?
+                  <iframe
+                    title={selectedFilm?.title || t("video")}
+                    src={youtubeEmbedUrl}
+                    className="absolute inset-0 h-full w-full"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    referrerPolicy="strict-origin-when-cross-origin"
+                    allowFullScreen
+                    onLoad={() => setVideoReady(true)} /> :
+                  <video
+                    ref={videoRef}
+                    src={videoUrl}
+                    className="absolute inset-0 h-full w-full"
+                    controls
+                    preload="metadata"
+                    playsInline
+                    onLoadedData={() => setVideoReady(true)}
+                    onCanPlay={() => setVideoReady(true)}
+                    onError={handleVideoError} /> :
 
 
-                <img
-                  alt={t("video")}
-                  className="absolute inset-0 h-full w-full object-cover"
-                  src="https://images.unsplash.com/photo-1529421306624-4f0c9b7b6222?auto=format&fit=crop&w=1600&q=70" />
+                  <img
+                    alt={t("video")}
+                    className="absolute inset-0 h-full w-full object-cover"
+                    src="https://images.unsplash.com/photo-1529421306624-4f0c9b7b6222?auto=format&fit=crop&w=1600&q=70" />
 
-                }
-                <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/15 via-transparent to-transparent" />
+                  }
+                  <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/15 via-transparent to-transparent" />
 
-                {isFast && !isYoutubeSource ?
-                <div className="pointer-events-none absolute left-4 top-4 rounded-full bg-black/70 px-3 py-1 text-xs font-bold uppercase tracking-widest text-white">
-                    {t("x2")}
+                  {isFast && !isYoutubeSource ?
+                  <div className="pointer-events-none absolute left-4 top-4 rounded-full bg-black/70 px-3 py-1 text-xs font-bold uppercase tracking-widest text-white">
+                      {t("x2")}
+                    </div> :
+                  null}
+
+                  {!videoUrl || videoLoadError ?
+                  <div className="absolute inset-0 grid place-items-center">
+                      <div className="grid h-16 w-24 place-items-center rounded-2xl bg-red-500/90 shadow-[0_12px_24px_rgba(0,0,0,0.18)] ring-1 ring-white/30">
+                        <TrianglePlay className="h-7 w-7 text-white" />
+                      </div>
+                    </div> :
+                  null}
+                </div>
+                {videoLoadError ?
+                <div className="border-t border-red-100 bg-red-50 px-4 py-3 text-xs font-semibold text-red-700">
+                    {videoLoadError}
+                    {videoUrl ?
+                    <p className="mt-2 break-all font-mono text-[11px] text-red-600/90">
+                        {t("Source")}: {videoUrl}
+                      </p> :
+                    null}
+                    {/^https?:\/\//i.test(videoUrl || "") ?
+                    <a
+                      href={videoUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-2 inline-block text-[11px] font-bold underline underline-offset-2 hover:text-red-800">
+                        {t("Ouvrir la vidéo dans un nouvel onglet")}
+                      </a> :
+                    null}
                   </div> :
                 null}
+              </section> :
+            <section className="jury-card rounded-3xl p-8 ring-1 ring-slate-200">
+                <div className="flex min-h-52 flex-col items-center justify-center rounded-2xl border border-dashed border-white/15 bg-white/[0.02] text-center">
+                  <div className="text-sm font-bold uppercase tracking-[0.2em] text-slate-400">
+                    {t("AUCUN FILM EN ATTENTE DE REVIEW")}
+                  </div>
+                  <p className="mt-3 max-w-lg text-sm text-slate-500">
+                    {t("Le lecteur vidéo restera caché tant qu'aucun film n'est à évaluer.")}
+                  </p>
+                </div>
+              </section>
+            }
 
-                {!videoUrl || videoLoadError ?
-                <div className="absolute inset-0 grid place-items-center">
-                    <div className="grid h-16 w-24 place-items-center rounded-2xl bg-red-500/90 shadow-[0_12px_24px_rgba(0,0,0,0.18)] ring-1 ring-white/30">
-                      <TrianglePlay className="h-7 w-7 text-white" />
-                    </div>
-                  </div> :
-                null}
-              </div>
-              {videoLoadError ?
-              <div className="border-t border-red-100 bg-red-50 px-4 py-3 text-xs font-semibold text-red-700">
-                  {videoLoadError}
-                  {videoUrl ?
-                  <p className="mt-2 break-all font-mono text-[11px] text-red-600/90">
-                      Source: {videoUrl}
-                    </p> :
-                  null}
-                  {/^https?:\/\//i.test(videoUrl || "") ?
-                  <a
-                    href={videoUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="mt-2 inline-block text-[11px] font-bold underline underline-offset-2 hover:text-red-800">
-                      Ouvrir la vidéo dans un nouvel onglet
-                    </a> :
-                  null}
-                </div> :
-              null}
-            </section>
-
-            <section className="rounded-3xl bg-slate-100 p-7 shadow-sm ring-1 ring-slate-200">
+            <section className="jury-card jury-eval-card rounded-3xl bg-slate-100 p-7 shadow-sm ring-1 ring-slate-200">
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <h2 className="text-3xl font-extrabold tracking-tight">
@@ -942,7 +1003,7 @@ export default function JuryScreeningPage() {
                     onChange={(event) => setPublicComment(event.target.value)}
                     disabled={reviewSaving}
                     maxLength={2000}
-                    className="mt-3 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-slate-300 disabled:opacity-70"
+                    className="jury-field mt-3 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-slate-300 disabled:opacity-70"
                     placeholder={t("Votre commentaire pour le réalisateur (optionnel)")}
                   />
                   <p className="mt-2 text-xs font-semibold text-slate-500">
@@ -960,7 +1021,7 @@ export default function JuryScreeningPage() {
                     onChange={(event) => setPrivateAnnotation(event.target.value)}
                     disabled={reviewSaving}
                     maxLength={2000}
-                    className="mt-3 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-slate-300 disabled:opacity-70"
+                    className="jury-field mt-3 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-slate-300 disabled:opacity-70"
                     placeholder={t("Votre commentaire privé (optionnel)")}
                   />
                   <p className="mt-2 text-xs font-semibold text-slate-500">
@@ -986,21 +1047,21 @@ export default function JuryScreeningPage() {
                   type="button"
                   onClick={handleSaveReview}
                   disabled={reviewSaving || !selectedFilm}
-                  className="min-w-47.5 rounded-xl bg-blue-600 px-6 py-4 text-sm font-extrabold uppercase tracking-wide text-white shadow-[0_10px_18px_rgba(0,0,0,0.10)] active:translate-y-px disabled:cursor-not-allowed disabled:opacity-70">
+                  className="jury-btn jury-btn-primary min-w-47.5 px-6 py-4 text-sm">
                   {t("VALIDER")} 
                   <br /> {t("MA")} <br /> {t("NOTE")}
                 </button>
 
                 <button
                   type="button"
-                  className="min-w-47.5 rounded-xl bg-slate-900 px-6 py-4 text-sm font-extrabold uppercase tracking-wide text-white shadow-[0_10px_18px_rgba(0,0,0,0.10)] active:translate-y-px">
+                  className="jury-btn jury-btn-neutral min-w-47.5 px-6 py-4 text-sm">
                   {t("VISIONNER")} 
                   <br /> {t("LE")} <br /> {t("SUIVANT")}
                 </button>
               </div>
             </section>
 
-            <section className="rounded-3xl bg-white p-7 shadow-sm ring-1 ring-slate-200">
+            <section className="jury-card jury-actions-card rounded-3xl bg-white p-7 shadow-sm ring-1 ring-slate-200">
               <div className="flex items-center gap-3">
                 <div className="grid h-10 w-10 place-items-center rounded-xl bg-violet-50 ring-1 ring-violet-100">
                   <UserIcon className="h-5 w-5 text-violet-500" />
@@ -1014,7 +1075,7 @@ export default function JuryScreeningPage() {
                 <button
                   type="button"
                   onClick={() => handleUpdateStatus("selected")}
-                  className="rounded-xl bg-emerald-500 px-6 py-3 text-sm font-extrabold uppercase tracking-wide text-white shadow-sm active:translate-y-px">
+                  className="jury-btn jury-btn-success px-6 py-3 text-sm">
                   {t("S\xC9LECTIONNER")}
                 
                 </button>
@@ -1022,7 +1083,7 @@ export default function JuryScreeningPage() {
                 <button
                   type="button"
                   onClick={() => handleUpdateStatus("refused")}
-                  className="rounded-xl bg-red-500 px-6 py-3 text-sm font-extrabold uppercase tracking-wide text-white shadow-sm active:translate-y-px">
+                  className="jury-btn jury-btn-danger px-6 py-3 text-sm">
                   {t("REFUSER")}
                 
                 </button>
@@ -1032,7 +1093,7 @@ export default function JuryScreeningPage() {
                   key={list.id}
                   type="button"
                   onClick={() => handleAssignList(list.id)}
-                  className="rounded-xl bg-slate-800 px-5 py-3 text-xs font-extrabold uppercase tracking-wide text-white shadow-sm active:translate-y-px">
+                  className="jury-btn jury-btn-neutral px-5 py-3 text-xs">
 
                     {list.name}
                   </button>
@@ -1041,7 +1102,7 @@ export default function JuryScreeningPage() {
                 <button
                   type="button"
                   onClick={() => setListModalOpen(true)}
-                  className="rounded-xl border border-slate-300 bg-white px-5 py-3 text-xs font-extrabold uppercase tracking-wide text-slate-700 shadow-sm active:translate-y-px">
+                  className="jury-btn jury-btn-outline px-5 py-3 text-xs">
                   {t("+ Nouvelle liste")}
                 
                 </button>
@@ -1051,7 +1112,7 @@ export default function JuryScreeningPage() {
               <button
                 type="button"
                 onClick={handleRemoveFromList}
-                className="mt-4 text-xs font-semibold uppercase tracking-widest text-slate-500 hover:text-slate-700">
+                className="jury-btn jury-btn-outline mt-4 px-4 py-2 text-xs font-semibold">
                   {t("Retirer de cette liste (retour \xE0 \"\xC0 discuter\")")}
                 
               </button> :
@@ -1062,8 +1123,8 @@ export default function JuryScreeningPage() {
       </div>
 
       {listModalOpen ?
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-xl">
+      <div className="jury-modal-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="jury-modal-panel w-full max-w-2xl rounded-2xl bg-white p-6 shadow-xl">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h3 className="text-lg font-bold">{t("Listes de tri")}</h3>
@@ -1074,7 +1135,7 @@ export default function JuryScreeningPage() {
               <button
               type="button"
               onClick={() => setListModalOpen(false)}
-              className="rounded-full border border-slate-200 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-slate-500">
+              className="jury-btn jury-btn-outline jury-modal-close rounded-full px-3 py-1 text-xs font-semibold">
                 {t("Fermer")}
               
             </button>
@@ -1084,7 +1145,7 @@ export default function JuryScreeningPage() {
               {lists.map((list) =>
             <div
               key={list.id}
-              className="flex items-center justify-between rounded-xl border border-slate-200 px-4 py-3">
+              className="jury-modal-row flex items-center justify-between rounded-xl border border-slate-200 px-4 py-3">
 
                   <button
                 type="button"
@@ -1102,7 +1163,7 @@ export default function JuryScreeningPage() {
               <button
                 type="button"
                 onClick={() => handleDeleteList(list.id)}
-                className="text-xs font-semibold uppercase tracking-widest text-red-500">
+                className="jury-btn jury-btn-danger px-3 py-1 text-[11px] font-semibold">
                       {t("Supprimer")}
                     
               </button> :
@@ -1120,13 +1181,13 @@ export default function JuryScreeningPage() {
                 type="text"
                 value={newListName}
                 onChange={(event) => setNewListName(event.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300"
+                className="jury-field w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300"
                 placeholder={t("Nom de la liste")} />
 
                 <button
                 type="button"
                 onClick={handleCreateList}
-                className="rounded-xl bg-slate-900 px-4 py-3 text-xs font-extrabold uppercase tracking-widest text-white">
+                className="jury-btn jury-btn-primary px-4 py-3 text-xs">
                   {t("Cr\xE9er")}
                 
               </button>
@@ -1145,9 +1206,9 @@ function TabButton({ active, onClick, children }) {
       type="button"
       onClick={onClick}
       className={[
-      "w-full rounded-lg px-3 py-2 text-xs font-extrabold uppercase tracking-widest transition",
+      "jury-btn jury-tab-button w-full rounded-lg px-3 py-2 text-xs",
       active ?
-      "bg-slate-100 text-blue-600 ring-1 ring-slate-200" :
+      "jury-tab-button-active" :
       "text-slate-500 hover:bg-slate-50"].
       join(" ")}>
 

@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "i18n:extract": "i18next-parser --config i18next-parser.config.cjs",
+    "i18n:extract": "i18next --config i18next-parser.config.cjs",
     "dev": "nodemon ./bin/www",
     "dev:i18n": "npm run i18n:extract && nodemon ./bin/www",
     "sync-contacts": "node scripts/syncResendContacts.js",
@@ -20,6 +20,7 @@
   "dependencies": {
     "@react-email/components": "^1.0.7",
     "@react-email/render": "^2.0.4",
+    "argon2": "^0.44.0",
     "bullmq": "^5.69.3",
     "cookie-parser": "~1.4.4",
     "cors": "^2.8.6",

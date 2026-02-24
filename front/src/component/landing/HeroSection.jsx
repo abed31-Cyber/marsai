@@ -199,7 +199,7 @@ export default function HeroSection() {
             {/* Carte 1 */}
             <div className="flex flex-col gap-2 p-4 rounded-xl hover:bg-white/5 transition-colors">
               <h3 className="text-red-400 font-mono text-sm uppercase flex items-center gap-2">
-                <Clock className="w-4 h-4" /> {t(hero.stat1?.label) || "DURÉE"}
+                <Clock className="w-4 h-4" /> {hero.stat1?.label || t("DURÉE")}
               </h3>
               <p className="text-5xl font-bold text-white">{hero.stat1?.value || "1 minute"}</p>
               <p className="text-xs text-slate-300">
@@ -209,7 +209,7 @@ export default function HeroSection() {
             {/* Carte 2 */}
             <div className="flex flex-col gap-2 p-4 rounded-xl hover:bg-white/5 transition-colors">
               <h3 className="text-cyan-400 font-mono text-sm uppercase flex items-center gap-2">
-                <Ticket className="w-4 h-4" /> {t(hero.stat2?.label) || "ACCÈS"}
+                <Ticket className="w-4 h-4" /> {hero.stat2?.label || t("ACCÈS")}
               </h3>
               <p className="text-2xl font-bold text-white">{hero.stat2?.value || "GRATUIT"}</p>
               <p className="text-xs text-slate-300">
@@ -219,7 +219,7 @@ export default function HeroSection() {
             {/* Carte 3 */}
             <div className="flex flex-col gap-2 p-4 rounded-xl hover:bg-white/5 transition-colors">
               <h3 className="text-purple-400 font-mono text-sm uppercase flex items-center gap-2">
-                <Users className="w-4 h-4" /> {t(hero.stat3?.label) || "PUBLIC"}
+                <Users className="w-4 h-4" /> {hero.stat3?.label || t("PUBLIC")}
               </h3>
               <p className="text-2xl font-bold text-white">{hero.stat3?.value || "POUR TOUS"}</p>
               <p className="text-xs text-slate-300">
@@ -229,7 +229,7 @@ export default function HeroSection() {
             {/* Carte 4 */}
             <div className="flex flex-col gap-2 p-4 rounded-xl hover:bg-white/5 transition-colors">
               <h3 className="text-pink-400 font-mono text-sm uppercase flex items-center gap-2">
-                <Eye className="w-4 h-4" /> {t(hero.stat4?.label) || "VISION"}
+                <Eye className="w-4 h-4" /> {hero.stat4?.label || t("VISION")}
               </h3>
               <p className="text-2xl font-bold text-white">{hero.stat4?.value || "EXPERTISE"}</p>
               <p className="text-xs text-slate-300">

@@ -1,8 +1,9 @@
 import db from '../models/index.js';
 
-const { ComiteList, ComiteListItem, Film } = db;
+const { ComiteList, ComiteListItem, Film, User } = db;
 
 const DEFAULT_LIST_NAME = 'À discuter';
+const COMITE_ALLOWED_ROLES = new Set(['comite', 'jury']);
 
 const parseUserId = (req) => {
   const raw =
@@ -12,6 +13,30 @@ const parseUserId = (req) => {
     req?.body?.user_id;
   const parsed = Number(raw);
   return Number.isFinite(parsed) ? parsed : null;
+};
+
+const ensureComiteMember = async (userId) => {
+  const user = await User.findByPk(userId, { attributes: ['id', 'role'] });
+  if (!user) {
+    return {
+      ok: false,
+      status: 404,
+      error: 'NOT_FOUND',
+      message: 'user not found',
+    };
+  }
+
+  const role = String(user.role || '').toLowerCase();
+  if (!COMITE_ALLOWED_ROLES.has(role)) {
+    return {
+      ok: false,
+      status: 403,
+      error: 'FORBIDDEN',
+      message: 'comite or jury role required',
+    };
+  }
+
+  return { ok: true, user };
 };
 
 const normalizeName = (value) => String(value ?? '').trim();
@@ -56,6 +81,13 @@ export async function listComiteLists(req, res, next) {
     if (!userId) {
       return res.status(401).json({ error: 'UNAUTHORIZED', message: 'user_id required' });
     }
+    const membership = await ensureComiteMember(userId);
+    if (!membership.ok) {
+      return res.status(membership.status).json({
+        error: membership.error,
+        message: membership.message,
+      });
+    }
 
     await getDefaultList(userId);
 
@@ -96,6 +128,13 @@ export async function createComiteList(req, res, next) {
     if (!userId) {
       return res.status(401).json({ error: 'UNAUTHORIZED', message: 'user_id required' });
     }
+    const membership = await ensureComiteMember(userId);
+    if (!membership.ok) {
+      return res.status(membership.status).json({
+        error: membership.error,
+        message: membership.message,
+      });
+    }
 
     const name = normalizeName(req.body?.name);
     if (!name) {
@@ -131,6 +170,13 @@ export async function assignFilmToList(req, res, next) {
     const userId = parseUserId(req);
     if (!userId) {
       return res.status(401).json({ error: 'UNAUTHORIZED', message: 'user_id required' });
+    }
+    const membership = await ensureComiteMember(userId);
+    if (!membership.ok) {
+      return res.status(membership.status).json({
+        error: membership.error,
+        message: membership.message,
+      });
     }
 
     const listId = Number(req.params.listId);
@@ -189,6 +235,13 @@ export async function removeFilmFromList(req, res, next) {
     if (!userId) {
       return res.status(401).json({ error: 'UNAUTHORIZED', message: 'user_id required' });
     }
+    const membership = await ensureComiteMember(userId);
+    if (!membership.ok) {
+      return res.status(membership.status).json({
+        error: membership.error,
+        message: membership.message,
+      });
+    }
 
     const listId = Number(req.params.listId);
     const filmId = Number(req.params.filmId);
@@ -246,6 +299,13 @@ export async function deleteComiteList(req, res, next) {
     const userId = parseUserId(req);
     if (!userId) {
       return res.status(401).json({ error: 'UNAUTHORIZED', message: 'user_id required' });
+    }
+    const membership = await ensureComiteMember(userId);
+    if (!membership.ok) {
+      return res.status(membership.status).json({
+        error: membership.error,
+        message: membership.message,
+      });
     }
 
     const listId = Number(req.params.listId);

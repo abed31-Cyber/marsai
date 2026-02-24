@@ -16,7 +16,7 @@ describe('filmsSubmission DTO', () => {
       country: 'FR',
       language: 'fr',
       original_language: 'fr',
-      video_url: '',
+      video_file_url: '',
       music_credits: 'Music credits',
       director_first_name: 'Jane',
       director_last_name: 'Doe',

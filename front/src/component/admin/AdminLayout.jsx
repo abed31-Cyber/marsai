@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
+import { useTranslation } from "react-i18next";
 import BlurText from "../reactbits/BlurText";
 import {
   LayoutDashboard,
@@ -27,52 +28,54 @@ import AdminSiteManagement from "./AdminSiteManagement";
  */
 import { t } from "@i18n";
 export default function AdminLayout({ children }) {
+  const { i18n } = useTranslation();
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
+  const activeLang = (i18n.resolvedLanguage || i18n.language || "fr").split("-")[0];
 
   // Menu de navigation admin avec icônes Lucide
   const menuItems = [
   {
     path: "/admin/dashboard",
-    label: "Tableau de bord",
+    label: t("Tableau de bord"),
     icon: LayoutDashboard
   },
   {
     path: "/admin/selection-period",
-    label: "Période de sélection",
+    label: t("Période de sélection"),
     icon: Calendar
   },
   {
     path: "/admin/films",
-    label: "Films",
+    label: t("Films"),
     icon: Film
   },
   {
     path: "/admin/users",
-    label: "Utilisateurs",
+    label: t("Utilisateurs"),
     icon: Users
   },
   {
     path: "/admin/jury",
-    label: "Comite",
+    label: t("Comite"),
     icon: Users
   },
   {
     path: "/admin/partners",
-    label: "Partenaires",
+    label: t("Partenaires"),
     icon: Handshake
   },
   {
     path: "/admin/newsletters",
-    label: "Newsletters",
+    label: t("Newsletters"),
     icon: Mail
   },
 
   {
     path: "/admin/cms",
-    label: "Gestion du Site", 
+    label: t("Gestion du Site"), 
     icon: Palette
   }];
 
@@ -177,7 +180,7 @@ export default function AdminLayout({ children }) {
                       <span className={`ml-3 text-sm font-medium tracking-wide transition-colors duration-300 ${
                     active ? "text-[#f1f5f9]" : "text-[#94a3b8] group-hover:text-[#f1f5f9]"}`
                     }>
-                        {t(item.label)}
+                        {item.label}
                       </span>
                     }
                     {active && sidebarOpen &&
@@ -246,6 +249,23 @@ export default function AdminLayout({ children }) {
       <main className="flex-1 overflow-auto marsia-main-content">
         {/* Scanline overlay */}
         <div className="marsia-scanlines pointer-events-none" />
+        <div className="fixed right-4 top-4 z-55 inline-flex items-center rounded-full border border-white/10 bg-black/45 p-1 backdrop-blur-md">
+          {["fr", "en"].map((lang) =>
+          <button
+            key={lang}
+            type="button"
+            onClick={() => i18n.changeLanguage(lang)}
+            className={`rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-widest transition-all ${
+            activeLang === lang ?
+            "bg-[#00f2ff]/18 text-[#00f2ff] shadow-[0_0_12px_rgba(0,242,255,0.25)]" :
+            "text-slate-400 hover:bg-white/10 hover:text-white"}`
+            }
+            aria-pressed={activeLang === lang}
+            title={lang === "fr" ? "Français" : "English"}>
+              {lang.toUpperCase()}
+            </button>
+          )}
+        </div>
         {isMobile ?
         <button
           type="button"

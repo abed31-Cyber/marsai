@@ -60,11 +60,11 @@ export default function PartnersSection() {
               <div className="flex gap-8 border-t border-white/10 pt-8">
                 <div>
                   <p className="text-3xl font-bold text-white">{siteData.venue?.stat1?.value || "+600"}</p>
-                  <p className="text-xs text-slate-500 uppercase tracking-wider">{t(siteData.venue?.stat1?.label) || t("Participants")}</p>
+                  <p className="text-xs text-slate-500 uppercase tracking-wider">{siteData.venue?.stat1?.label || t("Participants")}</p>
                 </div>
                 <div>
                   <p className="text-3xl font-bold text-white">{siteData.venue?.stat2?.value || "4000m²"}</p>
-                  <p className="text-xs text-slate-500 uppercase tracking-wider">{t(siteData.venue?.stat2?.label) || t("D'Innovation")}</p>
+                  <p className="text-xs text-slate-500 uppercase tracking-wider">{siteData.venue?.stat2?.label || t("D'Innovation")}</p>
                 </div>
               </div>
             </div>
