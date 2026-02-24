@@ -216,7 +216,7 @@ export default function JuryScreeningPage() {
       setLoading(true);
       setError("");
       if (!userId) {
-        setError("Session invalide. Reconnectez-vous.");
+        setError(t("Session invalide. Reconnectez-vous."));
         setLoading(false);
         return;
       }
@@ -229,7 +229,7 @@ export default function JuryScreeningPage() {
           return prev ?? filmsPayload?.[0]?.id ?? null;
         });
       } catch (err) {
-        setError(err.message || "Erreur inconnue");
+        setError(err.message || t("Erreur inconnue"));
       } finally {
         setLoading(false);
       }
@@ -301,7 +301,7 @@ export default function JuryScreeningPage() {
       return;
     }
     if (!userId) {
-      setReviewError("Session invalide. Reconnectez-vous.");
+      setReviewError(t("Session invalide. Reconnectez-vous."));
       return;
     }
 
@@ -343,7 +343,7 @@ export default function JuryScreeningPage() {
     const listIdResult = safeId.safeParse(listId);
     const filmIdResult = safeId.safeParse(selectedFilm.id);
     if (!listIdResult.success || !filmIdResult.success) {
-      setError("Liste invalide.");
+      setError(t("Liste invalide."));
       return;
     }
     const safeListId = listIdResult.data;
@@ -377,7 +377,7 @@ export default function JuryScreeningPage() {
       await fetchLists();
       setListModalOpen(false);
     } catch (err) {
-      setError(err.message || "Erreur lors de l'ajout à la liste");
+      setError(err.message || t("Erreur lors de l'ajout à la liste"));
     }
   };
 
@@ -391,7 +391,7 @@ export default function JuryScreeningPage() {
     const listIdResult = safeId.safeParse(selectedFilm.tri_list_id);
     const filmIdResult = safeId.safeParse(selectedFilm.id);
     if (!listIdResult.success || !filmIdResult.success) {
-      setError("Liste invalide.");
+      setError(t("Liste invalide."));
       return;
     }
     const safeListId = listIdResult.data;
@@ -421,14 +421,14 @@ export default function JuryScreeningPage() {
       );
       await fetchLists();
     } catch (err) {
-      setError(err.message || "Erreur lors du retrait de la liste");
+      setError(err.message || t("Erreur lors du retrait de la liste"));
     }
   };
 
   const handleCreateList = async () => {
     const nameResult = listNameSchema.safeParse({ name: newListName });
     if (!nameResult.success) {
-      setError(nameResult.error.issues?.[0]?.message || "Nom de liste invalide.");
+      setError(nameResult.error.issues?.[0]?.message || t("Nom de liste invalide."));
       return;
     }
     const name = nameResult.data.name;
@@ -459,7 +459,7 @@ export default function JuryScreeningPage() {
       }
       setNewListName("");
     } catch (err) {
-      setError(err.message || "Erreur lors de la création de la liste");
+      setError(err.message || t("Erreur lors de la création de la liste"));
     }
   };
 
@@ -467,7 +467,7 @@ export default function JuryScreeningPage() {
     setError("");
     const listIdResult = safeId.safeParse(listId);
     if (!listIdResult.success) {
-      setError("Liste invalide.");
+      setError(t("Liste invalide."));
       return;
     }
     const safeListId = listIdResult.data;
@@ -495,7 +495,7 @@ export default function JuryScreeningPage() {
 
       await fetchLists();
     } catch (err) {
-      setError(err.message || "Erreur lors de la suppression de la liste");
+      setError(err.message || t("Erreur lors de la suppression de la liste"));
     }
   };
 
@@ -505,13 +505,13 @@ export default function JuryScreeningPage() {
 
   const statusResult = comiteStatusSchema.safeParse({ status });
   if (!statusResult.success) {
-    setError(statusResult.error.issues?.[0]?.message || "Statut invalide.");
+    setError(statusResult.error.issues?.[0]?.message || t("Statut invalide."));
     return;
   }
 
   const filmIdResult = safeId.safeParse(selectedFilm.id);
   if (!filmIdResult.success) {
-    setError("Film invalide.");
+    setError(t("Film invalide."));
     return;
   }
 
@@ -544,11 +544,11 @@ export default function JuryScreeningPage() {
       )
     );
 
-    if (safeStatus === "selected") toast.success("Film sélectionné");
-    if (safeStatus === "refused") toast.success("Film refusé");
+    if (safeStatus === "selected") toast.success(t("Film sélectionné"));
+    if (safeStatus === "refused") toast.success(t("Film refusé"));
   } catch (e) {
-    toast.error("Action impossible");
-    setError(e.message || "Erreur lors de la mise à jour du statut");
+    toast.error(t("Action impossible"));
+    setError(e.message || t("Erreur lors de la mise à jour du statut"));
   }
 };
 
@@ -644,7 +644,7 @@ const handleVideoError = useCallback(() => {
       return;
     }
     if (status) {
-      setVideoLoadError(`Statut YouTube: ${status}`);
+      setVideoLoadError(`${t("Statut YouTube")}: ${status}`);
     }
   }, [selectedFilm?.id, selectedFilm?.yt_reason_message, selectedFilm?.yt_status, videoUrl]);
 
@@ -815,7 +815,7 @@ const handleVideoError = useCallback(() => {
                           isSelected ? "text-white/80" : "text-slate-500"].
                           join(" ")}>
 
-                            {film.tri_list_name ? `Liste : ${film.tri_list_name}` : t("Sans liste")}
+                            {film.tri_list_name ? `${t("Liste")} : ${film.tri_list_name}` : t("Sans liste")}
                           </div>
                         </div>
                       </div>
@@ -845,7 +845,7 @@ const handleVideoError = useCallback(() => {
                 </p>
 
                 <div className="mt-6 flex w-full max-w-2xl items-center justify-between px-4">
-                  <StatBlock value={remainingFilms.length} label="FILMS À NOTER" />
+                  <StatBlock value={remainingFilms.length} label={t("FILMS À NOTER")} />
                   <div className="h-10 w-px bg-slate-200" />
                   <div className="text-center">
                     <div className="text-3xl font-extrabold tracking-tight text-[#00f2ff]">
@@ -871,7 +871,7 @@ const handleVideoError = useCallback(() => {
                   {videoUrl && !videoLoadError ?
                   isYoutubeSource ?
                   <iframe
-                    title={selectedFilm?.title || "video"}
+                    title={selectedFilm?.title || t("video")}
                     src={youtubeEmbedUrl}
                     className="absolute inset-0 h-full w-full"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
@@ -917,7 +917,7 @@ const handleVideoError = useCallback(() => {
                     {videoLoadError}
                     {videoUrl ?
                     <p className="mt-2 break-all font-mono text-[11px] text-red-600/90">
-                        Source: {videoUrl}
+                        {t("Source")}: {videoUrl}
                       </p> :
                     null}
                     {/^https?:\/\//i.test(videoUrl || "") ?
@@ -926,7 +926,7 @@ const handleVideoError = useCallback(() => {
                       target="_blank"
                       rel="noreferrer"
                       className="mt-2 inline-block text-[11px] font-bold underline underline-offset-2 hover:text-red-800">
-                        Ouvrir la vidéo dans un nouvel onglet
+                        {t("Ouvrir la vidéo dans un nouvel onglet")}
                       </a> :
                     null}
                   </div> :
