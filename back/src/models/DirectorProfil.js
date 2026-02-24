@@ -77,6 +77,14 @@ const createDirectorProfil = (sequelize) => {
           len: [1, 120],
         },
       },
+      gender: {
+        type: DataTypes.ENUM('male', 'female', 'other'),
+        allowNull: false,
+        defaultValue: 'other',
+        validate: {
+          isIn: [['male', 'female', 'other']],
+        },
+      },
       social_links: {
         type: DataTypes.TEXT,
         allowNull: false,

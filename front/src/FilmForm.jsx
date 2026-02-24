@@ -1,12 +1,14 @@
 import { useForm } from "react-hook-form";
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router";
+import { useTranslation } from "react-i18next";
 import Tooltip from "./component/sharedComponent/Tooltip.jsx";
 import toast from "react-hot-toast";
 import { FilmFormSchema } from "./validation/schemas.js";
 import { t } from "@i18n";
 import { Link } from "react-router";
 import InternalRegulations from "./component/sharedComponent/internalRegulations";
+import { getCountryOptions, isKnownCountryValue } from "./constants/countries.js";
 
 
 
@@ -191,6 +193,7 @@ const SECTION_CARD_CLASS =
   "space-y-8 rounded-[24px] border border-white/10 bg-[#0f0f10] px-7 py-7 shadow-[0_4px_10px_rgba(0,0,0,0.05)] sm:px-10 sm:py-10 lg:px-12 lg:py-12";
 
 export default function FilmSubmissionForm() {
+  const { i18n } = useTranslation();
   const { register, handleSubmit, watch, setValue, getValues, setError, reset, formState: { errors } } = useForm({
     defaultValues: { subtitles_source: "upload" }
   });
@@ -212,6 +215,21 @@ export default function FilmSubmissionForm() {
   );
   const subtitlesSource = watch("subtitles_source", "upload");
   const videoSource = watch("video_source", "upload");
+  const countryValue = watch("country", "");
+  const countryOptions = useMemo(
+    () => getCountryOptions(i18n.resolvedLanguage || i18n.language || "fr"),
+    [i18n.resolvedLanguage, i18n.language]
+  );
+  const countryOptionsForField = useMemo(() => {
+    const normalized = String(countryValue || "").trim();
+    if (!normalized || isKnownCountryValue(normalized)) {
+      return countryOptions;
+    }
+    return [
+      { code: `legacy-${normalized}`, value: normalized, label: normalized },
+      ...countryOptions,
+    ];
+  }, [countryOptions, countryValue]);
   const filmId =
     searchParams.get("film_id") ||
     searchParams.get("id") ||
@@ -900,12 +918,20 @@ export default function FilmSubmissionForm() {
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <div className="flex-1">
               <label className="block text-xs uppercase font-semibold text-slate-400 mb-1" htmlFor="country">{t("Pays d\u2019origine*")}</label>
-              <input
+              <select
                 {...register("country", { required: true })}
                 id="country"
-                type="text"
-                className="w-full rounded-md border border-white/15 bg-[#111217] py-2 px-3 text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#51A2FF]"
-                placeholder={t("France")} />
+                className="w-full rounded-md border border-white/15 bg-[#111217] py-2 px-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#51A2FF]"
+              >
+                <option value="" className="bg-[#111217] text-slate-400">
+                  {t("Sélectionnez un pays")}
+                </option>
+                {countryOptionsForField.map((country) => (
+                  <option key={country.code} value={country.value} className="bg-[#111217] text-white">
+                    {country.label}
+                  </option>
+                ))}
+              </select>
 
               {errors.country && <p className="text-red-300 text-xs mt-1">{errors.country.message}</p>}
             </div>

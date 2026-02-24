@@ -326,7 +326,7 @@ export default function Dashboard() {
                   {t("Statistiques administrateur")}
                 </h3>
                 <p className="text-xs text-slate-400">
-                  {t("Repartition homme/femme, inscriptions, pays, outils IA et musiques declares.")}
+                  {t("Repartition homme/femme/autres, inscriptions, pays, outils IA et musiques declares.")}
                 </p>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <TopList title={t("Repartition par genre")} items={stats?.genderBreakdown || []} />
