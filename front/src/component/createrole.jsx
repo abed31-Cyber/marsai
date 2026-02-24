@@ -8,7 +8,7 @@ import { KeyRound, Mail } from 'lucide-react';
 export default function Createrole() {
     const [email, setEmail] = useState("")
     const [password, setPassword] = useState("")
-    const [role, setRole] = useState("")
+    const [role, setRole] = useState("comite")
 
 
     const navgate = useNavigate();
@@ -81,19 +81,19 @@ export default function Createrole() {
                     className="grid justify-center h-100      max-[475px]:grid  "
                     onSubmit={valid}
                 >
-                    <div className="flex flex-col">
+                    <div className="flex flex-col ">
                         <label >Email</label>
-                        <div className="flex border rounded-2xl h-10 bg-[#AD46FF]/20">
+                        <div className="flex border rounded-2xl h-10 animate-pulse  bg-[#AD46FF]/20">
                             <Mail className="pl-1 h-10"/>
-                            <input type="text" className="pl-1" name="mail" placeholder="email" />
+                            <input type="text" className=" rounded-2xl pl-1" name="mail" placeholder="email" />
                         </div>
                     </div>
 
                     <div className="flex flex-col">
                         <label >Password</label>
-                        <div className="flex border rounded-2xl h-10 bg-[#AD46FF]/20">
+                        <div className="flex border rounded-2xl h-10 animate-pulse bg-[#AD46FF]/20">
                             <KeyRound className="pl-1 h-10" />
-                            <input type="text" className=" pl-1" name="pass" placeholder="password" />
+                            <input type="text" className="rounded-2xl pl-1" name="pass" placeholder="password" />
                         </div>
                     </div>
                     <select className="text-white" name="country">

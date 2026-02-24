@@ -40,6 +40,7 @@ import SpaceBackground from "./component/layout/SpaceBackground";
 import CookieConsent from "./component/sharedComponent/ui/CookiesConsent";
 import LanguageSwitch from "./component/layout/LanguageSwitch";
 import Createrole from "./component/createrole";
+import PrivateRoutes from "./utils/PrivateRoute";
 
 // --- IMPORT CONTEXT ---
 import { SiteContentProvider } from "./context/SiteContentContext";
@@ -53,12 +54,12 @@ const PUBLIC_CHROME_PATHS = new Set([
   "/ex",
 ]);
 const PRIVATE_LAYOUT_PREFIXES = ["/admin", "/director", "/comite", "/filmform", "/test"];
-    
+
 function AppShell() {
   const location = useLocation();
   const { i18n, t } = useTranslation();
   const normalizedPath = (location.pathname || "").toLowerCase();
-  
+
   const isFilmDetailPath = normalizedPath.startsWith("/film/");
   const isAdminPath = normalizedPath.startsWith("/admin");
   const isDirectorPath = normalizedPath.startsWith("/director");
@@ -140,6 +141,9 @@ function AppShell() {
           <Route path="/director" element={<DashboardRealisateur />} />
           <Route path="/director/notifications" element={<DirectorNotifications />} />
 
+            {/*Fermer les routes  */}
+          <Route element={<PrivateRoutes />}>
+
           {/* --- ESPACE ADMIN --- */}
           <Route path="/admin/dashboard" element={<Dashboard />} />
           <Route path="/admin/selection-period" element={<SelectionPeriodPage />} />
@@ -152,6 +156,9 @@ function AppShell() {
           <Route path="/admin/results" element={<AdminPlaceholder />} />
           <Route path="/admin/events" element={<AdminPlaceholder />} />
           <Route path="/admin/settings" element={<AdminPlaceholder />} />
+
+          </Route>
+
 
         </Routes>
       </div>

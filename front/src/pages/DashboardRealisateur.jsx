@@ -9,13 +9,13 @@ import { emailUpdateSchema, profileUpdateSchema } from "../validation/schemas.js
 import { t } from "@i18n";
 
 const normalizeStatus = (value) =>
-String(value ?? "").
-normalize("NFD").
-replace(/[\u0300-\u036f]/g, "").
-replace(/[_-]+/g, " ").
-replace(/\s+/g, " ").
-trim().
-toLowerCase();
+  String(value ?? "").
+    normalize("NFD").
+    replace(/[\u0300-\u036f]/g, "").
+    replace(/[_-]+/g, " ").
+    replace(/\s+/g, " ").
+    trim().
+    toLowerCase();
 
 const SELECTED_STATUSES = new Set(["selected", "selectionne", "selectionnee"]);
 const REFUSED_STATUSES = new Set(["rejected", "refused", "refuse", "refusee"]);
@@ -260,7 +260,7 @@ export default function DashboardRealisateur() {
     fetchYoutubeStatus();
   }, [userId]);
 
-    const handleDelete = async (filmId) => {
+  const handleDelete = async (filmId) => {
     if (!filmId) return;
     if (!confirm("Supprimer ce film ?")) return;
 
@@ -445,17 +445,25 @@ export default function DashboardRealisateur() {
   return (
     <>
       <div className="font-system min-h-screen bg-[#050505] text-slate-100 selection:bg-[#2B7FFF]/30">
-      <section className="relative overflow-hidden">
-        <div className="absolute inset-0 bg-[linear-gradient(135deg,#1C398E_0%,#59168B_50%,#000000_100%)]" />
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,#050505_0%,rgba(0,0,0,0)_100%)]" />
-        <div className="pointer-events-none absolute -left-24 -top-24 h-96 w-96 rounded-full bg-[#2B7FFF]/20 blur-[100px]" />
-        <div className="pointer-events-none absolute left-[32%] -top-10 h-96 w-96 rounded-full bg-[#AD46FF]/20 blur-[100px]" />
+        <section className="relative overflow-hidden">
+          <div className="absolute inset-0 bg-[linear-gradient(135deg,#1C398E_0%,#59168B_50%,#000000_100%)]" />
+          <div className="absolute inset-0 bg-[linear-gradient(180deg,#050505_0%,rgba(0,0,0,0)_100%)]" />
+          <div className="pointer-events-none absolute -left-24 -top-24 h-96 w-96 rounded-full bg-[#2B7FFF]/20 blur-[100px]" />
+          <div className="pointer-events-none absolute left-[32%] -top-10 h-96 w-96 rounded-full bg-[#AD46FF]/20 blur-[100px]" />
 
-        <div className="relative flex w-full justify-center px-6 pb-10 pt-6">
-          <div className="w-full max-w-[1160px]">
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div className="text-[10px] font-bold uppercase tracking-[0.3em] text-white/70">
-                {t("espace realisateur / tableau de bord")}
+          <div className="relative flex w-full justify-center px-6 pb-10 pt-6">
+            <div className="w-full max-w-[1160px]">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="text-[10px] font-bold uppercase tracking-[0.3em] text-white/70">
+                  {t("espace realisateur / tableau de bord")}
+                </div>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="rounded-full border border-white/20 bg-black/30 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.2em] text-white/80 transition hover:border-[#2B7FFF] hover:text-white"
+                >
+                  {t("Deconnexion")}
+                </button>
               </div>
               <div className="flex items-center gap-3">
                 <div className="inline-flex items-center rounded-full border border-white/20 bg-black/30 p-1">
@@ -486,190 +494,190 @@ export default function DashboardRealisateur() {
               </div>
             </div>
 
-            <div className="mt-8 flex flex-wrap items-end justify-between gap-8">
-              <div className="flex items-center gap-6">
-                <div className="relative h-32 w-32 shrink-0">
-                  <div className="absolute inset-0 rounded-full bg-[linear-gradient(135deg,#2B7FFF_0%,#9810FA_100%)] opacity-50 blur-2xl" />
-                  <div className="relative flex h-32 w-32 items-center justify-center overflow-hidden rounded-full border-4 border-[#050505] bg-[#111111]">
-                    {profile?.avatar_url ? (
-                      <img src={profile.avatar_url} alt="" className="h-full w-full object-cover" />
-                    ) : (
-                      <span className="text-5xl font-black uppercase tracking-[-0.05em] text-white">
-                        {profileInitials}
-                      </span>
-                    )}
+              <div className="mt-8 flex flex-wrap items-end justify-between gap-8">
+                <div className="flex items-center gap-6">
+                  <div className="relative h-32 w-32 shrink-0">
+                    <div className="absolute inset-0 rounded-full bg-[linear-gradient(135deg,#2B7FFF_0%,#9810FA_100%)] opacity-50 blur-2xl" />
+                    <div className="relative flex h-32 w-32 items-center justify-center overflow-hidden rounded-full border-4 border-[#050505] bg-[#111111]">
+                      {profile?.avatar_url ? (
+                        <img src={profile.avatar_url} alt="" className="h-full w-full object-cover" />
+                      ) : (
+                        <span className="text-5xl font-black uppercase tracking-[-0.05em] text-white">
+                          {profileInitials}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div>
+                    <p className="text-4xl font-black uppercase tracking-[-0.05em] text-white">
+                      {profile?.first_name || profile?.last_name ?
+                        `${profile?.first_name ?? ""} ${profile?.last_name ?? ""}`.trim() :
+                        t("REALISATEUR")}
+                    </p>
+                    <p className="mt-1 text-lg font-bold text-[#51A2FF]">@realisateur</p>
+                    <p className="mt-3 max-w-[520px] text-sm italic text-white/70">
+                      {profile?.bio || t("Réalisateur passionné par l'IA et la création visuelle.")}
+                    </p>
                   </div>
                 </div>
 
-                <div>
-                  <p className="text-4xl font-black uppercase tracking-[-0.05em] text-white">
-                    {profile?.first_name || profile?.last_name ?
-                      `${profile?.first_name ?? ""} ${profile?.last_name ?? ""}`.trim() :
-                      t("REALISATEUR")}
-                  </p>
-                  <p className="mt-1 text-lg font-bold text-[#51A2FF]">@realisateur</p>
-                  <p className="mt-3 max-w-[520px] text-sm italic text-white/70">
-                    {profile?.bio || t("Réalisateur passionné par l'IA et la création visuelle.")}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap gap-3">
-                {youtubeStatus.connected ?
-                  <button
-                    type="button"
-                    onClick={handleYoutubeDisconnect}
-                    disabled={youtubeStatus.loading}
-                    className="rounded-2xl border border-red-500/40 bg-red-950/20 px-6 py-3 text-[11px] font-extrabold uppercase tracking-[0.16em] text-red-200 transition hover:border-red-400 disabled:cursor-not-allowed disabled:opacity-50">
-                    {youtubeStatus.loading ? "Chargement..." : "Deconnecter YouTube"}
-                  </button> :
-                  <button
-                    type="button"
-                    onClick={handleYoutubeConnect}
-                    disabled={youtubeStatus.loading}
-                    className="rounded-2xl border border-[#2B7FFF] bg-[#2B7FFF]/10 px-6 py-3 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#8BB8FF] transition hover:bg-[#2B7FFF]/20 disabled:cursor-not-allowed disabled:opacity-50">
-                    {youtubeStatus.loading ? "Chargement..." : "Connecter YouTube"}
-                  </button>
-                }
-                <button
-                  type="button"
-                  onClick={() =>
-                    navigate(`/FilmForm?user_id=${encodeURIComponent(userId || "")}`)
+                <div className="flex flex-wrap gap-3">
+                  {youtubeStatus.connected ?
+                    <button
+                      type="button"
+                      onClick={handleYoutubeDisconnect}
+                      disabled={youtubeStatus.loading}
+                      className="rounded-2xl border border-red-500/40 bg-red-950/20 px-6 py-3 text-[11px] font-extrabold uppercase tracking-[0.16em] text-red-200 transition hover:border-red-400 disabled:cursor-not-allowed disabled:opacity-50">
+                      {youtubeStatus.loading ? "Chargement..." : "Deconnecter YouTube"}
+                    </button> :
+                    <button
+                      type="button"
+                      onClick={handleYoutubeConnect}
+                      disabled={youtubeStatus.loading}
+                      className="rounded-2xl border border-[#2B7FFF] bg-[#2B7FFF]/10 px-6 py-3 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#8BB8FF] transition hover:bg-[#2B7FFF]/20 disabled:cursor-not-allowed disabled:opacity-50">
+                      {youtubeStatus.loading ? "Chargement..." : "Connecter YouTube"}
+                    </button>
                   }
-                  className="rounded-2xl bg-white px-6 py-3 text-[11px] font-extrabold uppercase tracking-[0.16em] text-black shadow-[0_20px_25px_-5px_rgba(0,0,0,0.15)] transition hover:bg-white/90"
-                >
+                  <button
+                    type="button"
+                    onClick={() =>
+                      navigate(`/FilmForm?user_id=${encodeURIComponent(userId || "")}`)
+                    }
+                    className="rounded-2xl bg-white px-6 py-3 text-[11px] font-extrabold uppercase tracking-[0.16em] text-black shadow-[0_20px_25px_-5px_rgba(0,0,0,0.15)] transition hover:bg-white/90"
+                  >
+                    {t("Soumettre un film")}
+                  </button>
+                  <Link
+                    to={`/director/notifications?user_id=${encodeURIComponent(userId || "")}`}
+                    className="rounded-2xl border border-white/20 bg-white/5 px-6 py-3 text-[11px] font-extrabold uppercase tracking-[0.16em] text-white/80 transition hover:border-white/40 hover:text-white"
+                  >
+                    {t("Notifications")}
+                  </Link>
+                </div>
+              </div>
+
+              <div className="mt-6 flex flex-wrap gap-4 text-[11px] font-bold uppercase tracking-[0.16em] text-white/45">
+                <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/20 px-4 py-2">
+                  <MapPin size={14} className="text-[#2B7FFF]" />
+                  {profile?.country || t("Pays non renseigne")}
+                </div>
+                <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/20 px-4 py-2">
+                  <CalendarDays size={14} className="text-[#AD46FF]" />
+                  {t("Depuis")} {memberSince}
+                </div>
+                <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/20 px-4 py-2">
+                  <span className={`h-2.5 w-2.5 rounded-full ${youtubeStatus.connected ? "bg-emerald-400" : "bg-slate-500"}`} />
+                  {youtubeStatus.connected ?
+                    `YouTube: ${youtubeStatus.channelTitle || "connecte"}` :
+                    "YouTube: non connecte"
+                  }
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="flex w-full justify-center bg-transparent px-6 py-12">
+          <div className="flex w-full max-w-[1160px] flex-col gap-9">
+            <div className="grid gap-6 lg:grid-cols-3">
+              <div className="relative overflow-hidden rounded-[32px] border border-[#2B7FFF]/25 bg-[linear-gradient(135deg,rgba(21,93,252,0.2)_0%,rgba(28,57,142,0.1)_100%)] px-8 py-8 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.35)]">
+                <Film className="h-6 w-6 text-[#51A2FF]" />
+                <div className="mt-6 text-4xl font-black tracking-[-0.06em] text-white">
+                  {formatCompact(films.length)}
+                </div>
+                <div className="mt-2 text-[10px] font-bold uppercase tracking-[0.2em] text-white/45">
+                  {t("Films publies")}
+                </div>
+              </div>
+
+              <Link
+                to={`/FilmForm?user_id=${encodeURIComponent(userId || "")}`}
+                className="group relative overflow-hidden rounded-[32px] border border-[#F6339A]/25 bg-[linear-gradient(135deg,rgba(230,0,118,0.2)_0%,rgba(134,16,67,0.1)_100%)] px-8 py-8 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.35)] transition hover:border-[#FB64B6]/60"
+              >
+                <Clapperboard className="h-6 w-6 text-[#FB64B6]" />
+                <div className="mt-6 text-2xl font-black uppercase tracking-[-0.03em] text-white sm:text-3xl">
                   {t("Soumettre un film")}
-                </button>
-                <Link
-                  to={`/director/notifications?user_id=${encodeURIComponent(userId || "")}`}
-                  className="rounded-2xl border border-white/20 bg-white/5 px-6 py-3 text-[11px] font-extrabold uppercase tracking-[0.16em] text-white/80 transition hover:border-white/40 hover:text-white"
-                >
-                  {t("Notifications")}
-                </Link>
-              </div>
-            </div>
-
-            <div className="mt-6 flex flex-wrap gap-4 text-[11px] font-bold uppercase tracking-[0.16em] text-white/45">
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/20 px-4 py-2">
-                <MapPin size={14} className="text-[#2B7FFF]" />
-                {profile?.country || t("Pays non renseigne")}
-              </div>
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/20 px-4 py-2">
-                <CalendarDays size={14} className="text-[#AD46FF]" />
-                {t("Depuis")} {memberSince}
-              </div>
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/20 px-4 py-2">
-                <span className={`h-2.5 w-2.5 rounded-full ${youtubeStatus.connected ? "bg-emerald-400" : "bg-slate-500"}`} />
-                {youtubeStatus.connected ?
-                  `YouTube: ${youtubeStatus.channelTitle || "connecte"}` :
-                  "YouTube: non connecte"
-                }
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="flex w-full justify-center bg-transparent px-6 py-12">
-        <div className="flex w-full max-w-[1160px] flex-col gap-9">
-          <div className="grid gap-6 lg:grid-cols-3">
-            <div className="relative overflow-hidden rounded-[32px] border border-[#2B7FFF]/25 bg-[linear-gradient(135deg,rgba(21,93,252,0.2)_0%,rgba(28,57,142,0.1)_100%)] px-8 py-8 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.35)]">
-              <Film className="h-6 w-6 text-[#51A2FF]" />
-              <div className="mt-6 text-4xl font-black tracking-[-0.06em] text-white">
-                {formatCompact(films.length)}
-              </div>
-              <div className="mt-2 text-[10px] font-bold uppercase tracking-[0.2em] text-white/45">
-                {t("Films publies")}
-              </div>
-            </div>
-
-            <Link
-              to={`/FilmForm?user_id=${encodeURIComponent(userId || "")}`}
-              className="group relative overflow-hidden rounded-[32px] border border-[#F6339A]/25 bg-[linear-gradient(135deg,rgba(230,0,118,0.2)_0%,rgba(134,16,67,0.1)_100%)] px-8 py-8 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.35)] transition hover:border-[#FB64B6]/60"
-            >
-              <Clapperboard className="h-6 w-6 text-[#FB64B6]" />
-              <div className="mt-6 text-2xl font-black uppercase tracking-[-0.03em] text-white sm:text-3xl">
-                {t("Soumettre un film")}
-              </div>
-              <div className="mt-3 inline-flex items-center rounded-full border border-white/20 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.16em] text-white/90 transition group-hover:border-white/40">
-                {t("Ouvrir le formulaire")}
-              </div>
-            </Link>
-
-            <div className="relative overflow-hidden rounded-[32px] border border-[#AD46FF]/25 bg-[linear-gradient(135deg,rgba(152,16,250,0.2)_0%,rgba(89,22,139,0.1)_100%)] px-8 py-8 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.35)]">
-              <Eye className="h-6 w-6 text-[#C27AFF]" />
-              <div className="mt-6 text-4xl font-black tracking-[-0.06em] text-white">
-                {formatCompact(viewsCount)}
-              </div>
-              <div className="mt-2 text-[10px] font-bold uppercase tracking-[0.2em] text-white/45">
-                {t("Vues totales")}
-              </div>
-            </div>
-          </div>
-
-          <div className="rounded-[24px] border border-white/10 bg-white/[0.03] px-6 py-4">
-            <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/40">
-              {t("Derniere mise a jour")}
-            </div>
-            <div className="mt-1 text-lg font-bold uppercase text-white">
-              {formatDate(latestUpdate)}
-            </div>
-          </div>
-
-          <section className="-mt-1 rounded-[24px] border border-white/10 bg-[#0f0f10] px-10 py-10 shadow-[0_4px_10px_rgba(0,0,0,0.05)] sm:-mt-2">
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div>
-                <div className="text-xs font-extrabold uppercase tracking-[0.16em] text-slate-300">
-                  {t("Notifications")}
                 </div>
-                <h2 className="mt-2 text-2xl font-extrabold uppercase text-white">
-                  {t("Alertes & suivis")}
-                </h2>
-                <div className="mt-2 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-300">
-                  {unreadCount} {t("non lues")}
+                <div className="mt-3 inline-flex items-center rounded-full border border-white/20 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.16em] text-white/90 transition group-hover:border-white/40">
+                  {t("Ouvrir le formulaire")}
+                </div>
+              </Link>
+
+              <div className="relative overflow-hidden rounded-[32px] border border-[#AD46FF]/25 bg-[linear-gradient(135deg,rgba(152,16,250,0.2)_0%,rgba(89,22,139,0.1)_100%)] px-8 py-8 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.35)]">
+                <Eye className="h-6 w-6 text-[#C27AFF]" />
+                <div className="mt-6 text-4xl font-black tracking-[-0.06em] text-white">
+                  {formatCompact(viewsCount)}
+                </div>
+                <div className="mt-2 text-[10px] font-bold uppercase tracking-[0.2em] text-white/45">
+                  {t("Vues totales")}
                 </div>
               </div>
-              <div className="flex flex-wrap gap-3">
-                <button
+            </div>
+
+            <div className="rounded-[24px] border border-white/10 bg-white/[0.03] px-6 py-4">
+              <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/40">
+                {t("Derniere mise a jour")}
+              </div>
+              <div className="mt-1 text-lg font-bold uppercase text-white">
+                {formatDate(latestUpdate)}
+              </div>
+            </div>
+
+            <section className="-mt-1 rounded-[24px] border border-white/10 bg-[#0f0f10] px-10 py-10 shadow-[0_4px_10px_rgba(0,0,0,0.05)] sm:-mt-2">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <div className="text-xs font-extrabold uppercase tracking-[0.16em] text-slate-300">
+                    {t("Notifications")}
+                  </div>
+                  <h2 className="mt-2 text-2xl font-extrabold uppercase text-white">
+                    {t("Alertes & suivis")}
+                  </h2>
+                  <div className="mt-2 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-300">
+                    {unreadCount} {t("non lues")}
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-3">
+                  <button
                     type="button"
                     onClick={markAllRead}
                     className="rounded-full border border-white/20 px-5 py-2 text-[10px] font-extrabold uppercase tracking-[0.18em] text-slate-200 transition hover:border-[#2B7FFF] hover:text-[#8BB8FF]">
-                  {t("Tout marquer lu")}
-                
+                    {t("Tout marquer lu")}
+
                   </button>
-                <Link
+                  <Link
                     to={`/director/notifications?user_id=${encodeURIComponent(
                       userId || ""
                     )}`}
                     className="rounded-full bg-[linear-gradient(135deg,#2B7FFF_0%,#9810FA_100%)] px-5 py-2 text-[10px] font-extrabold uppercase tracking-[0.18em] text-white">
-                  {t("Voir toutes")}
-                
+                    {t("Voir toutes")}
+
                   </Link>
+                </div>
               </div>
-            </div>
 
-            <div className="mt-6 space-y-4">
-              {notificationsLoading ?
-                <div className="rounded-2xl border border-dashed border-white/20 px-5 py-6 text-sm text-slate-300">
-                  {t("Chargement des notifications...")}
-                </div> :
-                null}
+              <div className="mt-6 space-y-4">
+                {notificationsLoading ?
+                  <div className="rounded-2xl border border-dashed border-white/20 px-5 py-6 text-sm text-slate-300">
+                    {t("Chargement des notifications...")}
+                  </div> :
+                  null}
 
-              {notificationsError ?
-                <div className="rounded-2xl border border-red-500/40 bg-red-950/20 px-5 py-6 text-sm text-red-200">
-                  {notificationsError}
-                </div> :
-                null}
+                {notificationsError ?
+                  <div className="rounded-2xl border border-red-500/40 bg-red-950/20 px-5 py-6 text-sm text-red-200">
+                    {notificationsError}
+                  </div> :
+                  null}
 
-              {!notificationsLoading &&
-                !notificationsError &&
-                notifications.length === 0 ?
-                <div className="rounded-2xl border border-dashed border-white/20 px-5 py-6 text-sm text-slate-300">
-                  {t("Aucune notification pour le moment.")}
-                </div> :
-                null}
+                {!notificationsLoading &&
+                  !notificationsError &&
+                  notifications.length === 0 ?
+                  <div className="rounded-2xl border border-dashed border-white/20 px-5 py-6 text-sm text-slate-300">
+                    {t("Aucune notification pour le moment.")}
+                  </div> :
+                  null}
 
-              {notifications.slice(0, 3).map((notif) => {
+                {notifications.slice(0, 3).map((notif) => {
                   const meta = TYPE_META[notif.type] || TYPE_META.INFO;
                   const isRead = Boolean(notif.read_at);
                   return (
@@ -677,185 +685,184 @@ export default function DashboardRealisateur() {
                       key={notif.id}
                       className={`flex flex-col gap-4 rounded-2xl border ${meta.border} bg-[#121214] px-5 py-5 shadow-[0_6px_16px_rgba(0,0,0,0.25)]`}>
 
-                    <div className="flex flex-wrap items-center justify-between gap-4">
-                      <div className="flex items-center gap-3">
-                        <span
+                      <div className="flex flex-wrap items-center justify-between gap-4">
+                        <div className="flex items-center gap-3">
+                          <span
                             className={`rounded-full px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.18em] ${meta.badge}`}>
 
-                          {meta.label}
-                        </span>
-                        <span
-                            className={`text-[10px] font-extrabold uppercase tracking-[0.18em] ${
-                            isRead ? "text-slate-400" : "text-[#8BB8FF]"}`
+                            {meta.label}
+                          </span>
+                          <span
+                            className={`text-[10px] font-extrabold uppercase tracking-[0.18em] ${isRead ? "text-slate-400" : "text-[#8BB8FF]"}`
                             }>
 
-                          {isRead ? t("Lu") : t("Nouveau")}
+                            {isRead ? t("Lu") : t("Nouveau")}
+                          </span>
+                        </div>
+                        <span className="text-xs text-slate-300">
+                          {formatDateTime(notif.created_at)}
                         </span>
                       </div>
-                      <span className="text-xs text-slate-300">
-                        {formatDateTime(notif.created_at)}
-                      </span>
-                    </div>
-                    <div>
-                      <div className="text-base font-semibold text-white">
-                        {notif.title}
-                      </div>
-                      <p className="mt-2 text-sm text-slate-300">
-                        {notif.content}
-                      </p>
-                    </div>
-                    {!isRead ?
                       <div>
-                        <button
-                          type="button"
-                          onClick={() => markRead(notif.id)}
-                          className="rounded-full border border-white/20 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.18em] text-slate-200 transition hover:border-[#2B7FFF] hover:text-[#8BB8FF]">
-                          {t("Marquer comme lu")}
-                        
-                        </button>
-                      </div> :
-                      null}
-                  </div>);
+                        <div className="text-base font-semibold text-white">
+                          {notif.title}
+                        </div>
+                        <p className="mt-2 text-sm text-slate-300">
+                          {notif.content}
+                        </p>
+                      </div>
+                      {!isRead ?
+                        <div>
+                          <button
+                            type="button"
+                            onClick={() => markRead(notif.id)}
+                            className="rounded-full border border-white/20 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.18em] text-slate-200 transition hover:border-[#2B7FFF] hover:text-[#8BB8FF]">
+                            {t("Marquer comme lu")}
+
+                          </button>
+                        </div> :
+                        null}
+                    </div>);
 
                 })}
-            </div>
-          </section>
-
-          <section className="rounded-[24px] border border-white/10 bg-[#0f0f10] px-10 py-10 shadow-[0_4px_10px_rgba(0,0,0,0.05)]">
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <h2 className="text-lg font-extrabold uppercase tracking-[0.16em] text-white">
-                {t("Mes projets en competition")}
-              </h2>
-              <div className="rounded-[16px] bg-white/5 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-300">
-                {t("Les projets valides ne peuvent plus etre modifies.")}
               </div>
-            </div>
+            </section>
 
-            {loading ?
-              <div className="mt-6 text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">
-                {t("Chargement...")}
-              </div> :
-              null}
+            <section className="rounded-[24px] border border-white/10 bg-[#0f0f10] px-10 py-10 shadow-[0_4px_10px_rgba(0,0,0,0.05)]">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <h2 className="text-lg font-extrabold uppercase tracking-[0.16em] text-white">
+                  {t("Mes projets en competition")}
+                </h2>
+                <div className="rounded-[16px] bg-white/5 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-300">
+                  {t("Les projets valides ne peuvent plus etre modifies.")}
+                </div>
+              </div>
 
-            {error ?
-              <div className="mt-6 rounded-2xl border border-red-500/40 bg-red-950/20 px-4 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-red-200">
-                {error}
-              </div> :
-              null}
-
-            <div className="mt-8 space-y-6">
-              {!films.length && !loading ?
-                <div className="rounded-2xl border border-dashed border-white/20 px-5 py-6 text-sm text-slate-400">
-                  {t("Aucun film soumis pour le moment.")}
+              {loading ?
+                <div className="mt-6 text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">
+                  {t("Chargement...")}
                 </div> :
                 null}
 
-              {films.map((film) => {
+              {error ?
+                <div className="mt-6 rounded-2xl border border-red-500/40 bg-red-950/20 px-4 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-red-200">
+                  {error}
+                </div> :
+                null}
+
+              <div className="mt-8 space-y-6">
+                {!films.length && !loading ?
+                  <div className="rounded-2xl border border-dashed border-white/20 px-5 py-6 text-sm text-slate-400">
+                    {t("Aucun film soumis pour le moment.")}
+                  </div> :
+                  null}
+
+                {films.map((film) => {
                   const status = normalizeStatus(film.selection_status);
                   const isSelected = SELECTED_STATUSES.has(status);
                   const isRefused = REFUSED_STATUSES.has(status);
                   const badgeTone = isSelected ?
-                  "bg-[#EBFDF5] text-[#069668] border-[#D3F9E8]" :
-                  isRefused ?
-                  "bg-[#FFF1F2] text-[#E11D47] border-[#FFC8CE]" :
-                  "bg-[#FFFBEB] text-[#D97707] border-[#FEF3C7]";
+                    "bg-[#EBFDF5] text-[#069668] border-[#D3F9E8]" :
+                    isRefused ?
+                      "bg-[#FFF1F2] text-[#E11D47] border-[#FFC8CE]" :
+                      "bg-[#FFFBEB] text-[#D97707] border-[#FEF3C7]";
                   const badgeLabel = isSelected ?
-                  "valide" :
-                  isRefused ?
-                  "rejete" :
-                  "en attente";
+                    "valide" :
+                    isRefused ?
+                      "rejete" :
+                      "en attente";
 
                   const tools = String(film.ai_tool_name || "").
-                  split(",").
-                  map((tool) => tool.trim()).
-                  filter(Boolean);
+                    split(",").
+                    map((tool) => tool.trim()).
+                    filter(Boolean);
 
                   return (
                     <div
                       key={film.id}
                       className="flex flex-wrap items-center justify-between gap-6 rounded-[24px] border border-white/10 bg-[#0f0f10] px-6 py-5 shadow-[0_4px_10px_rgba(0,0,0,0.05)]">
 
-                    <div className="flex flex-wrap items-center gap-8">
-                      <div className="h-[150px] w-[253px] overflow-hidden rounded-[20px] bg-white/10">
-                        {film.poster_url ?
-                          <img
-                            src={film.poster_url}
-                            alt=""
-                            className="h-full w-full object-cover" /> :
+                      <div className="flex flex-wrap items-center gap-8">
+                        <div className="h-[150px] w-[253px] overflow-hidden rounded-[20px] bg-white/10">
+                          {film.poster_url ?
+                            <img
+                              src={film.poster_url}
+                              alt=""
+                              className="h-full w-full object-cover" /> :
 
-                          null}
-                      </div>
-                      <div className="space-y-3">
-                        <div className="text-2xl font-extrabold uppercase text-white">
-                          {film.title || t("Film sans titre")}
+                            null}
                         </div>
-                        <div className="flex flex-wrap gap-2">
-                          {tools.length ?
-                            tools.map((tool) =>
-                            <span
-                              key={tool}
-                              className="rounded-full bg-white/5 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.08em] text-slate-300">
+                        <div className="space-y-3">
+                          <div className="text-2xl font-extrabold uppercase text-white">
+                            {film.title || t("Film sans titre")}
+                          </div>
+                          <div className="flex flex-wrap gap-2">
+                            {tools.length ?
+                              tools.map((tool) =>
+                                <span
+                                  key={tool}
+                                  className="rounded-full bg-white/5 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.08em] text-slate-300">
 
-                                {tool}
+                                  {tool}
+                                </span>
+                              ) :
+
+                              <span className="rounded-full bg-white/5 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.08em] text-slate-300">
+                                {t("sans outils")}
                               </span>
-                            ) :
-
-                            <span className="rounded-full bg-white/5 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.08em] text-slate-300">
-                              {t("sans outils")}
-                            </span>
                             }
-                        </div>
-                        <div className="text-xs font-extrabold uppercase tracking-[0.05em] text-slate-300">
-                          {t("Soumis le")} {formatDate(film.created_at)}
+                          </div>
+                          <div className="text-xs font-extrabold uppercase tracking-[0.05em] text-slate-300">
+                            {t("Soumis le")} {formatDate(film.created_at)}
+                          </div>
                         </div>
                       </div>
-                    </div>
 
-                    <div className="flex items-center gap-4">
-                      <span
+                      <div className="flex items-center gap-4">
+                        <span
                           className={`rounded-full border px-5 py-2 text-[10px] font-extrabold uppercase tracking-[0.08em] ${badgeTone}`}>
 
-                        {badgeLabel}
-                      </span>
-                      <div className="flex flex-col gap-2">
-                        <Link
+                          {badgeLabel}
+                        </span>
+                        <div className="flex flex-col gap-2">
+                          <Link
                             to={`/FilmForm?film_id=${film.id}&user_id=${encodeURIComponent(
                               userId || ""
                             )}`}
                             className="rounded-full border border-[#2B7FFF] px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#8BB8FF] transition hover:bg-[#2B7FFF]/10">
-                          {t("Modifier")}
-                        
+                            {t("Modifier")}
+
                           </Link>
-                        <button
+                          <button
                             type="button"
                             onClick={() => handleDelete(film.id)}
                             className="rounded-full border border-red-500/40 bg-red-950/20 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.2em] text-red-200">
-                          {t("Supprimer")}
-                        
+                            {t("Supprimer")}
+
                           </button>
+                        </div>
                       </div>
-                    </div>
-                  </div>);
+                    </div>);
 
                 })}
-            </div>
-          </section>
+              </div>
+            </section>
 
-          <section className="rounded-[24px] border border-white/10 bg-[#0f0f10] px-10 py-10 shadow-[0_4px_10px_rgba(0,0,0,0.05)]">
+            <section className="rounded-[24px] border border-white/10 bg-[#0f0f10] px-10 py-10 shadow-[0_4px_10px_rgba(0,0,0,0.05)]">
               <div className="flex flex-wrap items-center justify-between gap-4">
-              <div className="flex items-center gap-6">
-                <div className="h-16 w-16 overflow-hidden rounded-2xl bg-white/10">
-                  {profile?.avatar_url ?
-                    <img src={profile.avatar_url} alt="" className="h-full w-full object-cover" /> :
-                    null}
-                </div>
-                <div>
-                  <div className="text-3xl font-extrabold uppercase text-white">
-                    {t("Mon profil realisateur")}
+                <div className="flex items-center gap-6">
+                  <div className="h-16 w-16 overflow-hidden rounded-2xl bg-white/10">
+                    {profile?.avatar_url ?
+                      <img src={profile.avatar_url} alt="" className="h-full w-full object-cover" /> :
+                      null}
                   </div>
-                  <label className="mt-2 inline-flex cursor-pointer rounded-[16px] bg-white/5 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-300">
-                    {t("Modifier ma photo de profil")}
-                    <input
+                  <div>
+                    <div className="text-3xl font-extrabold uppercase text-white">
+                      {t("Mon profil realisateur")}
+                    </div>
+                    <label className="mt-2 inline-flex cursor-pointer rounded-[16px] bg-white/5 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-300">
+                      {t("Modifier ma photo de profil")}
+                      <input
                         type="file"
                         accept="image/*"
                         className="hidden"
@@ -864,135 +871,135 @@ export default function DashboardRealisateur() {
                           setAvatarFile(file);
                         }} />
 
-                  </label>
+                    </label>
+                  </div>
                 </div>
-              </div>
-              <button
+                <button
                   type="button"
                   onClick={handleProfileSave}
                   disabled={profileSaving || !profile}
                   className="rounded-[16px] bg-[linear-gradient(135deg,#2B7FFF_0%,#9810FA_100%)] px-6 py-3 text-xs font-extrabold uppercase tracking-[0.14em] text-white shadow-[0_2px_4px_rgba(0,0,0,0.25)]">
 
-                {profileSaving ? t("Mise a jour...") : t("Mettre a jour")}
-              </button>
-            </div>
+                  {profileSaving ? t("Mise a jour...") : t("Mettre a jour")}
+                </button>
+              </div>
 
-            {profileStatus ?
-              <div className="mt-4 text-xs font-semibold uppercase tracking-[0.16em] text-slate-300">
-                {profileStatus}
-              </div> :
-              null}
+              {profileStatus ?
+                <div className="mt-4 text-xs font-semibold uppercase tracking-[0.16em] text-slate-300">
+                  {profileStatus}
+                </div> :
+                null}
 
-            <div className="mt-8 space-y-6">
-              <div className="grid gap-6 md:grid-cols-2">
-                <div className="space-y-2">
-                  <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-slate-300">
-                    {t("Nom*")}
-                  </label>
-                  <input
+              <div className="mt-8 space-y-6">
+                <div className="grid gap-6 md:grid-cols-2">
+                  <div className="space-y-2">
+                    <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-slate-300">
+                      {t("Nom*")}
+                    </label>
+                    <input
                       type="text"
                       value={profile?.last_name ?? ""}
                       onChange={(event) => handleProfileChange("last_name", event.target.value)}
                       className="w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold uppercase tracking-[0.12em] text-white focus:outline-none" />
 
-                </div>
-                <div className="space-y-2">
-                  <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-slate-300">
-                    {t("Prenom*")}
-                  </label>
-                  <input
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-slate-300">
+                      {t("Prenom*")}
+                    </label>
+                    <input
                       type="text"
                       value={profile?.first_name ?? ""}
                       onChange={(event) => handleProfileChange("first_name", event.target.value)}
                       className="w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold uppercase tracking-[0.12em] text-white focus:outline-none" />
 
+                  </div>
                 </div>
-              </div>
 
-              <div className="grid gap-6 md:grid-cols-3">
-                <div className="space-y-2">
-                  <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-slate-300">
-                    {t("Email*")}
-                  </label>
-                  <input
+                <div className="grid gap-6 md:grid-cols-3">
+                  <div className="space-y-2">
+                    <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-slate-300">
+                      {t("Email*")}
+                    </label>
+                    <input
                       type="email"
                       value={userEmail}
                       onChange={(event) => setUserEmail(event.target.value)}
                       className="w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold uppercase tracking-[0.12em] text-white focus:outline-none" />
 
+                  </div>
                 </div>
-              </div>
-                  <div className="grid gap-6 md:grid-cols-3">
+                <div className="grid gap-6 md:grid-cols-3">
+                  <div className="space-y-2">
+                    <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-slate-300">
+                      N° Téléphone*
+                    </label>
+                    <input
+                      type="tel"
+                      value={profile?.phone ?? ""}
+                      onChange={(event) => handleProfileChange("phone", event.target.value)}
+                      className="w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold uppercase tracking-[0.12em] text-white focus:outline-none"
+                    />
+                  </div>
+                </div>
+
                 <div className="space-y-2">
                   <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-slate-300">
-                    N° Téléphone*
+                    {t("Date de naissance*")}
                   </label>
                   <input
-                    type="tel"
-                    value={profile?.phone ?? ""}
-                    onChange={(event) => handleProfileChange("phone", event.target.value)}
-                    className="w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold uppercase tracking-[0.12em] text-white focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-slate-300">
-                  {t("Date de naissance*")}
-                </label>
-                <input
                     type="date"
                     value={
-                    profile?.birth_date ?
-                    new Date(profile.birth_date).toISOString().slice(0, 10) :
-                    ""
+                      profile?.birth_date ?
+                        new Date(profile.birth_date).toISOString().slice(0, 10) :
+                        ""
                     }
                     onChange={(event) => handleProfileChange("birth_date", event.target.value)}
                     className="w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold uppercase tracking-[0.12em] text-white focus:outline-none" />
 
-              </div>
+                </div>
 
-              <div className="space-y-2">
-                <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-slate-300">
-                  {t("Pays*")}
-                </label>
-                <input
+                <div className="space-y-2">
+                  <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-slate-300">
+                    {t("Pays*")}
+                  </label>
+                  <input
                     type="text"
                     value={profile?.country ?? ""}
                     onChange={(event) => handleProfileChange("country", event.target.value)}
                     className="w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold uppercase tracking-[0.12em] text-white focus:outline-none" />
 
-              </div>
+                </div>
 
-              <div className="space-y-2">
-                <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-slate-300">
-                  {t("Ecole / formation*")}
-                </label>
-                <input
+                <div className="space-y-2">
+                  <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-slate-300">
+                    {t("Ecole / formation*")}
+                  </label>
+                  <input
                     type="text"
                     value={profile?.school ?? ""}
                     onChange={(event) => handleProfileChange("school", event.target.value)}
                     className="w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold uppercase tracking-[0.12em] text-white focus:outline-none" />
 
-              </div>
+                </div>
 
-              <div className="space-y-2">
-                <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-slate-300">
-                  {t("Ma biographie*")}
-                </label>
-                <textarea
+                <div className="space-y-2">
+                  <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-slate-300">
+                    {t("Ma biographie*")}
+                  </label>
+                  <textarea
                     rows={4}
                     value={profile?.bio ?? ""}
                     onChange={(event) => handleProfileChange("bio", event.target.value)}
                     className="w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold text-white focus:outline-none" />
 
+                </div>
               </div>
-            </div>
-          </section>
-        </div>
-      </section>
-    </div>
-    <NotificationToasts toasts={notificationToasts} onDismiss={dismissToast} />
+            </section>
+          </div>
+        </section>
+      </div>
+      <NotificationToasts toasts={notificationToasts} onDismiss={dismissToast} />
     </>);
 
 }
