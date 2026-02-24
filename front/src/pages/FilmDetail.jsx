@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams, Link } from "react-router";
 import { Play, Share2, ArrowLeft, Cpu, User } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -10,6 +10,49 @@ import {
   normalizeMediaUrl,
   toCompetitionFilm,
 } from "../utils/competitionFilms";
+
+let youtubeIframeApiPromise = null;
+
+const loadYoutubeIframeApi = () => {
+  if (typeof window === "undefined") return Promise.resolve(null);
+  if (window.YT?.Player) return Promise.resolve(window.YT);
+  if (youtubeIframeApiPromise) return youtubeIframeApiPromise;
+
+  youtubeIframeApiPromise = new Promise((resolve, reject) => {
+    const existingScript = document.querySelector(
+      'script[src="https://www.youtube.com/iframe_api"]'
+    );
+    const previousReady = window.onYouTubeIframeAPIReady;
+
+    window.onYouTubeIframeAPIReady = () => {
+      if (typeof previousReady === "function") previousReady();
+      resolve(window.YT || null);
+    };
+
+    if (existingScript) return;
+
+    const script = document.createElement("script");
+    script.src = "https://www.youtube.com/iframe_api";
+    script.async = true;
+    script.onerror = () => {
+      youtubeIframeApiPromise = null;
+      reject(new Error("YouTube Iframe API failed to load."));
+    };
+    document.head.appendChild(script);
+  });
+
+  return youtubeIframeApiPromise;
+};
+
+const isAnyFullscreenActive = () => {
+  if (typeof document === "undefined") return false;
+  return Boolean(
+    document.fullscreenElement ||
+      document.webkitFullscreenElement ||
+      document.mozFullScreenElement ||
+      document.msFullscreenElement
+  );
+};
 
 const fallbackDirectorProfile = {
   bio: "Profil réalisateur non renseigné.",
@@ -68,6 +111,13 @@ export default function FilmDetail() {
   const playerSectionRef = useRef(null);
   const html5VideoRef = useRef(null);
   const youtubeIframeRef = useRef(null);
+  const youtubePlayerRef = useRef(null);
+  const youtubeAutoFullscreenConsumedRef = useRef(false);
+  const pageOrigin = typeof window !== "undefined" ? window.location.origin : "";
+  const youtubePlayerElementId = useMemo(
+    () => `film-detail-youtube-player-${Number.isFinite(filmId) ? filmId : "unknown"}`,
+    [filmId]
+  );
 
   useEffect(() => {
     const controller = new AbortController();
@@ -169,11 +219,123 @@ export default function FilmDetail() {
     () => extractYouTubeVideoId(primaryVideoSource),
     [primaryVideoSource]
   );
+  const youtubeEmbedParams = useMemo(() => {
+    if (!youtubeVideoId) return "";
+    const params = new URLSearchParams({
+      autoplay: manualLaunchCount > 0 ? "1" : "0",
+      // Keep muted for autoplay fallback reliability; we unmute via API on manual launch.
+      mute: "1",
+      rel: "0",
+      playsinline: "1",
+      fs: "1",
+      controls: "1",
+      modestbranding: "1",
+      iv_load_policy: "3",
+      loop: "1",
+      playlist: youtubeVideoId,
+      enablejsapi: "1",
+      launch: String(manualLaunchCount),
+    });
+    if (pageOrigin) {
+      params.set("origin", pageOrigin);
+    }
+    return params.toString();
+  }, [manualLaunchCount, pageOrigin, youtubeVideoId]);
   const youtubeEmbedUrl = youtubeVideoId
-    ? `https://www.youtube.com/embed/${youtubeVideoId}?autoplay=${
-        manualLaunchCount > 0 ? "1" : "0"
-      }&mute=${manualLaunchCount > 0 ? "0" : "1"}&rel=0&playsinline=1&fs=1&launch=${manualLaunchCount}`
+    ? `https://www.youtube-nocookie.com/embed/${youtubeVideoId}?${youtubeEmbedParams}`
     : "";
+
+  const requestYoutubeFullscreen = useCallback(async () => {
+    if (isAnyFullscreenActive()) return true;
+
+    // Fullscreen on iframe so YouTube's own exit-fullscreen button keeps working.
+    const fullscreenDone = await requestFullscreenSafely(youtubeIframeRef.current);
+    return fullscreenDone;
+  }, []);
+
+  const requestHtml5Fullscreen = useCallback(async () => {
+    if (isAnyFullscreenActive()) return true;
+
+    let fullscreenDone = await requestFullscreenSafely(html5VideoRef.current);
+    if (!fullscreenDone) {
+      fullscreenDone = await requestFullscreenSafely(playerSectionRef.current);
+    }
+    return fullscreenDone;
+  }, []);
+
+  const playYoutubeFromButton = useCallback(() => {
+    const player = youtubePlayerRef.current;
+    if (!player) return false;
+
+    try {
+      if (typeof player.playVideo === "function") {
+        player.playVideo();
+      }
+      if (typeof player.unMute === "function") {
+        player.unMute();
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  }, []);
+
+  useEffect(() => {
+    youtubeAutoFullscreenConsumedRef.current = false;
+  }, [filmId, youtubeVideoId]);
+
+  useEffect(() => {
+    if (!youtubeVideoId || !youtubeEmbedUrl || typeof window === "undefined") return undefined;
+
+    let cancelled = false;
+
+    const setupYoutubePlayer = async () => {
+      try {
+        const YT = await loadYoutubeIframeApi();
+        if (cancelled || !YT?.Player || !youtubeIframeRef.current) return;
+
+        if (youtubePlayerRef.current?.destroy) {
+          try {
+            youtubePlayerRef.current.destroy();
+          } catch {
+            // ignore destroy errors
+          }
+        }
+
+        youtubePlayerRef.current = new YT.Player(youtubePlayerElementId, {
+          events: {
+            onStateChange: (event) => {
+              if (event?.data === YT.PlayerState.PLAYING) {
+                if (!youtubeAutoFullscreenConsumedRef.current) {
+                  youtubeAutoFullscreenConsumedRef.current = true;
+                  requestYoutubeFullscreen();
+                }
+              }
+              if (event?.data === YT.PlayerState.ENDED) {
+                youtubeAutoFullscreenConsumedRef.current = false;
+              }
+            },
+          },
+        });
+      } catch {
+        // ignore API setup failures; manual launch still works
+      }
+    };
+
+    setupYoutubePlayer();
+
+    return () => {
+      cancelled = true;
+      if (youtubePlayerRef.current?.destroy) {
+        try {
+          youtubePlayerRef.current.destroy();
+        } catch {
+          // ignore destroy errors
+        }
+      }
+      youtubePlayerRef.current = null;
+    };
+  }, [requestYoutubeFullscreen, youtubeEmbedUrl, youtubePlayerElementId, youtubeVideoId]);
 
   const handleShare = async () => {
     if (typeof window === "undefined") return;
@@ -194,21 +356,20 @@ export default function FilmDetail() {
     });
 
     if (youtubeVideoId) {
-      let fullscreenDone = await requestFullscreenSafely(youtubeIframeRef.current);
-      if (!fullscreenDone) {
-        fullscreenDone = await requestFullscreenSafely(playerSectionRef.current);
+      youtubeAutoFullscreenConsumedRef.current = true;
+      await requestYoutubeFullscreen();
+      const started = playYoutubeFromButton();
+      if (!started) {
+        // Fallback for first click before API/player is ready.
+        setManualLaunchCount((previous) => previous + 1);
       }
-      setManualLaunchCount((previous) => previous + 1);
       return;
     }
 
     const videoElement = html5VideoRef.current;
     if (!videoElement) return;
 
-    let fullscreenDone = await requestFullscreenSafely(videoElement);
-    if (!fullscreenDone) {
-      fullscreenDone = await requestFullscreenSafely(playerSectionRef.current);
-    }
+    const fullscreenDone = await requestHtml5Fullscreen();
 
     try {
       videoElement.currentTime = 0;
@@ -273,11 +434,12 @@ export default function FilmDetail() {
       >
         {youtubeEmbedUrl ? (
           <iframe
+            id={youtubePlayerElementId}
             ref={youtubeIframeRef}
             src={youtubeEmbedUrl}
             title={film.title}
-            className="w-full h-full object-cover opacity-80"
-            allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+            className="w-full h-full object-cover"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
             allowFullScreen
           />
         ) : primaryVideoSource ? (
@@ -289,6 +451,9 @@ export default function FilmDetail() {
             muted
             controls
             playsInline
+            onPlay={() => {
+              requestHtml5Fullscreen();
+            }}
           />
         ) : (
           <div className="w-full h-full grid place-items-center text-slate-300 px-6 text-center">
@@ -296,7 +461,9 @@ export default function FilmDetail() {
           </div>
         )}
 
-        <div className="absolute inset-0 bg-gradient-to-t from-[#050505] via-transparent to-transparent" />
+        {!youtubeEmbedUrl ? (
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050505] via-transparent to-transparent" />
+        ) : null}
 
         <Link
           to="/films"
