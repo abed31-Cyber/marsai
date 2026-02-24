@@ -125,8 +125,6 @@ function AppShell() {
 
           {/* --- EXPLORE --- */}
           <Route path="/explorer" element={<Explore />} />
-          <Route path="/explore" element={<Navigate to="/explorer" replace />} />
-          <Route path="/ex" element={<Navigate to="/explorer" replace />} />
 
           {/* --- PROCESSUS DÉPÔT & JURY --- */}
           <Route path="/FilmForm" element={<FilmForm />} />
