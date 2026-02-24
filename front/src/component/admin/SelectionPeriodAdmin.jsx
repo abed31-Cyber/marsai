@@ -37,7 +37,7 @@ export default function SelectionPeriodAdmin({ showQuickAction = false }) {
   };
 
   return (
-    <div className="bg-[#09090b]/80 backdrop-blur-md rounded-2xl border border-white/10 p-6 relative overflow-hidden">
+    <div className="bg-t-surface/80 backdrop-blur-md rounded-2xl border border-white/10 p-6 relative overflow-hidden">
       {/* Background Decor */}
       <div className="absolute top-0 right-0 w-32 h-32 bg-purple-600/10 blur-[50px] pointer-events-none" />
 
@@ -48,12 +48,12 @@ export default function SelectionPeriodAdmin({ showQuickAction = false }) {
           </div>
           <div>
             <h2 className="text-lg font-bold text-white uppercase tracking-wide">{t("P\xE9riode de S\xE9lection")}</h2>
-            <p className="text-xs text-slate-500 font-mono">{t("STATUS :")} {loading ? t("SYNC...") : t("ACTIVE")}</p>
+            <p className="text-xs text-t-muted font-mono">{t("STATUS :")} {loading ? t("SYNC...") : t("ACTIVE")}</p>
           </div>
         </div>
         
         <button
-          className="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition-all active:scale-95"
+          className="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-t-text-sub hover:text-white transition-all active:scale-95"
           onClick={fetchPeriod}
           disabled={loading}>
 
@@ -85,7 +85,7 @@ export default function SelectionPeriodAdmin({ showQuickAction = false }) {
               {period.isLocked ? <Lock className="w-6 h-6" /> : <Unlock className="w-6 h-6" />}
             </div>
             <div>
-              <p className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-1">{t("\xC9tat du syst\xE8me")}</p>
+              <p className="text-xs font-bold uppercase tracking-widest text-t-muted mb-1">{t("\xC9tat du syst\xE8me")}</p>
               <p className={`text-lg font-bold ${period.isLocked ? 'text-red-400' : 'text-green-400'}`}>
                 {period.isLocked ? t("VERROUILL\xC9") : t("OUVERT")}
               </p>
@@ -95,7 +95,7 @@ export default function SelectionPeriodAdmin({ showQuickAction = false }) {
           {/* Time Card */}
           <div className="p-4 rounded-xl bg-white/[0.02] border border-white/10 flex flex-col justify-center">
             <div className="flex justify-between items-center mb-2">
-              <span className="text-xs font-mono text-slate-500">{t("DEADLINE")}</span>
+              <span className="text-xs font-mono text-t-muted">{t("DEADLINE")}</span>
               <Clock className="w-4 h-4 text-purple-400" />
             </div>
             <p className="text-xl font-bold text-white tracking-tight">

@@ -4,6 +4,7 @@ import { I18nextProvider } from 'react-i18next';
 import App from './App.jsx';
 import i18n from './i18n';
 import './styles.css';
+import './styles/theme-variables.css';
 import { Toaster } from "react-hot-toast";
 
 const root = document.getElementById('root');

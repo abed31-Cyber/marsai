@@ -5,6 +5,8 @@ import { t } from "@i18n";
 import toast from "react-hot-toast";
 import "./JuryScreeningPage.css";
 
+import JuryPhotoManager from "../component/JuryPhotoManager";
+
 const normalizeStatus = (value) =>
 String(value ?? "").
 normalize("NFD").
@@ -172,6 +174,7 @@ export default function JuryScreeningPage() {
   const [videoLoadError, setVideoLoadError] = useState("");
   const [videoReady, setVideoReady] = useState(false);
   const videoRef = useRef(null);
+  const [isPhotoModalOpen, setIsPhotoModalOpen] = useState(false);
   const navigate = useNavigate();
 
   const searchParams =
@@ -670,7 +673,7 @@ const handleVideoError = useCallback(() => {
   }, [isYoutubeSource, playbackRate, videoUrl]);
 
   return (
-    <div className="jury-screening-page min-h-screen w-full bg-[#0a0c11] text-slate-100 font-['Outfit']">
+    <div className="jury-screening-page min-h-screen w-full font-['Outfit']" style={{ backgroundColor: 'var(--theme-bg-deep)', color: 'var(--theme-text-primary)' }}>
       <div className="jury-screening-shell mx-auto max-w-330 px-4 py-6">
         <header className="flex items-center justify-between">
           <button
@@ -680,7 +683,7 @@ const handleVideoError = useCallback(() => {
             navigate(`/comite?user_id=${encodeURIComponent(userId)}`) :
             navigate("/comite")
             }
-            className="jury-btn jury-btn-outline group inline-flex items-center gap-2 px-3 py-2 text-sm font-semibold text-slate-100">
+            className="jury-btn jury-btn-outline group inline-flex items-center gap-2 px-3 py-2 text-sm font-semibold text-t-text">
 
             <span className="grid h-8 w-8 place-items-center rounded-lg bg-white/5 ring-1 ring-white/10 group-hover:bg-white/10">
               <ChevronLeftIcon className="h-4 w-4" />
@@ -689,36 +692,60 @@ const handleVideoError = useCallback(() => {
           </button>
 
           <div className="flex items-center">
-            <span className="inline-flex items-center rounded-xl border border-cyan-400/30 bg-[#111827]/80 px-4 py-2 text-sm font-black tracking-[0.24em] text-white shadow-[0_0_24px_rgba(0,242,255,0.18)] font-['Orbitron']">
-              MARS<span className="text-[#00f2ff]">.AI</span>
+            <span className="inline-flex items-center rounded-xl border border-cyan-400/30 bg-t-bg-alt/80 px-4 py-2 text-sm font-black tracking-[0.24em] text-white shadow-[0_0_24px_rgba(0,242,255,0.18)] font-['Orbitron']">
+              MARS<span className="text-t-primary">.AI</span>
             </span>
           </div>
 
           <div className="flex items-center gap-3">
             <div className="text-right">
-              <div className="text-sm font-extrabold tracking-wide text-slate-100">{memberLabel}</div>
-              <div className="text-[11px] font-bold uppercase tracking-widest text-[#00f2ff]">
+              <div className="text-sm font-extrabold tracking-wide text-t-text">{memberLabel}</div>
+              <div className="text-[11px] font-bold uppercase tracking-widest text-t-primary">
                 {memberSubLabel}
               </div>
             </div>
-            <div className="h-11 w-11 overflow-hidden rounded-full ring-2 ring-white/20 bg-[#111827]">
+            <div className="h-11 w-11 overflow-hidden rounded-full ring-2 ring-white/20 bg-t-bg-alt cursor-pointer hover:ring-cyan-400 transition-all"
+                 onClick={() => setIsPhotoModalOpen(true)}
+                 title={t("Modifier ma photo")}>
               {memberPhotoUrl ?
               <img
                 alt={memberLabel}
                 className="h-full w-full object-cover"
                 src={memberPhotoUrl} /> :
-              <div className="jury-avatar-empty h-full w-full">
-                  <UserIcon className="h-4 w-4" />
+              <div className="jury-avatar-empty h-full w-full flex items-center justify-center">
+                  <UserIcon className="h-4 w-4 text-t-text-sub" />
                 </div>
               }
             </div>
           </div>
         </header>
 
+        {isPhotoModalOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+            <div className="relative">
+              <button 
+                onClick={() => setIsPhotoModalOpen(false)}
+                className="absolute -top-3 -right-3 w-8 h-8 bg-white text-t-text rounded-full flex items-center justify-center shadow-lg hover:bg-slate-200 font-bold z-10"
+              >
+                ✕
+              </button>
+              <JuryPhotoManager 
+                juryId={member?.user_id || userId} 
+                initialPhotoUrl={member?.pdp_url} 
+                onPhotoUpdate={(newUrl) => {
+                  setMember(prev => ({ ...prev, pdp_url: newUrl }));
+                  // Optional: Close modal automatically on success or keep it open
+                  // setIsPhotoModalOpen(false); 
+                }} 
+              />
+            </div>
+          </div>
+        )}
+
         <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[330px_1fr]">
           <aside className="jury-sidebar rounded-2xl bg-slate-50 p-4 ring-1 ring-slate-200">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-extrabold uppercase tracking-widest text-slate-500">
+              <h2 className="text-sm font-extrabold uppercase tracking-widest text-t-muted">
                 {t("FILE DE VISIONNAGE")}
               </h2>
               <span className="rounded-full bg-linear-to-r from-blue-600 to-cyan-500 px-3 py-1 text-xs font-extrabold text-white shadow-[0_0_18px_rgba(59,130,246,0.35)]">
@@ -728,9 +755,9 @@ const handleVideoError = useCallback(() => {
 
             <div className="mt-4">
               <div className="jury-search-wrap flex items-center gap-2 rounded-xl bg-white px-3 py-2 ring-1 ring-slate-200">
-                <SearchIcon className="h-4 w-4 text-slate-400" />
+                <SearchIcon className="h-4 w-4 text-t-text-sub" />
                 <input
-                  className="jury-search-input w-full bg-transparent text-sm outline-none placeholder:text-slate-400"
+                  className="jury-search-input w-full bg-transparent text-sm outline-none placeholder:text-t-text-sub"
                   placeholder={t("RECHERCHER UN FILM...")}
                   value={search}
                   onChange={(event) => setSearch(event.target.value)} />
@@ -760,7 +787,7 @@ const handleVideoError = useCallback(() => {
             </div>
 
             {loading ?
-            <div className="mt-4 text-xs uppercase tracking-widest text-slate-400">
+            <div className="mt-4 text-xs uppercase tracking-widest text-t-text-sub">
                 {t("Chargement...")}
               </div> :
             null}
@@ -773,7 +800,7 @@ const handleVideoError = useCallback(() => {
 
             <div className="mt-4 space-y-3">
               {visibleFilms.length === 0 ?
-              <div className="rounded-xl border border-dashed border-slate-200 bg-white px-4 py-6 text-xs text-slate-400">
+              <div className="rounded-xl border border-dashed border-slate-200 bg-white px-4 py-6 text-xs text-t-text-sub">
                   {t("Aucun film disponible pour cet onglet.")}
                 </div> :
 
@@ -788,7 +815,7 @@ const handleVideoError = useCallback(() => {
                     "jury-film-item w-full rounded-2xl p-3 text-left ring-1 transition",
                     isSelected ?
                     "jury-film-item-active text-white ring-cyan-400/50" :
-                    "jury-film-item-idle text-slate-100 ring-white/10"].
+                    "jury-film-item-idle text-t-text ring-white/10"].
                     join(" ")}>
 
                       <div className="flex items-center gap-3">
@@ -800,7 +827,7 @@ const handleVideoError = useCallback(() => {
                           className="h-full w-full object-cover" /> :
 
 
-                        <div className="flex h-full w-full items-center justify-center text-xs text-slate-400">
+                        <div className="flex h-full w-full items-center justify-center text-xs text-t-text-sub">
                               {t("N/A")}
                             </div>
                         }
@@ -812,7 +839,7 @@ const handleVideoError = useCallback(() => {
                           <div
                           className={[
                           "mt-1 text-[11px] font-bold uppercase tracking-widest",
-                          isSelected ? "text-white/80" : "text-slate-500"].
+                          isSelected ? "text-white/80" : "text-t-muted"].
                           join(" ")}>
 
                             {film.tri_list_name ? `${t("Liste")} : ${film.tri_list_name}` : t("Sans liste")}
@@ -839,7 +866,7 @@ const handleVideoError = useCallback(() => {
                   {t("PR\xCAT POUR LES")} <br className="hidden sm:block" />
                   {t("D\xC9LIB\xC9RATIONS ?")}
                 </h1>
-                <p className="mt-3 max-w-xl text-sm font-medium text-slate-500">
+                <p className="mt-3 max-w-xl text-sm font-medium text-t-muted">
                   {t("S\xE9lectionnez un film dans la file d'attente \xE0 gauche pour commencer\n                  le visionnage et attribuer une note.")}
                 
                 </p>
@@ -848,10 +875,10 @@ const handleVideoError = useCallback(() => {
                   <StatBlock value={remainingFilms.length} label={t("FILMS À NOTER")} />
                   <div className="h-10 w-px bg-slate-200" />
                   <div className="text-center">
-                    <div className="text-3xl font-extrabold tracking-tight text-[#00f2ff]">
+                    <div className="text-3xl font-extrabold tracking-tight text-t-primary">
                       {t("15 JUIN 2026")}
                     </div>
-                    <div className="mt-1 text-xs font-extrabold uppercase tracking-[0.25em] text-slate-400">
+                    <div className="mt-1 text-xs font-extrabold uppercase tracking-[0.25em] text-t-text-sub">
                       {t("CL\xD4TURE")}
                     </div>
                   </div>
@@ -933,11 +960,11 @@ const handleVideoError = useCallback(() => {
                 null}
               </section> :
             <section className="jury-card rounded-3xl p-8 ring-1 ring-slate-200">
-                <div className="flex min-h-52 flex-col items-center justify-center rounded-2xl border border-dashed border-white/15 bg-white/[0.02] text-center">
-                  <div className="text-sm font-bold uppercase tracking-[0.2em] text-slate-400">
+                <div className="flex min-h-52 flex-col items-center justify-center rounded-2xl border border-dashed border-white/15 bg-white/2 text-center">
+                  <div className="text-sm font-bold uppercase tracking-[0.2em] text-t-text-sub">
                     {t("AUCUN FILM EN ATTENTE DE REVIEW")}
                   </div>
-                  <p className="mt-3 max-w-lg text-sm text-slate-500">
+                  <p className="mt-3 max-w-lg text-sm text-t-muted">
                     {t("Le lecteur vidéo restera caché tant qu'aucun film n'est à évaluer.")}
                   </p>
                 </div>
@@ -962,15 +989,15 @@ const handleVideoError = useCallback(() => {
 
                 <div className="flex items-baseline gap-1">
                   <div className="text-6xl font-extrabold leading-none">{score}</div>
-                  <div className="text-lg font-bold text-slate-500">{t("/10")}</div>
+                  <div className="text-lg font-bold text-t-muted">{t("/10")}</div>
                 </div>
               </div>
 
               <div className="mt-6">
-                <div className="text-xs font-extrabold uppercase tracking-[0.3em] text-slate-400">
+                <div className="text-xs font-extrabold uppercase tracking-[0.3em] text-t-text-sub">
                   {t("VOTRE \xC9VALUATION")}
                 </div>
-                <div className="mt-2 text-sm font-bold text-slate-700">{t("Qualit\xE9 globale")}</div>
+                <div className="mt-2 text-sm font-bold text-t-muted">{t("Qualit\xE9 globale")}</div>
               </div>
 
               <div className="mt-6">
@@ -985,7 +1012,7 @@ const handleVideoError = useCallback(() => {
                   className="w-full accent-blue-600"
                   aria-label={t("Note de 0 \xE0 10")} />
 
-                <div className="mt-2 flex justify-between px-0.5 text-xs font-bold text-slate-500">
+                <div className="mt-2 flex justify-between px-0.5 text-xs font-bold text-t-muted">
                   {Array.from({ length: 11 }, (_, i) =>
                   <span key={i}>{i}</span>
                   )}
@@ -994,7 +1021,7 @@ const handleVideoError = useCallback(() => {
 
               <div className="mt-8 grid gap-6 lg:grid-cols-2">
                 <div>
-                  <label className="text-xs font-extrabold uppercase tracking-[0.3em] text-slate-400">
+                  <label className="text-xs font-extrabold uppercase tracking-[0.3em] text-t-text-sub">
                     {t("Commentaire public")}
                   </label>
                   <textarea
@@ -1003,16 +1030,16 @@ const handleVideoError = useCallback(() => {
                     onChange={(event) => setPublicComment(event.target.value)}
                     disabled={reviewSaving}
                     maxLength={2000}
-                    className="jury-field mt-3 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-slate-300 disabled:opacity-70"
+                    className="jury-field mt-3 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-t-muted shadow-sm focus:outline-none focus:ring-2 focus:ring-slate-300 disabled:opacity-70"
                     placeholder={t("Votre commentaire pour le réalisateur (optionnel)")}
                   />
-                  <p className="mt-2 text-xs font-semibold text-slate-500">
+                  <p className="mt-2 text-xs font-semibold text-t-muted">
                     {t("Visible par le réalisateur")}
                   </p>
                 </div>
 
                 <div>
-                  <label className="text-xs font-extrabold uppercase tracking-[0.3em] text-slate-400">
+                  <label className="text-xs font-extrabold uppercase tracking-[0.3em] text-t-text-sub">
                     {t("Annotation privée")}
                   </label>
                   <textarea
@@ -1021,10 +1048,10 @@ const handleVideoError = useCallback(() => {
                     onChange={(event) => setPrivateAnnotation(event.target.value)}
                     disabled={reviewSaving}
                     maxLength={2000}
-                    className="jury-field mt-3 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-slate-300 disabled:opacity-70"
+                    className="jury-field mt-3 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-t-muted shadow-sm focus:outline-none focus:ring-2 focus:ring-slate-300 disabled:opacity-70"
                     placeholder={t("Votre commentaire privé (optionnel)")}
                   />
-                  <p className="mt-2 text-xs font-semibold text-slate-500">
+                  <p className="mt-2 text-xs font-semibold text-t-muted">
                     {t("Visible uniquement par vous")}
                   </p>
                 </div>
@@ -1066,7 +1093,7 @@ const handleVideoError = useCallback(() => {
                 <div className="grid h-10 w-10 place-items-center rounded-xl bg-violet-50 ring-1 ring-violet-100">
                   <UserIcon className="h-5 w-5 text-violet-500" />
                 </div>
-                <h3 className="text-sm font-extrabold uppercase tracking-widest text-slate-700">
+                <h3 className="text-sm font-extrabold uppercase tracking-widest text-t-muted">
                   {t("S\xC9LECTIONNER OU TRIER")}
                 </h3>
               </div>
@@ -1128,7 +1155,7 @@ const handleVideoError = useCallback(() => {
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h3 className="text-lg font-bold">{t("Listes de tri")}</h3>
-                <p className="mt-1 text-sm text-slate-500">
+                <p className="mt-1 text-sm text-t-muted">
                   {t("Placez le film dans une liste personnalis\xE9e ou revenez \xE0 la liste \"\xC0 discuter\".")}
                 </p>
               </div>
@@ -1155,7 +1182,7 @@ const handleVideoError = useCallback(() => {
                     <div className="text-sm font-semibold">
                       {list.name} {list.is_default ? t("(par d\xE9faut)") : ""}
                     </div>
-                    <div className="text-[11px] uppercase tracking-[0.2em] text-slate-400">
+                    <div className="text-[11px] uppercase tracking-[0.2em] text-t-text-sub">
                       {list.film_count ?? 0} {t("film")}{(list.film_count ?? 0) > 1 ? t("s") : ""}
                     </div>
                   </button>
@@ -1173,7 +1200,7 @@ const handleVideoError = useCallback(() => {
             </div>
 
             <div className="mt-6">
-              <label className="text-xs font-semibold uppercase tracking-widest text-slate-400">
+              <label className="text-xs font-semibold uppercase tracking-widest text-t-text-sub">
                 {t("Nouvelle liste")}
               </label>
               <div className="mt-2 flex gap-2">
@@ -1209,7 +1236,7 @@ function TabButton({ active, onClick, children }) {
       "jury-btn jury-tab-button w-full rounded-lg px-3 py-2 text-xs",
       active ?
       "jury-tab-button-active" :
-      "text-slate-500 hover:bg-slate-50"].
+      "text-t-muted hover:bg-slate-50"].
       join(" ")}>
 
       {children}
@@ -1221,7 +1248,7 @@ function StatBlock({ value, label }) {
   return (
     <div className="text-center">
       <div className="text-4xl font-extrabold tracking-tight">{value}</div>
-      <div className="mt-1 text-xs font-extrabold uppercase tracking-[0.3em] text-slate-400">
+      <div className="mt-1 text-xs font-extrabold uppercase tracking-[0.3em] text-t-text-sub">
         {label}
       </div>
     </div>);

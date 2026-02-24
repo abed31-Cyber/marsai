@@ -5,7 +5,7 @@ import { t } from "@i18n";const TYPE_META = {
   },
   WARNING: {
     label: "Moderation",
-    badge: "bg-[#FFEEEC] text-[#FF5845]"
+    badge: "bg-[#FFEEEC] text-t-error"
   },
   ERROR: {
     label: "Alerte",

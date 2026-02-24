@@ -31,7 +31,7 @@ export default function AdminPlaceholder() {
                   className={`flex items-center gap-5 rounded-[20px] px-7 py-5 text-left text-xs font-extrabold uppercase tracking-[0.2em] transition ${
                   isActive ?
                   "bg-[#246BAD] text-white" :
-                  "text-[#64748B] hover:bg-white/5"}`
+                  "text-t-muted hover:bg-white/5"}`
                   }>
 
                   <span
@@ -52,7 +52,7 @@ export default function AdminPlaceholder() {
           <div className="mx-auto flex w-full max-w-[800px] flex-col gap-10">
             <header className="flex flex-wrap items-start justify-between gap-6">
               <div className="text-center">
-                <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#94A3B8]">
+                <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-t-text-sub">
                   {t("Back-office officiel")}
                 </p>
               </div>
@@ -70,7 +70,7 @@ export default function AdminPlaceholder() {
             </header>
 
             <section className="space-y-4">
-              <div className="flex items-center gap-4 text-[#FF5845]">
+              <div className="flex items-center gap-4 text-t-error">
                 <span className="h-2 w-2 rounded-full bg-[#FF5845]" />
                 <p className="text-sm font-bold uppercase tracking-[0.24em]">
                   {t("Admin Management")}
@@ -83,7 +83,7 @@ export default function AdminPlaceholder() {
                 {t("Cette section est en cours de construction. Le tableau sera\n                branche prochainement par l\u2019equipe admin.")}
               
               </p>
-              <div className="rounded-[24px] border border-dashed border-[#D5DAE1] bg-white px-6 py-10 text-center text-sm font-semibold uppercase tracking-[0.16em] text-[#64748B]">
+              <div className="rounded-[24px] border border-dashed border-[#D5DAE1] bg-white px-6 py-10 text-center text-sm font-semibold uppercase tracking-[0.16em] text-t-muted">
                 {t("Contenu a venir")}
               </div>
             </section>

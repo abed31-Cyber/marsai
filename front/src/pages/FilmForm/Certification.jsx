@@ -5,7 +5,7 @@ import { internalRegulations } from "../../component/sharedComponent/internalReg
 function Certification({ register, errors }) {
   return (
     <>
-      <p className="font-semibold tracking-wide text-[#FF5845] drop-shadow-sm text-sm mb-2">
+      <p className="font-semibold tracking-wide text-t-error drop-shadow-sm text-sm mb-2">
         {t("05. CERTIFICATIONS")}
       </p>
 
@@ -38,7 +38,7 @@ function Certification({ register, errors }) {
             <Link
               to="/internalRegulations"
               target="_blank"
-              className="text-[#246BAD] underline hover:text-[#1b4f7a]"
+              className="text-[#246BAD] underline hover:text-blue-800"
             >
               {t("règlement intérieur du festival")}
             </Link>

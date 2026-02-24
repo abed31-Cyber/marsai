@@ -80,6 +80,70 @@ export default function Createrole() {
     }
   };
 
+<<<<<<< HEAD
+
+    const valid = (event) => {
+        event.preventDefault();
+        const FormData_obj = new FormData(event.target)
+        const mail = FormData_obj.get("mail")
+        const pass = FormData_obj.get("pass")
+        const role = FormData_obj.get("role")
+
+        setEmail(mail)
+        setPassword(pass)
+        setRole(role)
+
+        fettest();
+    }
+
+    const Admin = () => {
+        const ad = "admin"
+        setRole(ad)
+    }
+    const Comite = () => {
+        const comit = "comite"
+        setRole(comit)
+    }
+
+
+
+    return (
+        <div className="min-h-screen bg-t-bg-deep text-white relative overflow-hidden">
+            {/* Background Gradient Header */}
+            <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-[#1C398E] via-[#59168B] to-black" />
+            <div className="absolute top-[-96px] left-[-96px] w-[384px] h-[384px] bg-t-info/20 blur-[100px] rounded-full" />
+            <div className="absolute top-[32px] right-[-96px] w-[384px] h-[384px] bg-t-secondary/20 blur-[100px] rounded-full" />
+
+
+            <div className="  relative max-w-[1024px] mx-auto pt-[224px] px-6 pb-24">
+                <form
+                    className="grid justify-center h-100      max-[475px]:grid  "
+                    onSubmit={valid}
+                >
+                    <div className="flex flex-col">
+                        <label >Email</label>
+                        <div className="flex border rounded-2xl h-10 bg-t-secondary/20">
+                            <Mail className="pl-1 h-10"/>
+                            <input type="text" className="pl-1" name="mail" placeholder="email" />
+                        </div>
+                    </div>
+
+                    <div className="flex flex-col">
+                        <label >Password</label>
+                        <div className="flex border rounded-2xl h-10 bg-t-secondary/20">
+                            <KeyRound className="pl-1 h-10" />
+                            <input type="text" className=" pl-1" name="pass" placeholder="password" />
+                        </div>
+                    </div>
+                    <select className="text-white" name="country">
+                        <option onClick={Comite} value="comite">Comite</option>
+                        <option onClick={Admin} value="admin">Admin</option>
+
+                    </select>
+                    <button>Valider</button>
+                </form>
+
+=======
   return (
     <AdminLayout>
       <div className="min-h-screen bg-[#050505] text-slate-200 selection:bg-cyan-500/30">
@@ -97,6 +161,7 @@ export default function Createrole() {
                   {t("Comité ou réalisateur")}
                 </p>
               </div>
+>>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
             </div>
 
             <button

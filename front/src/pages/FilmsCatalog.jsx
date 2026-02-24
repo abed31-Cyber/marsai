@@ -91,7 +91,7 @@ export default function FilmsCatalog() {
   };
 
   return (
-    <div className="min-h-screen bg-[#050505] text-white font-sans">
+    <div className="min-h-screen font-sans" style={{ backgroundColor: 'var(--theme-bg-deep)', color: 'var(--theme-text-primary)' }}>
       <div className="pt-32 pb-12 container mx-auto px-6">
         <div className="flex flex-col md:flex-row justify-between items-end gap-6 mb-12">
           <div>
@@ -104,7 +104,7 @@ export default function FilmsCatalog() {
                 Officielle
               </span>
             </h1>
-            <p className="mt-4 text-sm text-slate-400">
+            <p className="mt-4 text-sm text-t-text-sub">
               {totalFilms} film{totalFilms > 1 ? "s" : ""} sélectionné{totalFilms > 1 ? "s" : ""}
             </p>
           </div>
@@ -138,13 +138,13 @@ export default function FilmsCatalog() {
         ) : null}
 
         {loading ? (
-          <div className="rounded-2xl border border-white/10 bg-white/5 px-6 py-12 text-center text-slate-300">
+          <div className="rounded-2xl border border-white/10 bg-white/5 px-6 py-12 text-center text-t-text-sub">
             Chargement des films sélectionnés...
           </div>
         ) : null}
 
         {!loading && films.length === 0 ? (
-          <div className="rounded-2xl border border-white/10 bg-white/5 px-6 py-12 text-center text-slate-300">
+          <div className="rounded-2xl border border-white/10 bg-white/5 px-6 py-12 text-center text-t-text-sub">
             Aucun film sélectionné disponible pour le moment.
           </div>
         ) : null}
@@ -155,7 +155,7 @@ export default function FilmsCatalog() {
               <Link
                 to={`/film/${film.id}`}
                 key={film.id}
-                className="group relative block bg-[#09090b] rounded-2xl overflow-hidden border border-white/5 hover:border-orange-500/50 transition-all duration-300 hover:-translate-y-1"
+                className="group relative block bg-t-surface rounded-2xl overflow-hidden border border-white/5 hover:border-orange-500/50 transition-all duration-300 hover:-translate-y-1"
               >
                 <div className="relative aspect-video overflow-hidden">
                   <img
@@ -181,16 +181,16 @@ export default function FilmsCatalog() {
                     <span className="text-xs font-bold text-cyan-400 uppercase tracking-wider">
                       {film.categoryLabel}
                     </span>
-                    <span className="text-xs text-slate-500">{film.yearLabel}</span>
+                    <span className="text-xs text-t-muted">{film.yearLabel}</span>
                   </div>
                   <h3 className="text-lg font-bold text-white mb-1 line-clamp-1 group-hover:text-orange-500 transition-colors">
                     {film.title}
                   </h3>
-                  <p className="text-sm text-slate-400">de {film.directorName}</p>
+                  <p className="text-sm text-t-text-sub">de {film.directorName}</p>
 
-                  <div className="mt-4 pt-4 border-t border-white/5 flex items-center gap-2 text-[10px] text-slate-500 font-mono">
+                  <div className="mt-4 pt-4 border-t border-white/5 flex items-center gap-2 text-[10px] text-t-muted font-mono">
                     <span>GEN:</span>
-                    <span className="px-1.5 py-0.5 rounded bg-white/5 text-slate-300">
+                    <span className="px-1.5 py-0.5 rounded bg-white/5 text-t-text-sub">
                       {film.aiDetails.visuals}
                     </span>
                   </div>
@@ -209,7 +209,7 @@ export default function FilmsCatalog() {
                 className={`w-10 h-10 rounded-full flex items-center justify-center font-mono text-sm border transition-all ${
                   currentPage === i + 1
                     ? "bg-orange-500 border-orange-500 text-white shadow-[0_0_15px_rgba(249,115,22,0.4)]"
-                    : "bg-transparent border-white/10 text-slate-400 hover:border-white/30 hover:text-white"
+                    : "bg-transparent border-white/10 text-t-text-sub hover:border-white/30 hover:text-white"
                 }`}
               >
                 {i + 1}

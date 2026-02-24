@@ -106,7 +106,7 @@ export default function AdminLayout({ children }) {
   }, []);
 
   return (
-    <div className="flex min-h-screen bg-[#0a0c11]">
+    <div className="flex min-h-screen bg-t-bg-deep">
       {/* Sidebar - MarsIA Style */}
       <aside
         className={`${
@@ -116,14 +116,14 @@ export default function AdminLayout({ children }) {
         isMobile && !sidebarOpen ? "marsia-sidebar-mobile-closed" : ""}`}>
 
         {/* Ambient glow effect */}
-        <div className="absolute inset-0 bg-linear-to-b from-[#00f2ff]/5 via-transparent to-[#a855f7]/5 pointer-events-none" />
+        <div className="absolute inset-0 bg-linear-to-b from-t-primary/5 via-transparent to-t-secondary/5 pointer-events-none" />
         
         {/* Header Sidebar */}
         <div className="relative p-5 border-b border-white/10 flex items-center justify-between">
           {sidebarOpen &&
           <div className="flex items-center gap-3">
               <div className="marsia-logo-container">
-                <Rocket className="w-6 h-6 text-[#FF9FFC]" />
+                <Rocket className="w-6 h-6 text-t-accent" />
               </div>
               <div className="overflow-hidden">
                 <BlurText
@@ -133,7 +133,7 @@ export default function AdminLayout({ children }) {
                 direction="bottom"
                 className="marsia-logo-text text-lg tracking-[0.3em]" />
 
-                <p className="text-[10px] text-[#64748b] tracking-[0.2em] uppercase">{t("Dashboard Admin")}</p>
+                <p className="text-[10px] text-t-muted tracking-[0.2em] uppercase">{t("Dashboard Admin")}</p>
               </div>
             </div>
           }
@@ -143,9 +143,9 @@ export default function AdminLayout({ children }) {
             aria-label={sidebarOpen ? t("Réduire le menu") : t("Agrandir le menu")}>
 
             {sidebarOpen ?
-            <ChevronLeft className="w-5 h-5 text-[#94a3b8]" /> :
+            <ChevronLeft className="w-5 h-5 text-t-text-sub" /> :
 
-            <ChevronRight className="w-5 h-5 text-[#94a3b8]" />
+            <ChevronRight className="w-5 h-5 text-t-text-sub" />
             }
           </button>
         </div>
@@ -170,22 +170,22 @@ export default function AdminLayout({ children }) {
                       <IconComponent
                         className={`w-5 h-5 transition-all duration-300 ${
                         active ?
-                        "text-[#00f2ff]" :
-                        "text-[#64748b] group-hover:text-[#94a3b8]"}`
+                        "text-t-primary" :
+                        "text-t-muted group-hover:text-t-text-sub"}`
                         }
                         strokeWidth={1.5} />
 
                     </div>
                     {sidebarOpen &&
                       <span className={`ml-3 text-sm font-medium tracking-wide transition-colors duration-300 ${
-                    active ? "text-[#f1f5f9]" : "text-[#94a3b8] group-hover:text-[#f1f5f9]"}`
+                    active ? "text-t-text" : "text-t-text-sub group-hover:text-t-text"}`
                     }>
                         {item.label}
                       </span>
                     }
                     {active && sidebarOpen &&
                     <div className="ml-auto">
-                        <div className="w-2 h-2 rounded-full bg-[#00f2ff] marsia-status-dot" />
+                        <div className="w-2 h-2 rounded-full bg-t-primary marsia-status-dot" />
                       </div>
                     }
                   </Link>
@@ -199,12 +199,12 @@ export default function AdminLayout({ children }) {
         {sidebarOpen &&
         <div className="px-4 py-3 mx-4 mb-4 rounded-xl bg-white/2 border border-white/5">
             <div className="flex items-center gap-2 mb-2">
-              <Satellite className="w-4 h-4 text-[#22f2a2]" />
-              <span className="text-[10px] text-[#64748b] uppercase tracking-widest">{t("System Status")}</span>
+              <Satellite className="w-4 h-4 text-t-success" />
+              <span className="text-[10px] text-t-muted uppercase tracking-widest">{t("System Status")}</span>
             </div>
             <div className="flex items-center gap-2">
-              <div className="w-2 h-2 rounded-full bg-[#22f2a2] animate-pulse" />
-              <span className="text-xs text-[#22f2a2]">{t("Tous syst\xE8mes op\xE9rationnels")}</span>
+              <div className="w-2 h-2 rounded-full bg-t-success animate-pulse" />
+              <span className="text-xs text-t-success">{t("Tous syst\xE8mes op\xE9rationnels")}</span>
             </div>
           </div>
         }
@@ -213,27 +213,27 @@ export default function AdminLayout({ children }) {
         <div className="relative p-4 border-t border-white/10">
           <Link
             to="/"
-            className="marsia-nav-link flex items-center p-3 rounded-xl hover:bg-white/5 text-[#94a3b8] transition-all duration-300 group">
+            className="marsia-nav-link flex items-center p-3 rounded-xl hover:bg-white/5 text-t-text-sub transition-all duration-300 group">
 
             <div className="marsia-icon-container">
-              <Home className="w-5 h-5 text-[#64748b] group-hover:text-[#00f2ff] transition-colors" strokeWidth={1.5} />
+              <Home className="w-5 h-5 text-t-muted group-hover:text-t-primary transition-colors" strokeWidth={1.5} />
             </div>
-            {sidebarOpen && <span className="ml-3 text-sm group-hover:text-[#f1f5f9] transition-colors">{t("Retour au site")}</span>}
+            {sidebarOpen && <span className="ml-3 text-sm group-hover:text-t-text transition-colors">{t("Retour au site")}</span>}
           </Link>
           <button
             type="button"
             onClick={handleLogout}
-            className="mt-1 marsia-nav-link flex w-full items-center p-3 rounded-xl hover:bg-red-500/10 text-[#94a3b8] transition-all duration-300 group">
+            className="mt-1 marsia-nav-link flex w-full items-center p-3 rounded-xl hover:bg-red-500/10 text-t-text-sub transition-all duration-300 group">
 
             <div className="marsia-icon-container">
-              <LogOut className="w-5 h-5 text-[#64748b] group-hover:text-[#ef4444] transition-colors" strokeWidth={1.5} />
+              <LogOut className="w-5 h-5 text-t-muted group-hover:text-t-danger transition-colors" strokeWidth={1.5} />
             </div>
-            {sidebarOpen && <span className="ml-3 text-sm group-hover:text-[#ef4444] transition-colors">{t("D\xE9connexion")}</span>}
+            {sidebarOpen && <span className="ml-3 text-sm group-hover:text-t-danger transition-colors">{t("D\xE9connexion")}</span>}
           </button>
         </div>
 
         {/* Bottom glow */}
-        <div className="absolute bottom-0 left-0 right-0 h-32 bg-linear-to-t from-[#a855f7]/10 to-transparent pointer-events-none" />
+        <div className="absolute bottom-0 left-0 right-0 h-32 bg-linear-to-t from-t-secondary/10 to-transparent pointer-events-none" />
       </aside>
 
       {isMobile && sidebarOpen ?
@@ -257,8 +257,8 @@ export default function AdminLayout({ children }) {
             onClick={() => i18n.changeLanguage(lang)}
             className={`rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-widest transition-all ${
             activeLang === lang ?
-            "bg-[#00f2ff]/18 text-[#00f2ff] shadow-[0_0_12px_rgba(0,242,255,0.25)]" :
-            "text-slate-400 hover:bg-white/10 hover:text-white"}`
+            "bg-t-primary/18 text-t-primary shadow-[0_0_12px_rgba(0,242,255,0.25)]" :
+            "text-t-text-sub hover:bg-white/10 hover:text-white"}`
             }
             aria-pressed={activeLang === lang}
             title={lang === "fr" ? "Français" : "English"}>
@@ -274,9 +274,9 @@ export default function AdminLayout({ children }) {
           aria-label={sidebarOpen ? t("Fermer le menu") : t("Ouvrir le menu")}>
 
             {sidebarOpen ?
-          <X className="h-5 w-5 text-[#0a0c11]" strokeWidth={2.5} /> :
+          <X className="h-5 w-5 text-t-btn-text" strokeWidth={2.5} /> :
 
-          <Menu className="h-5 w-5 text-[#0a0c11]" strokeWidth={2.5} />
+          <Menu className="h-5 w-5 text-t-btn-text" strokeWidth={2.5} />
           }
           </button> :
         null}

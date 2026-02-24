@@ -13,10 +13,10 @@ export default function QuickActions() {
 
 
   return (
-    <div className="h-full bg-[#09090b]/80 backdrop-blur-md rounded-2xl border border-white/10 p-6 flex flex-col">
+    <div className="h-full bg-t-surface/80 backdrop-blur-md rounded-2xl border border-white/10 p-6 flex flex-col">
       <div className="flex items-center gap-3 mb-6">
-        <div className="p-2 rounded-lg bg-[#00f2ff]/10">
-          <Zap className="w-5 h-5 text-[#00f2ff]" />
+        <div className="p-2 rounded-lg bg-t-primary/10">
+          <Zap className="w-5 h-5 text-t-primary" />
         </div>
         <h3 className="text-lg font-bold text-white uppercase tracking-wider">{t("Actions Rapides")}</h3>
       </div>
@@ -37,11 +37,11 @@ export default function QuickActions() {
 
                   <Icon className="w-5 h-5" style={{ color: action.color }} />
                 </div>
-                <ArrowUpRight className="w-4 h-4 text-slate-600 group-hover:text-white transition-colors" />
+                <ArrowUpRight className="w-4 h-4 text-t-muted group-hover:text-white transition-colors" />
               </div>
               
               <div className="mt-4">
-                <span className="text-sm font-medium text-slate-300 group-hover:text-white transition-colors">
+                <span className="text-sm font-medium text-t-text-sub group-hover:text-white transition-colors">
                   {action.label}
                 </span>
                 <div

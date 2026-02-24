@@ -50,10 +50,17 @@ films.reduce(
 );
 
 const STATUS_META = {
+<<<<<<< HEAD
+  notSeen: { label: "Non visionnee", badge: "bg-[#F1F5F9] text-t-muted" },
+  toDiscuss: { label: "A discuter", badge: "bg-[#FFEEEC] text-t-error" },
+  selected: { label: "Selectionne", badge: "bg-[#D1FAE4] text-[#15803D]" },
+  refused: { label: "Refusee", badge: "bg-[#FEE2E2] text-[#B91C1C]" }
+=======
   notSeen: { badge: "bg-[#F1F5F9] text-[#64748B]" },
   toDiscuss: { badge: "bg-[#FFEEEC] text-[#FF5845]" },
   selected: { badge: "bg-[#D1FAE4] text-[#15803D]" },
   refused: { badge: "bg-[#FEE2E2] text-[#B91C1C]" }
+>>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
 };
 
 const NAV_ITEMS = [
@@ -96,18 +103,18 @@ const StatCard = ({
 
   return (
   <div
-    className={`group relative flex flex-col gap-4 overflow-hidden rounded-[20px] p-6 transition-all duration-300 backdrop-blur-md border border-white/5 bg-[#0f1117]/80 ${getGlowColor()} hover:-translate-y-1`}>
+    className={`group relative flex flex-col gap-4 overflow-hidden rounded-[20px] p-6 transition-all duration-300 backdrop-blur-md border border-white/5 bg-t-bg/80 ${getGlowColor()} hover:-translate-y-1`}>
     
     <div className="absolute inset-0 bg-linear-to-br from-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
     
     <div className="relative z-10 flex items-center justify-between">
       <div className={`flex h-10 w-10 items-center justify-center rounded-lg transition-all duration-300 bg-white/5 group-hover:scale-110 group-hover:bg-white/10 ring-1 ring-white/10`}>
-        {Icon ? <Icon size={20} className="text-slate-200" /> : <Film size={20} className="text-slate-200" />}
+        {Icon ? <Icon size={20} className="text-t-text" /> : <Film size={20} className="text-t-text" />}
       </div>
       {pillText ? (
         <div
           className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider border ${
-             pillTone || "bg-slate-800/50 text-slate-300 border-slate-700"
+             pillTone || "bg-slate-800/50 text-t-text-sub border-slate-700"
             }`}
         >
           {pillText}
@@ -116,12 +123,12 @@ const StatCard = ({
     </div>
     <div className="relative z-10">
       <div className="text-3xl font-black tracking-tight text-white font-['Orbitron']">{value}</div>
-      <div className="mt-1 text-[11px] font-bold uppercase tracking-widest text-slate-400">
+      <div className="mt-1 text-[11px] font-bold uppercase tracking-widest text-t-text-sub">
         {label}
       </div>
     </div>
     {meta ?
-  <div className="relative z-10 text-[10px] font-medium uppercase tracking-widest text-[#00f2ff] drop-shadow-[0_0_5px_rgba(0,242,255,0.5)]">
+  <div className="relative z-10 text-[10px] font-medium uppercase tracking-widest text-t-primary drop-shadow-[0_0_5px_rgba(0,242,255,0.5)]">
         {meta}
       </div> :
   null}
@@ -349,19 +356,19 @@ export default function ComiteDashboard() {
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#0a0c11] text-slate-100 font-['Outfit'] selection:bg-[#00f2ff] selection:text-[#0a0c11]">
+    <div className="min-h-screen w-full bg-t-bg-deep text-t-text font-['Outfit'] selection:bg-t-primary selection:text-t-btn-text">
       <div className="flex min-h-screen w-full">
         {/* SIDEBAR */}
-        <aside className="hidden lg:flex w-70 flex-col gap-8 border-r border-white/5 bg-[#0f1117] px-6 py-8 relative overflow-hidden">
+        <aside className="hidden lg:flex w-70 flex-col gap-8 border-r border-white/5 bg-t-bg px-6 py-8 relative overflow-hidden">
           {/* Neon Glow element sidebar */}
-          <div className="absolute top-0 left-0 w-full h-50 bg-[#3b82f6] opacity-[0.03] blur-[80px] pointer-events-none" />
+          <div className="absolute top-0 left-0 w-full h-50 bg-blue-500 opacity-[0.03] blur-[80px] pointer-events-none" />
           
           <div className="relative z-10 flex items-center gap-3 px-2">
-            <div className="h-8 w-8 rounded bg-linear-to-br from-[#4f46e5] to-[#0ea5e9] flex items-center justify-center text-white font-bold shadow-[0_0_15px_rgba(59,130,246,0.5)]">
+            <div className="h-8 w-8 rounded bg-linear-to-br from-indigo-600 to-sky-500 flex items-center justify-center text-white font-bold shadow-[0_0_15px_rgba(59,130,246,0.5)]">
               M
             </div>
             <span className="text-xl font-black tracking-widest text-white font-['Orbitron']">
-              MARS<span className="text-[#00f2ff]">.AI</span>
+              MARS<span className="text-t-primary">.AI</span>
             </span>
           </div>
 
@@ -374,41 +381,56 @@ export default function ComiteDashboard() {
                   type="button"
                   onClick={() => handleNavClick(item)}
                   className={`group flex items-center gap-4 rounded-xl px-4 py-3.5 text-xs font-bold uppercase tracking-widest transition-all duration-300 ${isActive ?
-                  "bg-linear-to-r from-[#3b82f6]/20 to-[#00f2ff]/10 text-white border border-blue-500/30 shadow-[0_0_15px_rgba(59,130,246,0.2)]" :
-                  "text-slate-400 hover:bg-white/5 hover:text-white border border-transparent"}`
+                  "bg-linear-to-r from-blue-500/20 to-t-primary/10 text-white border border-blue-500/30 shadow-[0_0_15px_rgba(59,130,246,0.2)]" :
+                  "text-t-text-sub hover:bg-white/5 hover:text-white border border-transparent"}`
                   }>
+<<<<<<< HEAD
+                  <Film size={18} className={`transition-colors ${isActive ? "text-t-primary" : "text-t-muted group-hover:text-white"}`} />
+                  {item.label}
+=======
                   <Film size={18} className={`transition-colors ${isActive ? "text-[#00f2ff]" : "text-slate-500 group-hover:text-white"}`} />
                   {navLabels[item.key]}
+>>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
                 </button>);
             })}
           </nav>
           
           <div className="mt-auto relative z-10">
+<<<<<<< HEAD
+             <div className="rounded-xl bg-linear-to-br from-t-bg-alt to-t-bg p-5 border border-white/5 shadow-lg">
+                <p className="text-[10px] uppercase tracking-widest text-t-muted mb-2">Votre progression</p>
+=======
              <div className="rounded-xl bg-linear-to-br from-[#131721] to-[#0f1117] p-5 border border-white/5 shadow-lg">
                 <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-2">{t("Votre progression")}</p>
+>>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
                 <div className="flex items-end justify-between mb-2">
                    <span className="text-2xl font-black text-white font-['Orbitron']">{progress}%</span>
-                   <span className="text-xs text-[#00f2ff]">{completed}/{total}</span>
+                   <span className="text-xs text-t-primary">{completed}/{total}</span>
                 </div>
                 <div className="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
-                   <div className="h-full bg-linear-to-r from-[#3b82f6] to-[#00f2ff]" style={{width: `${Math.min(progress, 100)}%`}} />
+                   <div className="h-full bg-linear-to-r from-blue-500 to-t-primary" style={{width: `${Math.min(progress, 100)}%`}} />
                 </div>
              </div>
           </div>
         </aside>
 
 
-        <main className="flex-1 bg-[#0a0c11] px-6 py-10 md:px-12 relative overflow-hidden">
+        <main className="flex-1 bg-t-bg-deep px-6 py-10 md:px-12 relative overflow-hidden">
           {/* Background Ambient Glows */}
-          <div className="absolute top-[10%] right-[10%] w-125 h-125 bg-[#a855f7] opacity-[0.03] blur-[100px] pointer-events-none rounded-full" />
-          <div className="absolute bottom-[10%] left-[20%] w-100 h-100 bg-[#3b82f6] opacity-[0.03] blur-[100px] pointer-events-none rounded-full" />
+          <div className="absolute top-[10%] right-[10%] w-125 h-125 bg-t-secondary opacity-[0.03] blur-[100px] pointer-events-none rounded-full" />
+          <div className="absolute bottom-[10%] left-[20%] w-100 h-100 bg-blue-500 opacity-[0.03] blur-[100px] pointer-events-none rounded-full" />
         
           <div className="relative z-10 mx-auto flex max-w-7xl flex-col gap-10">
             {/* Header */}
             <header className="flex items-center justify-between border-b border-white/5 pb-6">
               <div className="flex flex-col gap-1">
+<<<<<<< HEAD
+                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-t-primary drop-shadow-[0_0_8px_rgba(0,242,255,0.4)]">
+                 Systeme d'Evaluation
+=======
                 <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#00f2ff] drop-shadow-[0_0_8px_rgba(0,242,255,0.4)]">
                  {t("Systeme d'Evaluation")}
+>>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
                 </p>
                 <div className="flex items-center gap-3">
                    <h1 className="text-3xl font-black uppercase text-white font-['Orbitron'] tracking-wide">
@@ -426,8 +448,8 @@ export default function ComiteDashboard() {
                     onClick={() => i18n.changeLanguage(lang)}
                     className={`rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-widest transition-all ${
                     activeLang === lang ?
-                    "bg-[#00f2ff]/15 text-[#00f2ff] shadow-[0_0_12px_rgba(0,242,255,0.25)]" :
-                    "text-slate-400 hover:text-white hover:bg-white/8"}`
+                    "bg-t-primary/15 text-t-primary shadow-[0_0_12px_rgba(0,242,255,0.25)]" :
+                    "text-t-text-sub hover:text-white hover:bg-white/8"}`
                     }
                     aria-pressed={activeLang === lang}
                     title={lang === "fr" ? t("Français") : t("English")}>
@@ -440,17 +462,17 @@ export default function ComiteDashboard() {
                   <p className="text-xs font-bold uppercase tracking-wider text-white">
                     {t("Expert Member")}
                   </p>
-                  <p className="text-[10px] font-medium text-slate-500">{t("comite@email.com")}</p>
+                  <p className="text-[10px] font-medium text-t-muted">{t("comite@email.com")}</p>
                 </div>
                 
                 <div className="flex items-center gap-4">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#131721] ring-1 ring-white/10 shadow-[0_0_15px_rgba(0,0,0,0.5)]">
-                    <ShieldUser size={20} className="text-[#00f2ff]" />
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-t-bg-alt ring-1 ring-white/10 shadow-[0_0_15px_rgba(0,0,0,0.5)]">
+                    <ShieldUser size={20} className="text-t-primary" />
                   </div>
                   <button
                     type="button"
                     onClick={handleLogout}
-                    className="hidden sm:block rounded-full border border-white/10 bg-white/5 px-5 py-2 text-[10px] font-bold uppercase tracking-[0.15em] text-slate-300 transition hover:bg-white/10 hover:text-white hover:border-white/20 hover:shadow-[0_0_15px_rgba(255,255,255,0.05)]">
+                    className="hidden sm:block rounded-full border border-white/10 bg-white/5 px-5 py-2 text-[10px] font-bold uppercase tracking-[0.15em] text-t-text-sub transition hover:bg-white/10 hover:text-white hover:border-white/20 hover:shadow-[0_0_15px_rgba(255,255,255,0.05)]">
                     {t("Deconnexion")}
                   </button>
                 </div>
@@ -462,12 +484,12 @@ export default function ComiteDashboard() {
               <div className="flex flex-col gap-6 md:flex-row md:items-end justify-between">
                 <div>
                   <div className="flex items-center gap-3 mb-2">
-                     <span className="h-2 w-2 rounded-full bg-[#00f2ff] animate-pulse" />
+                     <span className="h-2 w-2 rounded-full bg-t-primary animate-pulse" />
                      <h2 className="text-2xl font-bold tracking-wide text-white font-['Orbitron']">
                       {t("Overview")}
                     </h2>
                   </div>
-                  <p className="text-sm font-light text-slate-400 max-w-lg">
+                  <p className="text-sm font-light text-t-text-sub max-w-lg">
                     {t("Accedez aux films assignes, enregistrez vos votes et suivez l'evolution de la selection officielle en temps reel.")}
                   </p>
                 </div>
@@ -475,7 +497,7 @@ export default function ComiteDashboard() {
                   type="button"
                   onClick={handleRequestMoreFilms}
                   disabled={filmRequestLoading}
-                  className="group relative overflow-hidden rounded-lg bg-[#3b82f6] px-6 py-3 text-xs font-bold uppercase tracking-[0.15em] text-white shadow-[0_0_20px_rgba(59,130,246,0.4)] transition-all hover:shadow-[0_0_30px_rgba(59,130,246,0.6)] disabled:opacity-50 disabled:cursor-not-allowed">
+                  className="group relative overflow-hidden rounded-lg bg-blue-500 px-6 py-3 text-xs font-bold uppercase tracking-[0.15em] text-white shadow-[0_0_20px_rgba(59,130,246,0.4)] transition-all hover:shadow-[0_0_30px_rgba(59,130,246,0.6)] disabled:opacity-50 disabled:cursor-not-allowed">
                   <span className="relative z-10 flex items-center gap-2">
                       {filmRequestLoading ? t("Transmission...") : t("Demander un lot")}
                       {!filmRequestLoading && <Film size={16} />}
@@ -491,7 +513,7 @@ export default function ComiteDashboard() {
                     filmRequestStatus === "PENDING" ? "border-amber-500/30 bg-amber-500/10 text-amber-500" :
                     filmRequestStatus === "APPROVED" ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-500" :
                     filmRequestStatus === "REJECTED" ? "border-rose-500/30 bg-rose-500/10 text-rose-500" :
-                    "border-slate-700 bg-slate-800/50 text-slate-400"
+                    "border-slate-700 bg-slate-800/50 text-t-text-sub"
                   }`}>
                     {t("Statut demande")} : {filmRequestStatus}
                   </div>
@@ -553,7 +575,7 @@ export default function ComiteDashboard() {
                   />
 
                   <StatCard
-                    pillTone="bg-slate-700/30 text-slate-400 border-slate-600/30"
+                    pillTone="bg-slate-700/30 text-t-text-sub border-slate-600/30"
                     value={counts.notSeen}
                     label={t("Non vus")}
                     meta={t("A traites")} 
@@ -561,14 +583,14 @@ export default function ComiteDashboard() {
               </div>
 
               {/* Films List Section */}
-              <div className="overflow-hidden rounded-[20px] border border-white/5 bg-[#131721]/80 backdrop-blur-md shadow-2xl relative">
+              <div className="overflow-hidden rounded-[20px] border border-white/5 bg-t-bg-alt/80 backdrop-blur-md shadow-2xl relative">
                 <div className="border-b border-white/5 bg-white/2 px-8 py-6">
                   <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
                     <div>
                       <h2 className="text-lg font-black uppercase tracking-widest text-white font-['Orbitron']">
                         {t("Flux de visionnage")}
                       </h2>
-                      <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[#00f2ff] drop-shadow-[0_0_5px_rgba(0,242,255,0.4)]">
+                      <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.2em] text-t-primary drop-shadow-[0_0_5px_rgba(0,242,255,0.4)]">
                         {t("Base de données active")}
                       </p>
                     </div>
@@ -604,8 +626,8 @@ export default function ComiteDashboard() {
                         }
                       }}
                       className={`relative overflow-hidden rounded px-4 py-2 transition-all duration-200 border ${activeTab === tab.key ?
-                      "bg-[#3b82f6]/20 border-[#3b82f6]/50 text-white shadow-[0_0_15px_rgba(59,130,246,0.3)]" :
-                      "bg-transparent border-transparent text-slate-500 hover:text-slate-300 hover:bg-white/5 hover:border-white/10"}`
+                      "bg-blue-500/20 border-blue-500/50 text-white shadow-[0_0_15px_rgba(59,130,246,0.3)]" :
+                      "bg-transparent border-transparent text-t-muted hover:text-t-text-sub hover:bg-white/5 hover:border-white/10"}`
                       }>
                         {tab.label}
                       </button>
@@ -622,8 +644,8 @@ export default function ComiteDashboard() {
                 <div ref={filmSectionRef} className="space-y-4 p-8 min-h-75">
                   {tabItems[activeTab].length === 0 ? (
                   <div className="flex h-64 flex-col items-center justify-center rounded-xl border border-dashed border-white/10 bg-white/2 text-center">
-                      <Film size={32} className="mb-4 text-slate-700" />
-                      <p className="text-xs font-bold uppercase tracking-widest text-slate-600">{t("Aucune donnee dans ce secteur")}</p>
+                      <Film size={32} className="mb-4 text-t-muted" />
+                      <p className="text-xs font-bold uppercase tracking-widest text-t-muted">{t("Aucune donnee dans ce secteur")}</p>
                     </div> 
                   ) : (
                   tabItems[activeTab].map((film) => {
@@ -652,19 +674,19 @@ export default function ComiteDashboard() {
 	                            navigate(`/test?user_id=${encodeURIComponent(userId)}&film_id=${film.id}`);
 	                          }
 	                        }}
-                        className={`group relative flex cursor-pointer flex-col gap-4 rounded-xl border bg-[#1a1d27]/50 p-4 transition-all duration-200 hover:bg-[#1a1d27] sm:flex-row sm:items-center sm:justify-between
+                        className={`group relative flex cursor-pointer flex-col gap-4 rounded-xl border bg-t-bg-tertiary/50 p-4 transition-all duration-200 hover:bg-t-bg-tertiary sm:flex-row sm:items-center sm:justify-between
                           ${isImportant ? 'border-amber-500/40 shadow-[0_0_15px_rgba(245,158,11,0.1)]' : 
                             isDone ? 'border-white/5 opacity-50 hover:opacity-100' :
                             'border-white/5 hover:border-cyan-500/30 hover:shadow-[0_0_15px_rgba(6,182,212,0.1)]'
                           }
                         `}>
                             {/* Hover Gradient Effect */}
-                            <div className="absolute inset-x-0 bottom-0 h-px bg-linear-to-r from-transparent via-[#00f2ff] to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
+                            <div className="absolute inset-x-0 bottom-0 h-px bg-linear-to-r from-transparent via-t-primary to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
 
                             <div className="flex items-start gap-4">
                                <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded bg-white/5 text-sm font-bold transition-all border border-white/10
                                   ${isImportant ? 'text-amber-500 shadow-[0_0_10px_rgba(245,158,11,0.2)]' :
-                                    isDone ? 'text-slate-500' :
+                                    isDone ? 'text-t-muted' :
                                     'text-white group-hover:text-cyan-400 group-hover:border-cyan-500/30 group-hover:shadow-[0_0_10px_rgba(6,182,212,0.2)]'
                                   }
                                `}>
@@ -672,11 +694,11 @@ export default function ComiteDashboard() {
                                </div>
 
                                 <div>
-                                  <p className="text-sm font-bold uppercase tracking-wide text-slate-200 group-hover:text-white transition-colors">
+                                  <p className="text-sm font-bold uppercase tracking-wide text-t-text group-hover:text-white transition-colors">
                                     {film.title || t("Film sans titre")}
                                   </p>
                                   <div className="mt-1 flex items-center gap-2">
-                                     <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-slate-500 group-hover:text-[#00f2ff] transition-colors">
+                                     <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-t-muted group-hover:text-t-primary transition-colors">
                                       {film.tri_list_name ? film.tri_list_name : t("Standard Flow")}
                                     </span>
                                   </div>
@@ -688,7 +710,7 @@ export default function ComiteDashboard() {
                               ${statusGroup === 'toDiscuss' ? 'bg-amber-950/30 text-amber-500 border-amber-500/30 shadow-[0_0_10px_rgba(245,158,11,0.2)]' : ''}
                               ${statusGroup === 'selected' ? 'bg-emerald-950/30 text-emerald-500 border-emerald-500/30 shadow-[0_0_10px_rgba(16,185,129,0.2)]' : ''}
                               ${statusGroup === 'refused' ? 'bg-rose-950/30 text-rose-500 border-rose-500/30 shadow-[0_0_10px_rgba(244,63,94,0.2)]' : ''}
-                              ${statusGroup === 'notSeen' ? 'bg-slate-800/30 text-slate-400 border-slate-700/30' : ''}
+                              ${statusGroup === 'notSeen' ? 'bg-slate-800/30 text-t-text-sub border-slate-700/30' : ''}
                           `}>
                               {statusLabels[statusGroup]}
                             </span>

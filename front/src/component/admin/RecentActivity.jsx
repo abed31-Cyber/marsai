@@ -24,7 +24,7 @@ export default function RecentActivity() {
   const visibleActivities = activities.slice(0, 3);
 
   return (
-    <div className="bg-[#09090b]/80 backdrop-blur-md rounded-2xl border border-white/10 p-4">
+    <div className="bg-t-surface/80 backdrop-blur-md rounded-2xl border border-white/10 p-4">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-3">
           <div className="p-2 rounded-lg bg-indigo-500/10">
@@ -51,10 +51,10 @@ export default function RecentActivity() {
                 <Icon className="w-3.5 h-3.5" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-xs text-slate-300 group-hover:text-white transition-colors truncate">
+                <p className="text-xs text-t-text-sub group-hover:text-white transition-colors truncate">
                   {item.message}
                 </p>
-                <p className="text-[11px] font-mono text-slate-500 mt-1">
+                <p className="text-[11px] font-mono text-t-muted mt-1">
                   {t("T-")}{item.time}
                 </p>
               </div>

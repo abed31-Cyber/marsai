@@ -1,0 +1,61 @@
+/**
+ * theme-variables.css — Classes utilitaires du thème MarsIA
+ * 
+ * Les tokens principaux vivent dans styles.css (:root + @theme).
+ * Ce fichier fournit des classes utilitaires legacy.
+ * Privilégier les tokens Tailwind (bg-t-surface, text-t-text, etc.)
+ */
+
+/* ─── Transitions douces sur le thème ─── */
+body,
+body *:not(input):not(textarea):not(select) {
+  transition: background-color 0.4s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* ─── Mode clair / sombre via data-theme ─── */
+[data-theme="light"] { color-scheme: light; }
+[data-theme="dark"]  { color-scheme: dark; }
+
+/* ─── Classes utilitaires Backgrounds ─── */
+.theme-bg-deep      { background-color: var(--theme-bg-deep); }
+.theme-bg-primary   { background-color: var(--theme-bg-primary); }
+.theme-bg-secondary { background-color: var(--theme-bg-secondary); }
+
+/* ─── Classes utilitaires Textes ─── */
+.theme-text-primary   { color: var(--theme-text-primary); }
+.theme-text-secondary { color: var(--theme-text-secondary); }
+.theme-text-muted     { color: var(--theme-text-muted); }
+.theme-text-accent    { color: var(--theme-primary); }
+
+/* ─── Classes utilitaires Boutons ─── */
+.theme-btn {
+  background-color: var(--theme-button-bg);
+  color: var(--theme-button-text);
+}
+.theme-btn:hover {
+  background-color: var(--theme-button-hover-bg);
+}
+
+/* ─── Classes utilitaires Liens ─── */
+.theme-link       { color: var(--theme-link); }
+.theme-link:hover { color: var(--theme-link-hover); }
+
+/* ─── Classes utilitaires Gradients ─── */
+.theme-gradient {
+  background: linear-gradient(135deg, var(--theme-gradient-start), var(--theme-gradient-end));
+}
+.theme-gradient-text {
+  background: linear-gradient(135deg, var(--theme-primary), var(--theme-secondary));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ─── Classes utilitaires Bordures ─── */
+.theme-border        { border-color: var(--theme-primary); }
+.theme-border-subtle { border-color: color-mix(in srgb, var(--theme-primary) 20%, transparent); }
+
+/* ─── Classes utilitaires Glow ─── */
+.theme-glow {
+  box-shadow: 0 0 20px color-mix(in srgb, var(--theme-primary) 30%, transparent);
+}

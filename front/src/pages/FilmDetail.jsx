@@ -400,7 +400,7 @@ export default function FilmDetail() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center text-white bg-black">
+      <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: 'var(--theme-bg-deep)', color: 'var(--theme-text-primary)' }}>
         Chargement du film...
       </div>
     );
@@ -408,10 +408,10 @@ export default function FilmDetail() {
 
   if (!film || error || !Number.isFinite(filmId)) {
     return (
-      <div className="min-h-screen flex items-center justify-center text-white bg-black px-6">
+      <div className="min-h-screen flex items-center justify-center px-6" style={{ backgroundColor: 'var(--theme-bg-deep)', color: 'var(--theme-text-primary)' }}>
         <div className="text-center">
           <h1 className="text-4xl font-bold mb-4">Film introuvable</h1>
-          {error ? <p className="text-slate-300 mb-6">{error}</p> : null}
+          {error ? <p className="text-t-text-sub mb-6">{error}</p> : null}
           <Link to="/films" className="text-orange-500 hover:underline">
             Retour au catalogue
           </Link>
@@ -428,7 +428,7 @@ export default function FilmDetail() {
   const directorSocialLinks = String(directorProfile.social_links || "").trim();
 
   return (
-    <div className="min-h-screen bg-[#050505] text-white font-sans">
+    <div className="min-h-screen font-sans" style={{ backgroundColor: 'var(--theme-bg-deep)', color: 'var(--theme-text-primary)' }}>
       <div
         ref={playerSectionRef}
         className="relative w-full h-[60vh] md:h-[80vh] bg-black"
@@ -457,13 +457,13 @@ export default function FilmDetail() {
             }}
           />
         ) : (
-          <div className="w-full h-full grid place-items-center text-slate-300 px-6 text-center">
+          <div className="w-full h-full grid place-items-center text-t-text-sub px-6 text-center">
             Cette vidéo n'est pas disponible pour le moment.
           </div>
         )}
 
         {!youtubeEmbedUrl ? (
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050505] via-transparent to-transparent" />
+          <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-t-bg-deep via-transparent to-transparent" />
         ) : null}
 
         <Link
@@ -486,7 +486,7 @@ export default function FilmDetail() {
                 <span className="px-3 py-1 rounded bg-orange-500 text-black text-xs font-black uppercase tracking-wider">
                   {film.categoryLabel}
                 </span>
-                <span className="text-slate-400 text-sm">
+                <span className="text-t-text-sub text-sm">
                   {film.yearLabel} • {film.durationLabel}
                 </span>
               </div>
@@ -514,12 +514,12 @@ export default function FilmDetail() {
               </div>
             </div>
 
-            <div className="p-8 rounded-2xl bg-[#09090b] border border-white/5">
+            <div className="p-8 rounded-2xl bg-t-surface border border-white/5">
               <h3 className="text-xl font-bold mb-4 text-white">Synopsis</h3>
-              <p className="text-slate-300 leading-relaxed text-lg">{film.synopsisText}</p>
+              <p className="text-t-text-sub leading-relaxed text-lg">{film.synopsisText}</p>
             </div>
 
-            <div className="p-8 rounded-2xl bg-gradient-to-br from-purple-900/10 to-blue-900/10 border border-purple-500/20">
+            <div className="p-8 rounded-2xl bg-linear-to-br from-purple-900/10 to-blue-900/10 border border-purple-500/20">
               <div className="flex items-center gap-3 mb-6">
                 <Cpu className="w-6 h-6 text-purple-400" />
                 <h3 className="text-xl font-bold text-purple-100">Fiche IA</h3>
@@ -543,8 +543,8 @@ export default function FilmDetail() {
           </div>
 
           <div className="space-y-8">
-            <div className="relative z-20 p-6 rounded-2xl bg-[#09090b] border border-white/5 sticky top-24">
-              <h3 className="text-sm font-mono text-slate-500 uppercase tracking-widest mb-6">
+            <div className="z-20 p-6 rounded-2xl bg-t-surface border border-white/5 sticky top-24">
+              <h3 className="text-sm font-mono text-t-muted uppercase tracking-widest mb-6">
                 Réalisé par
               </h3>
 
@@ -566,27 +566,27 @@ export default function FilmDetail() {
                 </div>
               </div>
 
-              <p className="text-sm text-slate-400 mb-6 leading-relaxed">{directorBio}</p>
+              <p className="text-sm text-t-text-sub mb-6 leading-relaxed">{directorBio}</p>
 
               <button
                 type="button"
                 onClick={() => setShowDirectorDetails((previous) => !previous)}
-                className="w-full py-3 rounded-lg border border-white/10 text-sm font-bold flex items-center justify-center gap-2 text-slate-300 hover:bg-white/5 transition-colors"
+                className="w-full py-3 rounded-lg border border-white/10 text-sm font-bold flex items-center justify-center gap-2 text-t-text-sub hover:bg-white/5 transition-colors"
               >
                 <User className="w-4 h-4" />
                 {showDirectorDetails ? "Masquer le profil réalisateur" : "Profil réalisateur"}
               </button>
 
               {showDirectorDetails ? (
-                <div className="mt-4 rounded-xl border border-white/10 bg-white/5 p-4 space-y-2 text-sm text-slate-300">
-                  {directorProfile.country ? <p><span className="text-slate-500">Pays:</span> {directorProfile.country}</p> : null}
-                  {directorProfile.school ? <p><span className="text-slate-500">École / Formation:</span> {directorProfile.school}</p> : null}
-                  {directorProfile.phone ? <p><span className="text-slate-500">Téléphone:</span> {directorProfile.phone}</p> : null}
-                  {film.director_email ? <p><span className="text-slate-500">Email:</span> {film.director_email}</p> : null}
-                  {directorBirthDateLabel ? <p><span className="text-slate-500">Date de naissance:</span> {directorBirthDateLabel}</p> : null}
+                <div className="mt-4 rounded-xl border border-white/10 bg-white/5 p-4 space-y-2 text-sm text-t-text-sub">
+                  {directorProfile.country ? <p><span className="text-t-muted">Pays:</span> {directorProfile.country}</p> : null}
+                  {directorProfile.school ? <p><span className="text-t-muted">École / Formation:</span> {directorProfile.school}</p> : null}
+                  {directorProfile.phone ? <p><span className="text-t-muted">Téléphone:</span> {directorProfile.phone}</p> : null}
+                  {film.director_email ? <p><span className="text-t-muted">Email:</span> {film.director_email}</p> : null}
+                  {directorBirthDateLabel ? <p><span className="text-t-muted">Date de naissance:</span> {directorBirthDateLabel}</p> : null}
                   {directorSocialLinks ? (
                     <p className="whitespace-pre-line">
-                      <span className="text-slate-500">Réseaux:</span> {directorSocialLinks}
+                      <span className="text-t-muted">Réseaux:</span> {directorSocialLinks}
                     </p>
                   ) : null}
                 </div>
@@ -594,7 +594,7 @@ export default function FilmDetail() {
             </div>
 
             <div>
-              <h3 className="text-sm font-mono text-slate-500 uppercase tracking-widest mb-6">
+              <h3 className="text-sm font-mono text-t-muted uppercase tracking-widest mb-6">
                 Vous aimerez aussi
               </h3>
               <div className="space-y-4">
@@ -604,7 +604,7 @@ export default function FilmDetail() {
                     key={suggestedFilm.id}
                     className="flex gap-4 group p-3 rounded-xl hover:bg-white/5 transition-colors"
                   >
-                    <div className="w-24 h-16 rounded-lg overflow-hidden relative flex-shrink-0">
+                    <div className="w-24 h-16 rounded-lg overflow-hidden relative shrink-0">
                       <img
                         src={suggestedFilm.posterUrl}
                         alt={suggestedFilm.title}
@@ -615,14 +615,14 @@ export default function FilmDetail() {
                       <h5 className="font-bold text-white text-sm group-hover:text-orange-500 transition-colors line-clamp-1">
                         {suggestedFilm.title}
                       </h5>
-                      <p className="text-xs text-slate-500 mt-1">
+                      <p className="text-xs text-t-muted mt-1">
                         {suggestedFilm.categoryLabel}
                       </p>
                     </div>
                   </Link>
                 ))}
                 {suggestions.length === 0 ? (
-                  <p className="text-sm text-slate-500">Pas d'autres films disponibles.</p>
+                  <p className="text-sm text-t-muted">Pas d'autres films disponibles.</p>
                 ) : null}
               </div>
             </div>

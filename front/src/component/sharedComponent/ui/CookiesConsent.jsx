@@ -31,7 +31,7 @@ export default function CookieConsent() {
 //  avec des informations sur les cookies et des boutons pour accepter ou refuser.
   return (
     <div className="fixed bottom-6 right-6 z-50 max-w-sm w-full animate-slide-in">
-      <div className="bg-[#09090b]/90 backdrop-blur-md border border-white/10 rounded-2xl p-6 shadow-[0_0_30px_rgba(0,0,0,0.5)]">
+      <div className="bg-t-surface/90 backdrop-blur-md border border-white/10 rounded-2xl p-6 shadow-[0_0_30px_rgba(0,0,0,0.5)]">
         
         {/* Header */}
         <div className="flex items-start gap-4 mb-4">
@@ -40,7 +40,7 @@ export default function CookieConsent() {
           </div>
           <div>
             <h4 className="text-white font-bold text-lg">Cookies & IA</h4>
-            <p className="text-slate-400 text-xs mt-1 leading-relaxed">
+            <p className="text-t-text-sub text-xs mt-1 leading-relaxed">
               Nous utilisons des cookies pour optimiser votre expérience dans le Métavers. 
               Vos données ne servent pas à entraîner nos modèles sans votre accord.
             </p>
@@ -51,7 +51,7 @@ export default function CookieConsent() {
         <div className="flex gap-3">
           <button 
             onClick={handleDecline}
-            className="flex-1 py-2 rounded-lg border border-white/10 text-slate-300 text-sm hover:bg-white/5 transition-colors"
+            className="flex-1 py-2 rounded-lg border border-white/10 text-t-text-sub text-sm hover:bg-white/5 transition-colors"
           >
             Refuser
           </button>
@@ -66,7 +66,7 @@ export default function CookieConsent() {
         {/* Bouton fermer discret */}
         <button 
           onClick={handleDecline} 
-          className="absolute top-2 right-2 text-slate-500 hover:text-white"
+          className="absolute top-2 right-2 text-t-muted hover:text-white"
         >
           <X className="w-4 h-4" />
         </button>

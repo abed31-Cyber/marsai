@@ -71,13 +71,13 @@ const normalizeDateInput = (value) => {
 const TYPE_META = {
   INFO: {
     label: "Info",
-    badge: "bg-[#2B7FFF]/20 text-[#8BB8FF]",
-    border: "border-[#2B7FFF]/35"
+    badge: "bg-t-info/20 text-t-info-light",
+    border: "border-t-info/35"
   },
   WARNING: {
     label: "Moderation",
-    badge: "bg-[#9810FA]/20 text-[#D39CFF]",
-    border: "border-[#AD46FF]/35"
+    badge: "bg-t-secondary/20 text-t-secondary",
+    border: "border-t-secondary/35"
   },
   ERROR: {
     label: "Alerte",
@@ -459,12 +459,21 @@ export default function DashboardRealisateur() {
 
   return (
     <>
+<<<<<<< HEAD
+      <div className="font-system min-h-screen selection:bg-t-info/30" style={{ backgroundColor: 'var(--theme-bg-deep)', color: 'var(--theme-text-primary)' }}>
+      <section className="relative overflow-hidden">
+        <div className="absolute inset-0 bg-[linear-gradient(135deg,#1C398E_0%,#59168B_50%,#000000_100%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,#050505_0%,rgba(0,0,0,0)_100%)]" />
+        <div className="pointer-events-none absolute -left-24 -top-24 h-96 w-96 rounded-full bg-t-info/20 blur-[100px]" />
+        <div className="pointer-events-none absolute left-[32%] -top-10 h-96 w-96 rounded-full bg-t-secondary/20 blur-[100px]" />
+=======
       <div className="font-system min-h-screen bg-[#050505] text-slate-100 selection:bg-[#2B7FFF]/30">
         <section className="relative overflow-hidden">
           <div className="absolute inset-0 bg-[linear-gradient(135deg,#1C398E_0%,#59168B_50%,#000000_100%)]" />
           <div className="absolute inset-0 bg-[linear-gradient(180deg,#050505_0%,rgba(0,0,0,0)_100%)]" />
           <div className="pointer-events-none absolute -left-24 -top-24 h-96 w-96 rounded-full bg-[#2B7FFF]/20 blur-[100px]" />
           <div className="pointer-events-none absolute left-[32%] -top-10 h-96 w-96 rounded-full bg-[#AD46FF]/20 blur-[100px]" />
+>>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
 
           <div className="relative flex w-full justify-center px-6 pb-10 pt-6">
             <div className="w-full max-w-[1160px]">
@@ -507,6 +516,66 @@ export default function DashboardRealisateur() {
                   {t("Deconnexion")}
                 </button>
               </div>
+<<<<<<< HEAD
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="rounded-full border border-white/20 bg-black/30 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.2em] text-white/80 transition hover:border-t-info hover:text-white"
+              >
+                {t("Deconnexion")}
+              </button>
+            </div>
+
+            <div className="mt-8 flex flex-wrap items-end justify-between gap-8">
+              <div className="flex items-center gap-6">
+                <div className="relative h-32 w-32 shrink-0">
+                  <div className="absolute inset-0 rounded-full bg-[linear-gradient(135deg,#2B7FFF_0%,#9810FA_100%)] opacity-50 blur-2xl" />
+                  <div className="relative flex h-32 w-32 items-center justify-center overflow-hidden rounded-full border-4 border-t-bg-deep bg-t-bg">
+                    {profile?.avatar_url ? (
+                      <img src={profile.avatar_url} alt="" className="h-full w-full object-cover" />
+                    ) : (
+                      <span className="text-5xl font-black uppercase tracking-[-0.05em] text-white">
+                        {profileInitials}
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <div>
+                  <p className="text-4xl font-black uppercase tracking-[-0.05em] text-white">
+                    {profile?.first_name || profile?.last_name ?
+                      `${profile?.first_name ?? ""} ${profile?.last_name ?? ""}`.trim() :
+                      t("REALISATEUR")}
+                  </p>
+                  <p className="mt-1 text-lg font-bold text-t-info">@realisateur</p>
+                  <p className="mt-3 max-w-[520px] text-sm italic text-white/70">
+                    {profile?.bio || t("Réalisateur passionné par l'IA et la création visuelle.")}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap gap-3">
+                {youtubeStatus.connected ?
+                  <button
+                    type="button"
+                    onClick={handleYoutubeDisconnect}
+                    disabled={youtubeStatus.loading}
+                    className="rounded-2xl border border-red-500/40 bg-red-950/20 px-6 py-3 text-[11px] font-extrabold uppercase tracking-[0.16em] text-red-200 transition hover:border-red-400 disabled:cursor-not-allowed disabled:opacity-50">
+                    {youtubeStatus.loading ? "Chargement..." : "Deconnecter YouTube"}
+                  </button> :
+                  <button
+                    type="button"
+                    onClick={handleYoutubeConnect}
+                    disabled={youtubeStatus.loading}
+                    className="rounded-2xl border border-t-info bg-t-info/10 px-6 py-3 text-[11px] font-extrabold uppercase tracking-[0.16em] text-t-info-light transition hover:bg-t-info/20 disabled:cursor-not-allowed disabled:opacity-50">
+                    {youtubeStatus.loading ? "Chargement..." : "Connecter YouTube"}
+                  </button>
+                }
+                <button
+                  type="button"
+                  onClick={() =>
+                    navigate(`/FilmForm?user_id=${encodeURIComponent(userId || "")}`)
+=======
             </div>
 
               <div className="mt-8 flex flex-wrap items-end justify-between gap-8">
@@ -553,6 +622,7 @@ export default function DashboardRealisateur() {
                       className="rounded-2xl border border-[#2B7FFF] bg-[#2B7FFF]/10 px-6 py-3 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#8BB8FF] transition hover:bg-[#2B7FFF]/20 disabled:cursor-not-allowed disabled:opacity-50">
                       {youtubeStatus.loading ? "Chargement..." : "Connecter YouTube"}
                     </button>
+>>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
                   }
                   <button
                     type="button"
@@ -613,6 +683,96 @@ export default function DashboardRealisateur() {
                 <Clapperboard className="h-6 w-6 text-[#FB64B6]" />
                 <div className="mt-6 text-2xl font-black uppercase tracking-[-0.03em] text-white sm:text-3xl">
                   {t("Soumettre un film")}
+<<<<<<< HEAD
+                </button>
+                <Link
+                  to={`/director/notifications?user_id=${encodeURIComponent(userId || "")}`}
+                  className="rounded-2xl border border-white/20 bg-white/5 px-6 py-3 text-[11px] font-extrabold uppercase tracking-[0.16em] text-white/80 transition hover:border-white/40 hover:text-white"
+                >
+                  {t("Notifications")}
+                </Link>
+              </div>
+            </div>
+
+            <div className="mt-6 flex flex-wrap gap-4 text-[11px] font-bold uppercase tracking-[0.16em] text-white/45">
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/20 px-4 py-2">
+                <MapPin size={14} className="text-t-info" />
+                {profile?.country || t("Pays non renseigne")}
+              </div>
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/20 px-4 py-2">
+                <CalendarDays size={14} className="text-t-secondary" />
+                {t("Depuis")} {memberSince}
+              </div>
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/20 px-4 py-2">
+                <span className={`h-2.5 w-2.5 rounded-full ${youtubeStatus.connected ? "bg-emerald-400" : "bg-slate-500"}`} />
+                {youtubeStatus.connected ?
+                  `YouTube: ${youtubeStatus.channelTitle || "connecte"}` :
+                  "YouTube: non connecte"
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="flex w-full justify-center bg-transparent px-6 py-12">
+        <div className="flex w-full max-w-[1160px] flex-col gap-9">
+          <div className="grid gap-6 lg:grid-cols-3">
+            <div className="relative overflow-hidden rounded-[32px] border border-t-info/25 bg-[linear-gradient(135deg,rgba(21,93,252,0.2)_0%,rgba(28,57,142,0.1)_100%)] px-8 py-8 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.35)]">
+              <Film className="h-6 w-6 text-t-info" />
+              <div className="mt-6 text-4xl font-black tracking-[-0.06em] text-white">
+                {formatCompact(films.length)}
+              </div>
+              <div className="mt-2 text-[10px] font-bold uppercase tracking-[0.2em] text-white/45">
+                {t("Films publies")}
+              </div>
+            </div>
+
+            <Link
+              to={`/FilmForm?user_id=${encodeURIComponent(userId || "")}`}
+              className="group relative overflow-hidden rounded-[32px] border border-pink-500/25 bg-[linear-gradient(135deg,rgba(230,0,118,0.2)_0%,rgba(134,16,67,0.1)_100%)] px-8 py-8 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.35)] transition hover:border-pink-400/60"
+            >
+              <Clapperboard className="h-6 w-6 text-pink-400" />
+              <div className="mt-6 text-2xl font-black uppercase tracking-[-0.03em] text-white sm:text-3xl">
+                {t("Soumettre un film")}
+              </div>
+              <div className="mt-3 inline-flex items-center rounded-full border border-white/20 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.16em] text-white/90 transition group-hover:border-white/40">
+                {t("Ouvrir le formulaire")}
+              </div>
+            </Link>
+
+            <div className="relative overflow-hidden rounded-[32px] border border-t-secondary/25 bg-[linear-gradient(135deg,rgba(152,16,250,0.2)_0%,rgba(89,22,139,0.1)_100%)] px-8 py-8 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.35)]">
+              <Eye className="h-6 w-6 text-t-secondary" />
+              <div className="mt-6 text-4xl font-black tracking-[-0.06em] text-white">
+                {formatCompact(viewsCount)}
+              </div>
+              <div className="mt-2 text-[10px] font-bold uppercase tracking-[0.2em] text-white/45">
+                {t("Vues totales")}
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-[24px] border border-white/10 bg-white/[0.03] px-6 py-4">
+            <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/40">
+              {t("Derniere mise a jour")}
+            </div>
+            <div className="mt-1 text-lg font-bold uppercase text-white">
+              {formatDate(latestUpdate)}
+            </div>
+          </div>
+
+          <section className="-mt-1 rounded-[24px] border border-white/10 bg-t-bg px-10 py-10 shadow-[0_4px_10px_rgba(0,0,0,0.05)] sm:-mt-2">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <div className="text-xs font-extrabold uppercase tracking-[0.16em] text-t-text-sub">
+                  {t("Notifications")}
+                </div>
+                <h2 className="mt-2 text-2xl font-extrabold uppercase text-white">
+                  {t("Alertes & suivis")}
+                </h2>
+                <div className="mt-2 text-[10px] font-bold uppercase tracking-[0.18em] text-t-text-sub">
+                  {unreadCount} {t("non lues")}
+=======
                 </div>
                 <div className="mt-3 inline-flex items-center rounded-full border border-white/20 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.16em] text-white/90 transition group-hover:border-white/40">
                   {t("Ouvrir le formulaire")}
@@ -626,6 +786,7 @@ export default function DashboardRealisateur() {
                 </div>
                 <div className="mt-2 text-[10px] font-bold uppercase tracking-[0.2em] text-white/45">
                   {t("Vues totales")}
+>>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
                 </div>
               </div>
             </div>
@@ -656,9 +817,15 @@ export default function DashboardRealisateur() {
                   <button
                     type="button"
                     onClick={markAllRead}
+<<<<<<< HEAD
+                    className="rounded-full border border-white/20 px-5 py-2 text-[10px] font-extrabold uppercase tracking-[0.18em] text-t-text transition hover:border-t-info hover:text-t-info-light">
+                  {t("Tout marquer lu")}
+                
+=======
                     className="rounded-full border border-white/20 px-5 py-2 text-[10px] font-extrabold uppercase tracking-[0.18em] text-slate-200 transition hover:border-[#2B7FFF] hover:text-[#8BB8FF]">
                     {t("Tout marquer lu")}
 
+>>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
                   </button>
                   <Link
                     to={`/director/notifications?user_id=${encodeURIComponent(
@@ -671,12 +838,21 @@ export default function DashboardRealisateur() {
                 </div>
               </div>
 
+<<<<<<< HEAD
+            <div className="mt-6 space-y-4">
+              {notificationsLoading ?
+                <div className="rounded-2xl border border-dashed border-white/20 px-5 py-6 text-sm text-t-text-sub">
+                  {t("Chargement des notifications...")}
+                </div> :
+                null}
+=======
               <div className="mt-6 space-y-4">
                 {notificationsLoading ?
                   <div className="rounded-2xl border border-dashed border-white/20 px-5 py-6 text-sm text-slate-300">
                     {t("Chargement des notifications...")}
                   </div> :
                   null}
+>>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
 
                 {notificationsError ?
                   <div className="rounded-2xl border border-red-500/40 bg-red-950/20 px-5 py-6 text-sm text-red-200">
@@ -684,6 +860,15 @@ export default function DashboardRealisateur() {
                   </div> :
                   null}
 
+<<<<<<< HEAD
+              {!notificationsLoading &&
+                !notificationsError &&
+                notifications.length === 0 ?
+                <div className="rounded-2xl border border-dashed border-white/20 px-5 py-6 text-sm text-t-text-sub">
+                  {t("Aucune notification pour le moment.")}
+                </div> :
+                null}
+=======
                 {!notificationsLoading &&
                   !notificationsError &&
                   notifications.length === 0 ?
@@ -691,6 +876,7 @@ export default function DashboardRealisateur() {
                     {t("Aucune notification pour le moment.")}
                   </div> :
                   null}
+>>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
 
                 {notifications.slice(0, 3).map((notif) => {
                   const meta = TYPE_META[notif.type] || TYPE_META.INFO;
@@ -698,17 +884,25 @@ export default function DashboardRealisateur() {
                   return (
                     <div
                       key={notif.id}
-                      className={`flex flex-col gap-4 rounded-2xl border ${meta.border} bg-[#121214] px-5 py-5 shadow-[0_6px_16px_rgba(0,0,0,0.25)]`}>
+                      className={`flex flex-col gap-4 rounded-2xl border ${meta.border} bg-t-bg px-5 py-5 shadow-[0_6px_16px_rgba(0,0,0,0.25)]`}>
 
                       <div className="flex flex-wrap items-center justify-between gap-4">
                         <div className="flex items-center gap-3">
                           <span
                             className={`rounded-full px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.18em] ${meta.badge}`}>
 
+<<<<<<< HEAD
+                          {meta.label}
+                        </span>
+                        <span
+                            className={`text-[10px] font-extrabold uppercase tracking-[0.18em] ${
+                            isRead ? "text-t-text-sub" : "text-t-info-light"}`
+=======
                             {meta.label}
                           </span>
                           <span
                             className={`text-[10px] font-extrabold uppercase tracking-[0.18em] ${isRead ? "text-slate-400" : "text-[#8BB8FF]"}`
+>>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
                             }>
 
                             {isRead ? t("Lu") : t("Nouveau")}
@@ -718,6 +912,44 @@ export default function DashboardRealisateur() {
                           {formatDateTime(notif.created_at)}
                         </span>
                       </div>
+<<<<<<< HEAD
+                      <span className="text-xs text-t-text-sub">
+                        {formatDateTime(notif.created_at)}
+                      </span>
+                    </div>
+                    <div>
+                      <div className="text-base font-semibold text-white">
+                        {notif.title}
+                      </div>
+                      <p className="mt-2 text-sm text-t-text-sub">
+                        {notif.content}
+                      </p>
+                    </div>
+                    {!isRead ?
+                      <div>
+                        <button
+                          type="button"
+                          onClick={() => markRead(notif.id)}
+                          className="rounded-full border border-white/20 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.18em] text-t-text transition hover:border-t-info hover:text-t-info-light">
+                          {t("Marquer comme lu")}
+                        
+                        </button>
+                      </div> :
+                      null}
+                  </div>);
+
+                })}
+            </div>
+          </section>
+
+          <section className="rounded-[24px] border border-white/10 bg-t-bg px-10 py-10 shadow-[0_4px_10px_rgba(0,0,0,0.05)]">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <h2 className="text-lg font-extrabold uppercase tracking-[0.16em] text-white">
+                {t("Mes projets en competition")}
+              </h2>
+              <div className="rounded-[16px] bg-white/5 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.16em] text-t-text-sub">
+                {t("Les projets valides ne peuvent plus etre modifies.")}
+=======
                       <div>
                         <div className="text-base font-semibold text-white">
                           {notif.title}
@@ -740,9 +972,28 @@ export default function DashboardRealisateur() {
                     </div>);
 
                 })}
+>>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
               </div>
             </section>
 
+<<<<<<< HEAD
+            {loading ?
+              <div className="mt-6 text-xs font-semibold uppercase tracking-[0.2em] text-t-text-sub">
+                {t("Chargement...")}
+              </div> :
+              null}
+
+            {error ?
+              <div className="mt-6 rounded-2xl border border-red-500/40 bg-red-950/20 px-4 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-red-200">
+                {error}
+              </div> :
+              null}
+
+            <div className="mt-8 space-y-6">
+              {!films.length && !loading ?
+                <div className="rounded-2xl border border-dashed border-white/20 px-5 py-6 text-sm text-t-text-sub">
+                  {t("Aucun film soumis pour le moment.")}
+=======
             <section className="rounded-[24px] border border-white/10 bg-[#0f0f10] px-10 py-10 shadow-[0_4px_10px_rgba(0,0,0,0.05)]">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <h2 className="text-lg font-extrabold uppercase tracking-[0.16em] text-white">
@@ -756,6 +1007,7 @@ export default function DashboardRealisateur() {
               {loading ?
                 <div className="mt-6 text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">
                   {t("Chargement...")}
+>>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
                 </div> :
                 null}
 
@@ -795,7 +1047,7 @@ export default function DashboardRealisateur() {
                   return (
                     <div
                       key={film.id}
-                      className="flex flex-wrap items-center justify-between gap-6 rounded-[24px] border border-white/10 bg-[#0f0f10] px-6 py-5 shadow-[0_4px_10px_rgba(0,0,0,0.05)]">
+                      className="flex flex-wrap items-center justify-between gap-6 rounded-[24px] border border-white/10 bg-t-bg px-6 py-5 shadow-[0_4px_10px_rgba(0,0,0,0.05)]">
 
                       <div className="flex flex-wrap items-center gap-8">
                         <div className="h-[150px] w-[253px] overflow-hidden rounded-[20px] bg-white/10">
@@ -807,6 +1059,14 @@ export default function DashboardRealisateur() {
 
                             null}
                         </div>
+<<<<<<< HEAD
+                        <div className="flex flex-wrap gap-2">
+                          {tools.length ?
+                            tools.map((tool) =>
+                            <span
+                              key={tool}
+                              className="rounded-full bg-white/5 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.08em] text-t-text-sub">
+=======
                         <div className="space-y-3">
                           <div className="text-2xl font-extrabold uppercase text-white">
                             {film.title || t("Film sans titre")}
@@ -817,6 +1077,7 @@ export default function DashboardRealisateur() {
                                 <span
                                   key={tool}
                                   className="rounded-full bg-white/5 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.08em] text-slate-300">
+>>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
 
                                   {tool}
                                 </span>
@@ -825,11 +1086,23 @@ export default function DashboardRealisateur() {
                               <span className="rounded-full bg-white/5 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.08em] text-slate-300">
                                 {t("sans outils")}
                               </span>
+<<<<<<< HEAD
+                            ) :
+
+                            <span className="rounded-full bg-white/5 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.08em] text-t-text-sub">
+                              {t("sans outils")}
+                            </span>
+                            }
+                        </div>
+                        <div className="text-xs font-extrabold uppercase tracking-[0.05em] text-t-text-sub">
+                          {t("Soumis le")} {formatDate(film.created_at)}
+=======
                             }
                           </div>
                           <div className="text-xs font-extrabold uppercase tracking-[0.05em] text-slate-300">
                             {t("Soumis le")} {formatDate(film.created_at)}
                           </div>
+>>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
                         </div>
                       </div>
 
@@ -844,9 +1117,15 @@ export default function DashboardRealisateur() {
                             to={`/FilmForm?film_id=${film.id}&user_id=${encodeURIComponent(
                               userId || ""
                             )}`}
+<<<<<<< HEAD
+                            className="rounded-full border border-t-info px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.2em] text-t-info-light transition hover:bg-t-info/10">
+                          {t("Modifier")}
+                        
+=======
                             className="rounded-full border border-[#2B7FFF] px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#8BB8FF] transition hover:bg-[#2B7FFF]/10">
                             {t("Modifier")}
 
+>>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
                           </Link>
                           <button
                             type="button"
@@ -863,7 +1142,11 @@ export default function DashboardRealisateur() {
               </div>
             </section>
 
+<<<<<<< HEAD
+          <section className="rounded-[24px] border border-white/10 bg-t-bg px-10 py-10 shadow-[0_4px_10px_rgba(0,0,0,0.05)]">
+=======
             <section className="rounded-[24px] border border-white/10 bg-[#0f0f10] px-10 py-10 shadow-[0_4px_10px_rgba(0,0,0,0.05)]">
+>>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-center gap-6">
                   <div className="h-16 w-16 overflow-hidden rounded-2xl bg-white/10">
@@ -871,6 +1154,11 @@ export default function DashboardRealisateur() {
                       <img src={profile.avatar_url} alt="" className="h-full w-full object-cover" /> :
                       null}
                   </div>
+<<<<<<< HEAD
+                  <label className="mt-2 inline-flex cursor-pointer rounded-[16px] bg-white/5 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.16em] text-t-text-sub">
+                    {t("Modifier ma photo de profil")}
+                    <input
+=======
                   <div>
                     <div className="text-3xl font-extrabold uppercase text-white">
                       {t("Mon profil realisateur")}
@@ -878,6 +1166,7 @@ export default function DashboardRealisateur() {
                     <label className="mt-2 inline-flex cursor-pointer rounded-[16px] bg-white/5 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-300">
                       {t("Modifier ma photo de profil")}
                       <input
+>>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
                         type="file"
                         accept="image/*"
                         className="hidden"
@@ -899,6 +1188,21 @@ export default function DashboardRealisateur() {
                 </button>
               </div>
 
+<<<<<<< HEAD
+            {profileStatus ?
+              <div className="mt-4 text-xs font-semibold uppercase tracking-[0.16em] text-t-text-sub">
+                {profileStatus}
+              </div> :
+              null}
+
+            <div className="mt-8 space-y-6">
+              <div className="grid gap-6 md:grid-cols-2">
+                <div className="space-y-2">
+                  <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-t-text-sub">
+                    {t("Nom*")}
+                  </label>
+                  <input
+=======
               {profileStatus ?
                 <div className="mt-4 text-xs font-semibold uppercase tracking-[0.16em] text-slate-300">
                   {profileStatus}
@@ -912,17 +1216,27 @@ export default function DashboardRealisateur() {
                       {t("Nom*")}
                     </label>
                     <input
+>>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
                       type="text"
                       value={profile?.last_name ?? ""}
                       onChange={(event) => handleProfileChange("last_name", event.target.value)}
                       className="w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold uppercase tracking-[0.12em] text-white focus:outline-none" />
 
+<<<<<<< HEAD
+                </div>
+                <div className="space-y-2">
+                  <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-t-text-sub">
+                    {t("Prenom*")}
+                  </label>
+                  <input
+=======
                   </div>
                   <div className="space-y-2">
                     <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-slate-300">
                       {t("Prenom*")}
                     </label>
                     <input
+>>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
                       type="text"
                       value={profile?.first_name ?? ""}
                       onChange={(event) => handleProfileChange("first_name", event.target.value)}
@@ -931,12 +1245,21 @@ export default function DashboardRealisateur() {
                   </div>
                 </div>
 
+<<<<<<< HEAD
+              <div className="grid gap-6 md:grid-cols-3">
+                <div className="space-y-2">
+                  <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-t-text-sub">
+                    {t("Email*")}
+                  </label>
+                  <input
+=======
                 <div className="grid gap-6 md:grid-cols-3">
                   <div className="space-y-2">
                     <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-slate-300">
                       {t("Email*")}
                     </label>
                     <input
+>>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
                       type="email"
                       value={userEmail}
                       onChange={(event) => setUserEmail(event.target.value)}
@@ -959,10 +1282,30 @@ export default function DashboardRealisateur() {
                 </div>
 
                 <div className="space-y-2">
+<<<<<<< HEAD
+                  <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-t-text-sub">
+                    N° Téléphone*
+                  </label>
+                  <input
+                    type="tel"
+                    value={profile?.phone ?? ""}
+                    onChange={(event) => handleProfileChange("phone", event.target.value)}
+                    className="w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold uppercase tracking-[0.12em] text-white focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-t-text-sub">
+                  {t("Date de naissance*")}
+                </label>
+                <input
+=======
                   <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-slate-300">
                     {t("Date de naissance*")}
                   </label>
                   <input
+>>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
                     type="date"
                     value={
                       profile?.birth_date ?
@@ -974,11 +1317,20 @@ export default function DashboardRealisateur() {
 
                 </div>
 
+<<<<<<< HEAD
+              <div className="space-y-2">
+                <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-t-text-sub">
+                  {t("Pays*")}
+                </label>
+                <input
+                    type="text"
+=======
                 <div className="space-y-2">
                   <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-slate-300">
                     {t("Pays*")}
                   </label>
                   <select
+>>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
                     value={profile?.country ?? ""}
                     onChange={(event) => handleProfileChange("country", event.target.value)}
                     className="w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold text-white focus:outline-none"
@@ -995,11 +1347,19 @@ export default function DashboardRealisateur() {
 
                 </div>
 
+<<<<<<< HEAD
+              <div className="space-y-2">
+                <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-t-text-sub">
+                  {t("Ecole / formation*")}
+                </label>
+                <input
+=======
                 <div className="space-y-2">
                   <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-slate-300">
                     {t("Ecole / formation*")}
                   </label>
                   <input
+>>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
                     type="text"
                     value={profile?.school ?? ""}
                     onChange={(event) => handleProfileChange("school", event.target.value)}
@@ -1007,11 +1367,19 @@ export default function DashboardRealisateur() {
 
                 </div>
 
+<<<<<<< HEAD
+              <div className="space-y-2">
+                <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-t-text-sub">
+                  {t("Ma biographie*")}
+                </label>
+                <textarea
+=======
                 <div className="space-y-2">
                   <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-slate-300">
                     {t("Ma biographie*")}
                   </label>
                   <textarea
+>>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
                     rows={4}
                     value={profile?.bio ?? ""}
                     onChange={(event) => handleProfileChange("bio", event.target.value)}
