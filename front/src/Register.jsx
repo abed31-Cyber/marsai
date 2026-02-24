@@ -1,9 +1,11 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { User, Mail, Lock, Earth, School, Calendar, FileUser, ArrowLeft, Phone } from "lucide-react";
 import { useNavigate } from "react-router";
 import { t } from "i18next";
 import { z } from "zod";
+import { useTranslation } from "react-i18next";
 import GoogleAuthButton from "./component/auth/GoogleAuthButton.jsx";
+import { getCountryOptions } from "./constants/countries.js";
 
 const registerSchema = z.object({
   first_name: z.string().min(1),
@@ -13,14 +15,20 @@ const registerSchema = z.object({
   country: z.string().min(1),
   phone: z.string().min(1).max(20),
   school: z.string().min(1),
+  gender: z.enum(["male", "female", "other"]),
   birth_date: z.string().min(1),
   bio: z.string().optional(),
 });
 
 export default function Register() {
+  const { i18n } = useTranslation();
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState({ type: "", message: "" });
   const navigate = useNavigate();
+  const countryOptions = useMemo(
+    () => getCountryOptions(i18n.resolvedLanguage || i18n.language || "fr"),
+    [i18n.resolvedLanguage, i18n.language]
+  );
 
   const completeAuth = (data) => {
     if (data?.id) {
@@ -232,14 +240,33 @@ export default function Register() {
                 {t("Pays")}
               </label>
               <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
+<<<<<<< HEAD
                 <Earth className="text-t-text-sub"/>
                 <input
                   type="text"
+=======
+                <Earth className="text-slate-400"/>
+                <select
+>>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
                   name="country"
-                  placeholder={t("France")}
+                  defaultValue=""
                   required
+<<<<<<< HEAD
                   className="w-full bg-transparent text-sm font-semibold uppercase tracking-[0.12em] text-white placeholder:text-t-muted focus:outline-none"
                 />
+=======
+                  className="w-full bg-transparent text-sm font-semibold text-white focus:outline-none"
+                >
+                  <option value="" disabled className="bg-[#050505] text-slate-400">
+                    {t("Sélectionnez un pays")}
+                  </option>
+                  {countryOptions.map((country) => (
+                    <option key={country.code} value={country.value} className="bg-[#050505] text-white">
+                      {country.label}
+                    </option>
+                  ))}
+                </select>
+>>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
               </div>
             </div>
 
@@ -275,7 +302,32 @@ export default function Register() {
               </div>
             </div>
             <div className="space-y-2">
+<<<<<<< HEAD
               <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-t-text-sub">
+=======
+              <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-slate-400">
+                {t("Genre")}
+              </label>
+              <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
+                <User className="text-slate-400"/>
+                <select
+                  name="gender"
+                  defaultValue=""
+                  required
+                  className="w-full bg-transparent text-sm font-semibold uppercase tracking-[0.12em] text-white focus:outline-none"
+                >
+                  <option value="" disabled className="bg-[#050505] text-slate-400">
+                    {t("Genre")}
+                  </option>
+                  <option value="male" className="bg-[#050505] text-white">{t("Homme")}</option>
+                  <option value="female" className="bg-[#050505] text-white">{t("Femme")}</option>
+                  <option value="other" className="bg-[#050505] text-white">{t("Autres")}</option>
+                </select>
+              </div>
+            </div>
+            <div className="space-y-2">
+              <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-slate-400">
+>>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
                 {t("Date de naissance")}
               </label>
               <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3">

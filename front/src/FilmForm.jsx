@@ -1,12 +1,14 @@
 import { useForm } from "react-hook-form";
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router";
+import { useTranslation } from "react-i18next";
 import Tooltip from "./component/sharedComponent/Tooltip.jsx";
 import toast from "react-hot-toast";
 import { FilmFormSchema } from "./validation/schemas.js";
 import { t } from "@i18n";
 import { Link } from "react-router";
 import InternalRegulations from "./component/sharedComponent/internalRegulations";
+import { getCountryOptions, isKnownCountryValue } from "./constants/countries.js";
 
 
 
@@ -191,6 +193,7 @@ const SECTION_CARD_CLASS =
   "space-y-8 rounded-[24px] border border-white/10 bg-t-bg px-7 py-7 shadow-[0_4px_10px_rgba(0,0,0,0.05)] sm:px-10 sm:py-10 lg:px-12 lg:py-12";
 
 export default function FilmSubmissionForm() {
+  const { i18n } = useTranslation();
   const { register, handleSubmit, watch, setValue, getValues, setError, reset, formState: { errors } } = useForm({
     defaultValues: { subtitles_source: "upload" }
   });
@@ -212,6 +215,21 @@ export default function FilmSubmissionForm() {
   );
   const subtitlesSource = watch("subtitles_source", "upload");
   const videoSource = watch("video_source", "upload");
+  const countryValue = watch("country", "");
+  const countryOptions = useMemo(
+    () => getCountryOptions(i18n.resolvedLanguage || i18n.language || "fr"),
+    [i18n.resolvedLanguage, i18n.language]
+  );
+  const countryOptionsForField = useMemo(() => {
+    const normalized = String(countryValue || "").trim();
+    if (!normalized || isKnownCountryValue(normalized)) {
+      return countryOptions;
+    }
+    return [
+      { code: `legacy-${normalized}`, value: normalized, label: normalized },
+      ...countryOptions,
+    ];
+  }, [countryOptions, countryValue]);
   const filmId =
     searchParams.get("film_id") ||
     searchParams.get("id") ||
@@ -454,7 +472,7 @@ export default function FilmSubmissionForm() {
       const safe = parsed.data;
 
       const hasVideoFile = data.video && data.video.length;
-      const hasVideoUrl = data.video_source === "url" && data.video_url?.trim();
+      const hasVideoUrl = data.video_source === "url" && data.video_file_url?.trim();
       const videoMissing = !isEditMode && !hasVideoFile && !hasVideoUrl;
 
       if (missing || videoMissing) {
@@ -518,8 +536,8 @@ export default function FilmSubmissionForm() {
       if (data.subtitles && data.subtitles.length) {
         formData.append("subtitles", data.subtitles[0]);
       }
-      if (data.video_source === "url" && data.video_url?.trim()) {
-        formData.append("video_url", data.video_url.trim());
+      if (data.video_source === "url" && data.video_file_url?.trim()) {
+        formData.append("video_file_url", data.video_file_url.trim());
       }
       // Champs boolean
       formData.append(
@@ -696,8 +714,8 @@ export default function FilmSubmissionForm() {
           ai_methodology: film.ai_methodology ?? "",
           subtitles_source: film.subtitles_source ?? "upload",
           subtitles_mediawen_ref: film.subtitles_mediawen_ref ?? "",
-          video_source: film.video_url ? "url" : "upload",
-          video_url: film.video_url ?? "",
+          video_source: film.video_file_url ? "url" : "upload",
+          video_file_url: film.video_file_url ?? "",
           rights_confirmed: Boolean(film.rights_confirmed),
           rules_acceptation: Boolean(film.rules_acceptation),
           promo_consent: Boolean(film.promo_consent),
@@ -899,6 +917,7 @@ export default function FilmSubmissionForm() {
 
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <div className="flex-1">
+<<<<<<< HEAD
               <label className="block text-xs uppercase font-semibold text-t-text-sub mb-1" htmlFor="country">{t("Pays d\u2019origine*")}</label>
               <input
                 {...register("country", { required: true })}
@@ -906,6 +925,23 @@ export default function FilmSubmissionForm() {
                 type="text"
                 className="w-full rounded-md border border-white/15 bg-t-bg py-2 px-3 text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-t-info"
                 placeholder={t("France")} />
+=======
+              <label className="block text-xs uppercase font-semibold text-slate-400 mb-1" htmlFor="country">{t("Pays d\u2019origine*")}</label>
+              <select
+                {...register("country", { required: true })}
+                id="country"
+                className="w-full rounded-md border border-white/15 bg-[#111217] py-2 px-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#51A2FF]"
+              >
+                <option value="" className="bg-[#111217] text-slate-400">
+                  {t("Sélectionnez un pays")}
+                </option>
+                {countryOptionsForField.map((country) => (
+                  <option key={country.code} value={country.value} className="bg-[#111217] text-white">
+                    {country.label}
+                  </option>
+                ))}
+              </select>
+>>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
 
               {errors.country && <p className="text-red-300 text-xs mt-1">{errors.country.message}</p>}
             </div>
@@ -1046,10 +1082,14 @@ export default function FilmSubmissionForm() {
                   </p>
                 </div> :
                 <div>
+<<<<<<< HEAD
                   <label className="block text-xs uppercase font-semibold text-t-text-sub mb-1" htmlFor="video_url">{t("Lien YouTube de votre film *")}</label>
+=======
+                  <label className="block text-xs uppercase font-semibold text-slate-400 mb-1" htmlFor="video_file_url">{t("Lien YouTube de votre film *")}</label>
+>>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
                   <input
-                    {...register("video_url")}
-                    id="video_url"
+                    {...register("video_file_url")}
+                    id="video_file_url"
                     type="url"
                     className="w-full rounded-md border border-white/15 bg-t-bg py-2 px-3 text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-t-info"
                     placeholder="https://www.youtube.com/watch?v=..." />

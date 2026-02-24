@@ -6,6 +6,7 @@ import authMiddleware from '../middleware/auth.js';
 import validateRequest from '../middleware/validate.js';
 import { encryptYoutubeToken } from '../services/youtubeTokenCipher.js';
 import { z, safeEmail, safeText, safeTextOptional } from '../validation/common.js';
+// import argon2 from "argon2";
 
 const router = express.Router();
 
@@ -62,6 +63,7 @@ const buildDirectorDefaultsFromGoogle = (tokenInfo, email) => {
     first_name: normalizeNamePart(guessedFirstName, 'Google'),
     last_name: normalizeNamePart(guessedLastName, 'User'),
     country: 'Unknown',
+    gender: 'other',
     // Must match DirectorProfil phone validator: /^[0-9+()\\s.-]{6,30}$/.
     phone: '+0000000000',
     school: 'Google',
@@ -300,9 +302,12 @@ router.post('/login', validateRequest({ body: loginSchema }), async (req, res) =
     const { email, password } = req.body;
 
     const user = await User.findOne({ where: { email } });
-    if (!user || user.password !== password) {
+    if (!user) {
       return res.status(401).json({ error: 'invalid credentials' });
     }
+  if (user.password !== password) {
+  return res.status(401).json({ error: "invalid credentials" });
+}
 
     return res.status(200).json({
       id: user.id,

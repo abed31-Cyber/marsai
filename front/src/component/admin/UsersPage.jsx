@@ -16,6 +16,7 @@ const formatDate = (value) => {
 const ROLE_LABELS = {
   admin: "Admin",
   director: "Director",
+  realisateur: "Director",
   comite: "Comite",
   jury: "Jury",
   visitor: "Visitor",
@@ -24,22 +25,30 @@ const ROLE_LABELS = {
 const ROLE_BADGES = {
   admin: "bg-purple-500/20 text-purple-200",
   director: "bg-cyan-500/20 text-cyan-200",
+  realisateur: "bg-cyan-500/20 text-cyan-200",
   comite: "bg-green-500/20 text-green-200",
   jury: "bg-orange-500/20 text-orange-200",
   visitor: "bg-slate-500/20 text-t-text",
 };
 
+const DELETABLE_ROLES = new Set(["director", "realisateur", "comite", "jury"]);
+
 export default function UsersPage() {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [info, setInfo] = useState("");
   const [query, setQuery] = useState("");
   const [activeTab, setActiveTab] = useState("all");
+  const [deletingUserId, setDeletingUserId] = useState(null);
+  const adminUserId =
+    typeof window !== "undefined" ? String(localStorage.getItem("marsai_user_id") || "") : "";
 
   useEffect(() => {
     const loadUsers = async () => {
       setLoading(true);
       setError("");
+      setInfo("");
       try {
         const response = await fetch("/api/users");
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -54,6 +63,51 @@ export default function UsersPage() {
 
     loadUsers();
   }, []);
+
+  const handleDeleteUser = async (user) => {
+    const userId = Number(user?.id);
+    const role = normalize(user?.role);
+    if (!Number.isFinite(userId) || !DELETABLE_ROLES.has(role)) return;
+    if (!adminUserId) {
+      setError(t("Session admin invalide. Reconnectez-vous."));
+      return;
+    }
+
+    const confirmation = window.confirm(
+      t("Supprimer définitivement cet utilisateur ? Cette action est irréversible.")
+    );
+    if (!confirmation) return;
+
+    setDeletingUserId(userId);
+    setError("");
+    setInfo("");
+    try {
+      const response = await fetch(`/api/admin/users/${userId}`, {
+        method: "DELETE",
+        headers: {
+          "x-user-id": adminUserId,
+        },
+      });
+
+      let payload = null;
+      try {
+        payload = await response.json();
+      } catch {
+        payload = null;
+      }
+
+      if (!response.ok) {
+        throw new Error(payload?.message || payload?.error || `HTTP ${response.status}`);
+      }
+
+      setUsers((prev) => prev.filter((item) => Number(item?.id) !== userId));
+      setInfo(t("Utilisateur supprimé avec succès."));
+    } catch (err) {
+      setError(err.message || t("Impossible de supprimer cet utilisateur."));
+    } finally {
+      setDeletingUserId(null);
+    }
+  };
 
   const allUsers = useMemo(
     () =>
@@ -71,7 +125,7 @@ export default function UsersPage() {
   );
 
   const directorUsers = useMemo(
-    () => allUsers.filter((user) => normalize(user?.role) === "director"),
+    () => allUsers.filter((user) => ["director", "realisateur"].includes(normalize(user?.role))),
     [allUsers]
   );
 
@@ -95,10 +149,6 @@ export default function UsersPage() {
       return haystack.includes(needle);
     });
   }, [activeList, query]);
-
-  const clique = () => {
-    // Navigate("/")
-  }
 
   return (
     <AdminLayout>
@@ -183,7 +233,13 @@ export default function UsersPage() {
               {error}
             </div>
           ) : null}
+          {info ? (
+            <div className="mb-6 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200">
+              {info}
+            </div>
+          ) : null}
 
+<<<<<<< HEAD
             <button
             onClick={clique}
             className="border radius rounded-md">
@@ -193,6 +249,15 @@ export default function UsersPage() {
                 </Link>
             </button>
           <div className="overflow-hidden rounded-2xl border border-white/10 bg-t-surface/80">
+=======
+          <Link
+            to="/createrole"
+            className="mb-4 inline-flex rounded-md border border-white/10 bg-[#09090b]/80 px-3 py-2 text-sm font-semibold text-slate-200 transition hover:border-cyan-500/40 hover:text-cyan-200"
+          >
+            {t("Ajouter un compte")}
+          </Link>
+          <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#09090b]/80">
+>>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
             <div className="overflow-x-auto">
               <table className="min-w-full text-sm">
                 <thead className="bg-black/40 text-t-text-sub">
@@ -201,12 +266,17 @@ export default function UsersPage() {
                     <th className="px-4 py-3 text-left text-xs uppercase tracking-[0.12em]">Email</th>
                     <th className="px-4 py-3 text-left text-xs uppercase tracking-[0.12em]">Role</th>
                     <th className="px-4 py-3 text-left text-xs uppercase tracking-[0.12em]">Inscription</th>
+                    <th className="px-4 py-3 text-right text-xs uppercase tracking-[0.12em]">Action</th>
                   </tr>
                 </thead>
                 <tbody>
                   {loading ? (
                     <tr>
+<<<<<<< HEAD
                       <td colSpan={4} className="px-4 py-8 text-center text-t-text-sub">
+=======
+                      <td colSpan={5} className="px-4 py-8 text-center text-slate-400">
+>>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
                         Chargement...
                       </td>
                     </tr>
@@ -214,7 +284,11 @@ export default function UsersPage() {
 
                   {!loading && !filteredUsers.length ? (
                     <tr>
+<<<<<<< HEAD
                       <td colSpan={4} className="px-4 py-8 text-center text-t-muted">
+=======
+                      <td colSpan={5} className="px-4 py-8 text-center text-slate-500">
+>>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
                         Aucun utilisateur trouve.
                       </td>
                     </tr>
@@ -223,6 +297,8 @@ export default function UsersPage() {
                   {!loading &&
                     filteredUsers.map((user) => {
                       const role = normalize(user?.role) || "visitor";
+                      const canDelete = DELETABLE_ROLES.has(role);
+                      const deleting = deletingUserId === Number(user?.id);
                       return (
                         <tr key={user.id} className="border-t border-white/5">
                           <td className="px-4 py-3 text-t-text">{user?.id}</td>
@@ -235,7 +311,27 @@ export default function UsersPage() {
                               {ROLE_LABELS[role] || role}
                             </span>
                           </td>
+<<<<<<< HEAD
                           <td className="px-4 py-3 text-t-text-sub">{formatDate(user?.created_at)}</td>
+=======
+                          <td className="px-4 py-3 text-slate-400">{formatDate(user?.created_at)}</td>
+                          <td className="px-4 py-3 text-right">
+                            {canDelete ? (
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteUser(user)}
+                                disabled={deleting}
+                                className="rounded-lg bg-red-500/20 px-3 py-2 text-xs font-bold uppercase tracking-[0.12em] text-red-200 transition hover:bg-red-500/30 disabled:opacity-50"
+                              >
+                                {deleting ? t("Suppression...") : t("Supprimer")}
+                              </button>
+                            ) : (
+                              <span className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">
+                                {t("Protégé")}
+                              </span>
+                            )}
+                          </td>
+>>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
                         </tr>
                       );
                     })}

@@ -39,43 +39,43 @@ export default function AdminLayout({ children }) {
   const menuItems = [
   {
     path: "/admin/dashboard",
-    label: "Tableau de bord",
+    label: t("Tableau de bord"),
     icon: LayoutDashboard
   },
   {
     path: "/admin/selection-period",
-    label: "Période de sélection",
+    label: t("Période de sélection"),
     icon: Calendar
   },
   {
     path: "/admin/films",
-    label: "Films",
+    label: t("Films"),
     icon: Film
   },
   {
     path: "/admin/users",
-    label: "Utilisateurs",
+    label: t("Utilisateurs"),
     icon: Users
   },
   {
     path: "/admin/jury",
-    label: "Comite",
+    label: t("Comite"),
     icon: Users
   },
   {
     path: "/admin/partners",
-    label: "Partenaires",
+    label: t("Partenaires"),
     icon: Handshake
   },
   {
     path: "/admin/newsletters",
-    label: "Newsletters",
+    label: t("Newsletters"),
     icon: Mail
   },
 
   {
     path: "/admin/cms",
-    label: "Gestion du Site", 
+    label: t("Gestion du Site"), 
     icon: Palette
   }];
 
@@ -180,7 +180,7 @@ export default function AdminLayout({ children }) {
                       <span className={`ml-3 text-sm font-medium tracking-wide transition-colors duration-300 ${
                     active ? "text-t-text" : "text-t-text-sub group-hover:text-t-text"}`
                     }>
-                        {t(item.label)}
+                        {item.label}
                       </span>
                     }
                     {active && sidebarOpen &&

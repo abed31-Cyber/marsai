@@ -50,18 +50,25 @@ films.reduce(
 );
 
 const STATUS_META = {
+<<<<<<< HEAD
   notSeen: { label: "Non visionnee", badge: "bg-[#F1F5F9] text-t-muted" },
   toDiscuss: { label: "A discuter", badge: "bg-[#FFEEEC] text-t-error" },
   selected: { label: "Selectionne", badge: "bg-[#D1FAE4] text-[#15803D]" },
   refused: { label: "Refusee", badge: "bg-[#FEE2E2] text-[#B91C1C]" }
+=======
+  notSeen: { badge: "bg-[#F1F5F9] text-[#64748B]" },
+  toDiscuss: { badge: "bg-[#FFEEEC] text-[#FF5845]" },
+  selected: { badge: "bg-[#D1FAE4] text-[#15803D]" },
+  refused: { badge: "bg-[#FEE2E2] text-[#B91C1C]" }
+>>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
 };
 
 const NAV_ITEMS = [
-{ key: "dashboard", label: "Dashboard", tab: null },
-{ key: "remaining", label: "Films a evaluer", tab: "remaining" },
-{ key: "toDiscuss", label: "A discuter", tab: "toDiscuss" },
-{ key: "selected", label: "Selectionnes", tab: "selected" },
-{ key: "refused", label: "Refuses", tab: "refused" }];
+{ key: "dashboard", tab: null },
+{ key: "remaining", tab: "remaining" },
+{ key: "toDiscuss", tab: "toDiscuss" },
+{ key: "selected", tab: "selected" },
+{ key: "refused", tab: "refused" }];
 
 const parseUserId = (value) => {
   const parsed = Number(String(value ?? "").trim());
@@ -169,7 +176,7 @@ export default function ComiteDashboard() {
       setLoading(true);
       setError("");
       if (!userId) {
-        setError("Session invalide. Reconnectez-vous.");
+        setError(t("Session invalide. Reconnectez-vous."));
         setLoading(false);
         return;
       }
@@ -187,7 +194,7 @@ export default function ComiteDashboard() {
         const listsPayload = await listsRes.json();
         setLists(listsPayload?.lists || []);
       } catch (err) {
-        setError(err.message || "Erreur inconnue");
+        setError(err.message || t("Erreur inconnue"));
       } finally {
         setLoading(false);
       }
@@ -266,6 +273,19 @@ export default function ComiteDashboard() {
   const completed = counts.selected + counts.refused;
   const progress = total > 0 ? Math.round(completed / total * 100) : 0;
   const activeLang = (i18n.resolvedLanguage || i18n.language || "fr").split("-")[0];
+  const navLabels = {
+    dashboard: t("Dashboard"),
+    remaining: t("Films a evaluer"),
+    toDiscuss: t("A discuter"),
+    selected: t("Selectionnes"),
+    refused: t("Refuses"),
+  };
+  const statusLabels = {
+    notSeen: t("Non visionnee"),
+    toDiscuss: t("A discuter"),
+    selected: t("Selectionne"),
+    refused: t("Refusee"),
+  };
 
   const handleNavClick = (item) => {
     setActiveNav(item.key);
@@ -295,7 +315,7 @@ export default function ComiteDashboard() {
 
   const handleRequestMoreFilms = async () => {
     if (!userId) {
-      setFilmRequestError("Session invalide. Reconnectez-vous.");
+      setFilmRequestError(t("Session invalide. Reconnectez-vous."));
       return;
     }
     setFilmRequestLoading(true);
@@ -324,12 +344,12 @@ export default function ComiteDashboard() {
         throw new Error(payload?.message || payload?.error || `HTTP ${response.status}`);
       }
 
-      setFilmRequestMessage(payload?.message || "Demande envoyee a l administrateur.");
+      setFilmRequestMessage(payload?.message || t("Demande envoyee a l administrateur."));
       setFilmRequestStatus("PENDING");
       setFilmRequestRejectionReason("");
       await loadLatestFilmRequest();
     } catch (err) {
-      setFilmRequestError(err.message || "Impossible d envoyer la demande.");
+      setFilmRequestError(err.message || t("Impossible d envoyer la demande."));
     } finally {
       setFilmRequestLoading(false);
     }
@@ -357,22 +377,32 @@ export default function ComiteDashboard() {
               const isActive = activeNav === item.key;
               return (
                 <button
-                  key={item.label}
+                  key={item.key}
                   type="button"
                   onClick={() => handleNavClick(item)}
                   className={`group flex items-center gap-4 rounded-xl px-4 py-3.5 text-xs font-bold uppercase tracking-widest transition-all duration-300 ${isActive ?
                   "bg-linear-to-r from-blue-500/20 to-t-primary/10 text-white border border-blue-500/30 shadow-[0_0_15px_rgba(59,130,246,0.2)]" :
                   "text-t-text-sub hover:bg-white/5 hover:text-white border border-transparent"}`
                   }>
+<<<<<<< HEAD
                   <Film size={18} className={`transition-colors ${isActive ? "text-t-primary" : "text-t-muted group-hover:text-white"}`} />
                   {item.label}
+=======
+                  <Film size={18} className={`transition-colors ${isActive ? "text-[#00f2ff]" : "text-slate-500 group-hover:text-white"}`} />
+                  {navLabels[item.key]}
+>>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
                 </button>);
             })}
           </nav>
           
           <div className="mt-auto relative z-10">
+<<<<<<< HEAD
              <div className="rounded-xl bg-linear-to-br from-t-bg-alt to-t-bg p-5 border border-white/5 shadow-lg">
                 <p className="text-[10px] uppercase tracking-widest text-t-muted mb-2">Votre progression</p>
+=======
+             <div className="rounded-xl bg-linear-to-br from-[#131721] to-[#0f1117] p-5 border border-white/5 shadow-lg">
+                <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-2">{t("Votre progression")}</p>
+>>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
                 <div className="flex items-end justify-between mb-2">
                    <span className="text-2xl font-black text-white font-['Orbitron']">{progress}%</span>
                    <span className="text-xs text-t-primary">{completed}/{total}</span>
@@ -394,8 +424,13 @@ export default function ComiteDashboard() {
             {/* Header */}
             <header className="flex items-center justify-between border-b border-white/5 pb-6">
               <div className="flex flex-col gap-1">
+<<<<<<< HEAD
                 <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-t-primary drop-shadow-[0_0_8px_rgba(0,242,255,0.4)]">
                  Systeme d'Evaluation
+=======
+                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#00f2ff] drop-shadow-[0_0_8px_rgba(0,242,255,0.4)]">
+                 {t("Systeme d'Evaluation")}
+>>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
                 </p>
                 <div className="flex items-center gap-3">
                    <h1 className="text-3xl font-black uppercase text-white font-['Orbitron'] tracking-wide">
@@ -417,7 +452,7 @@ export default function ComiteDashboard() {
                     "text-t-text-sub hover:text-white hover:bg-white/8"}`
                     }
                     aria-pressed={activeLang === lang}
-                    title={lang === "fr" ? "Français" : "English"}>
+                    title={lang === "fr" ? t("Français") : t("English")}>
                       {lang.toUpperCase()}
                     </button>
                   )}
@@ -486,8 +521,8 @@ export default function ComiteDashboard() {
 
                 {filmRequestStatus === "REJECTED" && (
                   <div className="rounded-xl border border-rose-500/30 bg-rose-500/5 px-6 py-4 text-sm font-medium text-rose-400">
-                    <span className="font-bold uppercase tracking-wider text-rose-500 mr-2">Motif :</span> 
-                    {filmRequestRejectionReason || "Aucun motif fourni par l administration."}
+                    <span className="font-bold uppercase tracking-wider text-rose-500 mr-2">{t("Motif")}:</span> 
+                    {filmRequestRejectionReason || t("Aucun motif fourni par l administration.")}
                   </div>
                 )}
               </div>
@@ -498,10 +533,10 @@ export default function ComiteDashboard() {
                    <StatCard
                     pillTone="bg-blue-500/10 text-blue-400 border-blue-500/30"
                     icon={Film}
-                    pillText={`Quota : ${total || 0}`}
+                    pillText={`${t("Quota")} : ${total || 0}`}
                     value={completed}
-                    label="Films traites"
-                    meta={`${progress}% completion`}
+                    label={t("Films traites")}
+                    meta={`${progress}% ${t("completion")}`}
                     progress={progress}
                     progressTone="bg-gradient-to-r from-blue-600 to-cyan-400" />
                  </div>
@@ -512,8 +547,8 @@ export default function ComiteDashboard() {
                     icon={ShieldUser}
                     pillTone="bg-orange-500/10 text-orange-400 border-orange-500/30"
                     value={`${completed}/${total || 0}`}
-                    label="Avancement Global"
-                    meta="Synchronisation temps reel"
+                    label={t("Avancement Global")}
+                    meta={t("Synchronisation temps reel")}
                     progress={progress}
                     progressTone="bg-gradient-to-r from-orange-600 to-amber-500" />
                  </div>
@@ -521,29 +556,29 @@ export default function ComiteDashboard() {
                   <StatCard
                     pillTone="bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
                     value={counts.selected}
-                    label="Selectionnes"
-                    meta="Confirme" 
+                    label={t("Selectionnes")}
+                    meta={t("Confirme")} 
                   />
 
                    <StatCard
                     pillTone="bg-rose-500/10 text-rose-400 border-rose-500/30"
                     value={counts.refused}
-                    label="Refuses"
-                    meta="Rejete" 
+                    label={t("Refuses")}
+                    meta={t("Rejete")} 
                   />
 
                    <StatCard
                     pillTone="bg-amber-500/10 text-amber-400 border-amber-500/30"
                     value={counts.toDiscuss}
-                    label="A debattre"
-                    meta="En attente" 
+                    label={t("A debattre")}
+                    meta={t("En attente")} 
                   />
 
                   <StatCard
                     pillTone="bg-slate-700/30 text-t-text-sub border-slate-600/30"
                     value={counts.notSeen}
-                    label="Non vus"
-                    meta="A traites" 
+                    label={t("Non vus")}
+                    meta={t("A traites")} 
                   />
               </div>
 
@@ -569,11 +604,11 @@ export default function ComiteDashboard() {
 
                   <div className="mt-6 flex flex-wrap gap-2 text-[10px] font-bold uppercase tracking-widest">
                     {[
-                    { key: "remaining", label: `Tous (${remainingFilms.length})` },
-                    { key: "notSeen", label: "Non vus" },
-                    { key: "toDiscuss", label: "A debattre" },
-                    { key: "selected", label: "Selection" },
-                    { key: "refused", label: "Refus" },
+                    { key: "remaining", label: `${t("Tous")} (${remainingFilms.length})` },
+                    { key: "notSeen", label: t("Non vus") },
+                    { key: "toDiscuss", label: t("A debattre") },
+                    { key: "selected", label: t("Selection") },
+                    { key: "refused", label: t("Refus") },
                     ...customLists.map((list) => ({
                       key: `list:${list.id}`,
                       label: `${list.name} (${listTabs[`list:${list.id}`]?.length ?? 0})`
@@ -677,7 +712,7 @@ export default function ComiteDashboard() {
                               ${statusGroup === 'refused' ? 'bg-rose-950/30 text-rose-500 border-rose-500/30 shadow-[0_0_10px_rgba(244,63,94,0.2)]' : ''}
                               ${statusGroup === 'notSeen' ? 'bg-slate-800/30 text-t-text-sub border-slate-700/30' : ''}
                           `}>
-                              {STATUS_META[statusGroup].label}
+                              {statusLabels[statusGroup]}
                             </span>
                               
                              <div className="absolute right-4 top-1/2 -translate-y-1/2 opacity-0 transition-opacity group-hover:opacity-100 hidden sm:block">

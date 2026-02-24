@@ -126,13 +126,13 @@ const createFilm = (sequelize) => {
           len: [1, 300],
         },
       },
-      video_url: {
+      video_file_url: {
         type: DataTypes.STRING,
         validate: {
           isRemoteOrUploadPath,
         },
       },
-      video_linkYt_url: {
+      video_file_url: {
         type: DataTypes.STRING,
         // Legacy DB schema stores this value in `video_file_url`.
         field: 'video_file_url',

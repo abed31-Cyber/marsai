@@ -1,23 +1,17 @@
 import { Link, useLocation } from "react-router";
 import { t } from "@i18n";
 
-const NAV_ITEMS = [
-{ key: "dashboard", label: "Dashboard", path: "/admin/dashboard" },
-{ key: "films", label: "Gestion Films", path: "/admin/films" },
-{ key: "jury", label: "Comite", path: "/admin/jury" },
-{ key: "results", label: "Resultats & Classement", path: "/admin/results" },
-{ key: "events", label: "Evenements", path: "/admin/events" },
-{ key: "settings", label: "Configuration", path: "/admin/settings" }];
-
-
-const getActiveLabel = (pathname) => {
-  const match = NAV_ITEMS.find((item) => item.path === pathname);
-  return match?.label || "Admin";
-};
-
 export default function AdminPlaceholder() {
   const location = useLocation();
-  const activeLabel = t(getActiveLabel(location.pathname));
+  const navItems = [
+  { key: "dashboard", label: t("Dashboard"), path: "/admin/dashboard" },
+  { key: "films", label: t("Gestion Films"), path: "/admin/films" },
+  { key: "jury", label: t("Comite"), path: "/admin/jury" },
+  { key: "results", label: t("Resultats & Classement"), path: "/admin/results" },
+  { key: "events", label: t("Evenements"), path: "/admin/events" },
+  { key: "settings", label: t("Configuration"), path: "/admin/settings" }];
+
+  const activeLabel = navItems.find((item) => item.path === location.pathname)?.label || t("Admin");
 
   return (
     <div className="min-h-screen w-full bg-white text-[#1E1E1E] ">
@@ -28,7 +22,7 @@ export default function AdminPlaceholder() {
           </div>
 
           <nav className="mt-6 flex flex-col gap-4">
-            {NAV_ITEMS.map((item) => {
+            {navItems.map((item) => {
               const isActive = location.pathname === item.path;
               return (
                 <Link
@@ -47,7 +41,7 @@ export default function AdminPlaceholder() {
 
                     <span className="h-4 w-4 rounded-[4px] border border-white/60" />
                   </span>
-                  {t(item.label)}
+                  {item.label}
                 </Link>);
 
             })}

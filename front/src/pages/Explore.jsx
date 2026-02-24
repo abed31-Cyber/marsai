@@ -41,7 +41,7 @@ const extractFilmTools = (film) => {
 };
 
 export default function Explore() {
-  const { i18n } = useTranslation();
+  const { i18n, t } = useTranslation();
   const uiLang = i18n.resolvedLanguage || i18n.language || "fr";
   const [films, setFilms] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -77,7 +77,7 @@ export default function Explore() {
         setFilms(mappedItems);
       } catch (err) {
         if (err.name === "AbortError") return;
-        setError(err.message || "Erreur lors du chargement des films.");
+        setError(err.message || t("Erreur lors du chargement des films."));
         setFilms([]);
       } finally {
         setLoading(false);
@@ -134,11 +134,17 @@ export default function Explore() {
         <div className="mb-8 flex flex-col gap-4 md:mb-10 md:flex-row md:items-end md:justify-between">
           <div>
             <span className="mb-2 inline-flex items-center gap-2 text-sm font-mono uppercase tracking-widest text-cyan-400">
-              <SlidersHorizontal className="h-4 w-4" /> Explorer
+              <SlidersHorizontal className="h-4 w-4" /> {t("Explorer")}
             </span>
+<<<<<<< HEAD
             <h1 className="text-4xl font-black uppercase tracking-tighter md:text-6xl">Tous les films</h1>
             <p className="mt-3 text-sm text-t-text-sub">
               {filteredFilms.length} / {films.length} film{films.length > 1 ? "s" : ""}
+=======
+            <h1 className="text-4xl font-black uppercase tracking-tighter md:text-6xl">{t("Tous les films")}</h1>
+            <p className="mt-3 text-sm text-slate-400">
+              {filteredFilms.length} / {films.length} {t("film(s)")}
+>>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
             </p>
           </div>
         </div>
@@ -150,8 +156,13 @@ export default function Explore() {
               type="text"
               value={searchQuery}
               onChange={(event) => setSearchQuery(event.target.value)}
+<<<<<<< HEAD
               placeholder="Rechercher un film, un réalisateur, un outil IA"
               className="w-full bg-transparent text-sm text-white placeholder:text-t-muted outline-none"
+=======
+              placeholder={t("Rechercher un film, un réalisateur, un outil IA")}
+              className="w-full bg-transparent text-sm text-white placeholder:text-slate-500 outline-none"
+>>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
             />
           </label>
 
@@ -160,7 +171,7 @@ export default function Explore() {
             onChange={(event) => setSelectedTool(event.target.value)}
             className="h-11 rounded-xl border border-white/10 bg-t-bg px-3 text-sm text-white outline-none focus:border-cyan-400"
           >
-            <option value="all">Tools: Tous</option>
+            <option value="all">{t("Tools: Tous")}</option>
             {toolsOptions.map((tool) => (
               <option key={tool} value={tool}>
                 {tool}
@@ -176,15 +187,25 @@ export default function Explore() {
         ) : null}
 
         {loading ? (
+<<<<<<< HEAD
           <div className="rounded-2xl border border-white/10 bg-white/5 px-6 py-12 text-center text-t-text-sub">
             Chargement des films...
+=======
+          <div className="rounded-2xl border border-white/10 bg-white/5 px-6 py-12 text-center text-slate-300">
+            {t("Chargement des films...")}
+>>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
           </div>
         ) : null}
 
         {!loading && !filteredFilms.length ? (
+<<<<<<< HEAD
           <div className="rounded-2xl border border-white/10 bg-white/5 px-6 py-12 text-center text-t-text-sub">
             Aucun film ne correspond à ce filtre.
                 <input type="list" className="text-white" name="role" placeholder="role" />
+=======
+          <div className="rounded-2xl border border-white/10 bg-white/5 px-6 py-12 text-center text-slate-300">
+            {t("Aucun film ne correspond à ce filtre.")}
+>>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
           </div>
         ) : null}
 
@@ -216,7 +237,11 @@ export default function Explore() {
                     <span className="text-xs text-t-text-sub">{film.yearLabel}</span>
                   </div>
 
+<<<<<<< HEAD
                   <p className="line-clamp-1 text-sm text-t-text-sub">de {film.directorName}</p>
+=======
+                  <p className="line-clamp-1 text-sm text-slate-400">{t("de")} {film.directorName}</p>
+>>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
 
                   <div className="flex flex-wrap gap-1.5">
                     {film.parsedTools.slice(0, 3).map((tool) => (
@@ -228,8 +253,13 @@ export default function Explore() {
                       </span>
                     ))}
                     {!film.parsedTools.length ? (
+<<<<<<< HEAD
                       <span className="rounded-full border border-white/10 bg-white/5 px-2 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-t-text-sub">
                         Sans tools
+=======
+                      <span className="rounded-full border border-white/10 bg-white/5 px-2 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">
+                        {t("Sans tools")}
+>>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
                       </span>
                     ) : null}
                   </div>
