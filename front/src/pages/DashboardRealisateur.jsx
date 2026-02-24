@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { CalendarDays, Clapperboard, Eye, Film, MapPin } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import useNotifications from "../hooks/useNotifications";
 import NotificationToasts from "../component/NotificationToasts";
 import toast from "react-hot-toast";
@@ -85,6 +86,7 @@ const TYPE_META = {
 };
 
 export default function DashboardRealisateur() {
+  const { i18n } = useTranslation();
   const [films, setFilms] = useState([]);
   const [profile, setProfile] = useState(null);
   const [userEmail, setUserEmail] = useState("");
@@ -438,6 +440,7 @@ export default function DashboardRealisateur() {
       ),
     [films]
   );
+  const activeLang = (i18n.resolvedLanguage || i18n.language || "fr").split("-")[0];
 
   return (
     <>
@@ -454,13 +457,33 @@ export default function DashboardRealisateur() {
               <div className="text-[10px] font-bold uppercase tracking-[0.3em] text-white/70">
                 {t("espace realisateur / tableau de bord")}
               </div>
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="rounded-full border border-white/20 bg-black/30 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.2em] text-white/80 transition hover:border-[#2B7FFF] hover:text-white"
-              >
-                {t("Deconnexion")}
-              </button>
+              <div className="flex items-center gap-3">
+                <div className="inline-flex items-center rounded-full border border-white/20 bg-black/30 p-1">
+                  {["fr", "en"].map((lang) => (
+                    <button
+                      key={lang}
+                      type="button"
+                      onClick={() => i18n.changeLanguage(lang)}
+                      className={`rounded-full px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.16em] transition ${
+                        activeLang === lang
+                          ? "bg-[#2B7FFF]/30 text-white"
+                          : "text-white/70 hover:text-white hover:bg-white/10"
+                      }`}
+                      aria-pressed={activeLang === lang}
+                      title={lang === "fr" ? "Français" : "English"}
+                    >
+                      {lang.toUpperCase()}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="rounded-full border border-white/20 bg-black/30 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.2em] text-white/80 transition hover:border-[#2B7FFF] hover:text-white"
+                >
+                  {t("Deconnexion")}
+                </button>
+              </div>
             </div>
 
             <div className="mt-8 flex flex-wrap items-end justify-between gap-8">

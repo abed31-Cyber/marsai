@@ -6,6 +6,7 @@ import authMiddleware from '../middleware/auth.js';
 import validateRequest from '../middleware/validate.js';
 import { encryptYoutubeToken } from '../services/youtubeTokenCipher.js';
 import { z, safeEmail, safeText, safeTextOptional } from '../validation/common.js';
+// import argon2 from "argon2";
 
 const router = express.Router();
 
@@ -127,6 +128,47 @@ const buildFrontendRedirectUrl = ({ returnTo, status, message }) => {
 const getOauthStateSecret = () =>
   String(process.env.YOUTUBE_OAUTH_STATE_SECRET || '').trim();
 
+const getRequestOrigin = (req) => {
+  if (!req) return '';
+
+  const forwardedProto = String(req.get('x-forwarded-proto') || '')
+    .split(',')[0]
+    .trim();
+  const forwardedHost = String(req.get('x-forwarded-host') || '')
+    .split(',')[0]
+    .trim();
+  const protocol = forwardedProto || req.protocol || 'http';
+  const host = forwardedHost || String(req.get('host') || '').trim();
+  if (!host) return '';
+  return `${protocol}://${host}`;
+};
+
+const normalizeOauthRedirectUri = (value, req) => {
+  const raw = String(value || '').trim();
+  if (!raw) return '';
+
+  const origin = getRequestOrigin(req);
+  if (raw.startsWith('/')) {
+    return origin ? `${origin}${raw}` : '';
+  }
+
+  try {
+    const parsed = new URL(raw);
+    parsed.hash = '';
+    return parsed.toString();
+  } catch {
+    return '';
+  }
+};
+
+const inferCallbackPathFromRequest = (req) => {
+  const baseUrl = String(req?.baseUrl || '').trim();
+  if (baseUrl === '/api/auth' || baseUrl === '/auth') {
+    return `${baseUrl}/youtube/callback`;
+  }
+  return '/auth/youtube/callback';
+};
+
 const getYoutubeOauthConfig = (req) => {
   const clientId = String(
     process.env.YOUTUBE_OAUTH_CLIENT_ID ||
@@ -137,9 +179,9 @@ const getYoutubeOauthConfig = (req) => {
   const clientSecret = String(
     process.env.YOUTUBE_OAUTH_CLIENT_SECRET || process.env.YOUTUBE_CLIENT_SECRET || ''
   ).trim();
-  const redirectUri = String(process.env.YOUTUBE_OAUTH_REDIRECT_URI || '').trim() || (
-    req ? `${req.protocol}://${req.get('host')}/api/auth/youtube/callback` : ''
-  );
+  const envRedirectUri = normalizeOauthRedirectUri(process.env.YOUTUBE_OAUTH_REDIRECT_URI, req);
+  const fallbackRedirectUri = normalizeOauthRedirectUri(inferCallbackPathFromRequest(req), req);
+  const redirectUri = envRedirectUri || fallbackRedirectUri;
   const scope = String(
     process.env.YOUTUBE_OAUTH_SCOPE ||
       'https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly'
@@ -259,9 +301,12 @@ router.post('/login', validateRequest({ body: loginSchema }), async (req, res) =
     const { email, password } = req.body;
 
     const user = await User.findOne({ where: { email } });
-    if (!user || user.password !== password) {
+    if (!user) {
       return res.status(401).json({ error: 'invalid credentials' });
     }
+  if (user.password !== password) {
+  return res.status(401).json({ error: "invalid credentials" });
+}
 
     return res.status(200).json({
       id: user.id,
@@ -356,7 +401,7 @@ router.post('/google', validateRequest({ body: googleAuthSchema }), async (req, 
 
       user = createdUser;
       created = true;
-    } else if (user.role === 'director') {
+    } else if (user.role === 'director' || user.role === 'realisateur') {
       const profile = await DirectorProfil.findByPk(user.id);
       if (!profile) {
         const profileDefaults = buildDirectorDefaultsFromGoogle(tokenInfo, email);
@@ -401,7 +446,7 @@ router.get(
         });
       }
 
-      if (!['director', 'admin'].includes(String(user.role || '').toLowerCase())) {
+      if (!['director', 'realisateur', 'admin'].includes(String(user.role || '').toLowerCase())) {
         return res.status(403).json({
           error: 'FORBIDDEN',
           message: 'Only directors can connect YouTube.',
@@ -432,6 +477,7 @@ router.get(
       return res.status(200).json({
         auth_url: authUrl,
         return_to: returnTo,
+        redirect_uri: redirectUri,
       });
     } catch (error) {
       return res.status(500).json({

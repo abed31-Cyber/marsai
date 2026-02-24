@@ -25,7 +25,8 @@ export async function dashboard(req, res, next) {
     const data = await getComiteDashboard(userId);
     return res.json({
       counts: data.counts,
-      films: serializeFilms(data.films || [])
+      films: serializeFilms(data.films || []),
+      member: data.member ?? null,
     });
   } catch (error) {
     return next(error);

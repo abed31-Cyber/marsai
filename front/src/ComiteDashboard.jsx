@@ -1,18 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
-import {
-  ArrowRight,
-  BarChart3,
-  CalendarDays,
-  CheckCircle2,
-  Clapperboard,
-  Film,
-  LayoutDashboard,
-  MapPin,
-  MessageSquare,
-  ShieldUser,
-  XCircle,
-} from "lucide-react";
+import { Film, ShieldUser } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { t } from "@i18n";
 
 const normalizeStatus = (value) =>
@@ -61,21 +50,95 @@ films.reduce(
 );
 
 const STATUS_META = {
-  notSeen: { label: "Non visionnee", badge: "bg-white/5 text-slate-300" },
-  toDiscuss: { label: "A discuter", badge: "bg-[#2B7FFF]/20 text-[#8BB8FF]" },
-  selected: { label: "Selectionne", badge: "bg-[#D1FAE4] text-[#15803D]" },
-  refused: { label: "Refusee", badge: "bg-[#FEE2E2] text-[#B91C1C]" }
+  notSeen: { badge: "bg-[#F1F5F9] text-[#64748B]" },
+  toDiscuss: { badge: "bg-[#FFEEEC] text-[#FF5845]" },
+  selected: { badge: "bg-[#D1FAE4] text-[#15803D]" },
+  refused: { badge: "bg-[#FEE2E2] text-[#B91C1C]" }
 };
 
 const NAV_ITEMS = [
-  { key: "dashboard", label: "Dashboard", tab: null, icon: LayoutDashboard },
-  { key: "remaining", label: "Films a evaluer", tab: "remaining", icon: Clapperboard },
-  { key: "toDiscuss", label: "A discuter", tab: "toDiscuss", icon: MessageSquare },
-  { key: "selected", label: "Selectionnes", tab: "selected", icon: CheckCircle2 },
-  { key: "refused", label: "Refuses", tab: "refused", icon: XCircle },
-];
+{ key: "dashboard", tab: null },
+{ key: "remaining", tab: "remaining" },
+{ key: "toDiscuss", tab: "toDiscuss" },
+{ key: "selected", tab: "selected" },
+{ key: "refused", tab: "refused" }];
+
+const parseUserId = (value) => {
+  const parsed = Number(String(value ?? "").trim());
+  if (!Number.isFinite(parsed) || parsed <= 0) return null;
+  return String(parsed);
+};
+
+const images = {
+
+}
+
+const StatCard = ({
+  iconTone,
+  pillTone,
+  pillText,
+  value,
+  label,
+  meta,
+  progress,
+  progressTone,
+  dark,
+  icon: Icon
+}) => {
+  // Mapping tone to admin theme colors
+  const getGlowColor = () => {
+     if (pillTone?.includes('blue')) return 'group-hover:shadow-[0_0_20px_rgba(59,130,246,0.3)] group-hover:border-blue-500/50';
+     if (pillTone?.includes('orange')) return 'group-hover:shadow-[0_0_20px_rgba(249,115,22,0.3)] group-hover:border-orange-500/50';
+     if (pillTone?.includes('emerald')) return 'group-hover:shadow-[0_0_20px_rgba(34,242,162,0.3)] group-hover:border-emerald-500/50';
+     if (pillTone?.includes('rose')) return 'group-hover:shadow-[0_0_20px_rgba(239,68,68,0.3)] group-hover:border-rose-500/50';
+     return 'group-hover:shadow-[0_0_20px_rgba(255,255,255,0.1)] group-hover:border-slate-500/50';
+  };
+
+  return (
+  <div
+    className={`group relative flex flex-col gap-4 overflow-hidden rounded-[20px] p-6 transition-all duration-300 backdrop-blur-md border border-white/5 bg-[#0f1117]/80 ${getGlowColor()} hover:-translate-y-1`}>
+    
+    <div className="absolute inset-0 bg-linear-to-br from-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+    
+    <div className="relative z-10 flex items-center justify-between">
+      <div className={`flex h-10 w-10 items-center justify-center rounded-lg transition-all duration-300 bg-white/5 group-hover:scale-110 group-hover:bg-white/10 ring-1 ring-white/10`}>
+        {Icon ? <Icon size={20} className="text-slate-200" /> : <Film size={20} className="text-slate-200" />}
+      </div>
+      {pillText ? (
+        <div
+          className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider border ${
+             pillTone || "bg-slate-800/50 text-slate-300 border-slate-700"
+            }`}
+        >
+          {pillText}
+        </div>
+      ) : null}
+    </div>
+    <div className="relative z-10">
+      <div className="text-3xl font-black tracking-tight text-white font-['Orbitron']">{value}</div>
+      <div className="mt-1 text-[11px] font-bold uppercase tracking-widest text-slate-400">
+        {label}
+      </div>
+    </div>
+    {meta ?
+  <div className="relative z-10 text-[10px] font-medium uppercase tracking-widest text-[#00f2ff] drop-shadow-[0_0_5px_rgba(0,242,255,0.5)]">
+        {meta}
+      </div> :
+  null}
+    {typeof progress === "number" ?
+  <div className="relative z-10 mt-2 h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
+        <div
+      className={`h-full rounded-full ${progressTone || "bg-linear-to-r from-blue-600 to-cyan-500 shadows-[0_0_10px_rgba(0,242,255,0.5)]"}`}
+      style={{ width: `${Math.min(progress, 100)}%` }} />
+      </div> :
+  null}
+  </div>
+  );
+}
+
 
 export default function ComiteDashboard() {
+  const { i18n } = useTranslation();
   const [data, setData] = useState({ counts: null, films: [] });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -90,17 +153,26 @@ export default function ComiteDashboard() {
   const navigate = useNavigate();
   const filmSectionRef = useRef(null);
 
+  const queryUserId =
+  typeof window !== "undefined" ? parseUserId(new URLSearchParams(window.location.search).get("user_id")) : null;
   const storedUserId =
-  typeof window !== "undefined" ? localStorage.getItem("marsai_user_id") : null;
-  const userId =
-  new URLSearchParams(window.location.search).get("user_id") ||
-  storedUserId ||
-  "2";
+  typeof window !== "undefined" ? parseUserId(localStorage.getItem("marsai_user_id")) : null;
+  const userId = queryUserId || storedUserId;
+
+  useEffect(() => {
+    if (!userId) return;
+    localStorage.setItem("marsai_user_id", userId);
+  }, [userId]);
 
   useEffect(() => {
     const load = async () => {
       setLoading(true);
       setError("");
+      if (!userId) {
+        setError(t("Session invalide. Reconnectez-vous."));
+        setLoading(false);
+        return;
+      }
       try {
         const [dashboardRes, listsRes] = await Promise.all([
         fetch(`/api/jury-profiles/dashboard?user_id=${encodeURIComponent(userId)}`),
@@ -115,7 +187,7 @@ export default function ComiteDashboard() {
         const listsPayload = await listsRes.json();
         setLists(listsPayload?.lists || []);
       } catch (err) {
-        setError(err.message || "Erreur inconnue");
+        setError(err.message || t("Erreur inconnue"));
       } finally {
         setLoading(false);
       }
@@ -124,6 +196,7 @@ export default function ComiteDashboard() {
   }, [userId]);
 
   const loadLatestFilmRequest = async () => {
+    if (!userId) return;
     try {
       const response = await fetch(
         `/api/comite-requests/latest?user_id=${encodeURIComponent(userId)}`
@@ -192,6 +265,20 @@ export default function ComiteDashboard() {
   const total = counts.notSeen + counts.toDiscuss + counts.selected + counts.refused;
   const completed = counts.selected + counts.refused;
   const progress = total > 0 ? Math.round(completed / total * 100) : 0;
+  const activeLang = (i18n.resolvedLanguage || i18n.language || "fr").split("-")[0];
+  const navLabels = {
+    dashboard: t("Dashboard"),
+    remaining: t("Films a evaluer"),
+    toDiscuss: t("A discuter"),
+    selected: t("Selectionnes"),
+    refused: t("Refuses"),
+  };
+  const statusLabels = {
+    notSeen: t("Non visionnee"),
+    toDiscuss: t("A discuter"),
+    selected: t("Selectionne"),
+    refused: t("Refusee"),
+  };
 
   const handleNavClick = (item) => {
     setActiveNav(item.key);
@@ -199,6 +286,10 @@ export default function ComiteDashboard() {
       setActiveTab(item.tab);
     }
     if (item.key === "remaining") {
+      if (!userId) {
+        navigate("/login");
+        return;
+      }
       navigate(`/test?user_id=${encodeURIComponent(userId)}`);
       return;
     }
@@ -212,10 +303,14 @@ export default function ComiteDashboard() {
   const handleLogout = () => {
     localStorage.removeItem("marsai_user_id");
     localStorage.removeItem("marsai_user_role");
-    navigate("/");
+    navigate("/login");
   };
 
   const handleRequestMoreFilms = async () => {
+    if (!userId) {
+      setFilmRequestError(t("Session invalide. Reconnectez-vous."));
+      return;
+    }
     setFilmRequestLoading(true);
     setFilmRequestMessage("");
     setFilmRequestError("");
@@ -242,288 +337,375 @@ export default function ComiteDashboard() {
         throw new Error(payload?.message || payload?.error || `HTTP ${response.status}`);
       }
 
-      setFilmRequestMessage(payload?.message || "Demande envoyee a l administrateur.");
+      setFilmRequestMessage(payload?.message || t("Demande envoyee a l administrateur."));
       setFilmRequestStatus("PENDING");
       setFilmRequestRejectionReason("");
       await loadLatestFilmRequest();
     } catch (err) {
-      setFilmRequestError(err.message || "Impossible d envoyer la demande.");
+      setFilmRequestError(err.message || t("Impossible d envoyer la demande."));
     } finally {
       setFilmRequestLoading(false);
     }
   };
 
-  const open = () =>{
-    const bar = document.getElementById("bar")
-    bar.classList.toggle("ml-80")
-
-
-  }
   return (
-    <div className="font-system min-h-screen bg-[#050505] text-slate-100 selection:bg-[#2B7FFF]/30">
-      <section className="relative h-[320px] overflow-hidden">
-        <div className="absolute inset-0 bg-[linear-gradient(135deg,#1C398E_0%,#59168B_50%,#000000_100%)]" />
-        <div className="absolute inset-0 opacity-40 bg-[linear-gradient(180deg,#050505_0%,rgba(0,0,0,0)_100%)]" />
-        <div className="pointer-events-none absolute -left-24 -top-24 h-96 w-96 rounded-full bg-[#2B7FFF]/20 blur-[100px]" />
-        <div className="pointer-events-none absolute right-8 top-8 h-96 w-96 rounded-full bg-[#AD46FF]/20 blur-[100px]" />
-
-        <div className="relative mx-auto flex h-full w-full max-w-[2176px] items-start justify-between px-6 pt-8">
-          <div className="text-[10px] font-bold uppercase tracking-[0.3em] text-white/70">
-            {t("espace comite / profil desktop")}
-          </div>
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="rounded-full border border-white/20 bg-black/30 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.2em] text-white/80 transition hover:border-[#2B7FFF] hover:text-white"
-          >
-            {t("Deconnexion")}
-          </button>
-        </div>
-      </section>
-
-      <main className="relative z-10 -mt-20 pb-16 sm:-mt-24">
-        <div className="mx-auto w-full max-w-[1240px] px-4 sm:px-6">
-          <section className="rounded-[32px] border border-white/10 bg-[#0f0f10] px-7 py-7 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.35)] sm:px-10 sm:py-10 lg:px-12">
-            <div className="flex flex-col gap-10 lg:flex-row lg:items-start lg:justify-between">
-              <div className="flex gap-8">
-                <div className="relative h-28 w-28 shrink-0 sm:h-36 sm:w-36">
-                  <div className="absolute inset-0 rounded-full bg-[linear-gradient(135deg,#2B7FFF_0%,#9810FA_100%)] opacity-50 blur-2xl" />
-                  <div className="relative flex h-full w-full items-center justify-center rounded-full border-4 border-[#050505] bg-[#111111]">
-                    <ShieldUser size={44} />
-                  </div>
-                </div>
-                <div className="space-y-3">
-                  <p className="text-3xl font-black uppercase tracking-[-0.05em] text-white sm:text-5xl">
-                    {t("Comite management")}
-                  </p>
-                  <p className="max-w-[620px] text-sm italic text-white/70">
-                    {t("Analyse rapide des films restants a evaluer et des decisions prises.")}
-                  </p>
-                  <div className="flex flex-wrap gap-3 text-[11px] font-bold uppercase tracking-[0.16em] text-white/45">
-                    <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/20 px-4 py-2">
-                      <MapPin size={14} className="text-[#2B7FFF]" />
-                      {t("Comite international")}
-                    </div>
-                    <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/20 px-4 py-2">
-                      <CalendarDays size={14} className="text-[#AD46FF]" />
-                      {t("Depuis Janvier 2024")}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="w-full rounded-[24px] border border-white/10 bg-white/[0.02] px-7 py-7 lg:w-[360px]">
-                <div className="text-[10px] font-bold uppercase tracking-[0.3em] text-white/40">
-                  {t("Audience")}
-                </div>
-                <div className="mt-4 grid grid-cols-2 gap-4">
-                  <div>
-                    <div className="text-3xl font-black tracking-[-0.05em] text-white">{progress}%</div>
-                    <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/40">{t("Avancement")}</div>
-                  </div>
-                  <div>
-                    <div className="text-3xl font-black tracking-[-0.05em] text-white">{total || 0}</div>
-                    <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/40">{t("Films")}</div>
-                  </div>
-                </div>
-              </div>
+    <div className="min-h-screen w-full bg-[#0a0c11] text-slate-100 font-['Outfit'] selection:bg-[#00f2ff] selection:text-[#0a0c11]">
+      <div className="flex min-h-screen w-full">
+        {/* SIDEBAR */}
+        <aside className="hidden lg:flex w-70 flex-col gap-8 border-r border-white/5 bg-[#0f1117] px-6 py-8 relative overflow-hidden">
+          {/* Neon Glow element sidebar */}
+          <div className="absolute top-0 left-0 w-full h-50 bg-[#3b82f6] opacity-[0.03] blur-[80px] pointer-events-none" />
+          
+          <div className="relative z-10 flex items-center gap-3 px-2">
+            <div className="h-8 w-8 rounded bg-linear-to-br from-[#4f46e5] to-[#0ea5e9] flex items-center justify-center text-white font-bold shadow-[0_0_15px_rgba(59,130,246,0.5)]">
+              M
             </div>
-          </section>
-
-          <section className="mt-8 grid gap-6 lg:grid-cols-3">
-            <div className="relative overflow-hidden rounded-[32px] border border-[#2B7FFF]/25 bg-[linear-gradient(135deg,rgba(21,93,252,0.2)_0%,rgba(28,57,142,0.1)_100%)] px-8 py-8 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.35)]">
-              <Film className="h-6 w-6 text-[#51A2FF]" />
-              <div className="mt-6 text-4xl font-black tracking-[-0.06em] text-white">{completed}</div>
-              <div className="mt-2 text-[10px] font-bold uppercase tracking-[0.2em] text-white/45">{t("Films evalues")}</div>
-              <Film className="pointer-events-none absolute -right-3 -top-3 h-24 w-24 text-white/5" />
-            </div>
-
-            <div className="relative overflow-hidden rounded-[32px] border border-[#F6339A]/25 bg-[linear-gradient(135deg,rgba(230,0,118,0.2)_0%,rgba(134,16,67,0.1)_100%)] px-8 py-8 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.35)]">
-              <MessageSquare className="h-6 w-6 text-[#FB64B6]" />
-              <div className="mt-6 text-4xl font-black tracking-[-0.06em] text-white">{counts.toDiscuss}</div>
-              <div className="mt-2 text-[10px] font-bold uppercase tracking-[0.2em] text-white/45">{t("A discuter")}</div>
-              <MessageSquare className="pointer-events-none absolute -right-3 -top-3 h-24 w-24 text-white/5" />
-            </div>
-
-            <div className="relative overflow-hidden rounded-[32px] border border-[#AD46FF]/25 bg-[linear-gradient(135deg,rgba(152,16,250,0.2)_0%,rgba(89,22,139,0.1)_100%)] px-8 py-8 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.35)]">
-              <BarChart3 className="h-6 w-6 text-[#C27AFF]" />
-              <div className="mt-6 text-4xl font-black tracking-[-0.06em] text-white">{counts.notSeen}</div>
-              <div className="mt-2 text-[10px] font-bold uppercase tracking-[0.2em] text-white/45">{t("Non visionnes")}</div>
-              <BarChart3 className="pointer-events-none absolute -right-3 -top-3 h-24 w-24 text-white/5" />
-            </div>
-          </section>
-
-          <section className="mt-8 rounded-[24px] border border-white/10 bg-white/[0.03] p-3">
-            <div className="flex flex-wrap items-center gap-3">
-              {NAV_ITEMS.map((item) => {
-                const isActive = activeNav === item.key;
-                const NavIcon = item.icon || Film;
-                return (
-                  <button
-                    key={item.key}
-                    type="button"
-                    onClick={() => handleNavClick(item)}
-                    className={`inline-flex items-center gap-2 rounded-2xl px-5 py-3 text-[11px] font-extrabold uppercase tracking-[0.14em] transition ${
-                      isActive
-                        ? "bg-white text-black shadow-[0_20px_25px_-5px_rgba(0,0,0,0.1)]"
-                        : "text-white/60 hover:text-white"
-                    }`}
-                  >
-                    <NavIcon size={14} />
-                    {item.label}
-                    {isActive ? <ArrowRight size={14} /> : null}
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-
-          <div className="mt-6 flex flex-wrap items-center gap-4">
-            <button
-              type="button"
-              onClick={handleRequestMoreFilms}
-              disabled={filmRequestLoading}
-              className="rounded-2xl bg-white px-6 py-3 text-[11px] font-extrabold uppercase tracking-[0.16em] text-black shadow-[0_20px_25px_-5px_rgba(0,0,0,0.15)] transition hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {filmRequestLoading ? t("Envoi...") : t("Demander un film")}
-            </button>
-            <div className="rounded-full border border-white/10 bg-black/20 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.16em] text-white/70">
-              {t("Objectif")} : {total || 0}
-            </div>
+            <span className="text-xl font-black tracking-widest text-white font-['Orbitron']">
+              MARS<span className="text-[#00f2ff]">.AI</span>
+            </span>
           </div>
 
-          <div className="mt-4 max-w-[1000px] space-y-3">
-            {filmRequestStatus ? (
-              <div className="rounded-2xl border border-white/10 bg-[#0f0f10] px-4 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-slate-300">
-                {t("Statut demande")} :{" "}
-                {filmRequestStatus === "PENDING"
-                  ? "EN ATTENTE"
-                  : filmRequestStatus === "APPROVED"
-                  ? "ACCEPTEE"
-                  : filmRequestStatus === "REJECTED"
-                  ? "REFUSEE"
-                  : filmRequestStatus}
-              </div>
-            ) : null}
-
-            {filmRequestStatus === "REJECTED" ? (
-              <div className="rounded-2xl border border-red-500/40 bg-red-950/20 px-4 py-3 text-xs font-semibold tracking-[0.06em] text-red-200">
-                Motif du refus : {filmRequestRejectionReason || "Aucun motif fourni par l administrateur."}
-              </div>
-            ) : null}
-
-            {filmRequestMessage ? (
-              <div className="rounded-2xl border border-green-500/40 bg-green-950/20 px-4 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-green-200">
-                {filmRequestMessage}
-              </div>
-            ) : null}
-
-            {filmRequestError ? (
-              <div className="rounded-2xl border border-red-500/40 bg-red-950/20 px-4 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-red-200">
-                {filmRequestError}
-              </div>
-            ) : null}
-          </div>
-
-          <section className="mt-7 rounded-[24px] border border-white/10 bg-[#0f0f10] px-7 py-7 shadow-[0_4px_10px_rgba(0,0,0,0.05)] sm:mt-8 sm:px-10 sm:py-10 md:px-12">
-            <div className="flex flex-wrap items-center justify-between gap-5">
-              <div>
-                <h2 className="text-lg font-extrabold uppercase tracking-[0.16em] text-white">
-                  {t("Films a evaluer")}
-                </h2>
-                <div className="mt-2 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-300">
-                  {t("Selectionnes ou refuses = retires de la liste")}
-                </div>
-              </div>
-              {loading ? (
-                <span className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">{t("Chargement...")}</span>
-              ) : null}
-            </div>
-
-            <div className="mt-6 flex flex-wrap gap-4">
-              {[
-                { key: "remaining", label: `A evaluer (${remainingFilms.length})` },
-                { key: "notSeen", label: "Non visionnee" },
-                { key: "toDiscuss", label: "A discuter" },
-                { key: "selected", label: "Selectionnes" },
-                { key: "refused", label: "Refuses" },
-                ...customLists.map((list) => ({
-                  key: `list:${list.id}`,
-                  label: `${list.name} (${listTabs[`list:${list.id}`]?.length ?? 0})`,
-                })),
-              ].map((tab) => (
+          <nav className="relative z-10 flex flex-col gap-2 mt-4">
+            {NAV_ITEMS.map((item) => {
+              const isActive = activeNav === item.key;
+              return (
                 <button
-                  key={tab.key}
+                  key={item.key}
                   type="button"
-                  onClick={() => {
-                    setActiveTab(tab.key);
-                    if (["remaining", "toDiscuss", "selected", "refused"].includes(tab.key)) {
-                      setActiveNav(tab.key);
-                    } else {
-                      setActiveNav("remaining");
-                    }
-                  }}
-                  className={`rounded-full px-5 py-2 text-[11px] font-extrabold uppercase tracking-[0.14em] ${
-                    activeTab === tab.key
-                      ? "bg-[linear-gradient(135deg,#2B7FFF_0%,#9810FA_100%)] text-white"
-                      : "bg-white/5 text-slate-300"
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
-
-            {error ? (
-              <div className="mt-6 rounded-2xl border border-red-500/40 bg-red-950/20 px-4 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-red-200">
-                {t("Erreur API :")} {error}
-              </div>
-            ) : null}
-
-            <div ref={filmSectionRef} className="mt-8 space-y-4">
-              {tabItems[activeTab].length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-white/20 px-5 py-6 text-sm text-slate-400">
-                  {t("Aucun film dans cette section.")}
+                  onClick={() => handleNavClick(item)}
+                  className={`group flex items-center gap-4 rounded-xl px-4 py-3.5 text-xs font-bold uppercase tracking-widest transition-all duration-300 ${isActive ?
+                  "bg-linear-to-r from-[#3b82f6]/20 to-[#00f2ff]/10 text-white border border-blue-500/30 shadow-[0_0_15px_rgba(59,130,246,0.2)]" :
+                  "text-slate-400 hover:bg-white/5 hover:text-white border border-transparent"}`
+                  }>
+                  <Film size={18} className={`transition-colors ${isActive ? "text-[#00f2ff]" : "text-slate-500 group-hover:text-white"}`} />
+                  {navLabels[item.key]}
+                </button>);
+            })}
+          </nav>
+          
+          <div className="mt-auto relative z-10">
+             <div className="rounded-xl bg-linear-to-br from-[#131721] to-[#0f1117] p-5 border border-white/5 shadow-lg">
+                <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-2">{t("Votre progression")}</p>
+                <div className="flex items-end justify-between mb-2">
+                   <span className="text-2xl font-black text-white font-['Orbitron']">{progress}%</span>
+                   <span className="text-xs text-[#00f2ff]">{completed}/{total}</span>
                 </div>
-              ) : (
-                tabItems[activeTab].map((film) => (
-                  <div
-                    key={film.id ?? film.title}
-                    role="button"
-                    tabIndex={0}
-                    onClick={() =>
-                      navigate(`/test?user_id=${encodeURIComponent(userId)}&film_id=${film.id}`)
+                <div className="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
+                   <div className="h-full bg-linear-to-r from-[#3b82f6] to-[#00f2ff]" style={{width: `${Math.min(progress, 100)}%`}} />
+                </div>
+             </div>
+          </div>
+        </aside>
+
+
+        <main className="flex-1 bg-[#0a0c11] px-6 py-10 md:px-12 relative overflow-hidden">
+          {/* Background Ambient Glows */}
+          <div className="absolute top-[10%] right-[10%] w-125 h-125 bg-[#a855f7] opacity-[0.03] blur-[100px] pointer-events-none rounded-full" />
+          <div className="absolute bottom-[10%] left-[20%] w-100 h-100 bg-[#3b82f6] opacity-[0.03] blur-[100px] pointer-events-none rounded-full" />
+        
+          <div className="relative z-10 mx-auto flex max-w-7xl flex-col gap-10">
+            {/* Header */}
+            <header className="flex items-center justify-between border-b border-white/5 pb-6">
+              <div className="flex flex-col gap-1">
+                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#00f2ff] drop-shadow-[0_0_8px_rgba(0,242,255,0.4)]">
+                 {t("Systeme d'Evaluation")}
+                </p>
+                <div className="flex items-center gap-3">
+                   <h1 className="text-3xl font-black uppercase text-white font-['Orbitron'] tracking-wide">
+                    {t("Dashboard Comite")}
+                   </h1>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-6">
+                 <div className="inline-flex items-center rounded-full border border-white/10 bg-white/5 p-1">
+                  {["fr", "en"].map((lang) =>
+                  <button
+                    key={lang}
+                    type="button"
+                    onClick={() => i18n.changeLanguage(lang)}
+                    className={`rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-widest transition-all ${
+                    activeLang === lang ?
+                    "bg-[#00f2ff]/15 text-[#00f2ff] shadow-[0_0_12px_rgba(0,242,255,0.25)]" :
+                    "text-slate-400 hover:text-white hover:bg-white/8"}`
                     }
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter" || event.key === " ") {
-                        navigate(`/test?user_id=${encodeURIComponent(userId)}&film_id=${film.id}`);
-                      }
-                    }}
-                    className="flex cursor-pointer items-start justify-between gap-8 rounded-2xl border border-white/10 bg-[#0f0f10] px-6 py-5 transition hover:border-[#2B7FFF]/60 hover:bg-white/5"
-                  >
+                    aria-pressed={activeLang === lang}
+                    title={lang === "fr" ? t("Français") : t("English")}>
+                      {lang.toUpperCase()}
+                    </button>
+                  )}
+                </div>
+
+                 <div className="text-right hidden sm:block">
+                  <p className="text-xs font-bold uppercase tracking-wider text-white">
+                    {t("Expert Member")}
+                  </p>
+                  <p className="text-[10px] font-medium text-slate-500">{t("comite@email.com")}</p>
+                </div>
+                
+                <div className="flex items-center gap-4">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#131721] ring-1 ring-white/10 shadow-[0_0_15px_rgba(0,0,0,0.5)]">
+                    <ShieldUser size={20} className="text-[#00f2ff]" />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="hidden sm:block rounded-full border border-white/10 bg-white/5 px-5 py-2 text-[10px] font-bold uppercase tracking-[0.15em] text-slate-300 transition hover:bg-white/10 hover:text-white hover:border-white/20 hover:shadow-[0_0_15px_rgba(255,255,255,0.05)]">
+                    {t("Deconnexion")}
+                  </button>
+                </div>
+              </div>
+            </header>
+
+            <section className="flex flex-col gap-10">
+              
+              <div className="flex flex-col gap-6 md:flex-row md:items-end justify-between">
+                <div>
+                  <div className="flex items-center gap-3 mb-2">
+                     <span className="h-2 w-2 rounded-full bg-[#00f2ff] animate-pulse" />
+                     <h2 className="text-2xl font-bold tracking-wide text-white font-['Orbitron']">
+                      {t("Overview")}
+                    </h2>
+                  </div>
+                  <p className="text-sm font-light text-slate-400 max-w-lg">
+                    {t("Accedez aux films assignes, enregistrez vos votes et suivez l'evolution de la selection officielle en temps reel.")}
+                  </p>
+                </div>
+                  <button
+                  type="button"
+                  onClick={handleRequestMoreFilms}
+                  disabled={filmRequestLoading}
+                  className="group relative overflow-hidden rounded-lg bg-[#3b82f6] px-6 py-3 text-xs font-bold uppercase tracking-[0.15em] text-white shadow-[0_0_20px_rgba(59,130,246,0.4)] transition-all hover:shadow-[0_0_30px_rgba(59,130,246,0.6)] disabled:opacity-50 disabled:cursor-not-allowed">
+                  <span className="relative z-10 flex items-center gap-2">
+                      {filmRequestLoading ? t("Transmission...") : t("Demander un lot")}
+                      {!filmRequestLoading && <Film size={16} />}
+                  </span>
+                  <div className="absolute inset-0 bg-white/20 opacity-0 transition-opacity group-hover:opacity-100 mix-blend-overlay" />
+                </button>
+              </div>
+
+              {/* Status Messages for Film Request */}
+              <div className="flex flex-col gap-3">
+                 {filmRequestStatus ? (
+                  <div className={`flex items-center gap-3 rounded-xl border px-6 py-4 text-xs font-bold uppercase tracking-widest backdrop-blur-sm ${
+                    filmRequestStatus === "PENDING" ? "border-amber-500/30 bg-amber-500/10 text-amber-500" :
+                    filmRequestStatus === "APPROVED" ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-500" :
+                    filmRequestStatus === "REJECTED" ? "border-rose-500/30 bg-rose-500/10 text-rose-500" :
+                    "border-slate-700 bg-slate-800/50 text-slate-400"
+                  }`}>
+                    {t("Statut demande")} : {filmRequestStatus}
+                  </div>
+                ) : null}
+
+                {filmRequestStatus === "REJECTED" && (
+                  <div className="rounded-xl border border-rose-500/30 bg-rose-500/5 px-6 py-4 text-sm font-medium text-rose-400">
+                    <span className="font-bold uppercase tracking-wider text-rose-500 mr-2">{t("Motif")}:</span> 
+                    {filmRequestRejectionReason || t("Aucun motif fourni par l administration.")}
+                  </div>
+                )}
+              </div>
+
+              {/* KPIS Grid */}
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+                 <div className="md:col-span-2">
+                   <StatCard
+                    pillTone="bg-blue-500/10 text-blue-400 border-blue-500/30"
+                    icon={Film}
+                    pillText={`${t("Quota")} : ${total || 0}`}
+                    value={completed}
+                    label={t("Films traites")}
+                    meta={`${progress}% ${t("completion")}`}
+                    progress={progress}
+                    progressTone="bg-gradient-to-r from-blue-600 to-cyan-400" />
+                 </div>
+
+                 <div className="md:col-span-2">
+                    <StatCard
+                    iconTone="bg-orange-500/10 text-orange-400"
+                    icon={ShieldUser}
+                    pillTone="bg-orange-500/10 text-orange-400 border-orange-500/30"
+                    value={`${completed}/${total || 0}`}
+                    label={t("Avancement Global")}
+                    meta={t("Synchronisation temps reel")}
+                    progress={progress}
+                    progressTone="bg-gradient-to-r from-orange-600 to-amber-500" />
+                 </div>
+                 
+                  <StatCard
+                    pillTone="bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
+                    value={counts.selected}
+                    label={t("Selectionnes")}
+                    meta={t("Confirme")} 
+                  />
+
+                   <StatCard
+                    pillTone="bg-rose-500/10 text-rose-400 border-rose-500/30"
+                    value={counts.refused}
+                    label={t("Refuses")}
+                    meta={t("Rejete")} 
+                  />
+
+                   <StatCard
+                    pillTone="bg-amber-500/10 text-amber-400 border-amber-500/30"
+                    value={counts.toDiscuss}
+                    label={t("A debattre")}
+                    meta={t("En attente")} 
+                  />
+
+                  <StatCard
+                    pillTone="bg-slate-700/30 text-slate-400 border-slate-600/30"
+                    value={counts.notSeen}
+                    label={t("Non vus")}
+                    meta={t("A traites")} 
+                  />
+              </div>
+
+              {/* Films List Section */}
+              <div className="overflow-hidden rounded-[20px] border border-white/5 bg-[#131721]/80 backdrop-blur-md shadow-2xl relative">
+                <div className="border-b border-white/5 bg-white/2 px-8 py-6">
+                  <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
                     <div>
-                      <p className="text-sm font-bold uppercase tracking-[0.08em] text-white">
-                        {film.title || t("Film sans titre")}
-                      </p>
-                      <p className="mt-2 text-[11px] font-extrabold uppercase tracking-[0.16em] text-slate-300">
-                        {film.tri_list_name ? `Liste : ${film.tri_list_name}` : t("Sans liste")}
+                      <h2 className="text-lg font-black uppercase tracking-widest text-white font-['Orbitron']">
+                        {t("Flux de visionnage")}
+                      </h2>
+                      <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[#00f2ff] drop-shadow-[0_0_5px_rgba(0,242,255,0.4)]">
+                        {t("Base de données active")}
                       </p>
                     </div>
-                    <span
-                      className={`rounded-full px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.2em] ${
-                        STATUS_META[getStatusGroup(film)].badge
-                      }`}
-                    >
-                      {STATUS_META[getStatusGroup(film)].label}
-                    </span>
+                    {loading && (
+                      <div className="flex items-center gap-2 px-3 py-1 rounded border border-cyan-500/30 bg-cyan-950/30 text-cyan-400 text-[10px] font-bold uppercase tracking-wider">
+                         <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-cyan-400" />
+                        {t("Data sync...")}
+                      </div>
+                    )}
                   </div>
-                ))
-              )}
-            </div>
-          </section>
-        </div>
-      </main>
-    </div>
-  );
+
+                  <div className="mt-6 flex flex-wrap gap-2 text-[10px] font-bold uppercase tracking-widest">
+                    {[
+                    { key: "remaining", label: `${t("Tous")} (${remainingFilms.length})` },
+                    { key: "notSeen", label: t("Non vus") },
+                    { key: "toDiscuss", label: t("A debattre") },
+                    { key: "selected", label: t("Selection") },
+                    { key: "refused", label: t("Refus") },
+                    ...customLists.map((list) => ({
+                      key: `list:${list.id}`,
+                      label: `${list.name} (${listTabs[`list:${list.id}`]?.length ?? 0})`
+                    }))].
+                    map((tab) =>
+                    <button
+                      key={tab.key}
+                      type="button"
+                      onClick={() => {
+                        setActiveTab(tab.key);
+                        if (["remaining", "toDiscuss", "selected", "refused"].includes(tab.key)) {
+                          setActiveNav(tab.key);
+                        } else {
+                          setActiveNav("remaining");
+                        }
+                      }}
+                      className={`relative overflow-hidden rounded px-4 py-2 transition-all duration-200 border ${activeTab === tab.key ?
+                      "bg-[#3b82f6]/20 border-[#3b82f6]/50 text-white shadow-[0_0_15px_rgba(59,130,246,0.3)]" :
+                      "bg-transparent border-transparent text-slate-500 hover:text-slate-300 hover:bg-white/5 hover:border-white/10"}`
+                      }>
+                        {tab.label}
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {error && (
+                   <div className="m-8 rounded border border-rose-500/30 bg-rose-500/10 px-6 py-4 text-xs font-bold uppercase tracking-widest text-rose-500">
+                    {t("System Error :")} {error}
+                  </div>
+                )}
+
+                <div ref={filmSectionRef} className="space-y-4 p-8 min-h-75">
+                  {tabItems[activeTab].length === 0 ? (
+                  <div className="flex h-64 flex-col items-center justify-center rounded-xl border border-dashed border-white/10 bg-white/2 text-center">
+                      <Film size={32} className="mb-4 text-slate-700" />
+                      <p className="text-xs font-bold uppercase tracking-widest text-slate-600">{t("Aucune donnee dans ce secteur")}</p>
+                    </div> 
+                  ) : (
+                  tabItems[activeTab].map((film) => {
+                     const statusGroup = getStatusGroup(film);
+                     const isImportant = statusGroup === 'toDiscuss';
+                     const isDone = statusGroup === 'selected' || statusGroup === 'refused';
+                     
+	                     return (
+	                      <div
+	                        key={film.id ?? film.title}
+	                        role="button"
+	                        tabIndex={0}
+	                        onClick={() => {
+	                        if (!userId) {
+	                          navigate("/login");
+	                          return;
+	                        }
+	                        navigate(`/test?user_id=${encodeURIComponent(userId)}&film_id=${film.id}`);
+	                      }}
+	                        onKeyDown={(event) => {
+	                          if (event.key === "Enter" || event.key === " ") {
+	                            if (!userId) {
+	                              navigate("/login");
+	                              return;
+	                            }
+	                            navigate(`/test?user_id=${encodeURIComponent(userId)}&film_id=${film.id}`);
+	                          }
+	                        }}
+                        className={`group relative flex cursor-pointer flex-col gap-4 rounded-xl border bg-[#1a1d27]/50 p-4 transition-all duration-200 hover:bg-[#1a1d27] sm:flex-row sm:items-center sm:justify-between
+                          ${isImportant ? 'border-amber-500/40 shadow-[0_0_15px_rgba(245,158,11,0.1)]' : 
+                            isDone ? 'border-white/5 opacity-50 hover:opacity-100' :
+                            'border-white/5 hover:border-cyan-500/30 hover:shadow-[0_0_15px_rgba(6,182,212,0.1)]'
+                          }
+                        `}>
+                            {/* Hover Gradient Effect */}
+                            <div className="absolute inset-x-0 bottom-0 h-px bg-linear-to-r from-transparent via-[#00f2ff] to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
+
+                            <div className="flex items-start gap-4">
+                               <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded bg-white/5 text-sm font-bold transition-all border border-white/10
+                                  ${isImportant ? 'text-amber-500 shadow-[0_0_10px_rgba(245,158,11,0.2)]' :
+                                    isDone ? 'text-slate-500' :
+                                    'text-white group-hover:text-cyan-400 group-hover:border-cyan-500/30 group-hover:shadow-[0_0_10px_rgba(6,182,212,0.2)]'
+                                  }
+                               `}>
+                                  {film.title ? film.title.charAt(0).toUpperCase() : "?"}
+                               </div>
+
+                                <div>
+                                  <p className="text-sm font-bold uppercase tracking-wide text-slate-200 group-hover:text-white transition-colors">
+                                    {film.title || t("Film sans titre")}
+                                  </p>
+                                  <div className="mt-1 flex items-center gap-2">
+                                     <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-slate-500 group-hover:text-[#00f2ff] transition-colors">
+                                      {film.tri_list_name ? film.tri_list_name : t("Standard Flow")}
+                                    </span>
+                                  </div>
+                                </div>
+                            </div>
+
+                            <span
+                          className={`self-start rounded px-2 py-1 text-[9px] font-black uppercase tracking-[0.15em] border sm:self-center 
+                              ${statusGroup === 'toDiscuss' ? 'bg-amber-950/30 text-amber-500 border-amber-500/30 shadow-[0_0_10px_rgba(245,158,11,0.2)]' : ''}
+                              ${statusGroup === 'selected' ? 'bg-emerald-950/30 text-emerald-500 border-emerald-500/30 shadow-[0_0_10px_rgba(16,185,129,0.2)]' : ''}
+                              ${statusGroup === 'refused' ? 'bg-rose-950/30 text-rose-500 border-rose-500/30 shadow-[0_0_10px_rgba(244,63,94,0.2)]' : ''}
+                              ${statusGroup === 'notSeen' ? 'bg-slate-800/30 text-slate-400 border-slate-700/30' : ''}
+                          `}>
+                              {statusLabels[statusGroup]}
+                            </span>
+                              
+                             <div className="absolute right-4 top-1/2 -translate-y-1/2 opacity-0 transition-opacity group-hover:opacity-100 hidden sm:block">
+                                <span className="text-cyan-400 drop-shadow-[0_0_5px_rgba(6,182,212,0.8)]">►</span>
+                             </div>
+                          </div>
+                      )
+                    })
+                  )}
+                </div>
+              </div>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>);
 
 }

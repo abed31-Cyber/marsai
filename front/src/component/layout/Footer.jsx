@@ -1,5 +1,6 @@
 import React from "react";
 import { Twitter, Instagram, Linkedin, Mail } from "lucide-react";
+import { Link } from "react-router";
 import NewslettersLayout from "../newsletter/NewsletterLayout";
 
 /**
@@ -38,10 +39,10 @@ export default function Footer() {
           <div>
             <h4 className="font-bold mb-6 text-sm uppercase tracking-wider">{t("Navigation")}</h4>
             <ul className="space-y-4 text-slate-400 text-sm">
-              <li><a href="#" className="hover:text-orange-500 transition-colors">{t("Programmation")}</a></li>
-              <li><a href="#" className="hover:text-orange-500 transition-colors">{t("La S\xE9lection")}</a></li>
-              <li><a href="#" className="hover:text-orange-500 transition-colors">{t("Billetterie")}</a></li>
-              <li><a href="#" className="hover:text-orange-500 transition-colors">{t("Presse")}</a></li>
+              <li><Link to="/explorer" className="hover:text-orange-500 transition-colors">{t("Programmation")}</Link></li>
+              <li><Link to="/films" className="hover:text-orange-500 transition-colors">{t("La S\xE9lection")}</Link></li>
+              <li><Link to="/register" className="hover:text-orange-500 transition-colors">{t("Inscription")}</Link></li>
+              <li><Link to="/faq" className="hover:text-orange-500 transition-colors">{t("FAQ")}</Link></li>
             </ul>
           </div>
 
@@ -66,8 +67,8 @@ export default function Footer() {
         <div className="border-t border-white/5 pt-8 flex flex-col md:flex-row justify-between items-center text-xs text-slate-600">
           <p>{t("\xA9 2026 Mars.AI Festival. Tous droits r\xE9serv\xE9s.")}</p>
           <div className="flex gap-6 mt-4 md:mt-0">
-            <a href="#" className="hover:text-slate-400">{t("Mentions L\xE9gales")}</a>
-            <a href="#" className="hover:text-slate-400">{t("Confidentialit\xE9")}</a>
+            <Link to="/mentions-legales" className="hover:text-slate-400">{t("Mentions L\xE9gales")}</Link>
+            <Link to="/confidentialite" className="hover:text-slate-400">{t("Confidentialit\xE9")}</Link>
           </div>
         </div>
 

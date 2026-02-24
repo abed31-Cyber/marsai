@@ -97,7 +97,7 @@ const requireAuthenticatedDirector = async (req) => {
   }
 
   const role = String(user.role || "").toLowerCase();
-  if (!["director", "admin"].includes(role)) {
+  if (!["director", "realisateur", "admin"].includes(role)) {
     throw buildHttpError({
       status: 403,
       code: "FORBIDDEN",
@@ -148,7 +148,7 @@ export const submitFilm = async (req, res) => {
       country,
       language,
       original_language,
-      video_url,
+      video_file_url,
       music_credits,
       director_first_name,
       director_last_name,
@@ -186,7 +186,7 @@ export const submitFilm = async (req, res) => {
     }
 
     const videoFile = req.files?.video?.[0] || null;
-    const videoUrl = toNullableString(video_url);
+    const videoUrl = toNullableString(video_file_url);
     if (videoUrl) {
       return res.status(400).json({
         message: "Le lien YouTube manuel n'est plus accepté. Uploadez uniquement un fichier vidéo."
@@ -317,8 +317,8 @@ export const submitFilm = async (req, res) => {
       country: toNullableString(country),
       language: toNullableString(language),
       original_language: toNullableString(original_language),
-      video_url: youtubeReview.videoUrl,
-      video_linkYt_url: null,
+      video_file_url: youtubeReview.videoUrl,
+      video_file_url: null,
 
       poster_url: `/uploads/${poster.filename}`,
       subtitles: subtitlesFile ? `/uploads/${subtitlesFile.filename}` : null,
@@ -422,7 +422,8 @@ export const submitFilmAsync = async (req, res) => {
   let shouldCleanupRequestFiles = true;
   try {
     const { userId: authUserId } = await requireAuthenticatedDirector(req);
-    await requireYoutubeOAuthConnection(authUserId);
+    // YouTube OAuth connection is NOT required for async submission:
+    // the film is saved first, YouTube upload is handled in background queue.
 
     const {
       title,
@@ -434,7 +435,7 @@ export const submitFilmAsync = async (req, res) => {
       country,
       language,
       original_language,
-      video_url,
+      video_file_url,
       music_credits,
       director_first_name,
       director_last_name,
@@ -472,7 +473,7 @@ export const submitFilmAsync = async (req, res) => {
     }
 
     const videoFile = req.files?.video?.[0] || null;
-    const manualVideoUrl = toNullableString(video_url);
+    const manualVideoUrl = toNullableString(video_file_url);
     if (manualVideoUrl) {
       return res.status(400).json({
         message: "Le lien YouTube manuel n'est plus accepté. Uploadez uniquement un fichier vidéo.",
@@ -547,8 +548,8 @@ export const submitFilmAsync = async (req, res) => {
       country: toNullableString(country),
       language: normalizedLanguage,
       original_language: toNullableString(original_language),
-      video_url: null,
-      video_linkYt_url: `/uploads/${videoFile.filename}`,
+      video_file_url: null,
+      video_file_url: `/uploads/${videoFile.filename}`,
 
       poster_url: `/uploads/${poster.filename}`,
       subtitles: subtitlesFile ? `/uploads/${subtitlesFile.filename}` : null,

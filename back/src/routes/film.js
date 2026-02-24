@@ -120,7 +120,7 @@ const filmPatchSchema = z
     country: safeTextOptional(80),
     language: safeTextOptional(80),
     original_language: safeTextOptional(80),
-    video_url: safeUrlOptional,
+    video_file_url: safeUrlOptional,
     music_credits: safeLongTextOptional(2000),
     director_first_name: safeTextOptional(80),
     director_last_name: safeTextOptional(80),
@@ -337,9 +337,9 @@ router.post('/', upload.single('video'), validateRequest({ body: filmCreateSchem
     const { title, year, duration_seconds } = req.body;
 
     // Ajouter le chemin du fichier uploadé
-    const video_url = req.file ? req.file.path : null;
+    const video_file_url = req.file ? req.file.path : null;
 
-    const film = await Film.create({ title, year, duration_seconds, video_url });
+    const film = await Film.create({ title, year, duration_seconds, video_file_url });
 
     res.status(201).json(film);
   } catch (error) {
@@ -396,7 +396,7 @@ router.patch(
         updates.poster_url = `/uploads/${req.files.poster[0].filename}`;
       }
       if (req.files?.video?.[0]) {
-        updates.video_linkYt_url = `/uploads/${req.files.video[0].filename}`;
+        updates.video_file_url = `/uploads/${req.files.video[0].filename}`;
       }
       if (req.files?.subtitles?.[0]) {
         updates.subtitles = `/uploads/${req.files.subtitles[0].filename}`;
@@ -527,7 +527,7 @@ router.delete('/:id', authMiddleware, validateRequest({ params: filmIdParams }),
       return res.status(403).json({ error: 'FORBIDDEN', message: 'not owner' });
     }
 
-    const youtubeSources = [film.video_url, film.video_linkYt_url]
+    const youtubeSources = [film.video_file_url, film.video_file_url]
       .map((value) => String(value || '').trim())
       .filter(Boolean);
 

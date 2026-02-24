@@ -1,12 +1,17 @@
 import React, { useEffect, useState } from "react";
 import { ArrowRight, Info, Sparkles, Clock, Ticket, Users, Eye } from "lucide-react";
+import { useSiteContent } from "../../context/SiteContentContext";
 import MarsBackground from "./MarsBackground";
-import body from "../../../image/body.png";   
+import test5 from "../../../image/test5.png";  
+
+
 import { t } from "@i18n";
 import { useNavigate } from "react-router";
 
 
 export default function HeroSection() {
+  const { siteData } = useSiteContent();
+  const { hero, general } = siteData;
   const navigate = useNavigate();
 
   const handleParticipate = () => {
@@ -71,7 +76,7 @@ export default function HeroSection() {
       {/* LAYER 1 : L'Image statique de Marseille */}
       <div className="absolute inset-0 z-0 opacity-60 mix-blend-screen">
         <img
-          src={body}
+          src={test5}
           alt={t("Marseille Futuriste")}
           className="w-full h-full object-cover scale-105" // scale-105 pour un léger effet de zoom si tu animes plus tard
         />
@@ -79,11 +84,11 @@ export default function HeroSection() {
 
       {/* LAYER 2 : Le Dégradé Sombre (CRUCIAL pour la lisibilité) */}
       {/* Il est plus sombre en bas pour que le texte et les boutons ressortent bien */}
-      <div className="absolute inset-0 z-[1] bg-gradient-to-t from-[#050505] via-transparent to-transparent" />
+      <div className="absolute inset-0 z-1 bg-linear-to-t from-[#050505] via-transparent to-transparent" />
 
       {/* LAYER 3 (Optionnel) : L'animation Three.js pour le mouvement */}
       {/* On utilise mix-blend-screen et une faible opacité pour que les particules s'ajoutent à l'image sans la cacher */}
-      <div className="absolute inset-0 z-[2] opacity-40 mix-blend-screen pointer-events-none">
+      <div className="absolute inset-0 z-2 opacity-40 mix-blend-screen pointer-events-none">
         <MarsBackground />
       </div>
 
@@ -105,22 +110,24 @@ export default function HeroSection() {
           className="font-black tracking-tighter mb-6 leading-[1.1] drop-shadow-2xl"
           style={{ fontSize: 'clamp(3rem, 6vw, 8rem)' }}
         >
-          {t("IMAGINEZ DES FUTURS")} <br />
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-400 via-pink-500 to-purple-500">
-            {t("SOUHAITABLES")}
+          {hero.titleLine1} <br />
+          <span 
+            className="text-transparent bg-clip-text bg-linear-to-r from-red-400 via-pink-500 to-purple-500"
+            style={{ backgroundImage: `linear-gradient(to right, ${general.primaryColor}, #ec4899)` }}
+          >
+            {hero.titleLine2}
           </span>
         </h1>
 
         {/* Sous-titre */}
         <p className="text-lg md:text-xl text-slate-200 font-medium tracking-wide max-w-3xl mb-10 leading-relaxed drop-shadow-md">
-          {t("Le festival de courts-métrage de 60 secondes réalisés par IA.")} <br />
-          {t("2 jours d'immersion au coeur de Marseille.")}
+          {hero.subtitle}
         </p>
 
         {/* --- COMPTE À REBOURS --- */}
         <div className="mb-10 w-full flex justify-center">
           {timeLeft === null ? (
-            <div className="text-2xl md:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-red-600 animate-pulse uppercase tracking-widest text-center">
+            <div className="text-2xl md:text-4xl font-black text-transparent bg-clip-text bg-linear-to-r from-orange-500 to-red-600 animate-pulse uppercase tracking-widest text-center">
               {t("Le festival commence maintenant !")}
             </div>
           ) : (
@@ -161,9 +168,10 @@ export default function HeroSection() {
         <div className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto mb-16">
           <button
             onClick={handleParticipate}
-            className="w-full sm:w-auto px-8 py-4 bg-orange-500 text-white font-bold rounded-full hover:bg-orange-600 hover:shadow-[0_0_20px_rgba(249,115,22,0.4)] transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full sm:w-auto px-8 py-4 text-white font-bold rounded-full hover:shadow-[0_0_20px_rgba(249,115,22,0.4)] transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer"
+            style={{ backgroundColor: general.primaryColor }}
           >
-            <span>{t("PARTICIPER MAINTENANT")}</span>
+            <span>{hero.buttonText}</span>
             <ArrowRight className="w-5 h-5" />
           </button>
 
@@ -191,40 +199,42 @@ export default function HeroSection() {
             {/* Carte 1 */}
             <div className="flex flex-col gap-2 p-4 rounded-xl hover:bg-white/5 transition-colors">
               <h3 className="text-red-400 font-mono text-sm uppercase flex items-center gap-2">
-                <Clock className="w-4 h-4" /> {t("Durée")}
+                <Clock className="w-4 h-4" /> {hero.stat1?.label || t("DURÉE")}
               </h3>
-              <p className="text-5xl font-bold text-white">{t("1 minute")}</p>
+              <p className="text-5xl font-bold text-white">{hero.stat1?.value || "1 minute"}</p>
               <p className="text-xs text-slate-300">
-                {t("FORMAT ULTRA-COURT")}<br />
-                {t("POUR MAXIMISER")}<br />
-                {t("L'IMPACT CREATIF.")}
+                {hero.stat1?.sub || "FORMAT ULTRA-COURT"}
               </p>
             </div>
             {/* Carte 2 */}
             <div className="flex flex-col gap-2 p-4 rounded-xl hover:bg-white/5 transition-colors">
               <h3 className="text-cyan-400 font-mono text-sm uppercase flex items-center gap-2">
-                <Ticket className="w-4 h-4" /> {t("Accès")}
+                <Ticket className="w-4 h-4" /> {hero.stat2?.label || t("ACCÈS")}
               </h3>
-              <p className="text-2xl font-bold text-white">{t("GRATUIT")}</p>
-              <p className="text-xs text-slate-300">{t("CONFERENCES ET")}<br />{t("WORKSHOPS")} <br>
-              </br>{t("ACCESSIBLES A TOUS")}
+              <p className="text-2xl font-bold text-white">{hero.stat2?.value || "GRATUIT"}</p>
+              <p className="text-xs text-slate-300">
+                {hero.stat2?.sub || "CONFERENCES ET WORKSHOPS"}
               </p>
             </div>
             {/* Carte 3 */}
             <div className="flex flex-col gap-2 p-4 rounded-xl hover:bg-white/5 transition-colors">
               <h3 className="text-purple-400 font-mono text-sm uppercase flex items-center gap-2">
-                <Users className="w-4 h-4" /> {t("Public")}
+                <Users className="w-4 h-4" /> {hero.stat3?.label || t("PUBLIC")}
               </h3>
-              <p className="text-2xl font-bold text-white">{t("POUR TOUS")}</p>
-              <p className="text-xs text-slate-300">{t("PROFESSIONNELS")}, <br></br>{t("ETUDIANT ET CURIEUX")}</p>
+              <p className="text-2xl font-bold text-white">{hero.stat3?.value || "POUR TOUS"}</p>
+              <p className="text-xs text-slate-300">
+                {hero.stat3?.sub || "PROFESSIONNELS & CURIEUX"}
+              </p>
             </div>
             {/* Carte 4 */}
             <div className="flex flex-col gap-2 p-4 rounded-xl hover:bg-white/5 transition-colors">
               <h3 className="text-pink-400 font-mono text-sm uppercase flex items-center gap-2">
-                <Eye className="w-4 h-4" /> {t("Vision")}
+                <Eye className="w-4 h-4" /> {hero.stat4?.label || t("VISION")}
               </h3>
-              <p className="text-2xl font-bold text-white">{t("EXPERTISE")}</p>
-              <p className="text-xs text-slate-300">{t("RENCONTREZ LES LEADERS")} <br></br>{t("MONDIAUX DE L'IA")}</p>
+              <p className="text-2xl font-bold text-white">{hero.stat4?.value || "EXPERTISE"}</p>
+              <p className="text-xs text-slate-300">
+                 {hero.stat4?.sub || "RENCONTREZ LES LEADERS"}
+              </p>
             </div>
           </div>
         </div>

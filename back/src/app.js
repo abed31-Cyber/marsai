@@ -34,6 +34,7 @@ import comiteListsRouter from './routes/comiteLists.js';
 import comiteFilmsRouter from './routes/comiteFilms.js';
 import comiteAssignmentsRouter from './routes/comiteAssignments.js';
 import comiteRequestsRouter from './routes/comiteRequests.js';
+import siteContentRouter from './routes/siteContent.js';
 import youtubeRouter from './routes/youtube.js';
 import adminControlRouter from './routes/admin/index.js';
 import i18n from './middleware/i18n.js';
@@ -108,6 +109,7 @@ apiRouter.use('/admin', adminControlRouter);
 apiRouter.use('/comite-lists', comiteListsRouter);
 apiRouter.use('/comite-films', comiteFilmsRouter);
 apiRouter.use('/comite-requests', comiteRequestsRouter);
+apiRouter.use('/site-content', siteContentRouter);
 app.use('/api', apiRouter);
 
 // catch 404 and forward to error handler

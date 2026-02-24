@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
+import { useTranslation } from "react-i18next";
 import BlurText from "../reactbits/BlurText";
 import {
   LayoutDashboard,
@@ -15,9 +16,11 @@ import {
   Menu,
   X,
   Rocket,
-  Satellite } from
+  Satellite, 
+  Palette} from
 "lucide-react";
 import "./admin.css";
+import AdminSiteManagement from "./AdminSiteManagement";
 
 /**
  * Layout principal pour le dashboard admin - MarsIA Theme
@@ -25,47 +28,55 @@ import "./admin.css";
  */
 import { t } from "@i18n";
 export default function AdminLayout({ children }) {
+  const { i18n } = useTranslation();
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
+  const activeLang = (i18n.resolvedLanguage || i18n.language || "fr").split("-")[0];
 
   // Menu de navigation admin avec icônes Lucide
   const menuItems = [
   {
     path: "/admin/dashboard",
-    label: "Tableau de bord",
+    label: t("Tableau de bord"),
     icon: LayoutDashboard
   },
   {
     path: "/admin/selection-period",
-    label: "Période de sélection",
+    label: t("Période de sélection"),
     icon: Calendar
   },
   {
     path: "/admin/films",
-    label: "Films",
+    label: t("Films"),
     icon: Film
   },
   {
     path: "/admin/users",
-    label: "Utilisateurs",
+    label: t("Utilisateurs"),
     icon: Users
   },
   {
     path: "/admin/jury",
-    label: "Comite",
+    label: t("Comite"),
     icon: Users
   },
   {
     path: "/admin/partners",
-    label: "Partenaires",
+    label: t("Partenaires"),
     icon: Handshake
   },
   {
     path: "/admin/newsletters",
-    label: "Newsletters",
+    label: t("Newsletters"),
     icon: Mail
+  },
+
+  {
+    path: "/admin/cms",
+    label: t("Gestion du Site"), 
+    icon: Palette
   }];
 
 
@@ -105,7 +116,7 @@ export default function AdminLayout({ children }) {
         isMobile && !sidebarOpen ? "marsia-sidebar-mobile-closed" : ""}`}>
 
         {/* Ambient glow effect */}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#00f2ff]/5 via-transparent to-[#a855f7]/5 pointer-events-none" />
+        <div className="absolute inset-0 bg-linear-to-b from-[#00f2ff]/5 via-transparent to-[#a855f7]/5 pointer-events-none" />
         
         {/* Header Sidebar */}
         <div className="relative p-5 border-b border-white/10 flex items-center justify-between">
@@ -169,7 +180,7 @@ export default function AdminLayout({ children }) {
                       <span className={`ml-3 text-sm font-medium tracking-wide transition-colors duration-300 ${
                     active ? "text-[#f1f5f9]" : "text-[#94a3b8] group-hover:text-[#f1f5f9]"}`
                     }>
-                        {t(item.label)}
+                        {item.label}
                       </span>
                     }
                     {active && sidebarOpen &&
@@ -186,7 +197,7 @@ export default function AdminLayout({ children }) {
 
         {/* System Status */}
         {sidebarOpen &&
-        <div className="px-4 py-3 mx-4 mb-4 rounded-xl bg-white/[0.02] border border-white/5">
+        <div className="px-4 py-3 mx-4 mb-4 rounded-xl bg-white/2 border border-white/5">
             <div className="flex items-center gap-2 mb-2">
               <Satellite className="w-4 h-4 text-[#22f2a2]" />
               <span className="text-[10px] text-[#64748b] uppercase tracking-widest">{t("System Status")}</span>
@@ -222,7 +233,7 @@ export default function AdminLayout({ children }) {
         </div>
 
         {/* Bottom glow */}
-        <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-[#a855f7]/10 to-transparent pointer-events-none" />
+        <div className="absolute bottom-0 left-0 right-0 h-32 bg-linear-to-t from-[#a855f7]/10 to-transparent pointer-events-none" />
       </aside>
 
       {isMobile && sidebarOpen ?
@@ -238,6 +249,23 @@ export default function AdminLayout({ children }) {
       <main className="flex-1 overflow-auto marsia-main-content">
         {/* Scanline overlay */}
         <div className="marsia-scanlines pointer-events-none" />
+        <div className="fixed right-4 top-4 z-55 inline-flex items-center rounded-full border border-white/10 bg-black/45 p-1 backdrop-blur-md">
+          {["fr", "en"].map((lang) =>
+          <button
+            key={lang}
+            type="button"
+            onClick={() => i18n.changeLanguage(lang)}
+            className={`rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-widest transition-all ${
+            activeLang === lang ?
+            "bg-[#00f2ff]/18 text-[#00f2ff] shadow-[0_0_12px_rgba(0,242,255,0.25)]" :
+            "text-slate-400 hover:bg-white/10 hover:text-white"}`
+            }
+            aria-pressed={activeLang === lang}
+            title={lang === "fr" ? "Français" : "English"}>
+              {lang.toUpperCase()}
+            </button>
+          )}
+        </div>
         {isMobile ?
         <button
           type="button"

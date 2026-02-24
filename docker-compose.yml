@@ -58,6 +58,8 @@ services:
       DB_USER: user
       DB_PASSWORD: user
       NODE_ENV: development
+      SEED_DEMO: "${SEED_DEMO:-true}"
+      SEED_DEMO_FILMS: "${SEED_DEMO_FILMS:-true}"
       NPM_CONFIG_PRODUCTION: "false"
       PORT: 3000
       RESEND_API_KEY: "${RESEND_API_KEY:-}"
@@ -69,7 +71,7 @@ services:
       YOUTUBE_CLIENT_ID: "${YOUTUBE_CLIENT_ID:-}"
       YOUTUBE_CLIENT_SECRET: "${YOUTUBE_CLIENT_SECRET:-}"
       YOUTUBE_REFRESH_TOKEN: "${YOUTUBE_REFRESH_TOKEN:-}"
-      YOUTUBE_OAUTH_REDIRECT_URI: "${YOUTUBE_OAUTH_REDIRECT_URI:-http://localhost:3000/api/auth/youtube/callback}"
+      YOUTUBE_OAUTH_REDIRECT_URI: "${YOUTUBE_OAUTH_REDIRECT_URI:-http://localhost:3000/auth/youtube/callback}"
       YOUTUBE_OAUTH_STATE_SECRET: "${YOUTUBE_OAUTH_STATE_SECRET:?Set YOUTUBE_OAUTH_STATE_SECRET in .env}"
       YOUTUBE_TOKEN_ENCRYPTION_KEY: "${YOUTUBE_TOKEN_ENCRYPTION_KEY:?Set YOUTUBE_TOKEN_ENCRYPTION_KEY in .env}"
       FRONTEND_BASE_URL: "${FRONTEND_BASE_URL:-http://localhost:5173}"
@@ -88,7 +90,7 @@ services:
     volumes:
       - ./back:/app/back
       - /app/back/node_modules
-    command: sh -c "npm install --include=dev && npm run db:migrate:docker && npm run db:seed:all:docker && npm run dev"
+    command: sh -c "npm install --include=dev && npm run i18n:extract && npm run db:migrate:docker && (npm run db:seed:all:docker || true) && npm run dev"
 
   api_worker:
     build:
@@ -127,7 +129,7 @@ services:
     volumes:
       - ./back:/app/back
       - /app/back/node_modules
-    command: sh -c "npm install --include=dev && npm run worker:youtube"
+    command: sh -c "npm install --include=dev && npm run i18n:extract && npm run worker:youtube"
 
   front:
     image: node:20-alpine
@@ -149,7 +151,7 @@ services:
       - /app/front/node_modules
     depends_on:
       - bergamot
-    command: sh -c "npm ci --include=dev && npm run host:i18n"
+    command: sh -c "mkdir -p node_modules && find node_modules -mindepth 1 -maxdepth 1 -exec rm -rf {} + && npm ci --include=dev --no-audit --no-fund && npm run host:i18n"
 
   bergamot:
     image: mozilla/translation-service:latest

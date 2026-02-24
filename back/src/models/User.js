@@ -1,8 +1,9 @@
+// import argon2 from 'argon2';
 import { DataTypes } from 'sequelize';
 
 /**
  * Defines the User model used for authentication and role-based access.
- * @params {import('sequelize').Sequelize} sequelize - Sequelize instance.
+ * @param {import('sequelize').Sequelize} sequelize - Sequelize instance.
  * @return {import('sequelize').ModelStatic<any>} Sequelize User model.
  */
 const createUser = (sequelize) => {
@@ -28,7 +29,7 @@ const createUser = (sequelize) => {
         },
       },
       role: {
-        type: DataTypes.ENUM('admin', 'comite', 'director', 'jury', 'visitor'),
+        type: DataTypes.ENUM('admin', 'comite', 'director', 'realisateur', 'jury', 'visitor'),
         allowNull: false,
       },
       created_at: {
@@ -46,6 +47,18 @@ const createUser = (sequelize) => {
       timestamps: false,
     }
   );
+
+  // // Hachage avant création
+  // User.beforeCreate(async (user) => {
+  //   user.password = await argon2.hash(user.password);
+  // });
+
+  // // Hachage avant mise à jour si le password change
+  // User.beforeUpdate(async (user) => {
+  //   if (user.changed('password')) {
+  //     user.password = await argon2.hash(user.password);
+  //   }
+  // });
 
   return User;
 };

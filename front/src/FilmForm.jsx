@@ -211,6 +211,7 @@ export default function FilmSubmissionForm() {
     [location.search]
   );
   const subtitlesSource = watch("subtitles_source", "upload");
+  const videoSource = watch("video_source", "upload");
   const filmId =
     searchParams.get("film_id") ||
     searchParams.get("id") ||
@@ -356,22 +357,26 @@ export default function FilmSubmissionForm() {
   };
 
   const ensureYoutubeConnected = async (userId) => {
-    const response = await fetch("/api/auth/youtube/status", {
-      headers: {
-        "x-user-id": userId
-      }
-    });
+    try {
+      const response = await fetch("/api/auth/youtube/status", {
+        headers: {
+          "x-user-id": userId
+        }
+      });
 
-    const payload = await response.json().catch(() => null);
-    if (!response.ok) {
-      throw new Error(payload?.message || `HTTP ${response.status}`);
-    }
-    if (!payload?.connected) {
-      throw new Error(
-        "Connectez votre chaîne YouTube dans votre profil réalisateur avant de finaliser la soumission."
-      );
+      const payload = await response.json().catch(() => null);
+      if (!response.ok) {
+        console.warn("YouTube status check failed:", payload?.message);
+        return;
+      }
+      if (!payload?.connected) {
+        console.warn("YouTube non connecté — la soumission continue, l'upload YouTube sera traité en arrière-plan.");
+      }
+    } catch (error) {
+      console.warn("Impossible de vérifier le statut YouTube:", error.message);
     }
   };
+  
 
   const onSubmit = async (data) => {
     try {
@@ -449,7 +454,8 @@ export default function FilmSubmissionForm() {
       const safe = parsed.data;
 
       const hasVideoFile = data.video && data.video.length;
-      const videoMissing = !isEditMode && !hasVideoFile;
+      const hasVideoUrl = data.video_source === "url" && data.video_file_url?.trim();
+      const videoMissing = !isEditMode && !hasVideoFile && !hasVideoUrl;
 
       if (missing || videoMissing) {
         toast.error("Vous devez remplir tous les champs obligatoires");
@@ -511,6 +517,9 @@ export default function FilmSubmissionForm() {
       }
       if (data.subtitles && data.subtitles.length) {
         formData.append("subtitles", data.subtitles[0]);
+      }
+      if (data.video_source === "url" && data.video_file_url?.trim()) {
+        formData.append("video_file_url", data.video_file_url.trim());
       }
       // Champs boolean
       formData.append(
@@ -590,12 +599,13 @@ export default function FilmSubmissionForm() {
     } catch (err) {
       console.error("Erreur fetch:", err);
       setSubmitStatus("❌ " + err.message);
-      setSubmissionProgress((prev) => ({
-        ...prev,
-        active: prev.active,
-        stage: "failed",
-        message: err?.message || prev.message,
-      }));
+      toast.error(err.message);
+      setSubmissionProgress({
+        active: false,
+        progress: 0,
+        message: "",
+        stage: "",
+      });
     } finally {
       setIsSubmittingForm(false);
     }
@@ -686,6 +696,8 @@ export default function FilmSubmissionForm() {
           ai_methodology: film.ai_methodology ?? "",
           subtitles_source: film.subtitles_source ?? "upload",
           subtitles_mediawen_ref: film.subtitles_mediawen_ref ?? "",
+          video_source: film.video_file_url ? "url" : "upload",
+          video_file_url: film.video_file_url ?? "",
           rights_confirmed: Boolean(film.rights_confirmed),
           rules_acceptation: Boolean(film.rules_acceptation),
           promo_consent: Boolean(film.promo_consent),
@@ -751,13 +763,13 @@ export default function FilmSubmissionForm() {
 
   return (
     <div className="min-h-screen bg-[#050505] font-system text-slate-200 selection:bg-[#2B7FFF]/30">
-      <section className="relative min-h-[360px] overflow-hidden sm:min-h-[400px]">
+      <section className="relative min-h-90 overflow-hidden sm:min-h-100">
         <div className="absolute inset-0 bg-[linear-gradient(135deg,#1C398E_0%,#59168B_50%,#000000_100%)]" />
         <div className="absolute inset-0 bg-[linear-gradient(180deg,#050505_0%,rgba(0,0,0,0)_100%)]" />
         <div className="pointer-events-none absolute -left-24 -top-24 h-96 w-96 rounded-full bg-[#2B7FFF]/20 blur-[100px]" />
         <div className="pointer-events-none absolute right-8 top-8 h-96 w-96 rounded-full bg-[#AD46FF]/20 blur-[100px]" />
 
-        <div className="relative mx-auto flex min-h-[360px] w-full max-w-[2176px] flex-col gap-4 px-6 pb-12 pt-5 sm:min-h-[400px] sm:gap-6 sm:pb-14">
+        <div className="relative mx-auto flex min-h-90 w-full max-w-544 flex-col gap-4 px-6 pb-12 pt-5 sm:min-h-100 sm:gap-6 sm:pb-14">
           <div className="flex items-center justify-between">
             <button
               type="button"
@@ -793,14 +805,14 @@ export default function FilmSubmissionForm() {
             </div>
           </div>
 
-          <div className="mx-auto -mt-2 flex w-full max-w-[980px] flex-col items-center pt-0 pb-2 text-center sm:-mt-3 sm:pt-1 sm:pb-3">
+          <div className="mx-auto -mt-2 flex w-full max-w-245 flex-col items-center pt-0 pb-2 text-center sm:-mt-3 sm:pt-1 sm:pb-3">
             <div className="mb-4 text-xs font-bold uppercase tracking-[0.22em] text-[#8BB8FF]">
               {t("APPEL \xC0 PROJETS 2026")}
             </div>
             <h1 className="text-4xl font-black uppercase tracking-[-0.05em] text-white sm:text-5xl lg:text-6xl">
               {isEditMode ? t("Modifier un film") : t("Soumettre un film")}
             </h1>
-            <p className="mx-auto mt-3 max-w-[760px] text-center text-sm leading-8 text-white/70 sm:mt-4">
+            <p className="mx-auto mt-3 max-w-190 text-center text-sm leading-8 text-white/70 sm:mt-4">
               {isEditMode
                 ? t("Mettez a jour les informations de votre film. Les champs marques par une etoile (*) sont obligatoires.")
                 : t("Transmettez les elements techniques, l'usage de l'IA et la composition de votre equipe. Tous les champs marques par une etoile (*) sont obligatoires.")}
@@ -810,7 +822,7 @@ export default function FilmSubmissionForm() {
       </section>
 
       <main className="relative z-10 -mt-12 pb-20 sm:-mt-16">
-        <div className="mx-auto w-full max-w-[1240px] px-4 sm:px-6">
+        <div className="mx-auto w-full max-w-310 sm:px-6">
           <form onSubmit={handleSubmit(onSubmit, onInvalid)} className="space-y-14 pt-0 sm:pt-1" noValidate>
 
         {submitIssues.length ?
@@ -828,7 +840,7 @@ export default function FilmSubmissionForm() {
           {t("IDENTIT\xC9 DU FILM")}
         </p>
         {/* 01. Identité du film */}
-        <fieldset className={SECTION_CARD_CLASS}>
+        <div className={SECTION_CARD_CLASS}>
 
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <div className="flex-1">
@@ -978,14 +990,14 @@ export default function FilmSubmissionForm() {
                       addMusicCredit(musicInput);
                     }
                   }}
-                  className="min-w-[200px] flex-1 bg-transparent py-1 text-sm text-slate-200 placeholder-slate-500 focus:outline-none"
+                  className="min-w-50 flex-1 bg-transparent py-1 text-sm text-slate-200 placeholder-slate-500 focus:outline-none"
                   placeholder={t("Ajoutez un cr\xE9dit puis Entr\xE9e")} />
 
               </div>
             </div>
             <input type="hidden" {...register("music_credits", { required: true })} />
           </div>
-        </fieldset>
+        </div>
 
 
         <p className={SECTION_TITLE_CLASS}>
@@ -993,22 +1005,59 @@ export default function FilmSubmissionForm() {
           {t("M\xC9DIA & DIFFUSION")}
         </p>
         {/* 02. Média & Diffusion */}
-        <fieldset className={SECTION_CARD_CLASS}>
+        <div className={SECTION_CARD_CLASS}>
           {isEditMode ?
             <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
               {t("La vidéo ne peut pas être remplacée en mode édition. Créez une nouvelle soumission pour changer la vidéo.")}
             </div> :
-            <div>
-              <label className="block text-xs uppercase font-semibold text-slate-400 mb-1" htmlFor="video">{t("Fichier vidéo *")}</label>
-              <input
-                {...register("video")}
-                id="video"
-                type="file"
-                accept="video/*"
-                className="w-full rounded-md border border-white/15 bg-[#111217] py-2 px-3 text-sm file:mr-4 file:rounded-md file:border-0 file:bg-[#1b1f2a] file:text-slate-200 file:px-4 file:py-2 file:text-xs file:font-semibold" />
-              <p className="mt-2 text-xs text-slate-400">
-                {t("Votre vidéo sera uploadée automatiquement sur YouTube. La soumission est validée uniquement après contrôle automatique (droits, restrictions, contenu sensible).")}
-              </p>
+            <div className="space-y-4">
+              <label className="block text-xs uppercase font-semibold text-slate-400 mb-1">{t("Source de la vidéo *")}</label>
+              <div className="flex flex-col md:flex-row md:items-center gap-3 text-xs text-slate-300">
+                <label className="flex items-center gap-2">
+                  <input
+                    type="radio"
+                    value="upload"
+                    {...register("video_source")}
+                    defaultChecked
+                    className="h-4 w-4 text-[#2B7FFF] focus:ring-[#51A2FF]" />
+                  {t("Upload fichier vidéo")}
+                </label>
+                <label className="flex items-center gap-2">
+                  <input
+                    type="radio"
+                    value="url"
+                    {...register("video_source")}
+                    className="h-4 w-4 text-[#2B7FFF] focus:ring-[#51A2FF]" />
+                  {t("Lien YouTube")}
+                </label>
+              </div>
+
+              {videoSource !== "url" ?
+                <div>
+                  <label className="block text-xs uppercase font-semibold text-slate-400 mb-1" htmlFor="video">{t("Fichier vidéo *")}</label>
+                  <input
+                    {...register("video")}
+                    id="video"
+                    type="file"
+                    accept="video/*"
+                    className="w-full rounded-md border border-white/15 bg-[#111217] py-2 px-3 text-sm file:mr-4 file:rounded-md file:border-0 file:bg-[#1b1f2a] file:text-slate-200 file:px-4 file:py-2 file:text-xs file:font-semibold" />
+                  <p className="mt-2 text-xs text-slate-400">
+                    {t("Votre vidéo sera uploadée automatiquement sur YouTube. La soumission est validée uniquement après contrôle automatique (droits, restrictions, contenu sensible).")}
+                  </p>
+                </div> :
+                <div>
+                  <label className="block text-xs uppercase font-semibold text-slate-400 mb-1" htmlFor="video_file_url">{t("Lien YouTube de votre film *")}</label>
+                  <input
+                    {...register("video_file_url")}
+                    id="video_file_url"
+                    type="url"
+                    className="w-full rounded-md border border-white/15 bg-[#111217] py-2 px-3 text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#51A2FF]"
+                    placeholder="https://www.youtube.com/watch?v=..." />
+                  <p className="mt-2 text-xs text-slate-400">
+                    {t("Collez l'URL complète de votre vidéo YouTube (ex: https://www.youtube.com/watch?v=xxxx).")}
+                  </p>
+                </div>
+              }
             </div>
           }
 
@@ -1020,7 +1069,7 @@ export default function FilmSubmissionForm() {
 
             </label>
 
-            <div className="sm:w-[280px] sm:h-[180px] rounded-md border border-dashed border-white/15 bg-[#111217] flex items-center justify-center cursor-pointer hover:border-[#2B7FFF] transition relative overflow-hidden">
+            <div className="sm:w-70 sm:h-45 rounded-md border border-dashed border-white/15 bg-[#111217] flex items-center justify-center cursor-pointer hover:border-[#2B7FFF] transition relative overflow-hidden">
               <input
                 {...register("poster")}
                 id="poster"
@@ -1089,7 +1138,7 @@ export default function FilmSubmissionForm() {
 
             }
           </div>
-        </fieldset>
+        </div>
 
 
         <p className={SECTION_TITLE_CLASS}>
@@ -1097,7 +1146,7 @@ export default function FilmSubmissionForm() {
           {t("D\xC9CLARATION TECHNOLOGIQUE")}
         </p>
         {/* 03. Déclaration technologique */}
-        <fieldset className={`${SECTION_CARD_CLASS} border-[#AD46FF]/40 text-slate-300`}>
+        <div className={`${SECTION_CARD_CLASS} border-[#AD46FF]/40 text-slate-300`}>
 
           <p className="text-xs border border-white/15 rounded-md p-4 leading-tight">
             {t("MARS.A.I exige une transparence totale sur l'utilisation de l'intelligence artificielle.\n            S\xE9lectionnez tous les outils g\xE9n\xE9ratifs sollicit\xE9s dans votre processus cr\xE9atif.")}
@@ -1204,14 +1253,14 @@ export default function FilmSubmissionForm() {
               {errors.ai_methodology && <p className="text-red-400 text-xs mt-1">{errors.ai_methodology.message}</p>}
             </div>
           </div>
-        </fieldset>
+        </div>
 
         <p className={SECTION_TITLE_CLASS}>
           <span className={SECTION_TITLE_INDEX_CLASS}>04</span>
           {t("COORDONN\xC9ES DU R\xC9ALISATEUR")}
         </p>
         {/* 04. Coordonnées du réalisateur */}
-        <fieldset className={SECTION_CARD_CLASS}>
+        <div className={SECTION_CARD_CLASS}>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs uppercase font-semibold text-slate-400 mb-1" htmlFor="director_first_name">{t("Pr\xE9nom*")}</label>
@@ -1444,7 +1493,7 @@ export default function FilmSubmissionForm() {
             <input type="hidden" {...register("director_social_links", { required: true })} />
             {errors.director_social_links && <p className="text-red-300 text-xs mt-2">{errors.director_social_links.message}</p>}
           </div>
-        </fieldset>
+        </div>
 
 
 
@@ -1453,7 +1502,7 @@ export default function FilmSubmissionForm() {
                 {t("CERTIFICATIONS")}
               </p>
               {/* 05. Certifications */}
-              <fieldset className={SECTION_CARD_CLASS}>
+              <div className={SECTION_CARD_CLASS}>
 
                 <label className="flex items-start gap-3 text-xs text-slate-300 m-px">
                   <input
@@ -1500,7 +1549,7 @@ export default function FilmSubmissionForm() {
 
                   <span>{t("J'autorise l'utilisation d'extraits \xE0 des fins de promotion.")}</span>
                 </label>
-              </fieldset>
+              </div>
 
               {/* Footer */}
               <div className="text-center text-xs italic text-slate-300 mt-6">
@@ -1508,7 +1557,7 @@ export default function FilmSubmissionForm() {
               </div>
 
               {submissionProgress.active && !isEditMode ?
-                <div className="mx-auto mt-5 w-full max-w-[560px] rounded-xl border border-white/15 bg-[#111217] px-4 py-3">
+                <div className="mx-auto mt-5 w-full max-w-140 rounded-xl border border-white/15 bg-[#111217] px-4 py-3">
                   <div className="mb-2 flex items-center justify-between gap-4 text-xs text-slate-300">
                     <span className="truncate">{submissionProgress.message || "Traitement en cours..."}</span>
                     <span className="font-semibold text-[#8BB8FF]">{submissionProgress.progress}%</span>
