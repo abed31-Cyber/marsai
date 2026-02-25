@@ -22,6 +22,7 @@ import createPartner from './Partner.js';
 import createPlaylist from './Playlist.js';
 import createPrices from './Prices.js';
 import createSelectionPeriod from './SelectionPeriod.js';
+import createSiteContent from './SiteContent.js';
 import createUser from './User.js';
 import createUserYoutubeOAuth from './UserYoutubeOAuth.js';
 
@@ -74,6 +75,7 @@ const Partner = createPartner(sequelize);
 const Playlist = createPlaylist(sequelize);
 const Prices = createPrices(sequelize);
 const SelectionPeriod = createSelectionPeriod(sequelize);
+const SiteContent = createSiteContent(sequelize);
 const User = createUser(sequelize);
 const UserYoutubeOAuth = createUserYoutubeOAuth(sequelize);
 
@@ -98,6 +100,7 @@ const db = {
   Playlist,
   Prices,
   SelectionPeriod,
+  SiteContent,
   User,
   UserYoutubeOAuth,
 };
@@ -125,6 +128,7 @@ export {
   Playlist,
   Prices,
   SelectionPeriod,
+  SiteContent,
   User,
   UserYoutubeOAuth,
 };

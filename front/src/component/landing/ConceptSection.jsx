@@ -1,10 +1,18 @@
 import React from "react";
 import { Timer, Sparkles, Target, ArrowUpRight } from "lucide-react";
-import { t } from "@i18n";
+import { useTranslation } from "react-i18next";
+import { useSiteContent } from "../../context/SiteContentContext";
+import { useScrollReveal, useStaggerReveal } from "../../hooks/useScrollReveal";
 
 export default function ConceptSection() {
-  // Données des cartes pour faciliter la maintenance
-  const features = [
+  const { t } = useTranslation();
+  const { siteData } = useSiteContent();
+  const conceptData = siteData?.concept || {};
+  const sectionRef = useScrollReveal();
+  const gridRef = useStaggerReveal();
+
+  // Données par défaut si aucune donnée dynamique
+  const defaultFeatures = [
     {
       id: 1,
       title: "3000",
@@ -17,7 +25,7 @@ export default function ConceptSection() {
     {
       id: 2,
       title: "+60",
-      description: t("Le nombre de professionnels de l'IA générative et personnalités mobilisé lorsq du festival."),
+      description: t("Le nombre de professionnels de l'IA générative et personnalités mobilisé lors du festival."),
       icon: Sparkles,
       color: "#a855f7", // Violet
       bgGlow: "rgba(168, 85, 247, 0.1)",
@@ -34,8 +42,24 @@ export default function ConceptSection() {
     }
   ];
 
+  // Si des items sont présents dans siteData, on les utilise en mixant avec le style par défaut
+  const features = (conceptData.items && conceptData.items.length > 0)
+    ? conceptData.items.map((item, i) => {
+        // Recycle les styles (couleurs, icones) des defaultFeatures
+        const baseStyle = defaultFeatures[i % defaultFeatures.length];
+        return {
+          ...baseStyle,
+          id: i, // Nouvel ID
+          title: item.title,
+          description: item.description
+        };
+      })
+    : defaultFeatures;
+
+  const description = t(conceptData.description || "Fruit du Mobile Film Festival et de son expertise, et porté par la Plateforme, Mars.A.I vise une portée mondiale : plus de 120 pays attendus, plus de 600 films en compétition, et une communauté créative au cœur du festival.");
+  
   return (
-    <section className="relative w-full py-24 bg-[#050505] text-white overflow-hidden">
+    <section ref={sectionRef} className="relative w-full py-24 overflow-hidden scroll-reveal" style={{ backgroundColor: 'var(--theme-bg-deep)', color: 'var(--theme-text-primary)' }}>
       
       {/* Background Decor (Lignes subtiles) */}
       <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
@@ -44,7 +68,7 @@ export default function ConceptSection() {
         
         {/* --- Header de Section --- */}
         <div className="mb-16">
-          <span className="text-[#00f2ff] font-mono text-sm tracking-widest uppercase mb-2 block">
+          <span className="text-t-primary font-mono text-sm tracking-widest uppercase mb-2 block">
             {t("LE CONCEPT")}
           </span>
           <h2 className="text-4xl md:text-6xl font-black uppercase tracking-tighter text-white">
@@ -53,20 +77,21 @@ export default function ConceptSection() {
               {t("PROJETÉS")}
             </span>
           </h2>
-          <p className="text-slate-400 text-lg leading-relaxed mt-4">
-            {t("Fruit du Mobile Film Festival et de son expertise, et porté par la Plateforme, Mars.A.I vise une portée mondiale : plus de 120 pays attendus, plus de 600 films en compétition, et une communauté créative au cœur du festival.")}
+          {/* Description dynamique */}
+          <p className="text-t-text-sub text-lg leading-relaxed mt-4 max-w-4xl">
+            {description}
           </p>
         </div>
 
         {/* --- Grille des Cartes --- */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div ref={gridRef} className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {features.map((feature) => {
             const Icon = feature.icon;
             
             return (
               <div 
                 key={feature.id}
-                className="group relative p-8 rounded-2xl bg-[#09090b] border border-white/5 overflow-hidden transition-all duration-500 hover:-translate-y-2"
+                className="stagger-item group relative p-8 rounded-2xl bg-t-surface border border-white/5 overflow-hidden transition-all duration-500 hover:-translate-y-2"
               >
                 {/* Hover Border Gradient (Magie CSS) */}
                 <div 
@@ -95,15 +120,15 @@ export default function ConceptSection() {
                       strokeWidth={1.5}
                     />
                   </div>
-                  <ArrowUpRight className="w-5 h-5 text-slate-600 group-hover:text-white transition-colors" />
+                  <ArrowUpRight className="w-5 h-5 text-t-muted group-hover:text-white transition-colors" />
                 </div>
 
                 {/* Contenu Texte */}
-                <h3 className="text-2xl font-bold mb-3 uppercase tracking-wide font-sans">
-                  {feature.title}
+                <h3 className="text-2xl font-bold mb-3 uppercase tracking-wide font-sans text-white">
+                  {t(feature.title)}
                 </h3>
-                <p className="text-slate-400 text-sm leading-relaxed">
-                  {feature.description}
+                <p className="text-t-text-sub text-sm leading-relaxed">
+                  {t(feature.description)}
                 </p>
 
                 {/* Petite barre de progression décorative en bas */}

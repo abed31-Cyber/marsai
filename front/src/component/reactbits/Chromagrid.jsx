@@ -162,7 +162,7 @@ const ChromaGrid = ({
       {items.map((c, i) => (
         <article
           key={i}
-          className="chroma-card bg-[#09090b]"
+          className="chroma-card bg-t-surface"
           onMouseMove={handleCardMove}
           onClick={() => handleCardClick(c.url)}
           style={{
@@ -179,7 +179,7 @@ const ChromaGrid = ({
               <h3 className="name text-white font-bold text-lg">{c.title}</h3>
               <p className="role text-sm text-orange-500 font-mono">{c.subtitle}</p>
             </div>
-            {c.handle && <span className="handle text-xs text-slate-500 border border-white/10 px-2 py-1 rounded">{c.handle}</span>}
+            {c.handle && <span className="handle text-xs text-t-muted border border-white/10 px-2 py-1 rounded">{c.handle}</span>}
           </footer>
         </article>
       ))}

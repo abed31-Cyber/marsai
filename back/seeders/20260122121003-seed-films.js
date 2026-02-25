@@ -24,7 +24,7 @@ const seeder = {
           poster_url: 'https://example.com/poster.jpg',
           poster_thumb_url: 'https://example.com/poster_thumb.jpg',
           subtitles: 'en',
-          video_url: 'https://example.com/video.mp4',
+          video_file_url: 'https://example.com/video.mp4',
           yt_status: 'pending',
           yt_reason_message: null,
           selection_status: 'submitted',

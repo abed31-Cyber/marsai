@@ -1,5 +1,185 @@
 import React, { useState } from 'react';
-import SocialMediaService from '../services/socialMediaService';
+
+const extractYouTubeId = (input) => {
+  const raw = String(input || "").trim();
+  if (!raw) return "";
+
+  if (/^[A-Za-z0-9_-]{11}$/.test(raw)) return raw;
+
+  try {
+    const parsed = new URL(raw);
+    const host = parsed.hostname.replace(/^www\./, "").toLowerCase();
+    if (host === "youtu.be") {
+      return parsed.pathname.split("/").filter(Boolean)[0] || "";
+    }
+    if (host.endsWith("youtube.com") || host.endsWith("youtube-nocookie.com")) {
+      if (parsed.pathname === "/watch") {
+        return parsed.searchParams.get("v") || "";
+      }
+      const parts = parsed.pathname.split("/").filter(Boolean);
+      if (parts.length >= 2 && ["embed", "shorts", "live"].includes(parts[0])) {
+        return parts[1] || "";
+      }
+    }
+  } catch {
+    // ignore URL parse failure
+  }
+
+  const fallback = raw.match(/(?:v=|\/)([A-Za-z0-9_-]{11})(?:[?&#/]|$)/);
+  return fallback?.[1] || "";
+};
+
+const normalizeUrl = (value) => {
+  const raw = String(value || "").trim();
+  if (!raw) return "";
+  if (/^https?:\/\//i.test(raw)) return raw;
+  if (/^\/\//.test(raw)) return `https:${raw}`;
+  return raw;
+};
+
+const getOrigin = () => {
+  if (typeof window === "undefined") return "http://localhost:5173";
+  return window.location.origin || "http://localhost:5173";
+};
+
+const getCurrentPageUrl = () => {
+  if (typeof window === "undefined") return "";
+  return window.location.href || "";
+};
+
+const copyText = async (value) => {
+  const text = String(value || "");
+  if (!text) return false;
+  try {
+    if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // fallback below
+  }
+  try {
+    if (typeof document === "undefined") return false;
+    const input = document.createElement("textarea");
+    input.value = text;
+    input.setAttribute("readonly", "");
+    input.style.position = "absolute";
+    input.style.left = "-9999px";
+    document.body.appendChild(input);
+    input.select();
+    const ok = document.execCommand("copy");
+    document.body.removeChild(input);
+    return Boolean(ok);
+  } catch {
+    return false;
+  }
+};
+
+const openInNewTab = (url) => {
+  if (!url || typeof window === "undefined") return false;
+  window.open(url, "_blank", "noopener,noreferrer");
+  return true;
+};
+
+const SocialMediaService = {
+  prepareShareData(film) {
+    const safeFilm = film && typeof film === "object" ? film : {};
+    const title = String(safeFilm.title || "").trim() || "Film";
+    const directorName = String(
+      safeFilm.directorName ||
+      safeFilm.director_name ||
+      `${safeFilm.director_first_name || ""} ${safeFilm.director_last_name || ""}`
+    ).trim();
+
+    const youtubeCandidates = [
+      safeFilm.youtube_url,
+      safeFilm.video_file_url,
+      safeFilm.video_link_yt_url,
+      safeFilm.video_url,
+    ].map(normalizeUrl).filter(Boolean);
+
+    let youtubeUrl = youtubeCandidates.find((url) => /youtu(\.be|be\.com|be-nocookie\.com)/i.test(url)) || "";
+    const youtubeId = extractYouTubeId(youtubeUrl || youtubeCandidates[0] || "");
+    if (!youtubeUrl && youtubeId) {
+      youtubeUrl = `https://www.youtube.com/watch?v=${youtubeId}`;
+    }
+
+    const filmId = Number(safeFilm.id);
+    const pageUrl = filmId > 0
+      ? `${getOrigin()}/film/${filmId}`
+      : getCurrentPageUrl();
+
+    const shareUrl = youtubeUrl || pageUrl;
+    const shareText = directorName ? `${title} • ${directorName}` : title;
+
+    return {
+      isValid: Boolean(shareUrl),
+      title,
+      directorName,
+      pageUrl,
+      youtubeUrl,
+      shareUrl,
+      shareText,
+    };
+  },
+
+  isWebShareAvailable() {
+    return typeof navigator !== "undefined" && typeof navigator.share === "function";
+  },
+
+  isMobileDevice() {
+    if (typeof navigator === "undefined") return false;
+    return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "");
+  },
+
+  async shareOn(platform, shareData) {
+    if (!shareData?.isValid) return false;
+
+    const url = encodeURIComponent(shareData.shareUrl);
+    const text = encodeURIComponent(shareData.shareText);
+
+    switch (platform) {
+      case "copy":
+        return copyText(shareData.shareUrl);
+      case "youtube":
+        return openInNewTab(shareData.youtubeUrl || shareData.shareUrl);
+      case "native":
+        if (!this.isWebShareAvailable()) return false;
+        try {
+          await navigator.share({
+            title: shareData.title,
+            text: shareData.shareText,
+            url: shareData.shareUrl,
+          });
+          return true;
+        } catch {
+          return false;
+        }
+      case "facebook":
+        return openInNewTab(`https://www.facebook.com/sharer/sharer.php?u=${url}`);
+      case "twitter":
+        return openInNewTab(`https://twitter.com/intent/tweet?url=${url}&text=${text}`);
+      case "whatsapp":
+        return openInNewTab(`https://wa.me/?text=${text}%20${url}`);
+      case "linkedin":
+        return openInNewTab(`https://www.linkedin.com/sharing/share-offsite/?url=${url}`);
+      case "telegram":
+        return openInNewTab(`https://t.me/share/url?url=${url}&text=${text}`);
+      case "reddit":
+        return openInNewTab(`https://www.reddit.com/submit?url=${url}&title=${text}`);
+      case "pinterest":
+        return openInNewTab(`https://pinterest.com/pin/create/button/?url=${url}&description=${text}`);
+      case "email":
+        if (typeof window === "undefined") return false;
+        window.location.href = `mailto:?subject=${encodeURIComponent(shareData.title)}&body=${text}%20${url}`;
+        return true;
+      case "qrcode":
+        return openInNewTab(`https://api.qrserver.com/v1/create-qr-code/?size=1024x1024&data=${url}`);
+      default:
+        return false;
+    }
+  },
+};
 
 /**
  * Composant de partage pour vidéos YouTube
@@ -12,7 +192,7 @@ const YouTubeShare = ({ film }) => {
   // Préparer toutes les données de partage via le service
   const shareData = SocialMediaService.prepareShareData(film);
   const canUseWebShare = SocialMediaService.isWebShareAvailable();
-  const isMobile = SocialMediaService.isMobileDevice();
+  const safeFilm = film && typeof film === "object" ? film : {};
 
   // Copier le lien
   const handleCopyLink = async () => {
@@ -45,15 +225,15 @@ const YouTubeShare = ({ film }) => {
 
   return (
     <>
-      <div className="bg-white rounded-lg shadow-lg p-6">
-        <h3 className="text-xl font-bold mb-2 text-gray-800">
+      <div className="p-6 rounded-2xl bg-[#09090b] border border-white/5 backdrop-blur-xl">
+        <h3 className="text-lg font-mono uppercase tracking-widest text-slate-400 mb-2">
           Partager ce film
         </h3>
         
-        {film.title && (
-          <p className="text-sm text-gray-600 mb-6">
-            <span className="font-semibold">{film.title}</span>
-            {film.directorName && <span> • {film.directorName}</span>}
+        {safeFilm.title && (
+         <p className="text-sm text-slate-500 mb-6">
+            <span className="font-semibold">{safeFilm.title}</span>
+            {safeFilm.directorName && <span> • {safeFilm.directorName}</span>}
           </p>
         )}
 

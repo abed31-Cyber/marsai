@@ -54,7 +54,7 @@ describe('sequelize model validators', () => {
       year: 2026,
       duration_seconds: 120,
       poster_url: '/uploads/poster.png',
-      video_url: 'uploads/films/demo.mp4',
+      video_file_url: 'uploads/films/demo.mp4',
     });
 
     await expect(film.validate()).resolves.toBeTruthy();

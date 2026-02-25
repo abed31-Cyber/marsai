@@ -1,5 +1,8 @@
+import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { t } from "@i18n";
 import Tooltip from "../../component/sharedComponent/Tooltip.jsx";
+import { getCountryOptions } from "../../constants/countries.js";
 
 function FilmIdentity({ 
   register, 
@@ -10,13 +13,19 @@ function FilmIdentity({
   addMusicCredit,
   removeMusicCredit 
 }) {
+  const { i18n } = useTranslation();
+  const countryOptions = useMemo(
+    () => getCountryOptions(i18n.resolvedLanguage || i18n.language || "fr"),
+    [i18n.resolvedLanguage, i18n.language]
+  );
+
   return (
     <>
-      <p className="font-semibold tracking-wide text-[#FF5845] drop-shadow-sm -700 text-sm mb-4">
+      <p className="font-semibold tracking-wide text-t-error drop-shadow-sm -700 text-sm mb-4">
         {t("01. IDENTITÉ DU FILM")}
       </p>
       
-      <fieldset className="bg-white rounded-lg shadow-md p-8 space-y-6">
+      <div className="bg-white rounded-lg shadow-md p-8 space-y-6">
         <div className="flex flex-col md:flex-row md:space-x-8 gap-4">
           <div className="flex-1">
             <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="title">
@@ -85,13 +94,18 @@ function FilmIdentity({
             <label className="block text-xs uppercase font-semibold text-gray-500 mb-1" htmlFor="country">
               {t("Pays d'origine*")}
             </label>
-            <input
+            <select
               {...register("country", { required: true })}
               id="country"
-              type="text"
-              className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-600"
-              placeholder={t("France")}
-            />
+              className="w-full rounded-md border border-gray-300 bg-gray-100 py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600"
+            >
+              <option value="">{t("Sélectionnez un pays")}</option>
+              {countryOptions.map((country) => (
+                <option key={country.code} value={country.value}>
+                  {country.label}
+                </option>
+              ))}
+            </select>
             {errors.country && <p className="text-red-300 text-xs mt-1">{errors.country.message}</p>}
           </div>
 
@@ -194,7 +208,7 @@ function FilmIdentity({
           </div>
           <input type="hidden" {...register("music_credits", { required: true })} />
         </div>
-      </fieldset>
+      </div>
     </>
   );
 }

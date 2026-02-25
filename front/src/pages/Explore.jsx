@@ -41,7 +41,7 @@ const extractFilmTools = (film) => {
 };
 
 export default function Explore() {
-  const { i18n } = useTranslation();
+  const { i18n, t } = useTranslation();
   const uiLang = i18n.resolvedLanguage || i18n.language || "fr";
   const [films, setFilms] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -77,7 +77,7 @@ export default function Explore() {
         setFilms(mappedItems);
       } catch (err) {
         if (err.name === "AbortError") return;
-        setError(err.message || "Erreur lors du chargement des films.");
+        setError(err.message || t("Erreur lors du chargement des films."));
         setFilms([]);
       } finally {
         setLoading(false);
@@ -129,28 +129,28 @@ export default function Explore() {
   }, [films, searchQuery, selectedTool]);
 
   return (
-    <div className="min-h-screen bg-[#050505] text-white font-sans">
+    <div className="min-h-screen font-sans" style={{ backgroundColor: 'var(--theme-bg-deep)', color: 'var(--theme-text-primary)' }}>
       <div className="container mx-auto px-4 pb-14 pt-28 sm:px-6">
         <div className="mb-8 flex flex-col gap-4 md:mb-10 md:flex-row md:items-end md:justify-between">
           <div>
             <span className="mb-2 inline-flex items-center gap-2 text-sm font-mono uppercase tracking-widest text-cyan-400">
-              <SlidersHorizontal className="h-4 w-4" /> Explorer
+              <SlidersHorizontal className="h-4 w-4" /> {t("Explorer")}
             </span>
-            <h1 className="text-4xl font-black uppercase tracking-tighter md:text-6xl">Tous les films</h1>
+            <h1 className="text-4xl font-black uppercase tracking-tighter md:text-6xl">{t("Tous les films")}</h1>
             <p className="mt-3 text-sm text-slate-400">
-              {filteredFilms.length} / {films.length} film{films.length > 1 ? "s" : ""}
+              {filteredFilms.length} / {films.length} {t("film(s)")}
             </p>
           </div>
         </div>
 
         <div className="mb-8 grid grid-cols-1 gap-3 rounded-2xl border border-white/10 bg-white/5 p-4 md:grid-cols-[1fr_300px] md:gap-4">
-          <label className="flex h-11 items-center gap-2 rounded-xl border border-white/10 bg-[#0e1118] px-3 text-sm text-slate-300 focus-within:border-cyan-400">
-            <Search className="h-4 w-4 text-slate-500" />
+          <label className="flex h-11 items-center gap-2 rounded-xl border border-white/10 bg-t-bg px-3 text-sm text-t-text-sub focus-within:border-cyan-400">
+            <Search className="h-4 w-4 text-t-muted" />
             <input
               type="text"
               value={searchQuery}
               onChange={(event) => setSearchQuery(event.target.value)}
-              placeholder="Rechercher un film, un réalisateur, un outil IA"
+              placeholder={t("Rechercher un film, un réalisateur, un outil IA")}
               className="w-full bg-transparent text-sm text-white placeholder:text-slate-500 outline-none"
             />
           </label>
@@ -158,9 +158,9 @@ export default function Explore() {
           <select
             value={selectedTool}
             onChange={(event) => setSelectedTool(event.target.value)}
-            className="h-11 rounded-xl border border-white/10 bg-[#0e1118] px-3 text-sm text-white outline-none focus:border-cyan-400"
+            className="h-11 rounded-xl border border-white/10 bg-t-bg px-3 text-sm text-white outline-none focus:border-cyan-400"
           >
-            <option value="all">Tools: Tous</option>
+            <option value="all">{t("Tools: Tous")}</option>
             {toolsOptions.map((tool) => (
               <option key={tool} value={tool}>
                 {tool}
@@ -177,13 +177,13 @@ export default function Explore() {
 
         {loading ? (
           <div className="rounded-2xl border border-white/10 bg-white/5 px-6 py-12 text-center text-slate-300">
-            Chargement des films...
+            {t("Chargement des films...")}
           </div>
         ) : null}
 
         {!loading && !filteredFilms.length ? (
           <div className="rounded-2xl border border-white/10 bg-white/5 px-6 py-12 text-center text-slate-300">
-            Aucun film ne correspond à ce filtre.
+            {t("Aucun film ne correspond à ce filtre.")}
           </div>
         ) : null}
 
@@ -193,7 +193,7 @@ export default function Explore() {
               <Link
                 key={film.id || `${film.title}-${film.directorName}`}
                 to={film.id ? `/film/${film.id}` : "/explorer"}
-                className="group block overflow-hidden rounded-2xl border border-white/10 bg-[#0b0d12] transition hover:-translate-y-1 hover:border-cyan-400/50"
+                className="group block overflow-hidden rounded-2xl border border-white/10 bg-t-bg-deep transition hover:-translate-y-1 hover:border-cyan-400/50"
               >
                 <div className="relative aspect-video overflow-hidden">
                   <img
@@ -202,7 +202,7 @@ export default function Explore() {
                     className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
-                  <span className="absolute right-2 top-2 rounded-full bg-black/70 px-2 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-slate-200">
+                  <span className="absolute right-2 top-2 rounded-full bg-black/70 px-2 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-t-text">
                     {film.durationLabel}
                   </span>
                 </div>
@@ -212,10 +212,10 @@ export default function Explore() {
                     <h2 className="line-clamp-1 text-base font-bold text-white group-hover:text-cyan-300">
                       {film.title}
                     </h2>
-                    <span className="text-xs text-slate-400">{film.yearLabel}</span>
+                    <span className="text-xs text-t-text-sub">{film.yearLabel}</span>
                   </div>
 
-                  <p className="line-clamp-1 text-sm text-slate-400">de {film.directorName}</p>
+                  <p className="line-clamp-1 text-sm text-slate-400">{t("de")} {film.directorName}</p>
 
                   <div className="flex flex-wrap gap-1.5">
                     {film.parsedTools.slice(0, 3).map((tool) => (
@@ -228,7 +228,7 @@ export default function Explore() {
                     ))}
                     {!film.parsedTools.length ? (
                       <span className="rounded-full border border-white/10 bg-white/5 px-2 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">
-                        Sans tools
+                        {t("Sans tools")}
                       </span>
                     ) : null}
                   </div>

@@ -14,11 +14,11 @@ function Technology({
 }) {
   return (
     <>
-      <p className="font-semibold tracking-wide uppercase text-xs mb-4 text-[#FF5845] drop-shadow-sm -700">
+      <p className="font-semibold tracking-wide uppercase text-xs mb-4 text-t-error drop-shadow-sm -700">
         {t("03. DÉCLARATION TECHNOLOGIQUE")}
       </p>
       
-      <fieldset className="bg-gray-900 text-gray-300 rounded-lg p-8 space-y-6">
+      <div className="bg-gray-900 text-gray-300 rounded-lg p-8 space-y-6">
         <p className="text-xs border border-gray-700 rounded-md p-4 leading-tight">
           {t("MARS.A.I exige une transparence totale sur l'utilisation de l'intelligence artificielle.\n            Sélectionnez tous les outils génératifs sollicités dans votre processus créatif.")}
         </p>
@@ -129,7 +129,7 @@ function Technology({
             {errors.ai_methodology && <p className="text-red-400 text-xs mt-1">{errors.ai_methodology.message}</p>}
           </div>
         </div>
-      </fieldset>
+      </div>
     </>
   );
 }

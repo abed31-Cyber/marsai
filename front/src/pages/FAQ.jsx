@@ -36,7 +36,7 @@ export default function FAQ() {
   };
 
   return (
-    <div className="min-h-screen bg-[#050505] text-white font-sans pt-24">
+    <div className="min-h-screen font-sans pt-24" style={{ backgroundColor: 'var(--theme-bg-deep)', color: 'var(--theme-text-primary)' }}>
       {/* <Navbar /> est géré dans App.jsx */}
       
       <div className="container mx-auto px-6 max-w-4xl">
@@ -52,7 +52,7 @@ export default function FAQ() {
               Fréquentes
             </span>
           </h1>
-          <p className="text-slate-400">
+          <p className="text-t-text-sub">
             Tout ce que vous devez savoir sur le festival Mars.AI, le processus de sélection et l'avenir du cinéma.
           </p>
         </div>
@@ -64,7 +64,7 @@ export default function FAQ() {
               key={index}
               className={`rounded-2xl border transition-all duration-300 ${
                 openIndex === index 
-                  ? "bg-[#09090b] border-orange-500/50 shadow-[0_0_20px_rgba(249,115,22,0.1)]" 
+                  ? "bg-t-surface border-orange-500/50 shadow-[0_0_20px_rgba(249,115,22,0.1)]" 
                   : "bg-transparent border-white/10 hover:border-white/30"
               }`}
             >
@@ -72,7 +72,7 @@ export default function FAQ() {
                 onClick={() => toggleFAQ(index)}
                 className="w-full flex justify-between items-center p-6 text-left focus:outline-none"
               >
-                <span className={`font-bold text-lg ${openIndex === index ? "text-white" : "text-slate-300"}`}>
+                <span className={`font-bold text-lg ${openIndex === index ? "text-white" : "text-t-text-sub"}`}>
                   {item.question}
                 </span>
                 <ChevronDown 
@@ -87,7 +87,7 @@ export default function FAQ() {
                   openIndex === index ? "max-h-48 opacity-100" : "max-h-0 opacity-0"
                 }`}
               >
-                <div className="p-6 pt-0 text-slate-400 leading-relaxed border-t border-white/5 mt-2">
+                <div className="p-6 pt-0 text-t-text-sub leading-relaxed border-t border-white/5 mt-2">
                   {item.answer}
                 </div>
               </div>
@@ -99,7 +99,7 @@ export default function FAQ() {
         <div className="bg-gradient-to-r from-purple-900/20 to-blue-900/20 rounded-3xl p-8 md:p-12 text-center border border-white/10">
           <MessageSquare className="w-10 h-10 text-white mx-auto mb-4" />
           <h3 className="text-2xl font-bold text-white mb-2">Vous n'avez pas trouvé votre réponse ?</h3>
-          <p className="text-slate-400 mb-8">Notre équipe (humaine) est là pour vous aider.</p>
+          <p className="text-t-text-sub mb-8">Notre équipe (humaine) est là pour vous aider.</p>
           <a href="mailto:support@mars.ai" className="px-8 py-3 rounded-full bg-white text-black font-bold hover:bg-slate-200 transition-colors">
             Contactez le support
           </a>
