@@ -174,20 +174,7 @@ export default function Footer() {
 
           {/* ── COLONNE 4 : NEWSLETTER ── */}
           <div>
-            {/* NewslettersLayout gère le formulaire complet (état, API, feedback) */}
-            <NewslettersLayout />
-
-            {/* Liens rapides newsletter */}
-            <div className="mt-4 flex flex-col gap-1.5">
-              <a href="#" className="text-[11px] text-t-muted hover:text-t-text-sub transition-colors flex items-center gap-1.5">
-                <Sparkles size={10} className="text-orange-500/60" />
-                {t("Voir les archives des newsletters")}
-              </a>
-              <a href="#" className="text-[11px] text-t-muted hover:text-t-text-sub transition-colors flex items-center gap-1.5">
-                <Mail size={10} className="text-orange-500/60" />
-                {t("Gérer mes préférences e-mail")}
-              </a>
-            </div>
+            <NewslettersLayout/>
           </div>
 
         </div>

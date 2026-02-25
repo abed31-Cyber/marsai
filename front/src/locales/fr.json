@@ -253,9 +253,7 @@
   "En savoir plus": "En savoir plus",
   "LE PROJET": "LE PROJET",
   "UN ÉVÉNEMENT HYBRIDE UNIQUE EN EUROPE, RÉUNISSANT LES PLUS GRANDS EXPERTS DE L'IA ET DE LA CRÉATION CINÉMATOGRAPHIQUE.": "UN ÉVÉNEMENT HYBRIDE UNIQUE EN EUROPE, RÉUNISSANT LES PLUS GRANDS EXPERTS DE L'IA ET DE LA CRÉATION CINÉMATOGRAPHIQUE.",
-<<<<<<< HEAD
   "Nos Partenaires": "Nos Partenaires",
-=======
   "DURÉE": "DURÉE",
   "ACCÈS": "ACCÈS",
   "PUBLIC": "PUBLIC",
@@ -267,7 +265,6 @@
   "Participants": "Participants",
   "D'Innovation": "D'Innovation",
   "La Plateforme Marseille": "La Plateforme Marseille",
->>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
   "Ils soutiennent le futur": "Ils soutiennent le futur",
   "Vous souhaitez devenir partenaire ?": "Vous souhaitez devenir partenaire ?",
   "Contactez-nous": "Contactez-nous",
@@ -295,6 +292,11 @@
   "MARS": "MARS",
   ".AI": ".AI",
   "Le premier festival international dédié au cinéma génératif et aux nouvelles narrations.": "Le premier festival international dédié au cinéma génératif et aux nouvelles narrations.",
+  "Marseille, France.": "Marseille, France.",
+  "Navigation": "Navigation",
+  "La Sélection": "La Sélection",
+  "Billetterie": "Billetterie",
+  "Presse": "Presse",
   "Marseille, France — Juin 2026": "Marseille, France — Juin 2026",
   "Le Festival": "Le Festival",
   "Programmation 2026": "Programmation 2026",
@@ -559,10 +561,7 @@
   "Impossible de lire cette vidéo. Vérifiez le lien YouTube ou le fichier uploadé. L'intégration YouTube peut aussi être désactivée par le propriétaire de la vidéo.": "Impossible de lire cette vidéo. Vérifiez le lien YouTube ou le fichier uploadé. L'intégration YouTube peut aussi être désactivée par le propriétaire de la vidéo.",
   "Statut YouTube": "Statut YouTube",
   "RETOUR": "RETOUR",
-<<<<<<< HEAD
   "Modifier ma photo": "Modifier ma photo",
-=======
->>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
   "FILE DE VISIONNAGE": "FILE DE VISIONNAGE",
   "FILMS": "FILMS",
   "RECHERCHER UN FILM...": "RECHERCHER UN FILM...",
@@ -580,11 +579,8 @@
   "CLÔTURE": "CLÔTURE",
   "video": "video",
   "x2": "x2",
-<<<<<<< HEAD
-=======
   "Source": "Source",
   "Ouvrir la vidéo dans un nouvel onglet": "Ouvrir la vidéo dans un nouvel onglet",
->>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
   "AUCUN FILM EN ATTENTE DE REVIEW": "AUCUN FILM EN ATTENTE DE REVIEW",
   "Le lecteur vidéo restera caché tant qu'aucun film n'est à évaluer.": "Le lecteur vidéo restera caché tant qu'aucun film n'est à évaluer.",
   "Équipe de réalisation": "Équipe de réalisation",
@@ -651,7 +647,9 @@
   "zola": "zola",
   "bonjour page test": "bonjour page test",
   "Erreur de saisie": "Erreur de saisie",
-<<<<<<< HEAD
+  "Restez informé": "Restez informé",
+  "Votre email": "Votre email",
+  "S'inscrire": "S'inscrire"
   "Marseille, France.": "Marseille, France.",
   "Navigation": "Navigation",
   "La Sélection": "La Sélection",
@@ -664,11 +662,9 @@
   "COMITÉ": "COMITÉ",
   "avatar": "avatar",
   "Le nombre de professionnels de l'IA générative et personnalités mobilisé lorsq du festival.": "Le nombre de professionnels de l'IA générative et personnalités mobilisé lorsq du festival.",
-=======
   "MARS.AI": "MARS.AI",
   "COMITÉ": "COMITÉ",
   "avatar": "avatar",
->>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
   "Vue d'ensemble": "Vue d'ensemble",
   "Analyse rapide des films restants a evaluer et des decisions prises.": "Analyse rapide des films restants a evaluer et des decisions prises.",
   "Demander un film": "Demander un film",
