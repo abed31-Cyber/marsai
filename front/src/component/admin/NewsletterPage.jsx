@@ -37,13 +37,26 @@ export default function NewsletterPage() {
     setMessage("");
 
     try {
-      // Appel à votre route backend nouvellement créée
-      const response = await api.post("/newsletters/broadcast", {
-        subject: formData.subject,
-        content: formData.content, // Pour l'instant on envoie du HTML brut ou texte
-        name: formData.name || formData.subject
-      });
+      
+      // const response = await api.post("/newsletters/broadcast", {
+      //   subject: formData.subject,
+      //   content: formData.content, // Pour l'instant on envoie du HTML brut ou texte
+      //   name: formData.name
+      // });
 
+      const headers = new Headers()
+      headers.append("Content-type","application/json")
+      const res = await fetch("/api/newsletters/broadcast",{
+        body: JSON.stringify({
+          subject: formData.subject,
+          content: formData.content,
+          name: formData.name,
+        }),
+        headers,
+        method: "POST"
+      })
+      console.log(await res.json())
+      
       setStatus("success");
       setMessage("La newsletter a été envoyée avec succès !");
       setFormData({ subject: "", content: "", name: "" }); // Reset form
