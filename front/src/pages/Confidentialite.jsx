@@ -11,7 +11,7 @@ export default function Confidentialite() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-black text-white font-sans selection:bg-orange-500/30">
+    <div className="min-h-screen font-sans selection:bg-orange-500/30" style={{ backgroundColor: 'var(--theme-bg-deep)', color: 'var(--theme-text-primary)' }}>
       <Navbar />
 
       <main className="pt-32 pb-24 relative overflow-hidden">
@@ -25,7 +25,7 @@ export default function Confidentialite() {
             {t("Politique de")} <span className="text-orange-500">{t("Confidentialité")}</span>
           </h1>
 
-          <div className="space-y-12 text-slate-300 leading-relaxed">
+          <div className="space-y-12 text-t-text-sub leading-relaxed">
             
             {/* Intro */}
             <section className="bg-white/5 p-8 rounded-2xl border border-white/10">
@@ -36,7 +36,7 @@ export default function Confidentialite() {
               <p className="mb-4">
                 {t("Les « données personnelles » désignent toutes les informations vous concernant en tant que personne physique que vous nous fournirez volontairement en vous inscrivant sur www.mobilefilmfestival.com. Les données personnelles dont nous parlons ici correspondent aux « données nominatives ».")}
               </p>
-              <p className="italic text-slate-400">
+              <p className="italic text-t-text-sub">
                 {t("Le site n’utilise pas de cookie.")}
               </p>
             </section>
@@ -69,7 +69,7 @@ export default function Confidentialite() {
                 {t("Partage et transfert des données")}
               </h2>
               <p className="mb-4">{t("En aucun cas, vos données personnelles ne sont divulguées, excepté dans les cas suivants :")}</p>
-              <ul className="list-disc pl-6 space-y-2 text-slate-400">
+              <ul className="list-disc pl-6 space-y-2 text-t-text-sub">
                 <li>{t("Lorsque vous nous avez donné votre accord préalable pour le partage de ces informations (par exemple, pour des opérations de marketing direct).")}</li>
                 <li>{t("Lorsque nous devons partager ces informations avec les fournisseurs, prestataires et notamment nos prestataires techniques, vendeurs, acheteurs, pour vous permettre d’utiliser le produit ou vous fournir le service que vous avez demandé.")}</li>
                 <li>{t("Lorsque nous y sommes contraints par une autorité judiciaire ou par la loi.")}</li>

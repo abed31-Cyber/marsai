@@ -11,7 +11,7 @@ export default function MentionsLegales() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-black text-white font-sans selection:bg-orange-500/30">
+    <div className="min-h-screen font-sans selection:bg-orange-500/30" style={{ backgroundColor: 'var(--theme-bg-deep)', color: 'var(--theme-text-primary)' }}>
       <Navbar />
 
       <main className="pt-32 pb-24 relative overflow-hidden">
@@ -25,7 +25,7 @@ export default function MentionsLegales() {
             {t("Mentions")} <span className="text-orange-500">{t("Légales")}</span>
           </h1>
 
-          <div className="space-y-12 text-slate-300 leading-relaxed">
+          <div className="space-y-12 text-t-text-sub leading-relaxed">
             
             {/* Hébergement */}
             <section className="bg-white/5 p-8 rounded-2xl border border-white/10 hover:border-orange-500/30 transition-colors">
@@ -63,7 +63,7 @@ export default function MentionsLegales() {
               </address>
               
               <div className="mt-6 pt-6 border-t border-white/10">
-                <span className="text-sm text-slate-500 uppercase tracking-widest mb-1 block">{t("Contact")}</span>
+                <span className="text-sm text-t-muted uppercase tracking-widest mb-1 block">{t("Contact")}</span>
                 <a href="mailto:support@mobilefilmfestival.com" className="text-orange-500 hover:text-white transition-colors text-lg font-mono">
                   support[@]mobilefilmfestival[.]com
                 </a>

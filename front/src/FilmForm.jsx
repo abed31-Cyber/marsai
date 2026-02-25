@@ -1,12 +1,14 @@
 import { useForm } from "react-hook-form";
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router";
+import { useTranslation } from "react-i18next";
 import Tooltip from "./component/sharedComponent/Tooltip.jsx";
 import toast from "react-hot-toast";
 import { FilmFormSchema } from "./validation/schemas.js";
 import { t } from "@i18n";
 import { Link } from "react-router";
 import InternalRegulations from "./component/sharedComponent/internalRegulations";
+import { getCountryOptions, isKnownCountryValue } from "./constants/countries.js";
 
 
 
@@ -184,13 +186,14 @@ const extractSubmissionMessage = (payload, fallback = "Soumission échouée.") =
 };
 
 const SECTION_TITLE_CLASS =
-  "mb-5 mt-0 flex items-center gap-3 text-xs font-extrabold uppercase tracking-[0.16em] text-slate-300";
+  "mb-5 mt-0 flex items-center gap-3 text-xs font-extrabold uppercase tracking-[0.16em] text-t-text-sub";
 const SECTION_TITLE_INDEX_CLASS =
-  "inline-flex h-6 min-w-6 items-center justify-center rounded-full border border-white/15 bg-white/5 px-2 text-[10px] font-black text-slate-200";
+  "inline-flex h-6 min-w-6 items-center justify-center rounded-full border border-white/15 bg-white/5 px-2 text-[10px] font-black text-t-text";
 const SECTION_CARD_CLASS =
-  "space-y-8 rounded-[24px] border border-white/10 bg-[#0f0f10] px-7 py-7 shadow-[0_4px_10px_rgba(0,0,0,0.05)] sm:px-10 sm:py-10 lg:px-12 lg:py-12";
+  "space-y-8 rounded-[24px] border border-white/10 bg-t-bg px-7 py-7 shadow-[0_4px_10px_rgba(0,0,0,0.05)] sm:px-10 sm:py-10 lg:px-12 lg:py-12";
 
 export default function FilmSubmissionForm() {
+  const { i18n } = useTranslation();
   const { register, handleSubmit, watch, setValue, getValues, setError, reset, formState: { errors } } = useForm({
     defaultValues: { subtitles_source: "upload" }
   });
@@ -211,6 +214,22 @@ export default function FilmSubmissionForm() {
     [location.search]
   );
   const subtitlesSource = watch("subtitles_source", "upload");
+  const videoSource = watch("video_source", "upload");
+  const countryValue = watch("country", "");
+  const countryOptions = useMemo(
+    () => getCountryOptions(i18n.resolvedLanguage || i18n.language || "fr"),
+    [i18n.resolvedLanguage, i18n.language]
+  );
+  const countryOptionsForField = useMemo(() => {
+    const normalized = String(countryValue || "").trim();
+    if (!normalized || isKnownCountryValue(normalized)) {
+      return countryOptions;
+    }
+    return [
+      { code: `legacy-${normalized}`, value: normalized, label: normalized },
+      ...countryOptions,
+    ];
+  }, [countryOptions, countryValue]);
   const filmId =
     searchParams.get("film_id") ||
     searchParams.get("id") ||
@@ -356,22 +375,26 @@ export default function FilmSubmissionForm() {
   };
 
   const ensureYoutubeConnected = async (userId) => {
-    const response = await fetch("/api/auth/youtube/status", {
-      headers: {
-        "x-user-id": userId
-      }
-    });
+    try {
+      const response = await fetch("/api/auth/youtube/status", {
+        headers: {
+          "x-user-id": userId
+        }
+      });
 
-    const payload = await response.json().catch(() => null);
-    if (!response.ok) {
-      throw new Error(payload?.message || `HTTP ${response.status}`);
-    }
-    if (!payload?.connected) {
-      throw new Error(
-        "Connectez votre chaîne YouTube dans votre profil réalisateur avant de finaliser la soumission."
-      );
+      const payload = await response.json().catch(() => null);
+      if (!response.ok) {
+        console.warn("YouTube status check failed:", payload?.message);
+        return;
+      }
+      if (!payload?.connected) {
+        console.warn("YouTube non connecté — la soumission continue, l'upload YouTube sera traité en arrière-plan.");
+      }
+    } catch (error) {
+      console.warn("Impossible de vérifier le statut YouTube:", error.message);
     }
   };
+  
 
   const onSubmit = async (data) => {
     try {
@@ -449,7 +472,8 @@ export default function FilmSubmissionForm() {
       const safe = parsed.data;
 
       const hasVideoFile = data.video && data.video.length;
-      const videoMissing = !isEditMode && !hasVideoFile;
+      const hasVideoUrl = data.video_source === "url" && data.video_file_url?.trim();
+      const videoMissing = !isEditMode && !hasVideoFile && !hasVideoUrl;
 
       if (missing || videoMissing) {
         toast.error("Vous devez remplir tous les champs obligatoires");
@@ -511,6 +535,9 @@ export default function FilmSubmissionForm() {
       }
       if (data.subtitles && data.subtitles.length) {
         formData.append("subtitles", data.subtitles[0]);
+      }
+      if (data.video_source === "url" && data.video_file_url?.trim()) {
+        formData.append("video_file_url", data.video_file_url.trim());
       }
       // Champs boolean
       formData.append(
@@ -590,12 +617,13 @@ export default function FilmSubmissionForm() {
     } catch (err) {
       console.error("Erreur fetch:", err);
       setSubmitStatus("❌ " + err.message);
-      setSubmissionProgress((prev) => ({
-        ...prev,
-        active: prev.active,
-        stage: "failed",
-        message: err?.message || prev.message,
-      }));
+      toast.error(err.message);
+      setSubmissionProgress({
+        active: false,
+        progress: 0,
+        message: "",
+        stage: "",
+      });
     } finally {
       setIsSubmittingForm(false);
     }
@@ -686,6 +714,8 @@ export default function FilmSubmissionForm() {
           ai_methodology: film.ai_methodology ?? "",
           subtitles_source: film.subtitles_source ?? "upload",
           subtitles_mediawen_ref: film.subtitles_mediawen_ref ?? "",
+          video_source: film.video_file_url ? "url" : "upload",
+          video_file_url: film.video_file_url ?? "",
           rights_confirmed: Boolean(film.rights_confirmed),
           rules_acceptation: Boolean(film.rules_acceptation),
           promo_consent: Boolean(film.promo_consent),
@@ -750,19 +780,19 @@ export default function FilmSubmissionForm() {
   }, [getValues, isEditMode, setValue, userIdFromQuery]);
 
   return (
-    <div className="min-h-screen bg-[#050505] font-system text-slate-200 selection:bg-[#2B7FFF]/30">
-      <section className="relative min-h-[360px] overflow-hidden sm:min-h-[400px]">
+    <div className="min-h-screen bg-t-bg-deep font-system text-t-text selection:bg-t-info/30">
+      <section className="relative min-h-90 overflow-hidden sm:min-h-100">
         <div className="absolute inset-0 bg-[linear-gradient(135deg,#1C398E_0%,#59168B_50%,#000000_100%)]" />
         <div className="absolute inset-0 bg-[linear-gradient(180deg,#050505_0%,rgba(0,0,0,0)_100%)]" />
-        <div className="pointer-events-none absolute -left-24 -top-24 h-96 w-96 rounded-full bg-[#2B7FFF]/20 blur-[100px]" />
-        <div className="pointer-events-none absolute right-8 top-8 h-96 w-96 rounded-full bg-[#AD46FF]/20 blur-[100px]" />
+        <div className="pointer-events-none absolute -left-24 -top-24 h-96 w-96 rounded-full bg-t-info/20 blur-[100px]" />
+        <div className="pointer-events-none absolute right-8 top-8 h-96 w-96 rounded-full bg-t-secondary/20 blur-[100px]" />
 
-        <div className="relative mx-auto flex min-h-[360px] w-full max-w-[2176px] flex-col gap-4 px-6 pb-12 pt-5 sm:min-h-[400px] sm:gap-6 sm:pb-14">
+        <div className="relative mx-auto flex min-h-90 w-full max-w-544 flex-col gap-4 px-6 pb-12 pt-5 sm:min-h-100 sm:gap-6 sm:pb-14">
           <div className="flex items-center justify-between">
             <button
               type="button"
               onClick={() => navigate("/director")}
-              className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/20 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.18em] text-white/80 transition hover:border-[#2B7FFF] hover:text-white"
+              className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/20 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.18em] text-white/80 transition hover:border-t-info hover:text-white"
             >
               <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
                 <polyline points="15 18 9 12 15 6" />
@@ -777,9 +807,9 @@ export default function FilmSubmissionForm() {
                     ? `${directorProfile?.first_name ?? ""} ${directorProfile?.last_name ?? ""}`.trim()
                     : t("R\xE9ALISATEUR")}
                 </span>
-                <span className="text-xs text-[#8BB8FF]">{t("R\xE9ALISATEUR")}</span>
+                <span className="text-xs text-t-info-light">{t("R\xE9ALISATEUR")}</span>
               </div>
-              <div className="h-10 w-10 overflow-hidden rounded-lg bg-white/10 flex items-center justify-center text-xs font-bold text-slate-300">
+              <div className="h-10 w-10 overflow-hidden rounded-lg bg-white/10 flex items-center justify-center text-xs font-bold text-t-text-sub">
                 {directorProfile?.avatar_url ? (
                   <img
                     src={directorProfile.avatar_url}
@@ -793,14 +823,14 @@ export default function FilmSubmissionForm() {
             </div>
           </div>
 
-          <div className="mx-auto -mt-2 flex w-full max-w-[980px] flex-col items-center pt-0 pb-2 text-center sm:-mt-3 sm:pt-1 sm:pb-3">
-            <div className="mb-4 text-xs font-bold uppercase tracking-[0.22em] text-[#8BB8FF]">
+          <div className="mx-auto -mt-2 flex w-full max-w-245 flex-col items-center pt-0 pb-2 text-center sm:-mt-3 sm:pt-1 sm:pb-3">
+            <div className="mb-4 text-xs font-bold uppercase tracking-[0.22em] text-t-info-light">
               {t("APPEL \xC0 PROJETS 2026")}
             </div>
             <h1 className="text-4xl font-black uppercase tracking-[-0.05em] text-white sm:text-5xl lg:text-6xl">
               {isEditMode ? t("Modifier un film") : t("Soumettre un film")}
             </h1>
-            <p className="mx-auto mt-3 max-w-[760px] text-center text-sm leading-8 text-white/70 sm:mt-4">
+            <p className="mx-auto mt-3 max-w-190 text-center text-sm leading-8 text-white/70 sm:mt-4">
               {isEditMode
                 ? t("Mettez a jour les informations de votre film. Les champs marques par une etoile (*) sont obligatoires.")
                 : t("Transmettez les elements techniques, l'usage de l'IA et la composition de votre equipe. Tous les champs marques par une etoile (*) sont obligatoires.")}
@@ -810,7 +840,7 @@ export default function FilmSubmissionForm() {
       </section>
 
       <main className="relative z-10 -mt-12 pb-20 sm:-mt-16">
-        <div className="mx-auto w-full max-w-[1240px] px-4 sm:px-6">
+        <div className="mx-auto w-full max-w-310 sm:px-6">
           <form onSubmit={handleSubmit(onSubmit, onInvalid)} className="space-y-14 pt-0 sm:pt-1" noValidate>
 
         {submitIssues.length ?
@@ -828,28 +858,28 @@ export default function FilmSubmissionForm() {
           {t("IDENTIT\xC9 DU FILM")}
         </p>
         {/* 01. Identité du film */}
-        <fieldset className={SECTION_CARD_CLASS}>
+        <div className={SECTION_CARD_CLASS}>
 
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <div className="flex-1">
-              <label className="block text-xs uppercase font-semibold text-slate-400 mb-1" htmlFor="title">{t("Titre de l\u2019oeuvre* (FR)")}</label>
+              <label className="block text-xs uppercase font-semibold text-t-text-sub mb-1" htmlFor="title">{t("Titre de l\u2019oeuvre* (FR)")}</label>
               <input
                 {...register("title", { required: true })}
                 id="title"
                 type="text"
-                className="w-full rounded-md border border-white/15 bg-[#111217] py-2 px-3 text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#51A2FF]"
+                className="w-full rounded-md border border-white/15 bg-t-bg py-2 px-3 text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-t-info"
                 placeholder={t("Titre du film")} />
 
               {errors.title && <p className="text-red-300 text-xs mt-1">{errors.title.message}</p>}
             </div>
 
             <div className="flex-1">
-              <label className="block text-xs uppercase font-semibold text-slate-400 mb-1" htmlFor="title_en">{t("Titre de l\u2019oeuvre* (EN)")}</label>
+              <label className="block text-xs uppercase font-semibold text-t-text-sub mb-1" htmlFor="title_en">{t("Titre de l\u2019oeuvre* (EN)")}</label>
               <input
                 {...register("title_en", { required: true })}
                 id="title_en"
                 type="text"
-                className="w-full rounded-md border border-white/15 bg-[#111217] py-2 px-3 text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#51A2FF]"
+                className="w-full rounded-md border border-white/15 bg-t-bg py-2 px-3 text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-t-info"
                 placeholder={t("English title")} />
 
               {errors.title_en && <p className="text-red-300 text-xs mt-1">{errors.title_en.message}</p>}
@@ -858,27 +888,27 @@ export default function FilmSubmissionForm() {
 
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <div className="flex-1">
-              <label className="block text-xs uppercase font-semibold text-slate-400 mb-1" htmlFor="year">{t("Ann\xE9e*")}</label>
+              <label className="block text-xs uppercase font-semibold text-t-text-sub mb-1" htmlFor="year">{t("Ann\xE9e*")}</label>
               <input
                 {...register("year", { required: true })}
                 id="year"
                 type="number"
                 min="1900"
                 max="2100"
-                className="w-full rounded-md border border-white/15 bg-[#111217] py-2 px-3 text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#51A2FF]"
+                className="w-full rounded-md border border-white/15 bg-t-bg py-2 px-3 text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-t-info"
                 placeholder={t("2026")} />
 
               {errors.year && <p className="text-red-300 text-xs mt-1">{errors.year.message}</p>}
             </div>
 
             <div className="flex-1">
-              <label className="block text-xs uppercase font-semibold text-slate-400 mb-1" htmlFor="duration_seconds">{t("Dur\xE9e* (secondes)")}</label>
+              <label className="block text-xs uppercase font-semibold text-t-text-sub mb-1" htmlFor="duration_seconds">{t("Dur\xE9e* (secondes)")}</label>
               <input
                 {...register("duration_seconds", { required: true })}
                 id="duration_seconds"
                 type="number"
                 min="1"
-                className="w-full rounded-md border border-white/15 bg-[#111217] py-2 px-3 text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#51A2FF]"
+                className="w-full rounded-md border border-white/15 bg-t-bg py-2 px-3 text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-t-info"
                 placeholder={t("60")} />
 
               {errors.duration_seconds && <p className="text-red-300 text-xs mt-1">{errors.duration_seconds.message}</p>}
@@ -887,20 +917,38 @@ export default function FilmSubmissionForm() {
 
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <div className="flex-1">
-              <label className="block text-xs uppercase font-semibold text-slate-400 mb-1" htmlFor="country">{t("Pays d\u2019origine*")}</label>
+<<<<<<< HEAD
+              <label className="block text-xs uppercase font-semibold text-t-text-sub mb-1" htmlFor="country">{t("Pays d\u2019origine*")}</label>
               <input
                 {...register("country", { required: true })}
                 id="country"
                 type="text"
-                className="w-full rounded-md border border-white/15 bg-[#111217] py-2 px-3 text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#51A2FF]"
+                className="w-full rounded-md border border-white/15 bg-t-bg py-2 px-3 text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-t-info"
                 placeholder={t("France")} />
+=======
+              <label className="block text-xs uppercase font-semibold text-slate-400 mb-1" htmlFor="country">{t("Pays d\u2019origine*")}</label>
+              <select
+                {...register("country", { required: true })}
+                id="country"
+                className="w-full rounded-md border border-white/15 bg-[#111217] py-2 px-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#51A2FF]"
+              >
+                <option value="" className="bg-[#111217] text-slate-400">
+                  {t("Sélectionnez un pays")}
+                </option>
+                {countryOptionsForField.map((country) => (
+                  <option key={country.code} value={country.value} className="bg-[#111217] text-white">
+                    {country.label}
+                  </option>
+                ))}
+              </select>
+>>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
 
               {errors.country && <p className="text-red-300 text-xs mt-1">{errors.country.message}</p>}
             </div>
 
             <div className="flex-1">
               <label
-                className="block text-xs font-semibold text-slate-400 mb-1"
+                className="block text-xs font-semibold text-t-text-sub mb-1"
                 htmlFor="original_language"
               >
                 LANGUE ORIGINALE*
@@ -909,7 +957,7 @@ export default function FilmSubmissionForm() {
                 {...register("original_language", { required: true })}
                 id="original_language"
                 type="text"
-                className="w-full rounded-md border border-white/15 bg-[#111217] py-2 px-3 text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#51A2FF]"
+                className="w-full rounded-md border border-white/15 bg-t-bg py-2 px-3 text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-t-info"
                 placeholder={t("Fran\xE7ais")} />
 
               {errors.original_language && <p className="text-red-300 text-xs mt-1">{errors.original_language.message}</p>}
@@ -919,24 +967,24 @@ export default function FilmSubmissionForm() {
 
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-12">
             <div>
-              <label className="block text-xs uppercase font-semibold text-slate-400 mb-1" htmlFor="synopsis">{t("Description / Synopsis* (FR)")}</label>
+              <label className="block text-xs uppercase font-semibold text-t-text-sub mb-1" htmlFor="synopsis">{t("Description / Synopsis* (FR)")}</label>
               <textarea
                 {...register("synopsis", { required: true })}
                 id="synopsis"
                 rows={4}
-                className="w-full rounded-md border border-white/15 bg-[#111217] py-3 px-4 text-sm placeholder-slate-500 resize-none focus:outline-none focus:ring-2 focus:ring-[#51A2FF]"
+                className="w-full rounded-md border border-white/15 bg-t-bg py-3 px-4 text-sm placeholder-slate-500 resize-none focus:outline-none focus:ring-2 focus:ring-t-info"
                 placeholder={t("R\xE9sum\xE9 du film...")} />
 
               {errors.synopsis && <p className="text-red-300 text-xs mt-1">{errors.synopsis.message}</p>}
             </div>
 
             <div>
-              <label className="block text-xs uppercase font-semibold text-slate-400 mb-1" htmlFor="synopsis_en">{t("Description / Synopsis* (EN)")}</label>
+              <label className="block text-xs uppercase font-semibold text-t-text-sub mb-1" htmlFor="synopsis_en">{t("Description / Synopsis* (EN)")}</label>
               <textarea
                 {...register("synopsis_en", { required: true })}
                 id="synopsis_en"
                 rows={4}
-                className="w-full rounded-md border border-white/15 bg-[#111217] py-3 px-4 text-sm placeholder-slate-500 resize-none focus:outline-none focus:ring-2 focus:ring-[#51A2FF]"
+                className="w-full rounded-md border border-white/15 bg-t-bg py-3 px-4 text-sm placeholder-slate-500 resize-none focus:outline-none focus:ring-2 focus:ring-t-info"
                 placeholder={t("English synopsis...")} />
 
               {errors.synopsis_en && <p className="text-red-300 text-xs mt-1">{errors.synopsis_en.message}</p>}
@@ -946,20 +994,20 @@ export default function FilmSubmissionForm() {
 
 
           <div>
-            <label className="block text-xs uppercase font-semibold text-slate-400 mb-1" htmlFor="music_credits">
+            <label className="block text-xs uppercase font-semibold text-t-text-sub mb-1" htmlFor="music_credits">
               {t("Droits d\u2019auteurs musique / banques de sons*")}
               <Tooltip text="Si vous utilisez une musique dans votre film, il vous faut en être l’ayant droit ou avoir acquis l’autorisation d’usage auprès de l’auteur ou de ses ayants droit. Une preuve pourra vous être demandée par notre équipe. De nombreuses musiques sont par ailleurs libres de droit, par exemple la bibliothèque audio de YouTube. En suivant, merci d'indiquer les crédits musicaux, licences ou banques de sons utilisées" />
             </label>
 
-            <div className="w-full rounded-md border border-white/15 bg-[#111217] px-3 py-2 text-sm focus-within:ring-2 focus-within:ring-[#51A2FF]">
+            <div className="w-full rounded-md border border-white/15 bg-t-bg px-3 py-2 text-sm focus-within:ring-2 focus-within:ring-[#51A2FF]">
               <div className="flex flex-wrap gap-2">
                 {musicCredits.map((credit) =>
-                  <span key={credit} className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#09090b]/80 px-3 py-1 text-xs font-semibold text-slate-200">
+                  <span key={credit} className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-t-surface/80 px-3 py-1 text-xs font-semibold text-t-text">
                     {credit}
                     <button
                       type="button"
                       onClick={() => removeMusicCredit(credit)}
-                      className="text-slate-500 hover:text-slate-200"
+                      className="text-t-muted hover:text-t-text"
                       aria-label={`Retirer ${credit}`}>
                       {t("\xD7")}
 
@@ -978,14 +1026,14 @@ export default function FilmSubmissionForm() {
                       addMusicCredit(musicInput);
                     }
                   }}
-                  className="min-w-[200px] flex-1 bg-transparent py-1 text-sm text-slate-200 placeholder-slate-500 focus:outline-none"
+                  className="min-w-50 flex-1 bg-transparent py-1 text-sm text-t-text placeholder-slate-500 focus:outline-none"
                   placeholder={t("Ajoutez un cr\xE9dit puis Entr\xE9e")} />
 
               </div>
             </div>
             <input type="hidden" {...register("music_credits", { required: true })} />
           </div>
-        </fieldset>
+        </div>
 
 
         <p className={SECTION_TITLE_CLASS}>
@@ -993,34 +1041,75 @@ export default function FilmSubmissionForm() {
           {t("M\xC9DIA & DIFFUSION")}
         </p>
         {/* 02. Média & Diffusion */}
-        <fieldset className={SECTION_CARD_CLASS}>
+        <div className={SECTION_CARD_CLASS}>
           {isEditMode ?
             <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
               {t("La vidéo ne peut pas être remplacée en mode édition. Créez une nouvelle soumission pour changer la vidéo.")}
             </div> :
-            <div>
-              <label className="block text-xs uppercase font-semibold text-slate-400 mb-1" htmlFor="video">{t("Fichier vidéo *")}</label>
-              <input
-                {...register("video")}
-                id="video"
-                type="file"
-                accept="video/*"
-                className="w-full rounded-md border border-white/15 bg-[#111217] py-2 px-3 text-sm file:mr-4 file:rounded-md file:border-0 file:bg-[#1b1f2a] file:text-slate-200 file:px-4 file:py-2 file:text-xs file:font-semibold" />
-              <p className="mt-2 text-xs text-slate-400">
-                {t("Votre vidéo sera uploadée automatiquement sur YouTube. La soumission est validée uniquement après contrôle automatique (droits, restrictions, contenu sensible).")}
-              </p>
+            <div className="space-y-4">
+              <label className="block text-xs uppercase font-semibold text-t-text-sub mb-1">{t("Source de la vidéo *")}</label>
+              <div className="flex flex-col md:flex-row md:items-center gap-3 text-xs text-t-text-sub">
+                <label className="flex items-center gap-2">
+                  <input
+                    type="radio"
+                    value="upload"
+                    {...register("video_source")}
+                    defaultChecked
+                    className="h-4 w-4 text-t-info focus:ring-t-info" />
+                  {t("Upload fichier vidéo")}
+                </label>
+                <label className="flex items-center gap-2">
+                  <input
+                    type="radio"
+                    value="url"
+                    {...register("video_source")}
+                    className="h-4 w-4 text-t-info focus:ring-t-info" />
+                  {t("Lien YouTube")}
+                </label>
+              </div>
+
+              {videoSource !== "url" ?
+                <div>
+                  <label className="block text-xs uppercase font-semibold text-t-text-sub mb-1" htmlFor="video">{t("Fichier vidéo *")}</label>
+                  <input
+                    {...register("video")}
+                    id="video"
+                    type="file"
+                    accept="video/*"
+                    className="w-full rounded-md border border-white/15 bg-t-bg py-2 px-3 text-sm file:mr-4 file:rounded-md file:border-0 file:bg-t-bg-tertiary file:text-t-text file:px-4 file:py-2 file:text-xs file:font-semibold" />
+                  <p className="mt-2 text-xs text-t-text-sub">
+                    {t("Votre vidéo sera uploadée automatiquement sur YouTube. La soumission est validée uniquement après contrôle automatique (droits, restrictions, contenu sensible).")}
+                  </p>
+                </div> :
+                <div>
+<<<<<<< HEAD
+                  <label className="block text-xs uppercase font-semibold text-t-text-sub mb-1" htmlFor="video_url">{t("Lien YouTube de votre film *")}</label>
+=======
+                  <label className="block text-xs uppercase font-semibold text-slate-400 mb-1" htmlFor="video_file_url">{t("Lien YouTube de votre film *")}</label>
+>>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
+                  <input
+                    {...register("video_file_url")}
+                    id="video_file_url"
+                    type="url"
+                    className="w-full rounded-md border border-white/15 bg-t-bg py-2 px-3 text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-t-info"
+                    placeholder="https://www.youtube.com/watch?v=..." />
+                  <p className="mt-2 text-xs text-t-text-sub">
+                    {t("Collez l'URL complète de votre vidéo YouTube (ex: https://www.youtube.com/watch?v=xxxx).")}
+                  </p>
+                </div>
+              }
             </div>
           }
 
           <div>
             <label
-              className="block text-xs uppercase font-semibold text-slate-400 mb-1"
+              className="block text-xs uppercase font-semibold text-t-text-sub mb-1"
               htmlFor="poster">
               {t("Affiche officielle * (Poster)")}
 
             </label>
 
-            <div className="sm:w-[280px] sm:h-[180px] rounded-md border border-dashed border-white/15 bg-[#111217] flex items-center justify-center cursor-pointer hover:border-[#2B7FFF] transition relative overflow-hidden">
+            <div className="sm:w-70 sm:h-45 rounded-md border border-dashed border-white/15 bg-t-bg flex items-center justify-center cursor-pointer hover:border-t-info transition relative overflow-hidden">
               <input
                 {...register("poster")}
                 id="poster"
@@ -1037,22 +1126,22 @@ export default function FilmSubmissionForm() {
               {posterPreview ?
                 <img src={posterPreview} alt={t("Affiche preview")} className="object-cover w-full h-full" /> :
 
-                <div className="text-xs text-slate-400 pointer-events-none">{t("Cliquez pour uploader une affiche (PNG, JPG)")}</div>
+                <div className="text-xs text-t-text-sub pointer-events-none">{t("Cliquez pour uploader une affiche (PNG, JPG)")}</div>
               }
             </div>
           </div>
 
           <div className="space-y-3">
-            <label className="block text-xs uppercase font-semibold text-slate-400 mb-1">{t("Sous-titres")}</label>
+            <label className="block text-xs uppercase font-semibold text-t-text-sub mb-1">{t("Sous-titres")}</label>
 
-            <div className="flex flex-col md:flex-row md:items-center gap-3 text-xs text-slate-300">
+            <div className="flex flex-col md:flex-row md:items-center gap-3 text-xs text-t-text-sub">
               <label className="flex items-center gap-2">
                 <input
                   type="radio"
                   value="upload"
                   {...register("subtitles_source")}
                   defaultChecked
-                  className="h-4 w-4 text-[#2B7FFF] focus:ring-[#51A2FF]" />
+                  className="h-4 w-4 text-t-info focus:ring-t-info" />
                 {t("Upload .SRT")}
 
               </label>
@@ -1061,7 +1150,7 @@ export default function FilmSubmissionForm() {
                   type="radio"
                   value="mediawen"
                   {...register("subtitles_source")}
-                  className="h-4 w-4 text-[#2B7FFF] focus:ring-[#51A2FF]" />
+                  className="h-4 w-4 text-t-info focus:ring-t-info" />
                 {t("Mediawen")}
                 <Tooltip text="Mediawen : Votre traducteur intelligent. Un outil professionnel pour générer automatiquement des sous-titres et traduire vos vidéos dans plus de 60 langues en quelques clics. Simple, rapide et précis." />
 
@@ -1075,7 +1164,7 @@ export default function FilmSubmissionForm() {
                 id="subtitles"
                 type="file"
                 accept=".srt"
-                className="w-full rounded-md border border-white/15 bg-[#111217] py-2 px-3 text-sm file:mr-4 file:rounded-md file:border-0 file:bg-[#1b1f2a] file:text-slate-200 file:px-4 file:py-2 file:text-xs file:font-semibold" />
+                className="w-full rounded-md border border-white/15 bg-t-bg py-2 px-3 text-sm file:mr-4 file:rounded-md file:border-0 file:bg-t-bg-tertiary file:text-t-text file:px-4 file:py-2 file:text-xs file:font-semibold" />
 
             }
 
@@ -1084,12 +1173,12 @@ export default function FilmSubmissionForm() {
                 {...register("subtitles_mediawen_ref")}
                 id="subtitles_mediawen_ref"
                 type="text"
-                className="w-full rounded-md border border-white/15 bg-[#111217] py-2 px-3 text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#51A2FF]"
+                className="w-full rounded-md border border-white/15 bg-t-bg py-2 px-3 text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-t-info"
                 placeholder={t("Lien ou r\xE9f\xE9rence Mediawen")} />
 
             }
           </div>
-        </fieldset>
+        </div>
 
 
         <p className={SECTION_TITLE_CLASS}>
@@ -1097,7 +1186,7 @@ export default function FilmSubmissionForm() {
           {t("D\xC9CLARATION TECHNOLOGIQUE")}
         </p>
         {/* 03. Déclaration technologique */}
-        <fieldset className={`${SECTION_CARD_CLASS} border-[#AD46FF]/40 text-slate-300`}>
+        <div className={`${SECTION_CARD_CLASS} border-t-secondary/40 text-t-text-sub`}>
 
           <p className="text-xs border border-white/15 rounded-md p-4 leading-tight">
             {t("MARS.A.I exige une transparence totale sur l'utilisation de l'intelligence artificielle.\n            S\xE9lectionnez tous les outils g\xE9n\xE9ratifs sollicit\xE9s dans votre processus cr\xE9atif.")}
@@ -1106,14 +1195,14 @@ export default function FilmSubmissionForm() {
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
             <div>
-              <label className="block text-xs uppercase font-semibold text-slate-500 mb-1 mt-6" htmlFor="ai_classification">{t("Classification IA*")}</label>
-              <div className="space-y-2 text-xs text-slate-300">
+              <label className="block text-xs uppercase font-semibold text-t-muted mb-1 mt-6" htmlFor="ai_classification">{t("Classification IA*")}</label>
+              <div className="space-y-2 text-xs text-t-text-sub">
                 <label className="flex items-center gap-2">
                   <input
                     type="radio"
                     value="Hybride"
                     {...register("ai_classification", { required: true })}
-                    className="h-4 w-4 text-[#2B7FFF] focus:ring-[#51A2FF]" />
+                    className="h-4 w-4 text-t-info focus:ring-t-info" />
                   {t("Hybride")}
 
                 </label>
@@ -1122,7 +1211,7 @@ export default function FilmSubmissionForm() {
                     type="radio"
                     value="100% IA"
                     {...register("ai_classification", { required: true })}
-                    className="h-4 w-4 text-[#2B7FFF] focus:ring-[#51A2FF]"
+                    className="h-4 w-4 text-t-info focus:ring-t-info"
                   />
                   {t("100% IA")}
 
@@ -1132,7 +1221,7 @@ export default function FilmSubmissionForm() {
             </div>
 
             <div>
-              <label className="block text-xs uppercase font-semibold text-slate-500 mb-1 mt-6" htmlFor="ai_stack">{t("Stack IA*")}</label>
+              <label className="block text-xs uppercase font-semibold text-t-muted mb-1 mt-6" htmlFor="ai_stack">{t("Stack IA*")}</label>
               <div className="relative">
                 <input
                   id="ai_stack"
@@ -1152,11 +1241,11 @@ export default function FilmSubmissionForm() {
                       setAiStackOpen(false);
                     }
                   }}
-                  className="w-full rounded-md border border-white/15 bg-[#111217] py-2 px-3 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#51A2FF]"
+                  className="w-full rounded-md border border-white/15 bg-t-bg py-2 px-3 text-sm text-t-text placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-t-info"
                   placeholder={t("Rechercher un outil IA")} />
 
                 {aiStackOpen && filteredAiTools.length > 0 &&
-                  <ul className="absolute z-10 mt-1 max-h-48 w-full overflow-auto rounded-md border border-white/15 bg-[#111217] text-sm text-slate-200">
+                  <ul className="absolute z-10 mt-1 max-h-48 w-full overflow-auto rounded-md border border-white/15 bg-t-bg text-sm text-t-text">
                     {filteredAiTools.map((tool) =>
                       <li key={tool}>
                         <button
@@ -1174,12 +1263,12 @@ export default function FilmSubmissionForm() {
               </div>
               <div className="mt-3 flex flex-wrap gap-2">
                 {aiStackSelected.map((tool) =>
-                  <span key={tool} className="inline-flex items-center gap-2 rounded-md border border-white/15 bg-[#111217] px-3 py-2 text-xs uppercase tracking-wide text-slate-200">
+                  <span key={tool} className="inline-flex items-center gap-2 rounded-md border border-white/15 bg-t-bg px-3 py-2 text-xs uppercase tracking-wide text-t-text">
                     {tool}
                     <button
                       type="button"
                       onClick={() => removeAiStackTool(tool)}
-                      className="text-slate-500 hover:text-white"
+                      className="text-t-muted hover:text-white"
                       aria-label={`Retirer ${tool}`}>
                       {t("\xD7")}
 
@@ -1193,44 +1282,44 @@ export default function FilmSubmissionForm() {
             </div>
 
             <div>
-              <label className="block text-xs uppercase font-semibold text-slate-500 mb-1 mt-6" htmlFor="ai_methodology">{t("M\xE9thodologie IA*")}</label>
+              <label className="block text-xs uppercase font-semibold text-t-muted mb-1 mt-6" htmlFor="ai_methodology">{t("M\xE9thodologie IA*")}</label>
               <textarea
                 {...register("ai_methodology", { required: true })}
                 id="ai_methodology"
                 rows={3}
-                className="w-full rounded-md border border-white/15 bg-[#111217] py-2 px-3 text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#51A2FF]"
+                className="w-full rounded-md border border-white/15 bg-t-bg py-2 px-3 text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-t-info"
                 placeholder={t("Workflow, \xE9tapes, prompts...")} />
 
               {errors.ai_methodology && <p className="text-red-400 text-xs mt-1">{errors.ai_methodology.message}</p>}
             </div>
           </div>
-        </fieldset>
+        </div>
 
         <p className={SECTION_TITLE_CLASS}>
           <span className={SECTION_TITLE_INDEX_CLASS}>04</span>
           {t("COORDONN\xC9ES DU R\xC9ALISATEUR")}
         </p>
         {/* 04. Coordonnées du réalisateur */}
-        <fieldset className={SECTION_CARD_CLASS}>
+        <div className={SECTION_CARD_CLASS}>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs uppercase font-semibold text-slate-400 mb-1" htmlFor="director_first_name">{t("Pr\xE9nom*")}</label>
+              <label className="block text-xs uppercase font-semibold text-t-text-sub mb-1" htmlFor="director_first_name">{t("Pr\xE9nom*")}</label>
               <input
                 {...register("director_first_name", { required: true })}
                 id="director_first_name"
                 type="text"
-                className="w-full rounded-md border border-white/15 bg-[#111217] py-2 px-3 text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#51A2FF]"
+                className="w-full rounded-md border border-white/15 bg-t-bg py-2 px-3 text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-t-info"
                 placeholder={t("Jean")} />
               {errors.director_first_name && <p className="text-red-300 text-xs mt-1">{errors.director_first_name.message}</p>}
             </div>
 
             <div>
-              <label className="block text-xs uppercase font-semibold text-slate-400 mb-1" htmlFor="director_last_name">{t("Nom*")}</label>
+              <label className="block text-xs uppercase font-semibold text-t-text-sub mb-1" htmlFor="director_last_name">{t("Nom*")}</label>
               <input
                 {...register("director_last_name", { required: true })}
                 id="director_last_name"
                 type="text"
-                className="w-full rounded-md border border-white/15 bg-[#111217] py-2 px-3 text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#51A2FF]"
+                className="w-full rounded-md border border-white/15 bg-t-bg py-2 px-3 text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-t-info"
                 placeholder={t("Dupont")} />
               {errors.director_last_name && <p className="text-red-300 text-xs mt-1">{errors.director_last_name.message}</p>}
             </div>
@@ -1238,43 +1327,43 @@ export default function FilmSubmissionForm() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs uppercase font-semibold text-slate-400 mb-1" htmlFor="director_email">{t("Email*")}</label>
+              <label className="block text-xs uppercase font-semibold text-t-text-sub mb-1" htmlFor="director_email">{t("Email*")}</label>
               <input
                 {...register("director_email", { required: true })}
                 id="director_email"
                 type="email"
-                className="w-full rounded-md border border-white/15 bg-[#111217] py-2 px-3 text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#51A2FF]"
+                className="w-full rounded-md border border-white/15 bg-t-bg py-2 px-3 text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-t-info"
                 placeholder={t("jean.dupont@email.com")} />
               {errors.director_email && <p className="text-red-300 text-xs mt-1">{errors.director_email.message}</p>}
             </div>
 
             <div>
-              <label className="block text-xs uppercase font-semibold text-slate-400 mb-1" htmlFor="director_phone">{t("T\xE9l\xE9phone")}</label>
+              <label className="block text-xs uppercase font-semibold text-t-text-sub mb-1" htmlFor="director_phone">{t("T\xE9l\xE9phone")}</label>
               <input
                 {...register("director_phone")}
                 id="director_phone"
                 type="tel"
-                className="w-full rounded-md border border-white/15 bg-[#111217] py-2 px-3 text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#51A2FF]"
+                className="w-full rounded-md border border-white/15 bg-t-bg py-2 px-3 text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-t-info"
                 placeholder={t("+33 x xx xx xx xx")} />
             </div>
           </div>
 
-          <div className="bg-[#101116] rounded-xl p-5">
-            <p className="text-xs font-semibold text-slate-400 mb-4">{t("Collaborateurs (optionnel)")}</p>
+          <div className="bg-t-bg rounded-xl p-5">
+            <p className="text-xs font-semibold text-t-text-sub mb-4">{t("Collaborateurs (optionnel)")}</p>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-5">
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold text-slate-300">{t("Civilité*")}</label>
+                <label className="text-xs font-semibold text-t-text-sub">{t("Civilité*")}</label>
                 <div className="relative">
                   <select
                     value={newCollaborator.civility}
                     onChange={(e) => setNewCollaborator({ ...newCollaborator, civility: e.target.value })}
-                    className="w-full rounded-lg border border-white/15 bg-[#09090b]/80 py-2.5 px-3 text-sm text-slate-100 appearance-none focus:outline-none focus:border-[#2B7FFF] focus:ring-1 focus:ring-[#51A2FF] transition-all">
+                    className="w-full rounded-lg border border-white/15 bg-t-surface/80 py-2.5 px-3 text-sm text-t-text appearance-none focus:outline-none focus:border-t-info focus:ring-1 focus:ring-t-info transition-all">
                     <option value="">--</option>
                     <option value="M.">M.</option>
                     <option value="Mme">Mme</option>
                   </select>
                   <div className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none">
-                    <svg className="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg className="w-4 h-4 text-t-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                     </svg>
                   </div>
@@ -1282,43 +1371,43 @@ export default function FilmSubmissionForm() {
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold text-slate-300">{t("Prénom et nom*")}</label>
+                <label className="text-xs font-semibold text-t-text-sub">{t("Prénom et nom*")}</label>
                 <input
                   type="text"
                   value={newCollaborator.fullname}
                   onChange={(e) => setNewCollaborator({ ...newCollaborator, fullname: e.target.value })}
                   placeholder={t("Jean Dupont")}
-                  className="w-full rounded-lg border border-white/15 bg-[#09090b]/80 py-2.5 px-3 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#2B7FFF] focus:ring-1 focus:ring-[#51A2FF] transition-all" />
+                  className="w-full rounded-lg border border-white/15 bg-t-surface/80 py-2.5 px-3 text-sm text-t-text placeholder-slate-500 focus:outline-none focus:border-t-info focus:ring-1 focus:ring-t-info transition-all" />
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold text-slate-300">{t("Profession*")}</label>
+                <label className="text-xs font-semibold text-t-text-sub">{t("Profession*")}</label>
                 <input
                   type="text"
                   value={newCollaborator.profession}
                   onChange={(e) => setNewCollaborator({ ...newCollaborator, profession: e.target.value })}
                   placeholder={t("Réalisateur")}
-                  className="w-full rounded-lg border border-white/15 bg-[#09090b]/80 py-2.5 px-3 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#2B7FFF] focus:ring-1 focus:ring-[#51A2FF] transition-all" />
+                  className="w-full rounded-lg border border-white/15 bg-t-surface/80 py-2.5 px-3 text-sm text-t-text placeholder-slate-500 focus:outline-none focus:border-t-info focus:ring-1 focus:ring-t-info transition-all" />
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold text-slate-300">{t("Email*")}</label>
+                <label className="text-xs font-semibold text-t-text-sub">{t("Email*")}</label>
                 <input
                   type="email"
                   value={newCollaborator.email}
                   onChange={(e) => setNewCollaborator({ ...newCollaborator, email: e.target.value })}
                   placeholder={t("exemple@email.com")}
-                  className="w-full rounded-lg border border-white/15 bg-[#09090b]/80 py-2.5 px-3 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#2B7FFF] focus:ring-1 focus:ring-[#51A2FF] transition-all" />
+                  className="w-full rounded-lg border border-white/15 bg-t-surface/80 py-2.5 px-3 text-sm text-t-text placeholder-slate-500 focus:outline-none focus:border-t-info focus:ring-1 focus:ring-t-info transition-all" />
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold text-slate-300">{t("Téléphone*")}</label>
+                <label className="text-xs font-semibold text-t-text-sub">{t("Téléphone*")}</label>
                 <input
                   type="tel"
                   value={newCollaborator.mobilephone}
                   onChange={(e) => setNewCollaborator({ ...newCollaborator, mobilephone: e.target.value })}
                   placeholder={t("+33 6 12 34 56 78")}
-                  className="w-full rounded-lg border border-white/15 bg-[#09090b]/80 py-2.5 px-3 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#2B7FFF] focus:ring-1 focus:ring-[#51A2FF] transition-all" />
+                  className="w-full rounded-lg border border-white/15 bg-t-surface/80 py-2.5 px-3 text-sm text-t-text placeholder-slate-500 focus:outline-none focus:border-t-info focus:ring-1 focus:ring-t-info transition-all" />
               </div>
             </div>
 
@@ -1337,40 +1426,40 @@ export default function FilmSubmissionForm() {
 
           {collaborators.length > 0 &&
             <div className="space-y-3">
-              <h4 className="text-sm font-bold text-slate-200 px-1">{t("Collaborateurs ajoutés :")}</h4>
+              <h4 className="text-sm font-bold text-t-text px-1">{t("Collaborateurs ajoutés :")}</h4>
 
               {collaborators.map((collab) =>
                 <div
                   key={collab.id}
-                  className="group bg-[#09090b]/80 border border-white/15 hover:border-[#2B7FFF] rounded-lg p-4 transition-all duration-200 hover:shadow-sm">
+                  className="group bg-t-surface/80 border border-white/15 hover:border-t-info rounded-lg p-4 transition-all duration-200 hover:shadow-sm">
                   <div className="flex items-center justify-between gap-4">
                     <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-5 flex-1">
                       <div>
-                        <p className="text-xs text-slate-400 mb-1">{t("Civilité")}</p>
+                        <p className="text-xs text-t-text-sub mb-1">{t("Civilité")}</p>
                         <p className="text-sm font-semibold text-white">{collab.civility}</p>
                       </div>
                       <div>
-                        <p className="text-xs text-slate-400 mb-1">{t("Nom")}</p>
+                        <p className="text-xs text-t-text-sub mb-1">{t("Nom")}</p>
                         <p className="text-sm font-semibold text-white">{collab.fullname}</p>
                       </div>
                       <div>
-                        <p className="text-xs text-slate-400 mb-1">{t("Profession")}</p>
-                        <p className="text-sm text-slate-200">{collab.profession}</p>
+                        <p className="text-xs text-t-text-sub mb-1">{t("Profession")}</p>
+                        <p className="text-sm text-t-text">{collab.profession}</p>
                       </div>
                       <div>
-                        <p className="text-xs text-slate-400 mb-1">{t("Email")}</p>
-                        <p className="text-sm text-slate-200">{collab.email}</p>
+                        <p className="text-xs text-t-text-sub mb-1">{t("Email")}</p>
+                        <p className="text-sm text-t-text">{collab.email}</p>
                       </div>
                       <div>
-                        <p className="text-xs text-slate-400 mb-1">{t("Téléphone")}</p>
-                        <p className="text-sm text-slate-200">{collab.mobilephone}</p>
+                        <p className="text-xs text-t-text-sub mb-1">{t("Téléphone")}</p>
+                        <p className="text-sm text-t-text">{collab.mobilephone}</p>
                       </div>
                     </div>
 
                     <button
                       type="button"
                       onClick={() => handleRemoveCollaborator(collab.id)}
-                      className="p-2 text-slate-500 hover:text-red-600 hover:bg-red-500/10 rounded-lg transition-all duration-200"
+                      className="p-2 text-t-muted hover:text-red-600 hover:bg-red-500/10 rounded-lg transition-all duration-200"
                       title={t("Supprimer")}>
                       <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                         <path fillRule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clipRule="evenodd" />
@@ -1383,68 +1472,68 @@ export default function FilmSubmissionForm() {
           }
 
           {collaborators.length === 0 &&
-            <div className="text-center py-8 bg-[#101116] rounded-lg border border-dashed border-white/15">
-              <svg xmlns="http://www.w3.org/2000/svg" className="mx-auto h-10 w-10 text-slate-500 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <div className="text-center py-8 bg-t-bg rounded-lg border border-dashed border-white/15">
+              <svg xmlns="http://www.w3.org/2000/svg" className="mx-auto h-10 w-10 text-t-muted mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0z" />
               </svg>
-              <p className="text-sm font-medium text-slate-300">{t("Aucun collaborateur ajouté")}</p>
-              <p className="text-xs text-slate-400 mt-1">{t("Remplissez le formulaire et cliquez sur \"Ajouter un collaborateur\"")}</p>
+              <p className="text-sm font-medium text-t-text-sub">{t("Aucun collaborateur ajouté")}</p>
+              <p className="text-xs text-t-text-sub mt-1">{t("Remplissez le formulaire et cliquez sur \"Ajouter un collaborateur\"")}</p>
             </div>
           }
 
           <div>
-            <label className="block text-xs uppercase font-semibold text-slate-400 mb-3">{t("Liens r\xE9seaux sociaux*")}</label>
+            <label className="block text-xs uppercase font-semibold text-t-text-sub mb-3">{t("Liens r\xE9seaux sociaux*")}</label>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-[11px] uppercase font-semibold text-slate-500 mb-1" htmlFor="director_social_instagram">{t("Instagram")}</label>
+                <label className="block text-[11px] uppercase font-semibold text-t-muted mb-1" htmlFor="director_social_instagram">{t("Instagram")}</label>
                 <input
                   {...register("director_social_instagram")}
                   id="director_social_instagram"
                   type="url"
-                  className="w-full rounded-md border border-white/15 bg-[#111217] py-2 px-3 text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#51A2FF]"
+                  className="w-full rounded-md border border-white/15 bg-t-bg py-2 px-3 text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-t-info"
                   placeholder={t("https://instagram.com/...")} />
               </div>
               <div>
-                <label className="block text-[11px] uppercase font-semibold text-slate-500 mb-1" htmlFor="director_social_x">{t("X (Twitter)")}</label>
+                <label className="block text-[11px] uppercase font-semibold text-t-muted mb-1" htmlFor="director_social_x">{t("X (Twitter)")}</label>
                 <input
                   {...register("director_social_x")}
                   id="director_social_x"
                   type="url"
-                  className="w-full rounded-md border border-white/15 bg-[#111217] py-2 px-3 text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#51A2FF]"
+                  className="w-full rounded-md border border-white/15 bg-t-bg py-2 px-3 text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-t-info"
                   placeholder={t("https://x.com/...")} />
               </div>
               <div>
-                <label className="block text-[11px] uppercase font-semibold text-slate-500 mb-1" htmlFor="director_social_tiktok">{t("TikTok")}</label>
+                <label className="block text-[11px] uppercase font-semibold text-t-muted mb-1" htmlFor="director_social_tiktok">{t("TikTok")}</label>
                 <input
                   {...register("director_social_tiktok")}
                   id="director_social_tiktok"
                   type="url"
-                  className="w-full rounded-md border border-white/15 bg-[#111217] py-2 px-3 text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#51A2FF]"
+                  className="w-full rounded-md border border-white/15 bg-t-bg py-2 px-3 text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-t-info"
                   placeholder={t("https://tiktok.com/@...")} />
               </div>
               <div>
-                <label className="block text-[11px] uppercase font-semibold text-slate-500 mb-1" htmlFor="director_social_facebook">{t("Facebook")}</label>
+                <label className="block text-[11px] uppercase font-semibold text-t-muted mb-1" htmlFor="director_social_facebook">{t("Facebook")}</label>
                 <input
                   {...register("director_social_facebook")}
                   id="director_social_facebook"
                   type="url"
-                  className="w-full rounded-md border border-white/15 bg-[#111217] py-2 px-3 text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#51A2FF]"
+                  className="w-full rounded-md border border-white/15 bg-t-bg py-2 px-3 text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-t-info"
                   placeholder={t("https://facebook.com/...")} />
               </div>
               <div>
-                <label className="block text-[11px] uppercase font-semibold text-slate-500 mb-1" htmlFor="director_social_linkedin">{t("LinkedIn")}</label>
+                <label className="block text-[11px] uppercase font-semibold text-t-muted mb-1" htmlFor="director_social_linkedin">{t("LinkedIn")}</label>
                 <input
                   {...register("director_social_linkedin")}
                   id="director_social_linkedin"
                   type="url"
-                  className="w-full rounded-md border border-white/15 bg-[#111217] py-2 px-3 text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#51A2FF]"
+                  className="w-full rounded-md border border-white/15 bg-t-bg py-2 px-3 text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-t-info"
                   placeholder={t("https://linkedin.com/in/...")} />
               </div>
             </div>
             <input type="hidden" {...register("director_social_links", { required: true })} />
             {errors.director_social_links && <p className="text-red-300 text-xs mt-2">{errors.director_social_links.message}</p>}
           </div>
-        </fieldset>
+        </div>
 
 
 
@@ -1453,13 +1542,13 @@ export default function FilmSubmissionForm() {
                 {t("CERTIFICATIONS")}
               </p>
               {/* 05. Certifications */}
-              <fieldset className={SECTION_CARD_CLASS}>
+              <div className={SECTION_CARD_CLASS}>
 
-                <label className="flex items-start gap-3 text-xs text-slate-300 m-px">
+                <label className="flex items-start gap-3 text-xs text-t-text-sub m-px">
                   <input
                     type="checkbox"
                     {...register("rights_confirmed", { required: true })}
-                    className="mt-0.5 h-4 w-4 rounded border-white/15 text-[#2B7FFF] focus:ring-[#51A2FF]"
+                    className="mt-0.5 h-4 w-4 rounded border-white/15 text-t-info focus:ring-t-info"
                   />
                   <span>{t("Je certifie d\xE9tenir les droits d'auteur de cette \u0153uvre*.")}</span>
                 </label>
@@ -1467,20 +1556,20 @@ export default function FilmSubmissionForm() {
                   <p className="text-red-300 text-xs">{errors.rights_confirmed.message}</p>
                 }
 
-                <label className="flex items-start gap-3 text-xs text-slate-300 m-px">
+                <label className="flex items-start gap-3 text-xs text-t-text-sub m-px">
 
 
                   <input
                     type="checkbox"
                     {...register("rules_acceptation", { required: true })}
-                    className="mt-0.5 h-4 w-4 rounded border-white/15 text-[#2B7FFF] focus:ring-[#51A2FF]"
+                    className="mt-0.5 h-4 w-4 rounded border-white/15 text-t-info focus:ring-t-info"
                   />
                   <span>{t("J'accepte le")} {" "}
                     <Link
                     to="/internalRegulations"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[#246BAD] underline hover:text-[#1b4f7a]"
+                    className="text-[#246BAD] underline hover:text-blue-800"
                     >
                       {t("règlement du festival")}
                     </Link>
@@ -1492,26 +1581,26 @@ export default function FilmSubmissionForm() {
                 }
                 </label>
 
-                <label className="flex items-start gap-3 text-xs text-slate-300">
+                <label className="flex items-start gap-3 text-xs text-t-text-sub">
                   <input
                     type="checkbox"
                     {...register("promo_consent")}
-                    className="mt-0.5 h-4 w-4 rounded border-white/15 text-[#2B7FFF] focus:ring-[#51A2FF]" />
+                    className="mt-0.5 h-4 w-4 rounded border-white/15 text-t-info focus:ring-t-info" />
 
                   <span>{t("J'autorise l'utilisation d'extraits \xE0 des fins de promotion.")}</span>
                 </label>
-              </fieldset>
+              </div>
 
               {/* Footer */}
-              <div className="text-center text-xs italic text-slate-300 mt-6">
+              <div className="text-center text-xs italic text-t-text-sub mt-6">
                 {t("En soumettant, vous certifiez d\xE9tenir les droits d'auteur de cette \u0153uvre.")}
               </div>
 
               {submissionProgress.active && !isEditMode ?
-                <div className="mx-auto mt-5 w-full max-w-[560px] rounded-xl border border-white/15 bg-[#111217] px-4 py-3">
-                  <div className="mb-2 flex items-center justify-between gap-4 text-xs text-slate-300">
+                <div className="mx-auto mt-5 w-full max-w-140 rounded-xl border border-white/15 bg-t-bg px-4 py-3">
+                  <div className="mb-2 flex items-center justify-between gap-4 text-xs text-t-text-sub">
                     <span className="truncate">{submissionProgress.message || "Traitement en cours..."}</span>
-                    <span className="font-semibold text-[#8BB8FF]">{submissionProgress.progress}%</span>
+                    <span className="font-semibold text-t-info-light">{submissionProgress.progress}%</span>
                   </div>
                   <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
                     <div
@@ -1535,7 +1624,7 @@ export default function FilmSubmissionForm() {
               </button>
 
               {submitStatus &&
-                <p className="mt-4 text-center font-semibold text-[#8BB8FF]">{submitStatus}</p>
+                <p className="mt-4 text-center font-semibold text-t-info-light">{submitStatus}</p>
               }
           </form>
         </div>

@@ -110,33 +110,33 @@ export default function Login() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-slate-400">
+            <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-t-text-sub">
               {t("Adresse e-mail")}
             </label>
             <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
-            <Mail className="text-slate-400"/>
+            <Mail className="text-t-text-sub"/>
               <input
                 type="email"
                 name="email"
                 placeholder={t("email@exemple.com")}
                 required
-                className="w-full bg-transparent text-sm font-semibold uppercase tracking-[0.12em] text-white placeholder:text-slate-500 focus:outline-none"
+                className="w-full bg-transparent text-sm font-semibold uppercase tracking-[0.12em] text-white placeholder:text-t-muted focus:outline-none"
               />
             </div>
           </div>
 
           <div className="space-y-2">
-            <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-slate-400">
+            <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-t-text-sub">
               {t("Mot de passe")}
             </label>
             <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
-            <LockKeyhole className="text-slate-400"/>
+            <LockKeyhole className="text-t-text-sub"/>
               <input
                 type="password"
                 name="password"
                 placeholder={t("********")}
                 required
-                className="w-full bg-transparent text-sm font-semibold uppercase tracking-[0.12em] text-white placeholder:text-slate-500 focus:outline-none"
+                className="w-full bg-transparent text-sm font-semibold uppercase tracking-[0.12em] text-white placeholder:text-t-muted focus:outline-none"
               />
             </div>
           </div>
@@ -151,7 +151,7 @@ export default function Login() {
 
           <div className="relative py-2">
             <div className="h-px w-full bg-white/10" />
-            <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-black/60 px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">
+            <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-black/60 px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-t-muted">
               {t("ou")}
             </span>
           </div>

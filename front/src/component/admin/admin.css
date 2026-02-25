@@ -1,65 +1,7 @@
 /* ==========================================================================
    MarsIA Admin Dashboard - Futuristic Space-Tech Theme
+   Variables : styles.css (source unique)
    ========================================================================== */
-
-/* --------------------------------------------------------------------------
-   0. Font Imports - Orbitron & Outfit
-   -------------------------------------------------------------------------- */
-@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Outfit:wght@300;400;500;600;700&display=swap');
-
-/* --------------------------------------------------------------------------
-   1. CSS Variables - MarsIA Color System
-   -------------------------------------------------------------------------- */
-:root {
-  /* Deep Space Backgrounds */
-  --marsia-bg-deep: #0a0c11;
-  --marsia-bg-primary: #0f1117;
-  --marsia-bg-secondary: #131721;
-  --marsia-bg-tertiary: #1a1d27;
-  --marsia-bg-card: rgba(15, 17, 23, 0.8);
-  
-  /* Neon Accent Colors */
-  --marsia-cyan: #00f2ff;
-  --marsia-blue: #3b82f6;
-  --marsia-purple: #a855f7;
-  --marsia-pink: #FF9FFC;
-  --marsia-green: #22f2a2;
-  --marsia-orange: #f97316;
-  --marsia-red: #ef4444;
-  
-  /* Gradient Colors */
-  --marsia-gradient-start: #4f46e5;
-  --marsia-gradient-end: #0ea5e9;
-  
-  /* Glass Effects */
-  --marsia-glass-bg: rgba(255, 255, 255, 0.03);
-  --marsia-glass-border: rgba(255, 255, 255, 0.08);
-  --marsia-glass-hover: rgba(255, 255, 255, 0.06);
-  
-  /* Text Colors */
-  --marsia-text-primary: #f1f5f9;
-  --marsia-text-secondary: #94a3b8;
-  --marsia-text-muted: #64748b;
-  
-  /* Shadows & Glows */
-  --marsia-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
-  --marsia-shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4);
-  --marsia-shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.5);
-  --marsia-glow-cyan: 0 0 20px rgba(0, 242, 255, 0.3);
-  --marsia-glow-purple: 0 0 20px rgba(168, 85, 247, 0.3);
-  --marsia-glow-blue: 0 0 20px rgba(59, 130, 246, 0.3);
-  --marsia-glow-green: 0 0 20px rgba(34, 242, 162, 0.3);
-  --marsia-glow-pink: 0 0 20px rgba(255, 159, 252, 0.3);
-  
-  /* Typography */
-  --font-display: 'Orbitron', system-ui, sans-serif;
-  --font-body: 'Outfit', system-ui, sans-serif;
-  
-  /* Transitions */
-  --transition-fast: 150ms ease;
-  --transition-normal: 250ms ease;
-  --transition-slow: 400ms ease;
-}
 
 /* --------------------------------------------------------------------------
    2. Keyframe Animations - MarsIA Effects
@@ -78,13 +20,13 @@
 /* Neon Pulse Animation */
 @keyframes neon-pulse {
   0%, 100% { 
-    box-shadow: 0 0 5px var(--marsia-cyan),
-                0 0 10px var(--marsia-cyan),
+    box-shadow: 0 0 5px var(--theme-primary),
+                0 0 10px var(--theme-primary),
                 0 0 20px rgba(0, 242, 255, 0.3);
   }
   50% { 
-    box-shadow: 0 0 10px var(--marsia-cyan),
-                0 0 20px var(--marsia-cyan),
+    box-shadow: 0 0 10px var(--theme-primary),
+                0 0 20px var(--theme-primary),
                 0 0 40px rgba(0, 242, 255, 0.4);
   }
 }
@@ -176,7 +118,7 @@
   background: 
     radial-gradient(ellipse at top right, rgba(0, 242, 255, 0.03) 0%, transparent 50%),
     radial-gradient(ellipse at bottom left, rgba(168, 85, 247, 0.03) 0%, transparent 50%),
-    linear-gradient(180deg, var(--marsia-bg-deep) 0%, var(--marsia-bg-primary) 100%);
+    linear-gradient(180deg, var(--theme-bg-deep) 0%, var(--theme-bg-primary) 100%);
   position: relative;
 }
 
@@ -208,7 +150,7 @@
 }
 
 .marsia-logo-text {
-  font-family: var(--font-display);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
   font-weight: 700;
   background: linear-gradient(135deg, #FF9FFC, #00f2ff);
   -webkit-background-clip: text;
@@ -218,7 +160,7 @@
 
 /* Title Styles */
 .marsia-title {
-  font-family: var(--font-display);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
 }
 
 /* Navigation Styles */
@@ -244,7 +186,7 @@
   transform: translateY(-50%);
   width: 3px;
   height: 60%;
-  background: linear-gradient(180deg, var(--marsia-cyan), var(--marsia-purple));
+  background: linear-gradient(180deg, var(--theme-primary), var(--theme-secondary));
   border-radius: 0 2px 2px 0;
 }
 
@@ -271,15 +213,15 @@
 
 /* Glass Panel */
 .marsia-glass {
-  background: var(--marsia-glass-bg);
+  background: var(--theme-glass-bg);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid var(--marsia-glass-border);
+  border: 1px solid var(--theme-glass-border);
   border-radius: 16px;
 }
 
 .marsia-glass:hover {
-  background: var(--marsia-glass-hover);
+  background: var(--theme-glass-hover);
   border-color: rgba(255, 255, 255, 0.12);
 }
 
@@ -287,8 +229,8 @@
 .marsia-border-neon {
   position: relative;
   border: 1px solid transparent;
-  background: linear-gradient(var(--marsia-bg-secondary), var(--marsia-bg-secondary)) padding-box,
-              linear-gradient(135deg, var(--marsia-cyan), var(--marsia-purple)) border-box;
+  background: linear-gradient(var(--theme-bg-secondary), var(--theme-bg-secondary)) padding-box,
+              linear-gradient(135deg, var(--theme-primary), var(--theme-secondary)) border-box;
 }
 
 /* Animated Border */
@@ -301,7 +243,7 @@
   content: '';
   position: absolute;
   inset: -2px;
-  background: conic-gradient(from 0deg, var(--marsia-cyan), var(--marsia-purple), var(--marsia-blue), var(--marsia-cyan));
+  background: conic-gradient(from 0deg, var(--theme-primary), var(--theme-secondary), var(--theme-info), var(--theme-primary));
   border-radius: inherit;
   z-index: -1;
   animation: rotate-gradient 4s linear infinite;
@@ -312,7 +254,7 @@
   content: '';
   position: absolute;
   inset: 1px;
-  background: var(--marsia-bg-secondary);
+  background: var(--theme-bg-secondary);
   border-radius: inherit;
   z-index: -1;
 }
@@ -324,28 +266,28 @@
 
 /* Glow Effects */
 .marsia-glow-cyan {
-  box-shadow: var(--marsia-glow-cyan);
+  box-shadow: var(--shadow-glow);
 }
 
 .marsia-glow-purple {
-  box-shadow: var(--marsia-glow-purple);
+  box-shadow: 0 0 20px color-mix(in srgb, var(--theme-secondary) 30%, transparent);
 }
 
 .marsia-glow-blue {
-  box-shadow: var(--marsia-glow-blue);
+  box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
 }
 
 .marsia-glow-green {
-  box-shadow: var(--marsia-glow-green);
+  box-shadow: 0 0 20px color-mix(in srgb, var(--theme-success) 30%, transparent);
 }
 
 /* Text Glow */
 .marsia-text-glow-cyan {
-  text-shadow: 0 0 10px var(--marsia-cyan), 0 0 20px rgba(0, 242, 255, 0.5);
+  text-shadow: 0 0 10px var(--theme-primary), 0 0 20px rgba(0, 242, 255, 0.5);
 }
 
 .marsia-text-glow-purple {
-  text-shadow: 0 0 10px var(--marsia-purple), 0 0 20px rgba(168, 85, 247, 0.5);
+  text-shadow: 0 0 10px var(--theme-secondary), 0 0 20px rgba(168, 85, 247, 0.5);
 }
 
 /* Scanline Overlay */
@@ -372,7 +314,7 @@
   left: 0;
   right: 0;
   height: 2px;
-  background: linear-gradient(90deg, transparent, var(--marsia-cyan), transparent);
+  background: linear-gradient(90deg, transparent, var(--theme-primary), transparent);
   animation: scanline 8s linear infinite;
   opacity: 0.3;
   z-index: 20;
@@ -389,7 +331,7 @@
 
 .marsia-card-hover:hover {
   transform: translateY(-4px);
-  box-shadow: var(--marsia-shadow-lg), var(--marsia-glow-cyan);
+  box-shadow: var(--shadow-elevated), var(--shadow-glow);
 }
 
 /* Button Styles */
@@ -399,14 +341,14 @@
   align-items: center;
   justify-content: center;
   padding: 12px 24px;
-  font-family: var(--font-body);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
   font-weight: 600;
   font-size: 14px;
   letter-spacing: 0.5px;
   border-radius: 12px;
-  border: 1px solid var(--marsia-glass-border);
-  background: var(--marsia-glass-bg);
-  color: var(--marsia-text-primary);
+  border: 1px solid var(--theme-glass-border);
+  background: var(--theme-glass-bg);
+  color: var(--theme-text-primary);
   cursor: pointer;
   overflow: hidden;
   transition: all var(--transition-normal);
@@ -426,12 +368,12 @@
 }
 
 .marsia-btn:hover {
-  border-color: var(--marsia-cyan);
-  box-shadow: var(--marsia-glow-cyan);
+  border-color: var(--theme-primary);
+  box-shadow: var(--shadow-glow);
 }
 
 .marsia-btn-primary {
-  background: linear-gradient(135deg, var(--marsia-gradient-start), var(--marsia-gradient-end));
+  background: linear-gradient(135deg, var(--theme-gradient-start), var(--theme-gradient-end));
   border: none;
 }
 
@@ -441,23 +383,23 @@
 
 /* Input Styles */
 .marsia-input {
-  background: var(--marsia-bg-tertiary);
-  border: 1px solid var(--marsia-glass-border);
+  background: var(--theme-bg-tertiary);
+  border: 1px solid var(--theme-glass-border);
   border-radius: 10px;
   padding: 12px 16px;
-  color: var(--marsia-text-primary);
-  font-family: var(--font-body);
+  color: var(--theme-text-primary);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
   transition: all var(--transition-normal);
 }
 
 .marsia-input:focus {
   outline: none;
-  border-color: var(--marsia-cyan);
-  box-shadow: var(--marsia-glow-cyan);
+  border-color: var(--theme-primary);
+  box-shadow: var(--shadow-glow);
 }
 
 .marsia-input::placeholder {
-  color: var(--marsia-text-muted);
+  color: var(--theme-text-muted);
 }
 
 /* Status Indicators */
@@ -483,35 +425,35 @@
 
 .marsia-status-active {
   background: rgba(34, 242, 162, 0.15);
-  color: var(--marsia-green);
+  color: var(--theme-success);
   border: 1px solid rgba(34, 242, 162, 0.3);
 }
 
 .marsia-status-active::before {
-  background: var(--marsia-green);
-  box-shadow: 0 0 10px var(--marsia-green);
+  background: var(--theme-success);
+  box-shadow: 0 0 10px var(--theme-success);
 }
 
 .marsia-status-pending {
   background: rgba(249, 115, 22, 0.15);
-  color: var(--marsia-orange);
+  color: var(--theme-warning);
   border: 1px solid rgba(249, 115, 22, 0.3);
 }
 
 .marsia-status-pending::before {
-  background: var(--marsia-orange);
-  box-shadow: 0 0 10px var(--marsia-orange);
+  background: var(--theme-warning);
+  box-shadow: 0 0 10px var(--theme-warning);
 }
 
 .marsia-status-locked {
   background: rgba(239, 68, 68, 0.15);
-  color: var(--marsia-red);
+  color: var(--theme-danger);
   border: 1px solid rgba(239, 68, 68, 0.3);
 }
 
 .marsia-status-locked::before {
-  background: var(--marsia-red);
-  box-shadow: 0 0 10px var(--marsia-red);
+  background: var(--theme-danger);
+  box-shadow: 0 0 10px var(--theme-danger);
 }
 
 /* Table Styles */
@@ -525,18 +467,18 @@
   background: rgba(0, 242, 255, 0.05);
   padding: 16px;
   text-align: left;
-  font-family: var(--font-display);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 1.5px;
   text-transform: uppercase;
-  color: var(--marsia-cyan);
-  border-bottom: 1px solid var(--marsia-glass-border);
+  color: var(--theme-primary);
+  border-bottom: 1px solid var(--theme-glass-border);
 }
 
 .marsia-table td {
   padding: 16px;
-  color: var(--marsia-text-secondary);
+  color: var(--theme-text-secondary);
   border-bottom: 1px solid rgba(255, 255, 255, 0.03);
   transition: background var(--transition-fast);
 }
@@ -552,26 +494,26 @@
 }
 
 .marsia-scrollbar::-webkit-scrollbar-track {
-  background: var(--marsia-bg-tertiary);
+  background: var(--theme-bg-tertiary);
   border-radius: 3px;
 }
 
 .marsia-scrollbar::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, var(--marsia-cyan), var(--marsia-purple));
+  background: linear-gradient(180deg, var(--theme-primary), var(--theme-secondary));
   border-radius: 3px;
 }
 
 .marsia-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: var(--marsia-cyan);
+  background: var(--theme-primary);
 }
 
 /* Shimmer Loading Effect */
 .marsia-shimmer {
   background: linear-gradient(
     90deg,
-    var(--marsia-bg-tertiary) 25%,
+    var(--theme-bg-tertiary) 25%,
     rgba(0, 242, 255, 0.1) 50%,
-    var(--marsia-bg-tertiary) 75%
+    var(--theme-bg-tertiary) 75%
   );
   background-size: 200% 100%;
   animation: shimmer 1.5s infinite;
@@ -579,10 +521,10 @@
 
 /* Metric Display */
 .marsia-metric {
-  font-family: var(--font-display);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
   font-size: 2.5rem;
   font-weight: 700;
-  background: linear-gradient(135deg, var(--marsia-text-primary), var(--marsia-cyan));
+  background: linear-gradient(135deg, var(--theme-text-primary), var(--theme-primary));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -590,12 +532,12 @@
 
 /* Section Headers */
 .marsia-section-title {
-  font-family: var(--font-display);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 2px;
   text-transform: uppercase;
-  color: var(--marsia-cyan);
+  color: var(--theme-primary);
   margin-bottom: 1rem;
   display: flex;
   align-items: center;
@@ -606,7 +548,7 @@
   content: '';
   flex: 1;
   height: 1px;
-  background: linear-gradient(90deg, var(--marsia-cyan), transparent);
+  background: linear-gradient(90deg, var(--theme-primary), transparent);
 }
 
 /* Info Panels */
@@ -715,7 +657,7 @@
   position: absolute;
   width: 20px;
   height: 20px;
-  border: 2px solid var(--marsia-cyan);
+  border: 2px solid var(--theme-primary);
   opacity: 0.5;
 }
 
@@ -750,10 +692,10 @@
 
 .marsia-progress-bar {
   height: 100%;
-  background: linear-gradient(90deg, var(--marsia-cyan), var(--marsia-purple));
+  background: linear-gradient(90deg, var(--theme-primary), var(--theme-secondary));
   border-radius: 3px;
   transition: width 0.5s ease;
-  box-shadow: 0 0 10px var(--marsia-cyan);
+  box-shadow: 0 0 10px var(--theme-primary);
 }
 
 /* Notification Badge */
@@ -766,35 +708,35 @@
   padding: 0 6px;
   font-size: 10px;
   font-weight: 700;
-  background: linear-gradient(135deg, var(--marsia-cyan), var(--marsia-blue));
+  background: linear-gradient(135deg, var(--theme-primary), var(--theme-info));
   border-radius: 10px;
-  color: var(--marsia-bg-deep);
+  color: var(--theme-bg-deep);
   box-shadow: 0 0 10px rgba(0, 242, 255, 0.5);
 }
 
 /* Divider Line */
 .marsia-divider {
   height: 1px;
-  background: linear-gradient(90deg, transparent, var(--marsia-glass-border), transparent);
+  background: linear-gradient(90deg, transparent, var(--theme-glass-border), transparent);
   margin: 16px 0;
 }
 
 /* Data Label */
 .marsia-label {
-  font-family: var(--font-display);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 1.5px;
   text-transform: uppercase;
-  color: var(--marsia-text-muted);
+  color: var(--theme-text-muted);
 }
 
 /* Value Display */
 .marsia-value {
-  font-family: var(--font-display);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
   font-size: 1.5rem;
   font-weight: 700;
-  color: var(--marsia-text-primary);
+  color: var(--theme-text-primary);
 }
 
 /* Card Slide Animation Classes */

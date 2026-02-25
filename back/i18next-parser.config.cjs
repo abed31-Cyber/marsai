@@ -2,9 +2,7 @@ module.exports = {
   locales: ['fr', 'en'],
   output: 'locales/$LOCALE.json', // Les fichiers iront dans ./back/locales/
   input: [
-    'src/**/*.js',
-    'routes/**/*.js',
-    'controllers/**/*.js',
+    'src/**/*.{js,mjs,cjs}',
     'bin/www',
   ],
   func: {

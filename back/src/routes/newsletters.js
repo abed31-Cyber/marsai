@@ -113,32 +113,62 @@ const broadcastSchema = z.object({
 
 // Endpoint pour déclencher un broadcast
 router.post('/broadcast', validateRequest({ body: broadcastSchema }), async function (req, res, next) {
-  try {
-    
-    const { subject, content, name, } = req.body;
+    try {
+        const { subject, content, name } = req.body;
+        
+        // Attention: Dans une vraie app, vérifier que l'utilisateur est ADMIN ici
+        
+        const result = await sendBroadcast({
+            subject,
+            html: content,
+            name // Nom interne de la campagne
+        });
 
-    // Attention: Dans une vraie app, vérifier que l'utilisateur est ADMIN ici
+        if (!result.success) {
+            const code = result?.error?.code || 'BROADCAST_FAILED';
+            const message = result?.error?.message || 'Unable to send broadcast.';
+            const details = result?.error?.details; // Capture extra details if any
+            const status = code === 'EMAIL_PROVIDER_UNAVAILABLE' ? 503 : 500;
+            return res.status(status).json({ error: code, message, details });
+        }
 
-    const result = await sendBroadcast({
-      segmentId: "711e7f05-9f39-4634-83ca-407e1aa2749d",
-      subject,
-      html: content,
-      name // Nom interne de la campagne
-    });
-
-    console.log(result)
-
-    if (!result.success) {
-      const code = result?.error?.code || 'BROADCAST_FAILED';
-      const message = result?.error?.message || 'Unable to send broadcast.';
-      const status = code === 'EMAIL_PROVIDER_UNAVAILABLE' ? 503 : 500;
-      return res.status(status).json({ error: code, message });
+        res.json({ message: "Broadcast sent successfully", data: result.data });
+    } catch (error) {
+        next(error);
     }
 
     res.json({ message: "Broadcast sent successfully", data: result.data });
   } catch (error) {
     next(error);
   }
+});
+
+// Endpoint pour synchroniser les contacts
+router.post('/sync', async function (req, res, next) {
+    try {
+        const subscribers = await Newsletter.findAll();
+        let successCount = 0;
+        let failCount = 0;
+
+        for (const sub of subscribers) {
+            const result = await addContact({ email: sub.email });
+            if (result.success) {
+                successCount++;
+            } else {
+                failCount++;
+                console.error(`Sync failed for ${sub.email}:`, result.error);
+            }
+            // Petit délai pour evitar le rate limit en boucle rapide
+            await new Promise(r => setTimeout(r, 200)); 
+        }
+
+        res.json({ 
+            message: "Synchronization completed", 
+            stats: { total: subscribers.length, success: successCount, failed: failCount } 
+        });
+    } catch (error) {
+        next(error);
+    }
 });
 
 export default router;

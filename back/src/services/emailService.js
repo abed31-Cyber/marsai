@@ -53,7 +53,7 @@ export const sendEmail = async ({ to, subject, html }) => {
   try {
     const resend = await getResendClient();
     const response = await resend.emails.send({
-      from: 'Mars.AI <billy@whiletrue.fr>',
+      from: 'Mars.AI <onboarding@resend.dev>',
       to,
       subject,
       html,
@@ -74,8 +74,7 @@ export const sendEmail = async ({ to, subject, html }) => {
 export const addContact = async ({ email, firstName, lastName, segmentId }) => {
   try {
     const resend = await getResendClient();
-    const sid = String(segmentId || getDefaultSegmentId() || '').trim() || null;
-
+    const sid = segmentId || process.env.RESEND_SEGMENT_ID;
     const response = await resend.contacts.create({
       email,
       firstName,
@@ -179,3 +178,4 @@ export const sendBroadcast = async ({ subject, html, name, segmentId }) => {
     return { success: false, error: toResultError(error) };
   }
 };
+

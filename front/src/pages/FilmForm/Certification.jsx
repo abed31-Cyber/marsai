@@ -5,11 +5,11 @@ import { internalRegulations } from "../../component/sharedComponent/internalReg
 function Certification({ register, errors }) {
   return (
     <>
-      <p className="font-semibold tracking-wide text-[#FF5845] drop-shadow-sm text-sm mb-2">
+      <p className="font-semibold tracking-wide text-t-error drop-shadow-sm text-sm mb-2">
         {t("05. CERTIFICATIONS")}
       </p>
 
-      <fieldset className="bg-white rounded-lg shadow-md p-8 space-y-4">
+      <div className="bg-white rounded-lg shadow-md p-8 space-y-4">
 
         {/* Droits d’auteur */}
         <label className="flex items-start gap-3 text-xs text-gray-600">
@@ -38,7 +38,7 @@ function Certification({ register, errors }) {
             <Link
               to="/internalRegulations"
               target="_blank"
-              className="text-[#246BAD] underline hover:text-[#1b4f7a]"
+              className="text-[#246BAD] underline hover:text-blue-800"
             >
               {t("règlement intérieur du festival")}
             </Link>
@@ -63,7 +63,7 @@ function Certification({ register, errors }) {
           </span>
         </label>
 
-      </fieldset>
+      </div>
     </>
   );
 }

@@ -1,9 +1,16 @@
 import React from "react";
 import { User, Zap, Rocket } from "lucide-react";
 import { t } from "@i18n";
+import { useSiteContent } from "../../context/SiteContentContext";
+import { useScrollReveal, useStaggerReveal } from "../../hooks/useScrollReveal";
 
 export default function ProjectGoals() {
-  const goals = [
+  const { siteData } = useSiteContent();
+  const objectivesData = siteData?.objectives || {};
+  const sectionRef = useScrollReveal();
+  const gridRef = useStaggerReveal();
+
+  const defaultGoals = [
     {
       title: "L'HUMAIN AU CENTRE",
       description: t("Mettre l'humain au cœur de la création d'oeuvres générées par IA pour ne pas perdre l'émotion."),
@@ -30,50 +37,60 @@ export default function ProjectGoals() {
     }
   ];
 
+  const goals = (objectivesData.cards && objectivesData.cards.length > 0) 
+    ? objectivesData.cards.map((card, i) => ({
+        ...defaultGoals[i % 3], // Merge styles defaults based on index
+        title: card.title,
+        description: card.description
+      })) 
+    : defaultGoals;
+
   return (
-    <section className="relative w-full py-24 bg-[#050505] text-white">
+    <section ref={sectionRef} className="relative w-full py-24 scroll-reveal" style={{ backgroundColor: 'var(--theme-bg-deep)', color: 'var(--theme-text-primary)' }}>
       <div className="container mx-auto px-6">
         
         {/* Titre de section */}
         <div className="mb-16">
-          <h2 className="text-3xl md:text-4xl font-black uppercase tracking-tighter mb-2">
-            {t("Objectifs du")} <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-red-500">
-              {t("Festival")}
-            </span>
-          </h2>
+          {objectivesData.title ? (
+             <h2 className="text-3xl md:text-4xl font-black uppercase tracking-tighter mb-2">
+               {objectivesData.title}
+             </h2>
+          ) : (
+            <h2 className="text-3xl md:text-4xl font-black uppercase tracking-tighter mb-2">
+                {t("Objectifs du")} <br />
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-red-500">
+                {t("Festival")}
+                </span>
+            </h2>
+          )}
           <div className="w-24 h-1 bg-white/10 rounded-full" />
         </div>
 
         {/* Grille des 3 cartes */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div ref={gridRef} className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {goals.map((goal, index) => {
-            const Icon = goal.icon;
+            const GoalIcon = goal.icon;
             return (
-              <div 
-                key={index}
-                className={`group p-8 rounded-2xl bg-[#09090b] border ${goal.border} hover:border-opacity-100 transition-all duration-300 hover:-translate-y-2 ${goal.glow}`}
-              >
-                {/* Icône */}
                 <div 
-                  className="w-12 h-12 rounded-lg flex items-center justify-center mb-6 transition-transform duration-300 group-hover:scale-110"
-                  style={{ backgroundColor: `${goal.color}15` }} // 15 = environ 10% opacité
+                  key={index}
+                  className={`stagger-item group relative p-8 bg-t-surface rounded-2xl border ${goal.border} hover:border-transparent transition-all duration-500 overflow-hidden`}
                 >
-                  <Icon className="w-6 h-6" style={{ color: goal.color }} />
+                  <div className={`absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 ${goal.glow}`} />
+                  
+                  <div className="relative z-10">
+                    <div className="mb-6 p-3 bg-white/5 rounded-lg w-fit group-hover:bg-white/10 transition-colors">
+                      <GoalIcon size={32} style={{ color: goal.color }} />
+                    </div>
+                    
+                    <h3 className="text-xl font-bold mb-4 tracking-wide">{goal.title}</h3>
+                    <p className="text-t-text-sub leading-relaxed font-light">
+                      {goal.description}
+                    </p>
+                  </div>
                 </div>
-
-                {/* Texte */}
-                <h3 className="text-xl font-bold uppercase tracking-wide mb-4 text-white">
-                  {goal.title}
-                </h3>
-                <p className="text-slate-400 text-sm leading-relaxed">
-                  {goal.description}
-                </p>
-              </div>
             );
           })}
         </div>
-
       </div>
     </section>
   );

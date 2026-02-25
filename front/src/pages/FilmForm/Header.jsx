@@ -33,7 +33,7 @@ function Header({ directorProfile }) {
               ? `${directorProfile?.first_name ?? ""} ${directorProfile?.last_name ?? ""}`.trim()
               : t("RÉALISATEUR")}
           </span>
-          <span className="text-xs text-[#FF5845] drop-shadow-sm -500">
+          <span className="text-xs text-t-error drop-shadow-sm -500">
             {t("RÉALISATEUR")}
           </span>
         </div>
