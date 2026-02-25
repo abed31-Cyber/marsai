@@ -261,9 +261,6 @@
   "La Sélection": "La Sélection",
   "Billetterie": "Billetterie",
   "Presse": "Presse",
-  "Restez informé": "Restez informé",
-  "Votre email": "Votre email",
-  "S'inscrire": "S'inscrire",
   "© 2026 Mars.AI Festival. Tous droits réservés.": "© 2026 Mars.AI Festival. Tous droits réservés.",
   "Mentions Légales": "Mentions Légales",
   "Confidentialité": "Confidentialité",
@@ -546,5 +543,8 @@
   "Mentions legales": "Mentions legales",
   "zola": "zola",
   "bonjour page test": "bonjour page test",
-  "Erreur de saisie": "Erreur de saisie"
+  "Erreur de saisie": "Erreur de saisie",
+  "Restez informé": "Restez informé",
+  "Votre email": "Votre email",
+  "S'inscrire": "S'inscrire"
 }

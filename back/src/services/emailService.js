@@ -23,6 +23,7 @@ const getResendApiKey = () => String(process.env.RESEND_API_KEY || '').trim();
 
 const getDefaultSegmentId = () => {
   const segmentId = String(process.env.RESEND_SEGMENT_ID || '').trim();
+  // console.log(segmentId)
   if (!segmentId && !segmentWarningLogged) {
     console.warn('[email] RESEND_SEGMENT_ID missing in environment, contact sync and broadcasts are limited.');
     segmentWarningLogged = true;
@@ -32,6 +33,9 @@ const getDefaultSegmentId = () => {
 
 const getResendClient = async () => {
   const apiKey = getResendApiKey();
+  // //log 2
+  // console.log(apiKey)
+
   if (!apiKey) {
     throw providerUnavailable('RESEND_API_KEY missing in environment.');
   }
@@ -39,7 +43,8 @@ const getResendClient = async () => {
   if (!resendClientPromise) {
     resendClientPromise = Promise.resolve(new Resend(apiKey));
   }
-
+  //log 3
+  // console.log(resendClientPromise)
   return resendClientPromise;
 };
 
@@ -116,7 +121,10 @@ export const getContacts = async ({ segmentId }) => {
 export const sendBroadcast = async ({ subject, html, name, segmentId }) => {
   try {
     const resend = await getResendClient();
-    const sid = String(segmentId || getDefaultSegmentId() || '').trim() || null;
+    //log 4
+    // console.log(resend);
+    const sid = getDefaultSegmentId();
+    // console.log(sid)
 
     if (!sid) {
       return {
@@ -128,14 +136,20 @@ export const sendBroadcast = async ({ subject, html, name, segmentId }) => {
         },
       };
     }
-
-    const createResponse = await resend.broadcasts.create({
-      segmentId: sid,
-      from: 'Mars.AI <billy@whiletrue.fr>',
-      subject,
-      html,
-      name: name || subject,
-    });
+        const createResponse = await resend.broadcasts.create({
+            segmentId,
+            from: 'Mars.AI <billy@whiletrue.fr>',
+            subject,
+            html,
+            name,
+        });
+    // const createResponse = await resend.broadcasts.create({
+    //   segmentId: sid,
+    //   from: 'Mars.AI <billy@whiletrue.fr>',
+    //   subject,
+    //   html,
+    //   name,
+    // });
 
     if (createResponse?.error) {
       console.log("Erreur createResponse")
