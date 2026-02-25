@@ -1,26 +1,3 @@
-/** @type {import('sequelize-cli').Migration} */
-const migration = {
-  async up(queryInterface, Sequelize) {
-    await queryInterface.addColumn('annotations', 'film_id', {
-      type: Sequelize.INTEGER,
-      allowNull: true,
-    });
-
-    await queryInterface.addColumn('annotations', 'comite_member_id', {
-      type: Sequelize.INTEGER,
-      allowNull: true,
-    });
-
-    await queryInterface.addIndex('annotations', ['film_id', 'comite_member_id'], {
-      name: 'annotations_film_member_idx',
-    });
-  },
-
-  async down(queryInterface) {
-    await queryInterface.removeIndex('annotations', 'annotations_film_member_idx');
-    await queryInterface.removeColumn('annotations', 'comite_member_id');
-    await queryInterface.removeColumn('annotations', 'film_id');
-  },
-};
-
-export default migration;
+version https://git-lfs.github.com/spec/v1
+oid sha256:5819590dec20e26f5f67a391ba085089af3a3ee5632a171b4c828ef1e7422a28
+size 800

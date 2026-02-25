@@ -1,27 +1,3 @@
-/** @type {import('sequelize-cli').Migration} */
-const migration = {
-  async up(queryInterface, Sequelize) {
-    await queryInterface.createTable('annotations', {
-      id: {
-        allowNull: false,
-        autoIncrement: true,
-        primaryKey: true,
-        type: Sequelize.INTEGER,
-      },
-      content: {
-        type: Sequelize.TEXT,
-      },
-      created_at: {
-        type: Sequelize.TIME,
-      },
-      updated_at: {
-        type: Sequelize.TIME,
-      },
-    });
-  },
-  async down(queryInterface, Sequelize) {
-    await queryInterface.dropTable('annotations');
-  },
-};
-
-export default migration;
+version https://git-lfs.github.com/spec/v1
+oid sha256:d08037718df1bdd759049c5e1220cd58841fb163c12a2837244f6abec3c18199
+size 613

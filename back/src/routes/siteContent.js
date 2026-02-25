@@ -1,10 +1,3 @@
-import express from 'express';
-import { getSiteContent, updateSiteContent } from '../controllers/siteContentController.js';
-import authenticate from '../middleware/auth.js';
-
-const router = express.Router();
-
-router.get('/', getSiteContent);
-router.put('/', authenticate, updateSiteContent);
-
-export default router;
+version https://git-lfs.github.com/spec/v1
+oid sha256:ee950b5a05a42ae4e7021faa86fb622687df8e168110ddf23b753f3ade562a3c
+size 316

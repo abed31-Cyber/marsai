@@ -1,26 +1,3 @@
-import express from 'express';
-import authMiddleware from '../middleware/auth.js';
-import validateRequest from '../middleware/validate.js';
-import { createComiteRequestSchema } from '../dto/comiteRequests.dto.js';
-import { buildComiteRequestsController } from '../controllers/comiteRequestsController.js';
-import db from '../models/index.js';
-
-const router = express.Router();
-const controller = buildComiteRequestsController({
-  models: {
-    User: db.User,
-    ModificationRequest: db.ModificationRequest,
-    Notification: db.Notification,
-  },
-});
-
-router.post(
-  '/',
-  authMiddleware,
-  validateRequest({ body: createComiteRequestSchema }),
-  controller.create
-);
-
-router.get('/latest', authMiddleware, controller.latest);
-
-export default router;
+version https://git-lfs.github.com/spec/v1
+oid sha256:12c86b9bdc617a6c0dca25af118d65ca0547e27b0502381925d5f31eb180d110
+size 753

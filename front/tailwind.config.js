@@ -1,13 +1,3 @@
-/** @type {import('tailwindcss').Config} */
-export default {
-  content: ["./index.html", "./src/**/*.{js,jsx,ts,tsx}"],
-  theme: {
-    extend: {
-      fontFamily: {
-        jakarta: ['"Plus Jakarta Sans"', "ui-sans-serif", "system-ui"],
-        system: ["ui-sans-serif", "system-ui", "sans-serif"],
-      },
-    },
-  },
-  plugins: [],
-};
+version https://git-lfs.github.com/spec/v1
+oid sha256:592cf9b0f5bf3f9665f41a3247604bf4d8e631cff419e7f8e704cff2e67afce2
+size 338

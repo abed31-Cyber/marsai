@@ -1,13 +1,3 @@
-module.exports = {
-  // Extract only source keys in FR; EN is maintained by translate.mjs.
-  locales: ['fr'],
-  output: 'src/locales/$LOCALE.json',
-  input: ['src/**/*.{js,jsx,ts,tsx,mjs,cjs}', '!src/i18n.js'],
-  func: {
-    list: ['t', 'i18n.t', 'i18next.t'],
-  },
-  defaultValue: (lng, ns, key) => key,
-  keySeparator: false,
-  namespaceSeparator: false,
-  keepRemoved: true,
-};
+version https://git-lfs.github.com/spec/v1
+oid sha256:206dc4073a2cfec06df0239c3ae223018c04d680f140f042582df16708edea5b
+size 381

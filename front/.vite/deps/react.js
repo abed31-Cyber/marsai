@@ -1,6 +1,3 @@
-import {
-  require_react
-} from "./chunk-ONT6FF7Q.js";
-import "./chunk-B4Q33VKO.js";
-export default require_react();
-//# sourceMappingURL=react.js.map
+version https://git-lfs.github.com/spec/v1
+oid sha256:8059f477d3e75b7fbf6e5343dd94a160cf4294439eff30fae2c2fdace50b919b
+size 151

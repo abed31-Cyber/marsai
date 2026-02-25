@@ -1,14 +1,3 @@
-module.exports = {
-  locales: ['fr', 'en'],
-  output: 'locales/$LOCALE.json', // Les fichiers iront dans ./back/locales/
-  input: [
-    'src/**/*.{js,mjs,cjs}',
-    'bin/www',
-  ],
-  func: {
-    list: ['t', 'i18next.t', 'i18n.t', 'req.t'],
-  },
-  defaultValue: (lng, ns, key) => (lng === 'fr' ? key : '__TODO__'),
-  keySeparator: false, // Plus simple pour utiliser des phrases entières comme clés
-  namespaceSeparator: false,
-};
+version https://git-lfs.github.com/spec/v1
+oid sha256:2f1d767cef457603307e482ee9c9e2179bbf39f8431fa3a17c17d521671a7442
+size 432

@@ -1,27 +1,3 @@
-/** @type {import('sequelize-cli').Migration} */
-const migration = {
-  async up(queryInterface, Sequelize) {
-    await queryInterface.addColumn('films', 'deleted_at', {
-      type: Sequelize.DATE,
-      allowNull: true,
-    });
-
-    await queryInterface.addColumn('comments', 'deleted_at', {
-      type: Sequelize.DATE,
-      allowNull: true,
-    });
-
-    await queryInterface.addColumn('film_ratings', 'deleted_at', {
-      type: Sequelize.DATE,
-      allowNull: true,
-    });
-  },
-
-  async down(queryInterface) {
-    await queryInterface.removeColumn('film_ratings', 'deleted_at');
-    await queryInterface.removeColumn('comments', 'deleted_at');
-    await queryInterface.removeColumn('films', 'deleted_at');
-  },
-};
-
-export default migration;
+version https://git-lfs.github.com/spec/v1
+oid sha256:422fa2fa255ca5c6f085a147845a2fb467d93b28f7f886ae29c0190a17cd1397
+size 746

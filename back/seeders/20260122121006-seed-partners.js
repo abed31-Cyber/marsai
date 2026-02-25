@@ -1,26 +1,3 @@
-/** @type {import('sequelize-cli').Seeder} */
-const seeder = {
-  async up(queryInterface, Sequelize) {
-    const now = new Date();
-    await queryInterface.bulkInsert(
-      'partners',
-      [
-        {
-          id: 1,
-          name: 'Partner One',
-          logo_url: 'https://example.com/logo.png',
-          website_url: 'https://example.com',
-          prices_id: null,
-          created_at: now,
-          updated_at: now,
-        },
-      ],
-      { ignoreDuplicates: true }
-    );
-  },
-  async down(queryInterface, Sequelize) {
-    await queryInterface.bulkDelete('partners', null, {});
-  },
-};
-
-export default seeder;
+version https://git-lfs.github.com/spec/v1
+oid sha256:6b1f224a56d03b71fd621f61af71cf418941b47058958ff4e63a46969ca948ba
+size 629

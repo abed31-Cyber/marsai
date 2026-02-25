@@ -1,31 +1,3 @@
-import { DataTypes } from 'sequelize';
-
-/**
- * Defines logo assets displayed in the platform.
- * @params {import('sequelize').Sequelize} sequelize - Sequelize instance.
- * @return {import('sequelize').ModelStatic<any>} Sequelize Logo model.
- */
-const createLogo = (sequelize) => {
-  const Logo = sequelize.define(
-    'Logo',
-    {
-      logo_url: {
-        type: DataTypes.TEXT,
-        allowNull: false,
-        unique: true,
-        validate: {
-          notEmpty: true,
-          isUrl: true,
-          len: [5, 2048],
-        },
-      },
-    },
-    {
-      timestamps: false,
-    }
-  );
-
-  return Logo;
-};
-
-export default createLogo;
+version https://git-lfs.github.com/spec/v1
+oid sha256:ecc90acb146f48cac631550baf60ad9f91d638cd770c61d4c05bc158bdad7d4b
+size 639

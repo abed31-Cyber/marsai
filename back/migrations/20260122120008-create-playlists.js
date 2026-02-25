@@ -1,25 +1,3 @@
-/** @type {import('sequelize-cli').Migration} */
-const migration = {
-  async up(queryInterface, Sequelize) {
-    await queryInterface.createTable('Playlists', {
-      film_id: {
-        allowNull: false,
-        primaryKey: true,
-        type: Sequelize.INTEGER,
-      },
-      good_music: {
-        type: Sequelize.BOOLEAN,
-        allowNull: true,
-      },
-      good_scenario: {
-        type: Sequelize.BOOLEAN,
-        allowNull: true,
-      },
-    });
-  },
-  async down(queryInterface, Sequelize) {
-    await queryInterface.dropTable('Playlists');
-  },
-};
-
-export default migration;
+version https://git-lfs.github.com/spec/v1
+oid sha256:a81993ec7164b16cdb150d491a4cd20f34a76e1330597fd5c063276c79a8bd30
+size 588

@@ -1,14 +1,3 @@
-import express from 'express';
-
-const router = express.Router();
-
-/* GET home page. */
-router.get('/', function (req, res, next) {
-  // Au lieu de { title: 'Express' }, on utilise req.t()
-  // 'welcome_title' est la clé qui sera créée dans tes JSON
-  res.json({ 
-    title: req.t('welcome_title', { defaultValue: 'Bienvenue sur Express' }) 
-  });
-});
-
-export default router;
+version https://git-lfs.github.com/spec/v1
+oid sha256:ee2286b9c47335b3fa425aa2dab1018076932500824cee5afa6079843d480dda
+size 377
