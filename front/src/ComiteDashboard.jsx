@@ -50,17 +50,10 @@ films.reduce(
 );
 
 const STATUS_META = {
-<<<<<<< HEAD
-  notSeen: { label: "Non visionnee", badge: "bg-[#F1F5F9] text-t-muted" },
-  toDiscuss: { label: "A discuter", badge: "bg-[#FFEEEC] text-t-error" },
-  selected: { label: "Selectionne", badge: "bg-[#D1FAE4] text-[#15803D]" },
-  refused: { label: "Refusee", badge: "bg-[#FEE2E2] text-[#B91C1C]" }
-=======
   notSeen: { badge: "bg-[#F1F5F9] text-[#64748B]" },
   toDiscuss: { badge: "bg-[#FFEEEC] text-[#FF5845]" },
   selected: { badge: "bg-[#D1FAE4] text-[#15803D]" },
   refused: { badge: "bg-[#FEE2E2] text-[#B91C1C]" }
->>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
 };
 
 const NAV_ITEMS = [
@@ -384,25 +377,15 @@ export default function ComiteDashboard() {
                   "bg-linear-to-r from-blue-500/20 to-t-primary/10 text-white border border-blue-500/30 shadow-[0_0_15px_rgba(59,130,246,0.2)]" :
                   "text-t-text-sub hover:bg-white/5 hover:text-white border border-transparent"}`
                   }>
-<<<<<<< HEAD
-                  <Film size={18} className={`transition-colors ${isActive ? "text-t-primary" : "text-t-muted group-hover:text-white"}`} />
-                  {item.label}
-=======
                   <Film size={18} className={`transition-colors ${isActive ? "text-[#00f2ff]" : "text-slate-500 group-hover:text-white"}`} />
                   {navLabels[item.key]}
->>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
                 </button>);
             })}
           </nav>
           
           <div className="mt-auto relative z-10">
-<<<<<<< HEAD
-             <div className="rounded-xl bg-linear-to-br from-t-bg-alt to-t-bg p-5 border border-white/5 shadow-lg">
-                <p className="text-[10px] uppercase tracking-widest text-t-muted mb-2">Votre progression</p>
-=======
              <div className="rounded-xl bg-linear-to-br from-[#131721] to-[#0f1117] p-5 border border-white/5 shadow-lg">
                 <p className="text-[10px] uppercase tracking-widest text-slate-500 mb-2">{t("Votre progression")}</p>
->>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
                 <div className="flex items-end justify-between mb-2">
                    <span className="text-2xl font-black text-white font-['Orbitron']">{progress}%</span>
                    <span className="text-xs text-t-primary">{completed}/{total}</span>
@@ -424,13 +407,8 @@ export default function ComiteDashboard() {
             {/* Header */}
             <header className="flex items-center justify-between border-b border-white/5 pb-6">
               <div className="flex flex-col gap-1">
-<<<<<<< HEAD
-                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-t-primary drop-shadow-[0_0_8px_rgba(0,242,255,0.4)]">
-                 Systeme d'Evaluation
-=======
                 <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#00f2ff] drop-shadow-[0_0_8px_rgba(0,242,255,0.4)]">
                  {t("Systeme d'Evaluation")}
->>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
                 </p>
                 <div className="flex items-center gap-3">
                    <h1 className="text-3xl font-black uppercase text-white font-['Orbitron'] tracking-wide">

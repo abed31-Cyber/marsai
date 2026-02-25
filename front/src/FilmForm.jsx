@@ -424,7 +424,6 @@ export default function FilmSubmissionForm() {
         !data.director_first_name?.trim() ||
         !data.director_last_name?.trim() ||
         !data.director_email?.trim() ||
-        !data.director_social_links?.trim() ||
         !data.rights_confirmed ||
         !data.rules_acceptation ||
         // poster obligatoire uniquement en création (pas forcément en edit)
@@ -764,12 +763,6 @@ export default function FilmSubmissionForm() {
           maybeSetValue("director_last_name", payload?.last_name);
           maybeSetValue("director_email", userPayload?.email);
           maybeSetValue("director_phone", payload?.phone);
-          const parsedSocial = parseSocialLinks(payload?.social_links);
-          maybeSetValue("director_social_instagram", parsedSocial.instagram);
-          maybeSetValue("director_social_x", parsedSocial.x);
-          maybeSetValue("director_social_tiktok", parsedSocial.tiktok);
-          maybeSetValue("director_social_facebook", parsedSocial.facebook);
-          maybeSetValue("director_social_linkedin", parsedSocial.linkedin);
         }
       } catch {
         setDirectorProfile(null);
@@ -917,15 +910,6 @@ export default function FilmSubmissionForm() {
 
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <div className="flex-1">
-<<<<<<< HEAD
-              <label className="block text-xs uppercase font-semibold text-t-text-sub mb-1" htmlFor="country">{t("Pays d\u2019origine*")}</label>
-              <input
-                {...register("country", { required: true })}
-                id="country"
-                type="text"
-                className="w-full rounded-md border border-white/15 bg-t-bg py-2 px-3 text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-t-info"
-                placeholder={t("France")} />
-=======
               <label className="block text-xs uppercase font-semibold text-slate-400 mb-1" htmlFor="country">{t("Pays d\u2019origine*")}</label>
               <select
                 {...register("country", { required: true })}
@@ -941,7 +925,6 @@ export default function FilmSubmissionForm() {
                   </option>
                 ))}
               </select>
->>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
 
               {errors.country && <p className="text-red-300 text-xs mt-1">{errors.country.message}</p>}
             </div>
@@ -1082,11 +1065,7 @@ export default function FilmSubmissionForm() {
                   </p>
                 </div> :
                 <div>
-<<<<<<< HEAD
-                  <label className="block text-xs uppercase font-semibold text-t-text-sub mb-1" htmlFor="video_url">{t("Lien YouTube de votre film *")}</label>
-=======
                   <label className="block text-xs uppercase font-semibold text-slate-400 mb-1" htmlFor="video_file_url">{t("Lien YouTube de votre film *")}</label>
->>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
                   <input
                     {...register("video_file_url")}
                     id="video_file_url"
@@ -1530,7 +1509,7 @@ export default function FilmSubmissionForm() {
                   placeholder={t("https://linkedin.com/in/...")} />
               </div>
             </div>
-            <input type="hidden" {...register("director_social_links", { required: true })} />
+            <input type="hidden" {...register("director_social_links")} />
             {errors.director_social_links && <p className="text-red-300 text-xs mt-2">{errors.director_social_links.message}</p>}
           </div>
         </div>

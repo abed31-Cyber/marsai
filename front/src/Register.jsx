@@ -240,21 +240,11 @@ export default function Register() {
                 {t("Pays")}
               </label>
               <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
-<<<<<<< HEAD
-                <Earth className="text-t-text-sub"/>
-                <input
-                  type="text"
-=======
                 <Earth className="text-slate-400"/>
                 <select
->>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
                   name="country"
                   defaultValue=""
                   required
-<<<<<<< HEAD
-                  className="w-full bg-transparent text-sm font-semibold uppercase tracking-[0.12em] text-white placeholder:text-t-muted focus:outline-none"
-                />
-=======
                   className="w-full bg-transparent text-sm font-semibold text-white focus:outline-none"
                 >
                   <option value="" disabled className="bg-[#050505] text-slate-400">
@@ -266,7 +256,6 @@ export default function Register() {
                     </option>
                   ))}
                 </select>
->>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
               </div>
             </div>
 
@@ -302,9 +291,6 @@ export default function Register() {
               </div>
             </div>
             <div className="space-y-2">
-<<<<<<< HEAD
-              <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-t-text-sub">
-=======
               <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-slate-400">
                 {t("Genre")}
               </label>
@@ -327,7 +313,6 @@ export default function Register() {
             </div>
             <div className="space-y-2">
               <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-slate-400">
->>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
                 {t("Date de naissance")}
               </label>
               <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
@@ -378,7 +363,14 @@ export default function Register() {
             ) : null}
 
             <div className="border-t border-white/10 pt-6 text-center text-[11px] font-extrabold uppercase tracking-[0.16em] text-t-muted">
-              {t("Deja inscrit ? Connectez-vous ici")}
+              {t("Deja inscrit ?")}{" "}
+              <button
+                type="button"
+                onClick={() => navigate("/login")}
+                className="bg-transparent border-none p-0 font-extrabold uppercase tracking-[0.16em] text-orange-400 hover:text-orange-300 cursor-pointer"
+              >
+                {t("Connectez-vous ici")}
+              </button>
             </div>
           </form>
 

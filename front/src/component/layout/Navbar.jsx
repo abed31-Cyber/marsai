@@ -45,7 +45,7 @@ export default function Navbar() {
 
 
   const navLinks = [
-    { name: t("Compétition"), href: "ex", id: "ex", sub: t("La sélection officielle"), gradient: "from-orange-500 to-red-600" },
+    { name: t("Compétition"), href: "/explorer", id: "ex", sub: t("La sélection officielle"), gradient: "from-orange-500 to-red-600" },
     { name: t("Vision"), href: "/#vision", id: "vision", sub: t("Nos objectifs"), gradient: "from-blue-400 to-purple-600" },
     { name: t("Jury"), href: "/#jury", id: "jury", sub: t("Les experts"), gradient: "from-pink-500 to-rose-500" },
     { name: t("Agenda"), href: "/#agenda", id: "agenda", sub: t("Conférences & Soirée"), gradient: "from-green-400 to-teal-600" },
