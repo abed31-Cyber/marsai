@@ -1,10 +1,11 @@
 import React from "react";
 import { Timer, Sparkles, Target, ArrowUpRight } from "lucide-react";
-import { t } from "@i18n";
+import { useTranslation } from "react-i18next";
 import { useSiteContent } from "../../context/SiteContentContext";
 import { useScrollReveal, useStaggerReveal } from "../../hooks/useScrollReveal";
 
 export default function ConceptSection() {
+  const { t } = useTranslation();
   const { siteData } = useSiteContent();
   const conceptData = siteData?.concept || {};
   const sectionRef = useScrollReveal();
@@ -55,7 +56,7 @@ export default function ConceptSection() {
       })
     : defaultFeatures;
 
-  const description = conceptData.description || t("Fruit du Mobile Film Festival et de son expertise, et porté par la Plateforme, Mars.A.I vise une portée mondiale : plus de 120 pays attendus, plus de 600 films en compétition, et une communauté créative au cœur du festival.");
+  const description = t(conceptData.description || "Fruit du Mobile Film Festival et de son expertise, et porté par la Plateforme, Mars.A.I vise une portée mondiale : plus de 120 pays attendus, plus de 600 films en compétition, et une communauté créative au cœur du festival.");
   
   return (
     <section ref={sectionRef} className="relative w-full py-24 overflow-hidden scroll-reveal" style={{ backgroundColor: 'var(--theme-bg-deep)', color: 'var(--theme-text-primary)' }}>
@@ -124,10 +125,10 @@ export default function ConceptSection() {
 
                 {/* Contenu Texte */}
                 <h3 className="text-2xl font-bold mb-3 uppercase tracking-wide font-sans text-white">
-                  {feature.title}
+                  {t(feature.title)}
                 </h3>
                 <p className="text-t-text-sub text-sm leading-relaxed">
-                  {feature.description}
+                  {t(feature.description)}
                 </p>
 
                 {/* Petite barre de progression décorative en bas */}

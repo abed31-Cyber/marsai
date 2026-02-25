@@ -1,10 +1,11 @@
 import React from "react";
 import { User, Zap, Rocket } from "lucide-react";
-import { t } from "@i18n";
+import { useTranslation } from "react-i18next";
 import { useSiteContent } from "../../context/SiteContentContext";
 import { useScrollReveal, useStaggerReveal } from "../../hooks/useScrollReveal";
 
 export default function ProjectGoals() {
+  const { t } = useTranslation();
   const { siteData } = useSiteContent();
   const objectivesData = siteData?.objectives || {};
   const sectionRef = useScrollReveal();
@@ -53,7 +54,7 @@ export default function ProjectGoals() {
         <div className="mb-16">
           {objectivesData.title ? (
              <h2 className="text-3xl md:text-4xl font-black uppercase tracking-tighter mb-2">
-               {objectivesData.title}
+               {t(objectivesData.title)}
              </h2>
           ) : (
             <h2 className="text-3xl md:text-4xl font-black uppercase tracking-tighter mb-2">
@@ -82,9 +83,9 @@ export default function ProjectGoals() {
                       <GoalIcon size={32} style={{ color: goal.color }} />
                     </div>
                     
-                    <h3 className="text-xl font-bold mb-4 tracking-wide">{goal.title}</h3>
+                    <h3 className="text-xl font-bold mb-4 tracking-wide">{t(goal.title)}</h3>
                     <p className="text-t-text-sub leading-relaxed font-light">
-                      {goal.description}
+                      {t(goal.description)}
                     </p>
                   </div>
                 </div>

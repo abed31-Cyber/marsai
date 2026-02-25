@@ -1,4 +1,5 @@
 import React, { createContext, useState, useContext, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 
 // 1. je créer mon contexte pour le contenu du site, avec des données par défaut pour chaque section.
 // Ces données peuvent être modifiées via l'admin et sont persistées dans localStorage 

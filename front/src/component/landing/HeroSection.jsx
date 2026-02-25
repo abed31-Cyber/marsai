@@ -1,17 +1,23 @@
 import React, { useEffect, useState } from "react";
 import { ArrowRight, Info, Sparkles, Clock, Ticket, Users, Eye } from "lucide-react";
 import { useSiteContent } from "../../context/SiteContentContext";
+import { useTranslation } from "react-i18next";
 import { useStaggerReveal } from "../../hooks/useScrollReveal";
+<<<<<<< HEAD
 
 
 import bodyImage from "../../../image/bodyImage.jpg";
 
 
 import { t } from "@i18n";
+=======
+import vidéoaccueil from "../../../image/vidéoaccueil.mp4";
+>>>>>>> 187-modifications-cms
 import { useNavigate } from "react-router";
 
 
 export default function HeroSection() {
+  const { t } = useTranslation();
   const { siteData } = useSiteContent();
   const { hero, general } = siteData;
   const statsRef = useStaggerReveal();
@@ -108,18 +114,18 @@ export default function HeroSection() {
           className="font-black tracking-tighter mb-6 leading-[1.1] drop-shadow-2xl"
           style={{ fontSize: 'clamp(3rem, 6vw, 8rem)' }}
         >
-          {hero.titleLine1} <br />
+          {t(hero.titleLine1)} <br />
           <span 
             className="text-transparent bg-clip-text bg-linear-to-r from-red-400 via-pink-500 to-purple-500"
             style={{ backgroundImage: `linear-gradient(to right, ${general.primaryColor}, #ec4899)` }}
           >
-            {hero.titleLine2}
+            {t(hero.titleLine2)}
           </span>
         </h1>
 
         {/* Sous-titre */}
         <p className="text-lg md:text-xl text-t-text font-medium tracking-wide max-w-3xl mb-10 leading-relaxed drop-shadow-md">
-          {hero.subtitle}
+          {t(hero.subtitle)}
         </p>
 
         {/* --- COMPTE À REBOURS --- */}
@@ -169,7 +175,7 @@ export default function HeroSection() {
             className="w-full sm:w-auto px-8 py-4 text-white font-bold rounded-full hover:shadow-[0_0_20px_rgba(249,115,22,0.4)] transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer"
             style={{ backgroundColor: general.primaryColor }}
           >
-            <span>{hero.buttonText}</span>
+            <span>{t(hero.buttonText)}</span>
             <ArrowRight className="w-5 h-5" />
           </button>
 
@@ -197,41 +203,41 @@ export default function HeroSection() {
             {/* Carte 1 */}
             <div className="stagger-item flex flex-col gap-2 p-4 rounded-xl hover:bg-white/5 transition-colors">
               <h3 className="text-red-400 font-mono text-sm uppercase flex items-center gap-2">
-                <Clock className="w-4 h-4" /> {hero.stat1?.label || t("DURÉE")}
+                <Clock className="w-4 h-4" /> {t(hero.stat1?.label || "DURÉE")}
               </h3>
-              <p className="text-5xl font-bold text-white">{hero.stat1?.value || "1 minute"}</p>
+              <p className="text-5xl font-bold text-white">{t(hero.stat1?.value || "1 minute")}</p>
               <p className="text-xs text-t-text-sub">
-                {hero.stat1?.sub || "FORMAT ULTRA-COURT"}
+                {t(hero.stat1?.sub || "FORMAT ULTRA-COURT")}
               </p>
             </div>
             {/* Carte 2 */}
             <div className="stagger-item flex flex-col gap-2 p-4 rounded-xl hover:bg-white/5 transition-colors">
               <h3 className="text-cyan-400 font-mono text-sm uppercase flex items-center gap-2">
-                <Ticket className="w-4 h-4" /> {hero.stat2?.label || t("ACCÈS")}
+                <Ticket className="w-4 h-4" /> {t(hero.stat2?.label || "ACCÈS")}
               </h3>
-              <p className="text-2xl font-bold text-white">{hero.stat2?.value || "GRATUIT"}</p>
+              <p className="text-2xl font-bold text-white">{t(hero.stat2?.value || "GRATUIT")}</p>
               <p className="text-xs text-t-text-sub">
-                {hero.stat2?.sub || "CONFERENCES ET WORKSHOPS"}
+                {t(hero.stat2?.sub || "CONFERENCES ET WORKSHOPS")}
               </p>
             </div>
             {/* Carte 3 */}
             <div className="stagger-item flex flex-col gap-2 p-4 rounded-xl hover:bg-white/5 transition-colors">
               <h3 className="text-purple-400 font-mono text-sm uppercase flex items-center gap-2">
-                <Users className="w-4 h-4" /> {hero.stat3?.label || t("PUBLIC")}
+                <Users className="w-4 h-4" /> {t(hero.stat3?.label || "PUBLIC")}
               </h3>
-              <p className="text-2xl font-bold text-white">{hero.stat3?.value || "POUR TOUS"}</p>
+              <p className="text-2xl font-bold text-white">{t(hero.stat3?.value || "POUR TOUS")}</p>
               <p className="text-xs text-t-text-sub">
-                {hero.stat3?.sub || "PROFESSIONNELS & CURIEUX"}
+                {t(hero.stat3?.sub || "PROFESSIONNELS & CURIEUX")}
               </p>
             </div>
             {/* Carte 4 */}
             <div className="stagger-item flex flex-col gap-2 p-4 rounded-xl hover:bg-white/5 transition-colors">
               <h3 className="text-pink-400 font-mono text-sm uppercase flex items-center gap-2">
-                <Eye className="w-4 h-4" /> {hero.stat4?.label || t("VISION")}
+                <Eye className="w-4 h-4" /> {t(hero.stat4?.label || "VISION")}
               </h3>
-              <p className="text-2xl font-bold text-white">{hero.stat4?.value || "EXPERTISE"}</p>
+              <p className="text-2xl font-bold text-white">{t(hero.stat4?.value || "EXPERTISE")}</p>
               <p className="text-xs text-t-text-sub">
-                 {hero.stat4?.sub || "RENCONTREZ LES LEADERS"}
+                 {t(hero.stat4?.sub || "RENCONTREZ LES LEADERS")}
               </p>
             </div>
           </div>

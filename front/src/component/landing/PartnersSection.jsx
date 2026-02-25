@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import { ChevronDown } from "lucide-react";
-import { t } from "@i18n";
+import { useTranslation } from "react-i18next";
 import { useScrollReveal } from "../../hooks/useScrollReveal";
 
 // ─── Imports logos partenaires ───
@@ -103,6 +103,7 @@ function PartnerCard({ name, logo }) {
 
 /* ─── Bloc catégorie ─── */
 function CategoryBlock({ title, partners }) {
+  const { t } = useTranslation();
   if (!partners || partners.length === 0) return null;
 
   return (
@@ -131,6 +132,7 @@ function CategoryBlock({ title, partners }) {
    COMPOSANT PRINCIPAL — PartnersSection
    ═══════════════════════════════════════════════════════════════════════════ */
 export default function PartnersSection() {
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const contentRef = useRef(null);
   const [contentHeight, setContentHeight] = useState(0);
@@ -201,8 +203,11 @@ export default function PartnersSection() {
           >
             {t("Nos Partenaires")}
             <span className="text-xs opacity-60">({totalPartners})</span>
+<<<<<<< HEAD
 
             {/* Icône flèche rotative */}
+=======
+>>>>>>> 187-modifications-cms
             <ChevronDown
               className="w-5 h-5 transition-transform duration-300"
               style={{

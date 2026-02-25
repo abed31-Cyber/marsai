@@ -586,6 +586,10 @@ export default function DashboardRealisateur() {
                   {t("Deconnexion")}
                 </button>
               </div>
+<<<<<<< HEAD
+=======
+            </div>
+>>>>>>> 187-modifications-cms
 
               <div className="mt-8 flex flex-wrap items-end justify-between gap-8">
                 <div className="flex items-center gap-6">
@@ -1090,6 +1094,7 @@ export default function DashboardRealisateur() {
 
                 </div>
 
+<<<<<<< HEAD
                 <div className="space-y-2">
                   <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-slate-300">
                     {t("Genre*")}
@@ -1122,6 +1127,8 @@ export default function DashboardRealisateur() {
                     null}
                 </div>
 
+=======
+>>>>>>> 187-modifications-cms
                 <div className="space-y-2">
                   <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-slate-300">
                     {t("Pays*")}
