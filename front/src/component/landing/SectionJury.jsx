@@ -2,6 +2,7 @@ import React from "react";
 import ChromaGrid from "../reactbits/Chromagrid";
 import { Gavel } from "lucide-react";
 import { useSiteContent } from "../../context/SiteContentContext";
+import { useTranslation } from "react-i18next";
 
 /**
  * @param {Object} props
@@ -13,15 +14,16 @@ import { useSiteContent } from "../../context/SiteContentContext";
 import { useScrollContext } from '../../context/ScrollContext';
 
 export default function SectionJury() {
+  const { t } = useTranslation();
   const { siteData } = useSiteContent();
   const { juryRef } = useScrollContext();
   
   // Transformation des données du contexte pour ChromaGrid
   const juryMembers = siteData.jury.map(member => ({
     image: member.image,
-    title: member.name, // "Dr. Ava Turing"
-    subtitle: member.job, // "Chercheuse IA & Éthique"
-    handle: member.role, // "Présidente"
+    title: member.name,
+    subtitle: t(member.job),
+    handle: t(member.role),
     borderColor: "#f97316", // Par défaut (tu pourrais stocker la couleur dans le CMS aussi)
     gradient: "linear-gradient(145deg, rgba(249,115,22,0.2), #000)",
     url: "#"
@@ -40,13 +42,13 @@ export default function SectionJury() {
           <div className="mb-6 inline-flex items-center gap-2 px-4 py-2 rounded-full border border-orange-500/30 bg-orange-500/10 backdrop-blur-sm shadow-[0_0_15px_rgba(249,115,22,0.1)]">
              <Gavel className="w-4 h-4 text-orange-500" />
              <span className="text-xs font-mono text-orange-500 tracking-widest uppercase">
-               Les Experts
+               {t("Les Experts")}
              </span>
           </div>
           <h2 className="text-3xl md:text-5xl font-black uppercase tracking-tighter text-white">
-            Le Jury <br />
+            {t("Le Jury")} <br />
             <span className="text-transparent bg-clip-text bg-linear-to-r from-orange-400 to-purple-600">
-              Officiel 2026
+              {t("Officiel 2026")}
             </span>
           </h2>
         </div>

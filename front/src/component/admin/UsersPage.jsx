@@ -239,17 +239,6 @@ export default function UsersPage() {
             </div>
           ) : null}
 
-<<<<<<< HEAD
-            <button
-            onClick={clique}
-            className="border radius rounded-md">
-              <Link
-              redirect to="/createrole">
-              A jouter un compte
-                </Link>
-            </button>
-          <div className="overflow-hidden rounded-2xl border border-white/10 bg-t-surface/80">
-=======
           <Link
             to="/createrole"
             className="mb-4 inline-flex rounded-md border border-white/10 bg-[#09090b]/80 px-3 py-2 text-sm font-semibold text-slate-200 transition hover:border-cyan-500/40 hover:text-cyan-200"
@@ -257,7 +246,6 @@ export default function UsersPage() {
             {t("Ajouter un compte")}
           </Link>
           <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#09090b]/80">
->>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
             <div className="overflow-x-auto">
               <table className="min-w-full text-sm">
                 <thead className="bg-black/40 text-t-text-sub">
@@ -272,11 +260,7 @@ export default function UsersPage() {
                 <tbody>
                   {loading ? (
                     <tr>
-<<<<<<< HEAD
-                      <td colSpan={4} className="px-4 py-8 text-center text-t-text-sub">
-=======
                       <td colSpan={5} className="px-4 py-8 text-center text-slate-400">
->>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
                         Chargement...
                       </td>
                     </tr>
@@ -284,11 +268,7 @@ export default function UsersPage() {
 
                   {!loading && !filteredUsers.length ? (
                     <tr>
-<<<<<<< HEAD
-                      <td colSpan={4} className="px-4 py-8 text-center text-t-muted">
-=======
                       <td colSpan={5} className="px-4 py-8 text-center text-slate-500">
->>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
                         Aucun utilisateur trouve.
                       </td>
                     </tr>
@@ -311,9 +291,6 @@ export default function UsersPage() {
                               {ROLE_LABELS[role] || role}
                             </span>
                           </td>
-<<<<<<< HEAD
-                          <td className="px-4 py-3 text-t-text-sub">{formatDate(user?.created_at)}</td>
-=======
                           <td className="px-4 py-3 text-slate-400">{formatDate(user?.created_at)}</td>
                           <td className="px-4 py-3 text-right">
                             {canDelete ? (
@@ -331,7 +308,6 @@ export default function UsersPage() {
                               </span>
                             )}
                           </td>
->>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
                         </tr>
                       );
                     })}

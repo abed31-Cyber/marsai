@@ -1,11 +1,12 @@
 import React from "react";
 import { Clock, Film, Users, Trophy, Cpu, ArrowRight } from "lucide-react";
-import { t } from "@i18n";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { useSiteContent } from "../../context/SiteContentContext";
 import { useScrollReveal, useStaggerReveal } from "../../hooks/useScrollReveal";
 
 export default function SelectionFormat() {
+  const { t } = useTranslation();
   const { siteData } = useSiteContent();
   const selectionData = siteData?.selectionFormat || {};
   const sectionRef = useScrollReveal();
@@ -73,7 +74,7 @@ export default function SelectionFormat() {
           </h2>
           {selectionData.text && (
              <p className="max-w-2xl mx-auto text-t-text-sub mt-6 leading-relaxed text-lg">
-               {selectionData.text}
+               {t(selectionData.text)}
              </p>
           )}
         </div>
@@ -113,13 +114,13 @@ export default function SelectionFormat() {
                   {/* Contenu Texte */}
                   <div className="space-y-2">
                     <span className="text-xs font-bold font-mono tracking-widest" style={{ color: step.color }}>
-                      {step.label}
+                      {t(step.label)}
                     </span>
                     <h3 className="text-xl font-bold text-white uppercase">
-                      {step.title}
+                      {t(step.title)}
                     </h3>
                     <p className="text-sm text-t-text-sub leading-relaxed max-w-50 mx-auto">
-                      {step.desc}
+                      {t(step.desc)}
                     </p>
                   </div>
 

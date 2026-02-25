@@ -7,13 +7,12 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { t } from "@i18n";
 import { Link } from "react-router";
 import { toCompetitionFilm } from "../../utils/competitionFilms";
 import { useScrollReveal } from "../../hooks/useScrollReveal";
 
 export default function CompetitionPreview() {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const uiLang = i18n.resolvedLanguage || i18n.language || "fr";
   const scrollRef = useRef(null);
   const revealRef = useScrollReveal();

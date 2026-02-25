@@ -325,13 +325,8 @@ export default function Dashboard() {
                 <h3 className="text-lg font-bold uppercase tracking-wider text-white">
                   {t("Statistiques administrateur")}
                 </h3>
-<<<<<<< HEAD
-                <p className="text-xs text-t-text-sub">
-                  Repartition homme/femme, inscriptions, pays, outils IA et musiques declares.
-=======
                 <p className="text-xs text-slate-400">
                   {t("Repartition homme/femme/autres, inscriptions, pays, outils IA et musiques declares.")}
->>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
                 </p>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <TopList title={t("Repartition par genre")} items={stats?.genderBreakdown || []} />
@@ -352,13 +347,8 @@ export default function Dashboard() {
             <h3 className="text-lg font-bold uppercase tracking-wider text-white">
               {t("Management comite")}
             </h3>
-<<<<<<< HEAD
-            <p className="mt-1 text-xs text-t-text-sub">
-              Attribution des films aux membres du comite.
-=======
             <p className="mt-1 text-xs text-slate-400">
               {t("Attribution des films aux membres du comite.")}
->>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
             </p>
             <div className="mt-6">
               <ComiteDistributionPanel showHeader={false} />
@@ -371,13 +361,8 @@ export default function Dashboard() {
                 <h3 className="text-lg font-bold uppercase tracking-wider text-white">
                   {t("Moderation globale")}
                 </h3>
-<<<<<<< HEAD
-                <p className="text-xs text-t-text-sub">
-                  Suppression et restauration sur tous les films, commentaires et notes.
-=======
                 <p className="text-xs text-slate-400">
                   {t("Suppression et restauration sur tous les films, commentaires et notes.")}
->>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
                 </p>
               </div>
               <div className="inline-flex rounded-xl border border-white/10 bg-black/30 p-1">
@@ -417,25 +402,15 @@ export default function Dashboard() {
                 <tbody>
                   {moderationLoading ? (
                     <tr>
-<<<<<<< HEAD
-                      <td colSpan={4} className="px-4 py-6 text-center text-t-text-sub">
-                        Chargement...
-=======
                       <td colSpan={4} className="px-4 py-6 text-center text-slate-400">
                         {t("Chargement...")}
->>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
                       </td>
                     </tr>
                   ) : null}
                   {!moderationLoading && !activeRows.length ? (
                     <tr>
-<<<<<<< HEAD
-                      <td colSpan={4} className="px-4 py-6 text-center text-t-muted">
-                        Aucune donnee.
-=======
                       <td colSpan={4} className="px-4 py-6 text-center text-slate-500">
                         {t("Aucune donnée.")}
->>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
                       </td>
                     </tr>
                   ) : null}
@@ -493,13 +468,8 @@ export default function Dashboard() {
             <h3 className="text-lg font-bold uppercase tracking-wider text-white">
               {t("Demandes en attente")}
             </h3>
-<<<<<<< HEAD
-            <p className="mt-1 text-xs text-t-text-sub">
-              Validation ou refus des demandes realisateurs et comite.
-=======
             <p className="mt-1 text-xs text-slate-400">
               {t("Validation ou refus des demandes realisateurs et comite.")}
->>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
             </p>
 
             {requestsError ? (
@@ -510,15 +480,6 @@ export default function Dashboard() {
 
             <div className="mt-4 space-y-4">
               {requestsLoading ? (
-<<<<<<< HEAD
-                <div className="rounded-xl border border-white/10 px-4 py-4 text-sm text-t-text-sub">
-                  Chargement des demandes...
-                </div>
-              ) : null}
-              {!requestsLoading && !requests.length ? (
-                <div className="rounded-xl border border-dashed border-white/10 px-4 py-4 text-sm text-t-muted">
-                  Aucune demande en attente.
-=======
                 <div className="rounded-xl border border-white/10 px-4 py-4 text-sm text-slate-400">
                   {t("Chargement des demandes...")}
                 </div>
@@ -526,7 +487,6 @@ export default function Dashboard() {
               {!requestsLoading && !requests.length ? (
                 <div className="rounded-xl border border-dashed border-white/10 px-4 py-4 text-sm text-slate-500">
                   {t("Aucune demande en attente.")}
->>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
                 </div>
               ) : null}
 
@@ -547,13 +507,8 @@ export default function Dashboard() {
                               ? t("Demande de films supplementaires (comite)")
                               : `${t("Film")}: ${request?.film?.title || `#${request.entity_id}`}`}
                           </div>
-<<<<<<< HEAD
-                          <div className="text-xs text-t-text-sub">
-                            Demande #{request.id} - {isComiteFilmRequest ? "Membre" : "Auteur"}:{" "}
-=======
                           <div className="text-xs text-slate-400">
                             {t("Demande")} #{request.id} - {isComiteFilmRequest ? t("Membre") : t("Auteur")}:{" "}
->>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
                             {request?.requester?.email || `user:${request.requester_user_id}`}
                           </div>
                         </div>
@@ -573,13 +528,8 @@ export default function Dashboard() {
                             </div>
                           ))
                         ) : (
-<<<<<<< HEAD
-                          <div className="rounded-lg border border-white/5 bg-white/2 px-3 py-2 text-xs text-t-text-sub">
-                            Aucun champ modifie detecte.
-=======
                           <div className="rounded-lg border border-white/5 bg-white/2 px-3 py-2 text-xs text-slate-400">
                             {t("Aucun champ modifie detecte.")}
->>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
                           </div>
                         )}
                       </div>

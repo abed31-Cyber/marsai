@@ -19,6 +19,7 @@ const defaultData = {
 };
 
 export const SiteContentProvider = ({ children }) => {
+  const { t } = useTranslation();
   const [siteData, setSiteData] = useState(() => {
     // Vérification SSR pour Next.js ou chargement safe
     if (typeof window !== "undefined") {

@@ -11,9 +11,10 @@ import { useSiteContent } from "../../context/SiteContentContext";
  * + Barre légale RGPD en bas
  * Responsive : 1 col mobile → 4 col desktop
  */
-import { t } from "@i18n";
+import { useTranslation } from "react-i18next";
 
 export default function Footer() {
+  const { t } = useTranslation();
   const { siteData } = useSiteContent();
   const { scrollToAgenda, scrollToJury } = useScrollContext();
   const navigate = useNavigate();

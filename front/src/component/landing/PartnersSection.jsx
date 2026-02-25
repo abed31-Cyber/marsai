@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import { ChevronDown } from "lucide-react";
-import { t } from "@i18n";
+import { useTranslation } from "react-i18next";
 import { useScrollReveal } from "../../hooks/useScrollReveal";
 
 // ─── Imports logos partenaires ───
@@ -105,6 +105,7 @@ function PartnerCard({ name, logo }) {
 
 /* ─── Bloc catégorie ─── */
 function CategoryBlock({ title, partners }) {
+  const { t } = useTranslation();
   if (!partners || partners.length === 0) return null;
 
   return (
@@ -133,6 +134,7 @@ function CategoryBlock({ title, partners }) {
    COMPOSANT PRINCIPAL — PartnersSection
    ═══════════════════════════════════════════════════════════════════════════ */
 export default function PartnersSection() {
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const contentRef = useRef(null);
   const [contentHeight, setContentHeight] = useState(0);
@@ -172,7 +174,6 @@ export default function PartnersSection() {
       }}
     >
       <div className="container mx-auto px-6">
-<<<<<<< HEAD
         {/* ─── Bouton toggle principal ─── */}
         <div className="flex flex-col items-center">
           <button
@@ -204,47 +205,6 @@ export default function PartnersSection() {
           >
             {t("Nos Partenaires")}
             <span className="text-xs opacity-60">({totalPartners})</span>
-=======
-        
-        {/* --- PARTIE 1 : LE LIEU (LA PLATEFORME) --- */}
-        <div className="mb-24">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-            
-            {/* Texte */}
-            <div>
-              <a 
-                href="https://www.google.com/maps/search/La+Plateforme+Marseille" 
-                target="_blank" 
-                rel="noopener noreferrer"
-                className="text-orange-500 font-mono text-sm tracking-widest uppercase mb-2 inline-flex items-center gap-2 hover:text-orange-400 transition-colors cursor-pointer"
-              >
-                <MapPin className="w-4 h-4 animate-pulse" /> {t("Le Lieu")}
-              </a>
-              <h2 className="text-4xl md:text-6xl font-black uppercase tracking-tighter text-white mb-6">
-                {t("La")} <br />
-                <span className="text-transparent bg-clip-text bg-linear-to-r from-orange-400 to-red-500">
-                  {t("Plateforme")}
-                </span>
-              </h2>
-              <p className="text-slate-400 text-lg leading-relaxed mb-8">
-                {siteData.venue?.description || t("Un campus numérique de 4000m² au cœur de la Joliette...")}
-              </p>
-              
-              {/* Stats rapides */}
-              <div className="flex gap-8 border-t border-white/10 pt-8">
-                <div>
-                  <p className="text-3xl font-bold text-white">{siteData.venue?.stat1?.value || "+600"}</p>
-                  <p className="text-xs text-slate-500 uppercase tracking-wider">{siteData.venue?.stat1?.label || t("Participants")}</p>
-                </div>
-                <div>
-                  <p className="text-3xl font-bold text-white">{siteData.venue?.stat2?.value || "4000m²"}</p>
-                  <p className="text-xs text-slate-500 uppercase tracking-wider">{siteData.venue?.stat2?.label || t("D'Innovation")}</p>
-                </div>
-              </div>
-            </div>
->>>>>>> 0cd6e1ace5dcf5b065706a93d6461b167500547d
-
-            {/* Icône flèche rotative */}
             <ChevronDown
               className="w-5 h-5 transition-transform duration-300"
               style={{

@@ -2,7 +2,7 @@ import React from "react";
 import { MapPin } from "lucide-react";
 import { useSiteContent } from "../../context/SiteContentContext";
 import laplateformeleslieu from "../../../image/laplateformeleslieu.png";
-import { t } from "@i18n";
+import { useTranslation } from "react-i18next";
 import { useScrollReveal } from "../../hooks/useScrollReveal";
 
 /**
@@ -10,6 +10,7 @@ import { useScrollReveal } from "../../hooks/useScrollReveal";
  * Extraite de l'ancien PartnersSection pour une meilleure séparation.
  */
 export default function VenueSection() {
+  const { t } = useTranslation();
   const { siteData } = useSiteContent();
   const sectionRef = useScrollReveal();
 
@@ -73,15 +74,15 @@ export default function VenueSection() {
             )}
 
             <p className="text-lg leading-relaxed mb-8" style={{ color: "var(--theme-text-secondary)" }}>
-              {siteData.venue?.description ||
-                t("Un campus numérique de 4000m² au cœur de la Joliette...")}
+              {t(siteData.venue?.description ||
+                "Un campus numérique de 4000m² au cœur de la Joliette...")}
             </p>
 
             {/* Stats rapides */}
             <div className="flex gap-8 border-t pt-8" style={{ borderColor: "var(--theme-border)" }}>
               <div>
                 <p className="text-3xl font-bold" style={{ color: "var(--theme-text-primary)" }}>
-                  {siteData.venue?.stat1?.value || "+600"}
+                  {t(siteData.venue?.stat1?.value || "+600")}
                 </p>
                 <p className="text-xs uppercase tracking-wider" style={{ color: "var(--theme-text-muted)" }}>
                   {t(siteData.venue?.stat1?.label) || t("Participants")}
@@ -89,7 +90,7 @@ export default function VenueSection() {
               </div>
               <div>
                 <p className="text-3xl font-bold" style={{ color: "var(--theme-text-primary)" }}>
-                  {siteData.venue?.stat2?.value || "4000m²"}
+                  {t(siteData.venue?.stat2?.value || "4000m²")}
                 </p>
                 <p className="text-xs uppercase tracking-wider" style={{ color: "var(--theme-text-muted)" }}>
                   {t(siteData.venue?.stat2?.label) || t("D'Innovation")}
