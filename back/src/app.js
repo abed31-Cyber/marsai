@@ -39,6 +39,7 @@ import translationRouter from './routes/translation.js';
 import youtubeRouter from './routes/youtube.js';
 import adminControlRouter from './routes/admin/index.js';
 import i18n from './middleware/i18n.js';
+import { sendBroadcast } from "./services/emailService.js";
 
 
 const app = express();
