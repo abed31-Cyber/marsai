@@ -1,3 +1,41 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:d87c16a2d7ad20443f071519e5a137b5748d264f4ea4bc8211c3e765ac700daa
-size 867
+import { DataTypes } from 'sequelize';
+
+/**
+ * Defines awarded prices by partner and film.
+ * @params {import('sequelize').Sequelize} sequelize - Sequelize instance.
+ * @return {import('sequelize').ModelStatic<any>} Sequelize Prices model.
+ */
+const createPrices = (sequelize) => {
+  const Prices = sequelize.define(
+    'Prices',
+    {
+      film_id: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+        validate: {
+          min: 1,
+        },
+      },
+      partner_id: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+        validate: {
+          min: 1,
+        },
+      },
+      price: {
+        type: DataTypes.ENUM('low', 'normal', 'premium'),
+        allowNull: false,
+      },
+    },
+    {
+      tableName: 'prices',
+      timestamps: true,
+      underscored: true,
+    }
+  );
+
+  return Prices;
+};
+
+export default createPrices;

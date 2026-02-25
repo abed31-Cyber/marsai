@@ -1,3 +1,20 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:43c16c824da85786e871eeabeb4ce5b4921b205e8939f5380c2bbe07cb205b97
-size 437
+/** @type {import('sequelize-cli').Seeder} */
+const seeder = {
+  async up(queryInterface, Sequelize) {
+    await queryInterface.bulkInsert(
+      'Logos',
+      [
+        {
+          id: 1,
+          logo_url: 'https://example.com/logo.png',
+        },
+      ],
+      { ignoreDuplicates: true }
+    );
+  },
+  async down(queryInterface, Sequelize) {
+    await queryInterface.bulkDelete('Logos', null, {});
+  },
+};
+
+export default seeder;

@@ -1,3 +1,12 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:0686ad496118426dd9d6e604fdfe41deb3a362bc1af305ef26cf6893aa9530cd
-size 249
+node_modules/
+dist/
+build/
+.env
+.DS_Store
+coverage/
+.vscode/
+*.log
+front/node_modules/
+back/uploads/
+front/image/
+

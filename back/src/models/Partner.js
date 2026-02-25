@@ -1,3 +1,61 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:221c9c9b7e1ced4a9096b0121b7e568af2ba339499cb1c913f14c62fd2c68f01
-size 1298
+import { DataTypes } from 'sequelize';
+
+/**
+ * Defines partner organizations and their public links.
+ * @params {import('sequelize').Sequelize} sequelize - Sequelize instance.
+ * @return {import('sequelize').ModelStatic<any>} Sequelize Partner model.
+ */
+const createPartner = (sequelize) => {
+  const Partner = sequelize.define(
+    'Partner',
+    {
+      id: {
+        type: DataTypes.INTEGER,
+        primaryKey: true,
+        autoIncrement: true,
+      },
+      name: {
+        type: DataTypes.STRING,
+        allowNull: false,
+        validate: {
+          notEmpty: true,
+          len: [1, 120],
+        },
+      },
+      logo_url: {
+        type: DataTypes.STRING,
+        allowNull: false,
+        validate: {
+          notEmpty: true,
+          isUrl: true,
+          len: [5, 2048],
+        },
+      },
+      website_url: {
+        type: DataTypes.STRING,
+        allowNull: false,
+        validate: {
+          notEmpty: true,
+          isUrl: true,
+          len: [5, 2048],
+        },
+      },
+      prices_id: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+        validate: {
+          min: 1,
+        },
+      },
+    },
+    {
+      tableName: 'partners',
+      timestamps: true,
+      underscored: true,
+    }
+  );
+
+  return Partner;
+};
+
+export default createPartner;

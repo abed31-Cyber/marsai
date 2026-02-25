@@ -1,3 +1,37 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:e19fece6872975962a5b475bfd0dc18e7960ff7b7148b4ea0976c04f28e49d1b
-size 830
+/** @type {import('sequelize-cli').Migration} */
+const migration = {
+  async up(queryInterface, Sequelize) {
+    await queryInterface.createTable('JuryProfiles', {
+      user_id: {
+        allowNull: false,
+        primaryKey: true,
+        type: Sequelize.INTEGER,
+      },
+      first_name: {
+        type: Sequelize.STRING,
+        allowNull: false,
+      },
+      last_name: {
+        type: Sequelize.STRING,
+        allowNull: false,
+      },
+      job: {
+        type: Sequelize.STRING,
+        allowNull: false,
+      },
+      pdp_url: {
+        type: Sequelize.TEXT,
+        allowNull: false,
+      },
+      bio: {
+        type: Sequelize.TEXT,
+        allowNull: false,
+      },
+    });
+  },
+  async down(queryInterface, Sequelize) {
+    await queryInterface.dropTable('JuryProfiles');
+  },
+};
+
+export default migration;

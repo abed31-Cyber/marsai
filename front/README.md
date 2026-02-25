@@ -1,3 +1,7 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:e489c535f0ad29a1ffa6212832506ceffbfe8b726737de75452981cab4525773
-size 229
+# mars-ia-atelier2-toulouse
+La plateforme marsAI est le support numérique officiel du festival marsAI, concours international de courts-métrages générés par intelligence artificielle.
+
+## Arborescence
+/back
+/front
+README.md

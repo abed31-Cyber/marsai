@@ -1,3 +1,30 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:8735cfa068273eb1855779d176d074ec4408b772fda3df331eac9fecfca6252f
-size 1244
+import { Users } from "lucide-react";
+import AdminLayout from "../component/admin/AdminLayout";
+import ComiteDistributionPanel from "../component/admin/ComiteDistributionPanel";
+import { t } from "@i18n";
+
+export default function AdminJuryDistribution() {
+  return (
+    <AdminLayout>
+      <div className="min-h-screen bg-[#050505] text-slate-200 selection:bg-cyan-500/30">
+        <div className="mx-auto max-w-[1600px] px-6 pb-10 pt-8 lg:px-8">
+          <div className="mb-8 flex items-center gap-3">
+            <div className="rounded bg-cyan-500/10 p-2 shadow-[0_0_15px_rgba(0,242,255,0.3)] border border-cyan-500/20">
+              <Users className="h-6 w-6 text-[#00f2ff]" strokeWidth={2} />
+            </div>
+            <div>
+              <h1 className="text-3xl font-black uppercase tracking-widest text-white lg:text-4xl">
+                {t("Comite management")}
+              </h1>
+              <p className="font-mono text-xs text-slate-500">{t("Attribution des films")}</p>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-white/10 bg-[#09090b]/80 p-6">
+            <ComiteDistributionPanel showHeader={false} />
+          </div>
+        </div>
+      </div>
+    </AdminLayout>
+  );
+}

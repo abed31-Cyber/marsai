@@ -1,3 +1,20 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:a8678933a78178bf9f8cd6e97e2920cccb4a01ac7d8cdd526be8536a7cf89e9a
-size 586
+import toast from "react-hot-toast";
+import { t } from "@i18n";
+
+export function toastZodError(zodError, options = {}) {
+  const {
+    title = t("Erreur de saisie"),
+    limit = 3, // évite 15 toasts
+  } = options;
+
+  const issues = zodError?.issues || [];
+  if (!issues.length) {
+    toast.error(title);
+    return;
+  }
+
+  // 1 toast global avec résumé (le plus lisible)
+  const lines = issues.slice(0, limit).map((i) => `• ${i.message}`);
+  const suffix = issues.length > limit ? `\n… +${issues.length - limit}` : "";
+  toast.error(`${title}\n${lines.join("\n")}${suffix}`);
+}

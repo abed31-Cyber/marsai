@@ -1,3 +1,9 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:6ff06201643f7abd2426305cb74d464c96bb9e8a792a1721f79a4c3d75308bd7
-size 424
+import express from 'express';
+import { dashboard } from '../controllers/ComiteController.js';
+import validateRequest from '../middleware/validate.js';
+import { z, idParamOptional } from '../validation/common.js';
+
+const router = express.Router();
+const dashboardQuery = z.object({ user_id: idParamOptional }).strict();
+router.get('/dashboard', validateRequest({ query: dashboardQuery }), dashboard);
+export default router;

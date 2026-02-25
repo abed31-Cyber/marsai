@@ -1,3 +1,100 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:80c8842f057549223f636c4eab35af69d6237d77821439f5269d16be50dd32d6
-size 3571
+import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next'; // Si tu utilises i18next
+import { Loader2, CheckCircle, AlertCircle } from 'lucide-react';
+import api from '../../api';
+
+export default function NewslettersLayout() {
+  const [email, setEmail] = useState("");
+  const [message, setMessage] = useState(null); // null, { type: 'success' | 'error', text: '' }
+  const [loading, setLoading] = useState(false);
+  const { i18n } = useTranslation();
+
+  const handleSubmit = async (e) => {
+    e.preventDefault(); // Empêche le rechargement de la page
+    
+    if (!email.trim()) {
+      setMessage({ type: 'error', text: "Veuillez entrer un email valide." });
+      return;
+    }
+
+    setLoading(true);
+    setMessage(null);
+
+    try {
+      // Détection de la langue propre (fr ou en, par défaut fr)
+      const currentLang = i18n?.language || 'fr';
+      const lang = currentLang.startsWith('en') ? 'en' : 'fr';
+
+      await api.post('/newsletters', {
+        email: email,
+        language_pref: lang,
+        consent_at: new Date().toISOString()
+      });
+
+      setMessage({ type: 'success', text: "Inscription réussie ! Merci." });
+      setEmail(""); // Vide le champ (grâce à value={email})
+
+    } catch (error) {
+      console.error(error);
+      const errorResponse = error.response?.data?.error;
+      
+      if (errorResponse === 'EMAIL_ALREADY_REGISTERED' || error.response?.status === 409) {
+        setMessage({ type: 'error', text: "Cet email est déjà inscrit." });
+      } else {
+        setMessage({ type: 'error', text: "Service indisponible, réessayez plus tard." });
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div>
+      <h4 className="font-bold mb-6 text-sm uppercase tracking-wider text-white border-l-2 border-orange-500 pl-3">
+        Restez informé
+      </h4>
+
+      {/* Utilisation d'une balise form pour gérer la touche "Entrée" */}
+      <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+        <div className="relative">
+          <input
+            type="email"
+            required
+            value={email} // Indispensable pour vider le champ après envoi
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="Votre email"
+            disabled={loading}
+            className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:border-orange-500 text-sm text-white placeholder-slate-500 transition-all disabled:opacity-50"
+          />
+        </div>
+
+        <button 
+          type="submit" 
+          disabled={loading} 
+          className="w-full py-3 bg-orange-500 text-white font-bold rounded-lg hover:bg-orange-600 transition-colors text-sm disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+        >
+          {loading ? (
+            <>
+              <Loader2 size={16} className="animate-spin" />
+              Envoi...
+            </>
+          ) : (
+            "S'inscrire"
+          )}
+        </button>
+
+        {/* Message de feedback amélioré */}
+        {message && (
+          <div className={`text-xs mt-1 p-2 rounded border flex items-center gap-2 ${
+            message.type === 'success' 
+              ? 'bg-green-500/10 border-green-500/20 text-green-400' 
+              : 'bg-red-500/10 border-red-500/20 text-red-400'
+          }`}>
+            {message.type === 'success' ? <CheckCircle size={14}/> : <AlertCircle size={14}/>}
+            {message.text}
+          </div>
+        )}
+      </form>
+    </div>
+  );
+}

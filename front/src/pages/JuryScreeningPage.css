@@ -1,3 +1,235 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:e485db392d96637b52e3eacd78c1fde003e285aff0e081a4feeb8c1abd5c8e7e
-size 6520
+.jury-screening-page {
+  --jury-bg: #0a0c11;
+  --jury-surface: rgba(19, 23, 33, 0.84);
+  --jury-surface-soft: rgba(255, 255, 255, 0.02);
+  --jury-border: rgba(148, 163, 184, 0.24);
+  --jury-border-strong: rgba(148, 163, 184, 0.36);
+  --jury-text: #f1f5f9;
+  --jury-muted: #94a3b8;
+  --jury-primary: #00f2ff;
+  --jury-primary-soft: rgba(0, 242, 255, 0.18);
+  --jury-success: #34d399;
+  --jury-danger: #fb7185;
+
+  min-height: 100vh;
+  background:
+    radial-gradient(860px 420px at 0% -8%, rgba(59, 130, 246, 0.12), transparent 60%),
+    radial-gradient(900px 460px at 100% 0%, rgba(168, 85, 247, 0.08), transparent 58%),
+    var(--jury-bg) !important;
+  color: var(--jury-text) !important;
+  font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
+}
+
+.jury-screening-shell {
+  max-width: 1640px;
+}
+
+.jury-screening-page .text-slate-900,
+.jury-screening-page .text-slate-800,
+.jury-screening-page .text-slate-700 {
+  color: #e2e8f0 !important;
+}
+
+.jury-screening-page .text-slate-600,
+.jury-screening-page .text-slate-500,
+.jury-screening-page .text-slate-400 {
+  color: var(--jury-muted) !important;
+}
+
+.jury-screening-page .jury-sidebar,
+.jury-screening-page .jury-card,
+.jury-screening-page .jury-modal-panel {
+  background: linear-gradient(160deg, var(--jury-surface) 0%, rgba(15, 17, 23, 0.95) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.07) !important;
+  box-shadow:
+    0 20px 45px rgba(2, 6, 23, 0.4),
+    0 1px 0 rgba(255, 255, 255, 0.03) inset;
+  backdrop-filter: blur(10px);
+}
+
+.jury-screening-page .jury-search-wrap,
+.jury-screening-page .jury-tabs {
+  background: rgba(255, 255, 255, 0.03) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.jury-screening-page .jury-search-input,
+.jury-screening-page .jury-field {
+  color: var(--jury-text) !important;
+}
+
+.jury-screening-page .jury-search-input::placeholder,
+.jury-screening-page .jury-field::placeholder {
+  color: #71809b !important;
+}
+
+.jury-screening-page .jury-field {
+  background: rgba(10, 12, 17, 0.7) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  box-shadow: none !important;
+}
+
+.jury-btn {
+  border: 1px solid transparent;
+  border-radius: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.jury-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.jury-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.jury-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.jury-btn-primary {
+  background: linear-gradient(135deg, #2563eb 0%, #00f2ff 100%) !important;
+  border-color: rgba(0, 242, 255, 0.5) !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 22px rgba(0, 242, 255, 0.24);
+}
+
+.jury-btn-primary:hover:not(:disabled) {
+  box-shadow: 0 0 30px rgba(0, 242, 255, 0.38);
+}
+
+.jury-btn-neutral {
+  background: rgba(15, 23, 42, 0.65) !important;
+  border-color: rgba(148, 163, 184, 0.34) !important;
+  color: #dbe8f8 !important;
+}
+
+.jury-btn-neutral:hover:not(:disabled) {
+  background: rgba(30, 41, 59, 0.82) !important;
+  border-color: rgba(148, 163, 184, 0.5) !important;
+}
+
+.jury-btn-outline {
+  background: rgba(255, 255, 255, 0.03) !important;
+  border-color: rgba(148, 163, 184, 0.34) !important;
+  color: #dbe8f8 !important;
+}
+
+.jury-btn-outline:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(148, 163, 184, 0.5) !important;
+}
+
+.jury-btn-success {
+  background: rgba(16, 185, 129, 0.14) !important;
+  border-color: rgba(16, 185, 129, 0.4) !important;
+  color: var(--jury-success) !important;
+}
+
+.jury-btn-success:hover:not(:disabled) {
+  background: rgba(16, 185, 129, 0.2) !important;
+  box-shadow: 0 0 20px rgba(16, 185, 129, 0.2);
+}
+
+.jury-btn-danger {
+  background: rgba(244, 63, 94, 0.14) !important;
+  border-color: rgba(244, 63, 94, 0.4) !important;
+  color: var(--jury-danger) !important;
+}
+
+.jury-btn-danger:hover:not(:disabled) {
+  background: rgba(244, 63, 94, 0.2) !important;
+  box-shadow: 0 0 20px rgba(244, 63, 94, 0.22);
+}
+
+.jury-screening-page .jury-tab-button {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--jury-muted) !important;
+}
+
+.jury-screening-page .jury-tab-button:hover {
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: var(--jury-text) !important;
+}
+
+.jury-screening-page .jury-tab-button-active {
+  background: var(--jury-primary-soft) !important;
+  border-color: rgba(0, 242, 255, 0.42) !important;
+  color: #e0f2fe !important;
+  box-shadow: 0 0 18px rgba(0, 242, 255, 0.22);
+}
+
+.jury-screening-page .jury-film-item {
+  background: rgba(255, 255, 255, 0.02) !important;
+  border-color: rgba(255, 255, 255, 0.07) !important;
+  color: var(--jury-text) !important;
+}
+
+.jury-screening-page .jury-film-item-idle:hover {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+.jury-screening-page .jury-film-item-active {
+  background: linear-gradient(120deg, rgba(37, 99, 235, 0.34) 0%, rgba(0, 242, 255, 0.22) 100%) !important;
+  border-color: rgba(0, 242, 255, 0.55) !important;
+  box-shadow: 0 0 22px rgba(0, 242, 255, 0.18);
+}
+
+.jury-avatar-empty {
+  display: grid;
+  place-items: center;
+  color: #94a3b8;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.jury-screening-page .jury-player-card {
+  overflow: hidden;
+}
+
+.jury-screening-page .jury-player-card video,
+.jury-screening-page .jury-player-card iframe {
+  background: #020617;
+}
+
+.jury-screening-page .jury-modal-overlay {
+  background: rgba(2, 6, 23, 0.75) !important;
+  backdrop-filter: blur(5px);
+}
+
+.jury-screening-page .jury-modal-row {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.jury-screening-page .bg-red-50 {
+  background: rgba(127, 29, 29, 0.22) !important;
+  border-color: rgba(248, 113, 113, 0.34) !important;
+}
+
+.jury-screening-page .bg-emerald-50 {
+  background: rgba(6, 78, 59, 0.22) !important;
+  border-color: rgba(52, 211, 153, 0.34) !important;
+}
+
+.jury-screening-page .ring-slate-200,
+.jury-screening-page .border-slate-200,
+.jury-screening-page .border-slate-300 {
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+@media (max-width: 768px) {
+  .jury-screening-page {
+    background:
+      radial-gradient(560px 280px at 50% -12%, rgba(59, 130, 246, 0.14), transparent 58%),
+      var(--jury-bg) !important;
+  }
+}

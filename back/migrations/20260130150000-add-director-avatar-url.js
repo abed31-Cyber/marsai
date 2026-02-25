@@ -1,3 +1,16 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:c4108dc6a3a3b73af12823746398524b0525af0335eab3dd31e37e80a7814422
-size 406
+/** @type {import('sequelize-cli').Migration} */
+const migration = {
+  async up(queryInterface, Sequelize) {
+    await queryInterface.addColumn('director_profils', 'avatar_url', {
+      type: Sequelize.STRING,
+      allowNull: true,
+      after: 'bio',
+    });
+  },
+
+  async down(queryInterface) {
+    await queryInterface.removeColumn('director_profils', 'avatar_url');
+  },
+};
+
+export default migration;

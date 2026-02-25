@@ -1,3 +1,47 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:e3bc79e8060819b3ac6c278ae1a0585362b8419a8c51e871d4c271ce7b65781d
-size 990
+import { DataTypes } from 'sequelize';
+
+/**
+ * Defines jury comments attached to films.
+ * @params {import('sequelize').Sequelize} sequelize - Sequelize instance.
+ * @return {import('sequelize').ModelStatic<any>} Sequelize Comments model.
+ */
+const createComments = (sequelize) => {
+  const Comments = sequelize.define(
+    'Comments',
+    {
+      film_id: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+        validate: {
+          min: 1,
+        },
+      },
+      jury_user_id: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+        validate: {
+          min: 1,
+        },
+      },
+      content: {
+        type: DataTypes.TEXT,
+        allowNull: false,
+        validate: {
+          notEmpty: true,
+          len: [1, 4000],
+        },
+      },
+    },
+    {
+      tableName: 'comments',
+      timestamps: true,
+      underscored: true,
+      paranoid: true,
+      deletedAt: 'deleted_at',
+    }
+  );
+
+  return Comments;
+};
+
+export default createComments;

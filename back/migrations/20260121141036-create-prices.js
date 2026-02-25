@@ -1,3 +1,38 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:c5e92405dba70f82a77e2e421e71d518ef462c17be4eff903713510ebd1fff53
-size 879
+/** @type {import('sequelize-cli').Migration} */
+const migration = {
+  async up(queryInterface, Sequelize) {
+    await queryInterface.createTable('prices', {
+      id: {
+        allowNull: false,
+        autoIncrement: true,
+        primaryKey: true,
+        type: Sequelize.INTEGER,
+      },
+      film_id: {
+        type: Sequelize.INTEGER,
+        allowNull: false,
+      },
+      partner_id: {
+        type: Sequelize.INTEGER,
+        allowNull: false,
+      },
+      price: {
+        type: Sequelize.ENUM('low', 'normal', 'premium'),
+        allowNull: false,
+      },
+      created_at: {
+        allowNull: false,
+        type: Sequelize.DATE,
+      },
+      updated_at: {
+        allowNull: false,
+        type: Sequelize.DATE,
+      },
+    });
+  },
+  async down(queryInterface, Sequelize) {
+    await queryInterface.dropTable('prices');
+  }
+};
+
+export default migration;

@@ -1,3 +1,23 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:bf27ff883e0fbf073f6463ef7854d92ea4ca4cee2d103ba10a8473c372cfa2ca
-size 706
+/**
+ * Converts input value to a valid Date or null.
+ * @params {unknown} value - Raw date value.
+ * @return {Date|null} Parsed date object.
+ */
+export const safeDate = (value) => {
+  if (!value) return null;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date;
+};
+
+/**
+ * Sorts notifications by created_at descending.
+ * @params {Array<Record<string, unknown>>} items - Notification array.
+ * @return {Array<Record<string, unknown>>} Sorted copy.
+ */
+export const sortByDateDesc = (items) =>
+  [...items].sort((a, b) => {
+    const aDate = safeDate(a?.created_at)?.getTime() ?? 0;
+    const bDate = safeDate(b?.created_at)?.getTime() ?? 0;
+    return bDate - aDate;
+  });
+

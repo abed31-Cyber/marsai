@@ -1,3 +1,23 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:783d3bc83c3e7e256fb0e68e459af59cb07576788b206eb4838dc376decd4ade
-size 428
+{
+  "development": {
+    "username": "user",
+    "password": "user",
+    "database": "marsai",
+    "host": "db",
+    "dialect": "mariadb"
+  },
+  "test": {
+    "username": "user",
+    "password": "user",
+    "database": "marsai_test",
+    "host": "db",
+    "dialect": "mariadb"
+  },
+  "production": {
+    "username": "user",
+    "password": "user",
+    "database": "marsai_prod",
+    "host": "db",
+    "dialect": "mariadb"
+  }
+}

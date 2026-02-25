@@ -1,3 +1,28 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:eb0741b53194cf5f9e5aeb03d30d86c9d426d0cf9e1aa8f5a05532b415c042cc
-size 571
+import { DataTypes } from 'sequelize';
+
+const SiteContent = (sequelize) => {
+  return sequelize.define('SiteContent', {
+    id: {
+      type: DataTypes.INTEGER,
+      primaryKey: true,
+      autoIncrement: true
+    },
+    key: {
+      type: DataTypes.STRING,
+      allowNull: false,
+      defaultValue: 'main_config',
+      unique: true
+    },
+    content: {
+      type: DataTypes.JSON,
+      allowNull: false
+    }
+  }, {
+    tableName: 'SiteContents',
+    timestamps: true,
+    createdAt: 'created_at',
+    updatedAt: 'updated_at'
+  });
+};
+
+export default SiteContent;

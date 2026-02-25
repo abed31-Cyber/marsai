@@ -1,3 +1,23 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:4768f5eed6441a914c87ee55df6cbead9bc0dffaf82a807f1e735d1eb9620825
-size 532
+/** @type {import('sequelize-cli').Migration} */
+const migration = {
+  async up(queryInterface, Sequelize) {
+    await queryInterface.createTable('Logos', {
+      id: {
+        allowNull: false,
+        autoIncrement: true,
+        primaryKey: true,
+        type: Sequelize.INTEGER,
+      },
+      logo_url: {
+        type: Sequelize.TEXT,
+        allowNull: false,
+        unique: true,
+      },
+    });
+  },
+  async down(queryInterface, Sequelize) {
+    await queryInterface.dropTable('Logos');
+  },
+};
+
+export default migration;
