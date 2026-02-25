@@ -105,6 +105,7 @@ export default function FilmDetail() {
   const [suggestions, setSuggestions] = useState([]);
   const [directorProfile, setDirectorProfile] = useState(fallbackDirectorProfile);
   const [showDirectorDetails, setShowDirectorDetails] = useState(false);
+  const [showSharePanel, setShowSharePanel] = useState(false);
   const [manualLaunchCount, setManualLaunchCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -113,7 +114,6 @@ export default function FilmDetail() {
   const html5VideoRef = useRef(null);
   const youtubeIframeRef = useRef(null);
   const youtubePlayerRef = useRef(null);
-  const youtubeAutoFullscreenConsumedRef = useRef(false);
   const pageOrigin = typeof window !== "undefined" ? window.location.origin : "";
   const youtubePlayerElementId = useMemo(
     () => `film-detail-youtube-player-${Number.isFinite(filmId) ? filmId : "unknown"}`,
@@ -130,6 +130,7 @@ export default function FilmDetail() {
       setSuggestions([]);
       setDirectorProfile(fallbackDirectorProfile);
       setShowDirectorDetails(false);
+      setShowSharePanel(false);
       setManualLaunchCount(0);
 
       try {
@@ -282,10 +283,6 @@ export default function FilmDetail() {
   }, []);
 
   useEffect(() => {
-    youtubeAutoFullscreenConsumedRef.current = false;
-  }, [filmId, youtubeVideoId]);
-
-  useEffect(() => {
     if (!youtubeVideoId || !youtubeEmbedUrl || typeof window === "undefined") return undefined;
 
     let cancelled = false;
@@ -303,21 +300,7 @@ export default function FilmDetail() {
           }
         }
 
-        youtubePlayerRef.current = new YT.Player(youtubePlayerElementId, {
-          events: {
-            onStateChange: (event) => {
-              if (event?.data === YT.PlayerState.PLAYING) {
-                if (!youtubeAutoFullscreenConsumedRef.current) {
-                  youtubeAutoFullscreenConsumedRef.current = true;
-                  requestYoutubeFullscreen();
-                }
-              }
-              if (event?.data === YT.PlayerState.ENDED) {
-                youtubeAutoFullscreenConsumedRef.current = false;
-              }
-            },
-          },
-        });
+        youtubePlayerRef.current = new YT.Player(youtubePlayerElementId);
       } catch {
         // ignore API setup failures; manual launch still works
       }
@@ -336,16 +319,10 @@ export default function FilmDetail() {
       }
       youtubePlayerRef.current = null;
     };
-  }, [requestYoutubeFullscreen, youtubeEmbedUrl, youtubePlayerElementId, youtubeVideoId]);
+  }, [youtubeEmbedUrl, youtubePlayerElementId, youtubeVideoId]);
 
-  const handleShare = async () => {
-    if (typeof window === "undefined") return;
-    if (!navigator?.clipboard?.writeText) return;
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-    } catch {
-      // ignore clipboard errors
-    }
+  const handleShare = () => {
+    setShowSharePanel((previous) => !previous);
   };
 
   const handleLaunchFilm = async () => {
@@ -357,7 +334,6 @@ export default function FilmDetail() {
     });
 
     if (youtubeVideoId) {
-      youtubeAutoFullscreenConsumedRef.current = true;
       await requestYoutubeFullscreen();
       const started = playYoutubeFromButton();
       if (!started) {
@@ -452,9 +428,6 @@ export default function FilmDetail() {
             muted
             controls
             playsInline
-            onPlay={() => {
-              requestHtml5Fullscreen();
-            }}
           />
         ) : (
           <div className="w-full h-full grid place-items-center text-t-text-sub px-6 text-center">
@@ -472,9 +445,16 @@ export default function FilmDetail() {
         >
           <ArrowLeft className="w-4 h-4" /> Retour
         </Link>
-        <div className="absolute inset-x-4 top-24 z-30 max-h-[calc(100%-7rem)] overflow-y-auto lg:inset-x-auto lg:right-6 lg:w-[380px]">
-          <YoutubeShare film={film} />
-        </div>
+        {showSharePanel ? (
+          <div className="absolute inset-0 z-30 flex items-center justify-center px-4 py-6">
+            <div
+              id="film-share-panel"
+              className="w-full max-w-[380px] max-h-[calc(100%-3rem)] overflow-y-auto"
+            >
+              <YoutubeShare film={film} />
+            </div>
+          </div>
+        ) : null}
 
       </div>
 
@@ -506,8 +486,15 @@ export default function FilmDetail() {
                   Lancer le film
                 </button>
                 <button
+                  type="button"
                   onClick={handleShare}
-                  className="px-4 py-4 rounded-full border border-white/20 hover:bg-white/10 transition-colors"
+                  aria-expanded={showSharePanel}
+                  aria-controls="film-share-panel"
+                  className={`px-4 py-4 rounded-full border transition-colors ${
+                    showSharePanel
+                      ? "border-orange-400 bg-white/10"
+                      : "border-white/20 hover:bg-white/10"
+                  }`}
                 >
                   <Share2 className="w-5 h-5" />
                 </button>

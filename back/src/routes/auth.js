@@ -67,7 +67,7 @@ const buildDirectorDefaultsFromGoogle = (tokenInfo, email) => {
     // Must match DirectorProfil phone validator: /^[0-9+()\\s.-]{6,30}$/.
     phone: '+0000000000',
     school: 'Google',
-    social_links: tokenInfo?.picture ? String(tokenInfo.picture) : '',
+    social_links: '',
     birth_date: new Date('2000-01-01T00:00:00.000Z'),
     bio: 'Registered with Google Sign-In',
   };
@@ -109,9 +109,67 @@ const normalizeReturnPath = (value) => {
 const getFrontendBaseUrl = () =>
   String(process.env.FRONTEND_BASE_URL || 'http://localhost:5173').trim() || 'http://localhost:5173';
 
-const buildFrontendRedirectUrl = ({ returnTo, status, message }) => {
+const normalizeFrontendOrigin = (value) => {
+  const raw = String(value || '').trim();
+  if (!raw) return '';
+
+  try {
+    const parsed = new URL(raw);
+    if (!['http:', 'https:'].includes(parsed.protocol)) return '';
+    return `${parsed.protocol}//${parsed.host}`;
+  } catch {
+    return '';
+  }
+};
+
+const getAllowedFrontendOrigins = () => {
+  const rawList = [
+    getFrontendBaseUrl(),
+    process.env.FRONTEND_ALLOWED_ORIGINS,
+    'http://localhost:5173',
+    'http://127.0.0.1:5173',
+  ]
+    .filter(Boolean)
+    .join(',');
+
+  return new Set(
+    rawList
+      .split(',')
+      .map((entry) => normalizeFrontendOrigin(entry))
+      .filter(Boolean)
+  );
+};
+
+const getFrontendOriginFromRequest = (req) => {
+  const directOrigin = normalizeFrontendOrigin(req?.get('origin'));
+  if (directOrigin) return directOrigin;
+
+  try {
+    const referer = String(req?.get('referer') || '').trim();
+    if (!referer) return '';
+    return normalizeFrontendOrigin(new URL(referer).origin);
+  } catch {
+    return '';
+  }
+};
+
+const resolveFrontendBaseUrl = (req, preferredOrigin) => {
+  const allowedOrigins = getAllowedFrontendOrigins();
+  const preferred = normalizeFrontendOrigin(preferredOrigin);
+  if (preferred && allowedOrigins.has(preferred)) return preferred;
+
+  const requestOrigin = getFrontendOriginFromRequest(req);
+  if (requestOrigin && allowedOrigins.has(requestOrigin)) return requestOrigin;
+
+  const configuredOrigin = normalizeFrontendOrigin(getFrontendBaseUrl());
+  if (configuredOrigin) return configuredOrigin;
+
+  return 'http://localhost:5173';
+};
+
+const buildFrontendRedirectUrl = ({ returnTo, status, message, frontendBaseUrl }) => {
   const fallbackBase = 'http://localhost:5173';
-  const base = getFrontendBaseUrl();
+  const base = normalizeFrontendOrigin(frontendBaseUrl) || normalizeFrontendOrigin(getFrontendBaseUrl()) || fallbackBase;
   const safeReturnTo = normalizeReturnPath(returnTo);
   let redirectUrl = null;
   try {
@@ -196,20 +254,23 @@ const getYoutubeOauthConfig = (req) => {
   };
 };
 
-const buildYouTubeOauthUrl = ({ clientId, redirectUri, scope, stateToken }) => {
+const buildYouTubeOauthUrl = ({ clientId, redirectUri, scope, stateToken, loginHint }) => {
   const endpoint = new URL('https://accounts.google.com/o/oauth2/v2/auth');
   endpoint.searchParams.set('client_id', clientId);
   endpoint.searchParams.set('redirect_uri', redirectUri);
   endpoint.searchParams.set('response_type', 'code');
   endpoint.searchParams.set('access_type', 'offline');
   endpoint.searchParams.set('include_granted_scopes', 'true');
-  endpoint.searchParams.set('prompt', 'consent');
+  endpoint.searchParams.set('prompt', 'consent select_account');
   endpoint.searchParams.set('scope', scope);
   endpoint.searchParams.set('state', stateToken);
+  if (loginHint) {
+    endpoint.searchParams.set('login_hint', String(loginHint).trim().toLowerCase());
+  }
   return endpoint.toString();
 };
 
-const buildStateToken = ({ userId, returnTo }) => {
+const buildStateToken = ({ userId, returnTo, frontendOrigin, redirectUri }) => {
   const secret = getOauthStateSecret();
   if (!secret) {
     throw new Error('YOUTUBE_OAUTH_STATE_SECRET is missing on server.');
@@ -218,6 +279,8 @@ const buildStateToken = ({ userId, returnTo }) => {
     {
       uid: Number(userId),
       rt: normalizeReturnPath(returnTo),
+      fo: normalizeFrontendOrigin(frontendOrigin) || undefined,
+      ru: normalizeOauthRedirectUri(redirectUri) || undefined,
       nonce: randomUUID(),
     },
     secret,
@@ -295,6 +358,25 @@ const fetchYoutubeChannelIdentity = async (accessToken) => {
     id: String(item.id || '').trim() || null,
     title: String(item?.snippet?.title || '').trim() || null,
   };
+};
+
+const toYoutubeOauthErrorMessage = (error) => {
+  const raw = String(error?.message || '').trim();
+  const normalized = raw.toLowerCase();
+
+  if (normalized.includes('redirect_uri_mismatch')) {
+    return "URI de redirection OAuth invalide. Vérifiez l'URI autorisée dans Google Cloud Console.";
+  }
+
+  if (normalized.includes('invalid_grant')) {
+    return "Code OAuth expiré ou invalide. Relancez la connexion YouTube depuis l'espace réalisateur.";
+  }
+
+  if (normalized.includes('access blocked') || normalized.includes('app blocked')) {
+    return 'Accès bloqué par Google. Vérifiez le consent screen OAuth et les comptes de test autorisés.';
+  }
+
+  return raw || 'Erreur OAuth YouTube.';
 };
 
 router.post('/login', validateRequest({ body: loginSchema }), async (req, res) => {
@@ -466,6 +548,8 @@ router.get(
       const stateToken = buildStateToken({
         userId: authUserId,
         returnTo,
+        frontendOrigin: getFrontendOriginFromRequest(req),
+        redirectUri,
       });
 
       const authUrl = buildYouTubeOauthUrl({
@@ -473,6 +557,7 @@ router.get(
         redirectUri,
         scope,
         stateToken,
+        loginHint: user.email,
       });
 
       return res.status(200).json({
@@ -490,37 +575,65 @@ router.get(
 );
 
 router.get('/youtube/callback', async (req, res) => {
-  const redirectToFrontend = ({ returnTo, status, message }) =>
-    res.redirect(buildFrontendRedirectUrl({ returnTo, status, message }));
+  const stateToken = String(req.query.state || '').trim();
+
+  const parseStateSafely = () => {
+    if (!stateToken) return null;
+    try {
+      return verifyStateToken(stateToken);
+    } catch {
+      return null;
+    }
+  };
+
+  const initialState = parseStateSafely();
+  const initialReturnTo = normalizeReturnPath(initialState?.rt);
+  const initialFrontendBaseUrl = resolveFrontendBaseUrl(req, initialState?.fo);
+
+  const redirectToFrontend = ({ returnTo, status, message, frontendBaseUrl }) =>
+    res.redirect(
+      buildFrontendRedirectUrl({
+        returnTo: returnTo || initialReturnTo,
+        status,
+        message,
+        frontendBaseUrl: frontendBaseUrl || initialFrontendBaseUrl,
+      })
+    );
 
   try {
     const oauthError = String(req.query.error || '').trim();
     const oauthErrorDescription = String(req.query.error_description || '').trim();
     if (oauthError) {
       return redirectToFrontend({
-        returnTo: '/director',
         status: 'error',
         message: oauthErrorDescription || oauthError,
       });
     }
 
     const code = String(req.query.code || '').trim();
-    const state = String(req.query.state || '').trim();
-    if (!code || !state) {
+    if (!code || !stateToken) {
       return redirectToFrontend({
-        returnTo: '/director',
         status: 'error',
         message: 'Paramètres OAuth YouTube manquants.',
       });
     }
 
-    const parsedState = verifyStateToken(state);
+    const parsedState = initialState || verifyStateToken(stateToken);
     const userId = Number(parsedState?.uid);
     const returnTo = normalizeReturnPath(parsedState?.rt);
+    const frontendBaseUrl = resolveFrontendBaseUrl(req, parsedState?.fo);
+    const stateRedirectUri = normalizeOauthRedirectUri(parsedState?.ru, req);
+
+    const redirectWithState = ({ status, message }) =>
+      redirectToFrontend({
+        returnTo,
+        status,
+        message,
+        frontendBaseUrl,
+      });
 
     if (!Number.isFinite(userId) || userId <= 0) {
-      return redirectToFrontend({
-        returnTo,
+      return redirectWithState({
         status: 'error',
         message: 'Session OAuth invalide.',
       });
@@ -528,17 +641,16 @@ router.get('/youtube/callback', async (req, res) => {
 
     const user = await User.findByPk(userId);
     if (!user) {
-      return redirectToFrontend({
-        returnTo,
+      return redirectWithState({
         status: 'error',
         message: 'Utilisateur introuvable.',
       });
     }
 
-    const { clientId, clientSecret, redirectUri } = getYoutubeOauthConfig(req);
+    const { clientId, clientSecret, redirectUri: configRedirectUri } = getYoutubeOauthConfig(req);
+    const redirectUri = stateRedirectUri || configRedirectUri;
     if (!clientId || !clientSecret || !redirectUri) {
-      return redirectToFrontend({
-        returnTo,
+      return redirectWithState({
         status: 'error',
         message: 'Configuration YouTube OAuth incomplète côté serveur.',
       });
@@ -561,8 +673,7 @@ router.get('/youtube/callback', async (req, res) => {
       : existingOauth?.refresh_token_ciphertext || null;
 
     if (!encryptedRefreshToken) {
-      return redirectToFrontend({
-        returnTo,
+      return redirectWithState({
         status: 'error',
         message:
           "Google n'a pas renvoyé de refresh token YouTube. Réessayez avec un nouveau consentement.",
@@ -591,16 +702,14 @@ router.get('/youtube/callback', async (req, res) => {
       });
     }
 
-    return redirectToFrontend({
-      returnTo,
+    return redirectWithState({
       status: 'success',
       message: 'Chaîne YouTube connectée.',
     });
   } catch (error) {
     return redirectToFrontend({
-      returnTo: '/director',
       status: 'error',
-      message: error?.message || 'Erreur OAuth YouTube.',
+      message: toYoutubeOauthErrorMessage(error),
     });
   }
 });

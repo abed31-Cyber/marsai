@@ -13,10 +13,13 @@ const formatDate = (value) => {
 };
 
 export default function FilmsPage() {
+  const adminUserId =
+    typeof window !== "undefined" ? String(localStorage.getItem("marsai_user_id") || "") : "";
   const [films, setFilms] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
+  const [deletingFilmId, setDeletingFilmId] = useState(null);
 
   useEffect(() => {
     const loadFilms = async () => {
@@ -65,6 +68,46 @@ export default function FilmsPage() {
     });
   }, [films, query]);
 
+  const handleDeleteFilm = async (film) => {
+    const filmId = Number(film?.id);
+    if (!Number.isFinite(filmId) || filmId <= 0) return;
+    if (!adminUserId) {
+      setError("Session admin introuvable. Reconnectez-vous.");
+      return;
+    }
+
+    const label = film?.title ? `"${film.title}"` : `#${filmId}`;
+    if (!window.confirm(`Supprimer définitivement le film ${label} ?`)) {
+      return;
+    }
+
+    setDeletingFilmId(filmId);
+    setError("");
+    try {
+      const response = await fetch(`/api/films/${filmId}`, {
+        method: "DELETE",
+        headers: { "x-user-id": adminUserId },
+      });
+
+      if (!response.ok) {
+        let message = `HTTP ${response.status}`;
+        try {
+          const payload = await response.json();
+          message = payload?.message || payload?.error || message;
+        } catch {
+          // no-op
+        }
+        throw new Error(message);
+      }
+
+      setFilms((prev) => prev.filter((item) => Number(item?.id) !== filmId));
+    } catch (err) {
+      setError(err.message || "Suppression impossible.");
+    } finally {
+      setDeletingFilmId(null);
+    }
+  };
+
   return (
     <AdminLayout>
       <div className="min-h-screen bg-t-bg-deep text-t-text selection:bg-cyan-500/30">
@@ -112,12 +155,13 @@ export default function FilmsPage() {
                     <th className="px-4 py-3 text-left text-xs uppercase tracking-[0.12em]">Pays</th>
                     <th className="px-4 py-3 text-left text-xs uppercase tracking-[0.12em]">Statut</th>
                     <th className="px-4 py-3 text-left text-xs uppercase tracking-[0.12em]">Date soumission</th>
+                    <th className="px-4 py-3 text-right text-xs uppercase tracking-[0.12em]">Action</th>
                   </tr>
                 </thead>
                 <tbody>
                   {loading ? (
                     <tr>
-                      <td colSpan={5} className="px-4 py-8 text-center text-t-text-sub">
+                      <td colSpan={6} className="px-4 py-8 text-center text-t-text-sub">
                         Chargement...
                       </td>
                     </tr>
@@ -125,7 +169,7 @@ export default function FilmsPage() {
 
                   {!loading && !filteredFilms.length ? (
                     <tr>
-                      <td colSpan={5} className="px-4 py-8 text-center text-t-muted">
+                      <td colSpan={6} className="px-4 py-8 text-center text-t-muted">
                         Aucun film soumis.
                       </td>
                     </tr>
@@ -137,6 +181,7 @@ export default function FilmsPage() {
                         .map((item) => String(item || "").trim())
                         .filter(Boolean)
                         .join(" ");
+                      const deleting = deletingFilmId === Number(film?.id);
                       return (
                         <tr key={film.id} className="border-t border-white/5">
                           <td className="px-4 py-3 text-t-text">{film?.title || `#${film.id}`}</td>
@@ -144,6 +189,16 @@ export default function FilmsPage() {
                           <td className="px-4 py-3 text-t-text-sub">{film?.country || "-"}</td>
                           <td className="px-4 py-3 text-t-text-sub">{film?.selection_status || "SUBMITTED"}</td>
                           <td className="px-4 py-3 text-t-text-sub">{formatDate(film?.created_at)}</td>
+                          <td className="px-4 py-3 text-right">
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteFilm(film)}
+                              disabled={deleting}
+                              className="rounded-lg bg-red-500/20 px-3 py-2 text-xs font-bold uppercase tracking-[0.12em] text-red-200 transition hover:bg-red-500/30 disabled:opacity-50"
+                            >
+                              {deleting ? t("Suppression...") : t("Supprimer")}
+                            </button>
+                          </td>
                         </tr>
                       );
                     })}

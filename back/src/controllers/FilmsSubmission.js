@@ -11,7 +11,14 @@ import {
   getFilmSubmissionTask,
 } from "../services/filmSubmissionProgressStore.js";
 
-const { Film, User } = db;
+const { Film, User, DirectorProfil } = db;
+
+const GOOGLE_PROFILE_PLACEHOLDERS = {
+  country: new Set(["unknown"]),
+  phone: new Set(["+0000000000"]),
+  school: new Set(["google"]),
+  bio: new Set(["registered with google sign-in"]),
+};
 
 const toBoolean = (value) => {
   if (typeof value === "boolean") return value;
@@ -35,6 +42,8 @@ const toNullableString = (value) => {
   if (!str || str === "undefined" || str === "null") return null;
   return str;
 };
+
+const normalizeToken = (value) => String(value ?? "").trim().toLowerCase();
 
 const toSqlTime = (date = new Date()) => {
   const pad = (value) => String(value).padStart(2, "0");
@@ -75,6 +84,57 @@ const buildHttpError = ({ status = 500, code = "INTERNAL_ERROR", message }) => {
   error.status = status;
   error.code = code;
   return error;
+};
+
+const getDirectorProfileIncompleteFields = (profile) => {
+  const fields = [];
+  const requiredFieldLabels = [
+    { key: "first_name", label: "Prénom réalisateur" },
+    { key: "last_name", label: "Nom réalisateur" },
+    { key: "country", label: "Pays" },
+    { key: "phone", label: "Téléphone" },
+    { key: "school", label: "École / formation" },
+    { key: "birth_date", label: "Date de naissance" },
+    { key: "bio", label: "Biographie" },
+  ];
+
+  for (const field of requiredFieldLabels) {
+    if (!toNullableString(profile?.[field.key])) {
+      fields.push(field.label);
+    }
+  }
+
+  for (const [key, placeholders] of Object.entries(GOOGLE_PROFILE_PLACEHOLDERS)) {
+    if (placeholders.has(normalizeToken(profile?.[key]))) {
+      const label =
+        key === "country" ?
+          "Pays" :
+          key === "phone" ?
+            "Téléphone" :
+            key === "school" ?
+              "École / formation" :
+              "Biographie";
+      fields.push(label);
+    }
+  }
+
+  return [...new Set(fields)];
+};
+
+const requireCompletedDirectorProfile = async (userId) => {
+  const profile = await DirectorProfil.findByPk(userId, { raw: true });
+  const incompleteFields = getDirectorProfileIncompleteFields(profile);
+  if (!incompleteFields.length) {
+    return profile;
+  }
+
+  const error = buildHttpError({
+    status: 412,
+    code: "DIRECTOR_PROFILE_INCOMPLETE",
+    message: "Complétez votre profil réalisateur avant de soumettre un film.",
+  });
+  error.fields = incompleteFields;
+  throw error;
 };
 
 const requireAuthenticatedDirector = async (req) => {
@@ -124,6 +184,7 @@ export const submitFilm = async (req, res) => {
   let shouldCleanupRequestFiles = true;
   try {
     const { userId: authUserId } = await requireAuthenticatedDirector(req);
+    await requireCompletedDirectorProfile(authUserId);
     await requireYoutubeOAuthConnection(authUserId);
 
     reportProgress(req, {
@@ -217,7 +278,6 @@ export const submitFilm = async (req, res) => {
       { key: "director_first_name", value: toNullableString(director_first_name), label: "Prénom réalisateur" },
       { key: "director_last_name", value: toNullableString(director_last_name), label: "Nom réalisateur" },
       { key: "director_email", value: toNullableString(director_email), label: "Email réalisateur" },
-      { key: "director_social_links", value: toNullableString(director_social_links), label: "Liens réseaux sociaux" },
       { key: "ai_classification", value: toNullableString(ai_classification), label: "Classification IA" },
       { key: "ai_stack", value: toNullableString(ai_stack), label: "Stack IA" },
       { key: "ai_methodology", value: toNullableString(ai_methodology), label: "Méthodologie IA" },
@@ -422,6 +482,7 @@ export const submitFilmAsync = async (req, res) => {
   let shouldCleanupRequestFiles = true;
   try {
     const { userId: authUserId } = await requireAuthenticatedDirector(req);
+    await requireCompletedDirectorProfile(authUserId);
     // YouTube OAuth connection is NOT required for async submission:
     // the film is saved first, YouTube upload is handled in background queue.
 
@@ -502,7 +563,6 @@ export const submitFilmAsync = async (req, res) => {
       { value: toNullableString(director_first_name), label: "Prénom réalisateur" },
       { value: toNullableString(director_last_name), label: "Nom réalisateur" },
       { value: toNullableString(director_email), label: "Email réalisateur" },
-      { value: toNullableString(director_social_links), label: "Liens réseaux sociaux" },
       { value: toNullableString(ai_classification), label: "Classification IA" },
       { value: toNullableString(ai_stack), label: "Stack IA" },
       { value: toNullableString(ai_methodology), label: "Méthodologie IA" },

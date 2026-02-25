@@ -4,7 +4,7 @@ import { useSiteContent } from "../../context/SiteContentContext";
 import { useStaggerReveal } from "../../hooks/useScrollReveal";
 
 
-import vidéoaccueil from "../../../image/vidéoaccueil.mp4";
+import bodyImage from "../../../image/bodyImage.jpg";
 
 
 import { t } from "@i18n";
@@ -78,9 +78,8 @@ export default function HeroSection() {
 
       {/* LAYER 1 : L'Image statique de Marseille */}
       <div className="absolute inset-0 z-0 opacity-60 mix-blend-screen">
-        <video src={vidéoaccueil} autoPlay loop muted className="w-full h-full object-cover scale-105" />
         <img
-          src=""
+          src={bodyImage}
           alt={t("Marseille Futuriste")}
           className="w-full h-full object-cover scale-105" // scale-105 pour un léger effet de zoom si tu animes plus tard
         />
