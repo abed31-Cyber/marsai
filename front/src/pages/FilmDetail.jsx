@@ -98,12 +98,13 @@ const requestFullscreenSafely = async (element) => {
 };
 
 export default function FilmDetail() {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const uiLang = i18n.resolvedLanguage || i18n.language || "fr";
   const { id } = useParams();
   const [film, setFilm] = useState(null);
   const [suggestions, setSuggestions] = useState([]);
   const [directorProfile, setDirectorProfile] = useState(fallbackDirectorProfile);
+  const [translatedDirectorBio, setTranslatedDirectorBio] = useState("");
   const [showDirectorDetails, setShowDirectorDetails] = useState(false);
   const [showSharePanel, setShowSharePanel] = useState(false);
   const [manualLaunchCount, setManualLaunchCount] = useState(0);
@@ -114,6 +115,7 @@ export default function FilmDetail() {
   const html5VideoRef = useRef(null);
   const youtubeIframeRef = useRef(null);
   const youtubePlayerRef = useRef(null);
+  const bioTranslationCacheRef = useRef(new Map());
   const pageOrigin = typeof window !== "undefined" ? window.location.origin : "";
   const youtubePlayerElementId = useMemo(
     () => `film-detail-youtube-player-${Number.isFinite(filmId) ? filmId : "unknown"}`,
@@ -129,6 +131,7 @@ export default function FilmDetail() {
       setFilm(null);
       setSuggestions([]);
       setDirectorProfile(fallbackDirectorProfile);
+      setTranslatedDirectorBio("");
       setShowDirectorDetails(false);
       setShowSharePanel(false);
       setManualLaunchCount(0);
@@ -246,6 +249,10 @@ export default function FilmDetail() {
   const youtubeEmbedUrl = youtubeVideoId
     ? `https://www.youtube-nocookie.com/embed/${youtubeVideoId}?${youtubeEmbedParams}`
     : "";
+  const directorBioSource = useMemo(
+    () => String(directorProfile.bio || film?.directorProfile?.bio || "").trim(),
+    [directorProfile.bio, film?.directorProfile?.bio]
+  );
 
   const requestYoutubeFullscreen = useCallback(async () => {
     if (isAnyFullscreenActive()) return true;
@@ -320,6 +327,71 @@ export default function FilmDetail() {
       youtubePlayerRef.current = null;
     };
   }, [youtubeEmbedUrl, youtubePlayerElementId, youtubeVideoId]);
+
+  useEffect(() => {
+    const activeLang = String(uiLang || "fr").toLowerCase();
+    if (!activeLang.startsWith("en")) {
+      setTranslatedDirectorBio("");
+      return;
+    }
+
+    if (!directorBioSource || directorBioSource === "Director profile not provided.") {
+      setTranslatedDirectorBio("");
+      return;
+    }
+
+    const cacheKey = `en:${directorBioSource}`;
+    const cached = bioTranslationCacheRef.current.get(cacheKey);
+    if (cached) {
+      setTranslatedDirectorBio(cached);
+      return;
+    }
+    setTranslatedDirectorBio("");
+
+    let cancelled = false;
+    const controller = new AbortController();
+
+    const translateBio = async () => {
+      try {
+        const response = await fetch("/api/translate", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          signal: controller.signal,
+          body: JSON.stringify({
+            text: directorBioSource,
+            from: "fr",
+            to: "en",
+          }),
+        });
+        const payload = await response.json().catch(() => null);
+        const translated = String(payload?.translated_text || "").trim();
+        if (!response.ok || !translated) {
+          throw new Error(payload?.message || `HTTP ${response.status}`);
+        }
+        if (cancelled) return;
+
+        bioTranslationCacheRef.current.set(cacheKey, translated);
+        if (bioTranslationCacheRef.current.size > 200) {
+          const oldestKey = bioTranslationCacheRef.current.keys().next().value;
+          if (oldestKey) {
+            bioTranslationCacheRef.current.delete(oldestKey);
+          }
+        }
+        setTranslatedDirectorBio(translated);
+      } catch (error) {
+        if (error?.name === "AbortError" || cancelled) return;
+        setTranslatedDirectorBio("");
+      }
+    };
+
+    translateBio();
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+  }, [directorBioSource, uiLang]);
 
   const handleShare = () => {
     setShowSharePanel((previous) => !previous);
@@ -398,7 +470,7 @@ export default function FilmDetail() {
 
   const directorName = film.directorName;
   const directorAvatar = directorProfile.avatar_url || "";
-  const directorBio = directorProfile.bio || film.directorProfile.bio;
+  const directorBio = translatedDirectorBio || directorBioSource;
   const directorInitial = directorName.charAt(0).toUpperCase();
   const directorBirthDateLabel = formatProfileDate(directorProfile.birth_date);
   const directorSocialLinks = String(directorProfile.social_links || "").trim();
@@ -514,7 +586,7 @@ export default function FilmDetail() {
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div>
-                  <p className="text-xs text-purple-400 uppercase tracking-widest mb-1">Visuel</p>
+                  <p className="text-xs text-purple-400 uppercase tracking-widest mb-1">Stack IA</p>
                   <p className="font-mono text-white font-bold">{film.aiDetails.visuals}</p>
                 </div>
                 <div>
@@ -522,7 +594,7 @@ export default function FilmDetail() {
                   <p className="font-mono text-white font-bold">{film.aiDetails.audio}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-purple-400 uppercase tracking-widest mb-1">Scénario</p>
+                  <p className="text-xs text-purple-400 uppercase tracking-widest mb-1">Méthodologie</p>
                   <p className="font-mono text-white font-bold">{film.aiDetails.script}</p>
                 </div>
               </div>
@@ -532,7 +604,7 @@ export default function FilmDetail() {
           <div className="space-y-8">
             <div className="z-20 p-6 rounded-2xl bg-t-surface border border-white/5 sticky top-24">
               <h3 className="text-sm font-mono text-t-muted uppercase tracking-widest mb-6">
-                Réalisé par
+                {t("Réalisé par")}
               </h3>
 
               <div className="flex items-center gap-4 mb-4">
@@ -549,7 +621,7 @@ export default function FilmDetail() {
                 </div>
                 <div>
                   <h4 className="text-xl font-bold text-white">{directorName}</h4>
-                  <p className="text-xs text-orange-400">Sélection officielle Mars.AI</p>
+                  <p className="text-xs text-orange-400">{t("Sélection officielle Mars.AI")}</p>
                 </div>
               </div>
 
@@ -561,19 +633,21 @@ export default function FilmDetail() {
                 className="w-full py-3 rounded-lg border border-white/10 text-sm font-bold flex items-center justify-center gap-2 text-t-text-sub hover:bg-white/5 transition-colors"
               >
                 <User className="w-4 h-4" />
-                {showDirectorDetails ? "Masquer le profil réalisateur" : "Profil réalisateur"}
+                {showDirectorDetails
+                  ? t("Masquer le profil réalisateur")
+                  : t("Profil réalisateur")}
               </button>
 
               {showDirectorDetails ? (
                 <div className="mt-4 rounded-xl border border-white/10 bg-white/5 p-4 space-y-2 text-sm text-t-text-sub">
-                  {directorProfile.country ? <p><span className="text-t-muted">Pays:</span> {directorProfile.country}</p> : null}
-                  {directorProfile.school ? <p><span className="text-t-muted">École / Formation:</span> {directorProfile.school}</p> : null}
-                  {directorProfile.phone ? <p><span className="text-t-muted">Téléphone:</span> {directorProfile.phone}</p> : null}
-                  {film.director_email ? <p><span className="text-t-muted">Email:</span> {film.director_email}</p> : null}
-                  {directorBirthDateLabel ? <p><span className="text-t-muted">Date de naissance:</span> {directorBirthDateLabel}</p> : null}
+                  {directorProfile.country ? <p><span className="text-t-muted">{t("Pays")}:</span> {directorProfile.country}</p> : null}
+                  {directorProfile.school ? <p><span className="text-t-muted">{t("École / Formation")}:</span> {directorProfile.school}</p> : null}
+                  {directorProfile.phone ? <p><span className="text-t-muted">{t("Téléphone")}:</span> {directorProfile.phone}</p> : null}
+                  {film.director_email ? <p><span className="text-t-muted">{t("Email")}:</span> {film.director_email}</p> : null}
+                  {directorBirthDateLabel ? <p><span className="text-t-muted">{t("Date de naissance")}:</span> {directorBirthDateLabel}</p> : null}
                   {directorSocialLinks ? (
                     <p className="whitespace-pre-line">
-                      <span className="text-t-muted">Réseaux:</span> {directorSocialLinks}
+                      <span className="text-t-muted">{t("Réseaux")}:</span> {directorSocialLinks}
                     </p>
                   ) : null}
                 </div>
@@ -582,7 +656,7 @@ export default function FilmDetail() {
 
             <div>
               <h3 className="text-sm font-mono text-t-muted uppercase tracking-widest mb-6">
-                Vous aimerez aussi
+                {t("Vous aimerez aussi")}
               </h3>
               <div className="space-y-4">
                 {suggestions.map((suggestedFilm) => (
@@ -609,7 +683,7 @@ export default function FilmDetail() {
                   </Link>
                 ))}
                 {suggestions.length === 0 ? (
-                  <p className="text-sm text-t-muted">Pas d'autres films disponibles.</p>
+                  <p className="text-sm text-t-muted">{t("Pas d'autres films disponibles.")}</p>
                 ) : null}
               </div>
             </div>
