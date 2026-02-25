@@ -136,11 +136,6 @@ router.post('/broadcast', validateRequest({ body: broadcastSchema }), async func
     } catch (error) {
         next(error);
     }
-
-    res.json({ message: "Broadcast sent successfully", data: result.data });
-  } catch (error) {
-    next(error);
-  }
 });
 
 // Endpoint pour synchroniser les contacts
