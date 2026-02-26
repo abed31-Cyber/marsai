@@ -1196,7 +1196,7 @@ export default function JuryScreeningPage() {
 
       {listModalOpen ?
       <div className="jury-modal-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="jury-modal-panel w-full max-w-2xl rounded-2xl bg-white p-6 shadow-xl">
+        <div className="jury-modal-panel w-full max-w-2xl rounded-2xl bg-white p-6 shadow-xl">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h3 className="text-lg font-bold">{t("Listes de tri")}</h3>
@@ -1204,8 +1204,13 @@ export default function JuryScreeningPage() {
                   {t("Placez le film dans une liste personnalis\xE9e ou revenez \xE0 la liste \"\xC0 discuter\".")}
                 </p>
               </div>
+              <button
+                type="button"
+                onClick={() => setListModalOpen(false)}
+                className="text-slate-400 hover:text-slate-600 font-bold">✕</button>
+            </div>
 
-              <div className="mt-6 space-y-3">
+            <div className="mt-6 space-y-3">
                 {lists.map((list) =>
                   <div
                     key={list.id}
@@ -1253,44 +1258,14 @@ export default function JuryScreeningPage() {
                     onClick={handleCreateList}
                     className="jury-btn jury-btn-primary px-4 py-3 text-xs">
                     {t("Cr\xE9er")}
-
-                    <div className="text-sm font-semibold">
-                      {list.name} {list.is_default ? t("(par d\xE9faut)") : ""}
-                    </div>
-                    <div className="text-[11px] uppercase tracking-[0.2em] text-t-text-sub">
-                      {list.film_count ?? 0} {t("film")}{(list.film_count ?? 0) > 1 ? t("s") : ""}
-                    </div>
                   </button>
                 </div>
-            )}
-            </div>
-
-            <div className="mt-6">
-              <label className="text-xs font-semibold uppercase tracking-widest text-t-text-sub">
-                {t("Nouvelle liste")}
-              </label>
-              <div className="mt-2 flex gap-2">
-                <input
-                type="text"
-                value={newListName}
-                onChange={(event) => setNewListName(event.target.value)}
-                className="jury-field w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300"
-                placeholder={t("Nom de la liste")} />
-
-                <button
-                type="button"
-                onClick={handleCreateList}
-                className="jury-btn jury-btn-primary px-4 py-3 text-xs">
-                  {t("Cr\xE9er")}
-                
-              </button>
               </div>
-            </div>
-          </div> :
-          null
-      }
-    </div >);
-
+        </div>
+      </div> :
+      null}
+    </div>
+  );
 }
 
 function TabButton({ active, onClick, children }) {
