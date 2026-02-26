@@ -45,7 +45,7 @@ export default function Navbar() {
 
 
   const navLinks = [
-    { name: t("Compétition"), href: "ex", id: "ex", sub: t("La sélection officielle"), gradient: "from-orange-500 to-red-600" },
+    { name: t("Compétition"), href: "/explorer", id: "ex", sub: t("La sélection officielle"), gradient: "from-orange-500 to-red-600" },
     { name: t("Vision"), href: "/#vision", id: "vision", sub: t("Nos objectifs"), gradient: "from-blue-400 to-purple-600" },
     { name: t("Jury"), href: "/#jury", id: "jury", sub: t("Les experts"), gradient: "from-pink-500 to-rose-500" },
     { name: t("Agenda"), href: "/#agenda", id: "agenda", sub: t("Conférences & Soirée"), gradient: "from-green-400 to-teal-600" },
@@ -56,16 +56,17 @@ export default function Navbar() {
     <>
       <nav
         className={`fixed top-0 left-0 w-full z-50 transition-all duration-500 border-b ${isScrolled && !isMenuOpen
-            ? "bg-[#050505]/80 backdrop-blur-md border-white/10 py-4"
+            ? "backdrop-blur-md py-4"
             : "bg-transparent border-transparent py-6"
           }`}
+        style={isScrolled && !isMenuOpen ? { backgroundColor: 'var(--theme-header-bg)', borderColor: 'var(--theme-border)' } : {}}
       >
         <div className="container mx-auto px-6 flex justify-between items-center relative z-50">
 
           {/* --- LOGO --- */}
           <Link
             to="/"
-            className="text-2xl font-black tracking-tighter text-white hover:text-orange-500 transition-colors"
+            className="text-2xl font-black tracking-tighter text-white theme-hover transition-colors"
             onClick={() => {
               setIsMenuOpen(false);
               window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -83,7 +84,7 @@ export default function Navbar() {
                 to="/register"
                 className={`hidden md:flex items-center gap-2 text-sm font-bold transition-all duration-300 ${
                   isMenuOpen ? "opacity-0 translate-x-10" : "opacity-100"
-                } px-5 py-2.5 rounded-full bg-orange-500 hover:bg-orange-600 text-white shadow-[0_0_20px_rgba(249,115,22,0.3)]`}
+                } px-5 py-2.5 rounded-full theme-btn theme-glow`}
               >
                 <Rocket className="w-4 h-4" />
                 <span>{t("S'inscrire")}</span>
@@ -95,10 +96,10 @@ export default function Navbar() {
               onClick={() => setIsMenuOpen(!isMenuOpen)}
               className="group flex items-center gap-3 focus:outline-none"
             >
-              <span className="hidden md:block text-xs font-mono font-bold tracking-[0.2em] text-white uppercase group-hover:text-orange-500 transition-colors">
+              <span className="hidden md:block text-xs font-mono font-bold tracking-[0.2em] text-white uppercase theme-on-group-hover transition-colors">
                 {isMenuOpen ? t("Fermer") : t("Menu")}
               </span>
-              <div className={`relative w-10 h-10 rounded-full border border-white/20 flex items-center justify-center transition-all duration-300 group-hover:border-orange-500 group-hover:bg-orange-500/10 ${isMenuOpen ? "rotate-90 border-white" : ""}`}>
+              <div className={`relative w-10 h-10 rounded-full border border-white/20 flex items-center justify-center transition-all duration-300 theme-on-group-hover-border ${isMenuOpen ? "rotate-90 border-white" : ""}`}>
                 {isMenuOpen ? <X size={20} className="text-white" /> : <Menu size={20} className="text-white" />}
               </div>
             </button>
@@ -108,8 +109,9 @@ export default function Navbar() {
 
       {/* --- FULL SCREEN OVERLAY MENU --- */}
       <div
-        className={`fixed inset-0 z-40 bg-[#050505] transition-all duration-700 ease-[cubic-bezier(0.76,0,0.24,1)] ${isMenuOpen ? "opacity-100 visible" : "opacity-0 invisible pointer-events-none"
+        className={`fixed inset-0 z-40 transition-all duration-700 ease-[cubic-bezier(0.76,0,0.24,1)] ${isMenuOpen ? "opacity-100 visible" : "opacity-0 invisible pointer-events-none"
           }`}
+        style={{ backgroundColor: 'var(--theme-bg-deep)' }}
       >
         {/* Background Decor */}
         <div className="absolute top-0 right-0 w-[50vw] h-[50vw] bg-orange-500/5 rounded-full blur-[150px]" />
@@ -137,13 +139,13 @@ export default function Navbar() {
                     onClick={(e) => {
                       if (location.pathname === "/ex") { e.preventDefault(); handleScrollTo(link.id); }
                     }}
-                    className={`block text-5xl md:text-7xl lg:text-8xl font-black text-white hover:text-transparent bg-clip-text bg-gradient-to-r ${link.gradient} transition-all duration-500 uppercase tracking-tighter`}
+                    className={`block text-5xl md:text-7xl lg:text-8xl font-black text-white hover:text-transparent bg-clip-text bg-linear-to-r ${link.gradient} transition-all duration-500 uppercase tracking-tighter`}
                   >
                     {link.name}
                   </a>
 
                   {/* Subtitle / Description au survol */}
-                  <div className="hidden md:flex items-center gap-4 text-orange-500 opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-x-[-20px] group-hover:translate-x-2 pl-2">
+                  <div className="hidden md:flex items-center gap-4 theme-text-accent opacity-0 group-hover:opacity-100 transition-all duration-300 transform -translate-x-5 group-hover:translate-x-2 pl-2">
                     <ArrowRight className="w-6 h-6" />
                     <span className="font-mono text-sm tracking-widest uppercase">{link.sub}</span>
                   </div>
@@ -154,18 +156,18 @@ export default function Navbar() {
             {/* Col Droite : Infos Pratiques (Visible Desktop) */}
             <div className={`hidden lg:flex flex-col justify-center items-start pl-20 border-l border-white/5 transition-all duration-1000 delay-300 ${isMenuOpen ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-10'}`}>
                <div className="mb-12">
-                 <h4 className="text-sm font-mono text-slate-500 uppercase tracking-widest mb-4">{t("Prochain Événement")}</h4>
+                 <h4 className="text-sm font-mono text-t-muted uppercase tracking-widest mb-4">{t("Prochain Événement")}</h4>
                  <p className="text-3xl font-bold text-white mb-2">{t("15 & 16 Juin 2026")}</p>
-                 <p className="text-xl text-slate-400">{t("La Plateforme, Marseille")}</p>
+                 <p className="text-xl text-t-text-sub">{t("La Plateforme, Marseille")}</p>
                </div>
 
                <div className="flex flex-col gap-4 w-full max-w-sm">
-                 <Link to="/login" onClick={() => setIsMenuOpen(false)} className="py-4 border-b border-white/10 text-white hover:text-orange-500 hover:border-orange-500 transition-colors flex justify-between items-center group">
+                 <Link to="/login" onClick={() => setIsMenuOpen(false)} className="py-4 border-b border-white/10 text-white theme-hover theme-hover-border transition-colors flex justify-between items-center group">
                    <span className="font-bold text-xl">{t("Se connecter")}</span>
                    <ArrowRight className="opacity-0 group-hover:opacity-100 transition-opacity" />
                  </Link>
                  {showRegisterCta ? (
-                   <Link to="/register" onClick={() => setIsMenuOpen(false)} className="py-4 border-b border-white/10 text-white hover:text-orange-500 hover:border-orange-500 transition-colors flex justify-between items-center group">
+                   <Link to="/register" onClick={() => setIsMenuOpen(false)} className="py-4 border-b border-white/10 text-white theme-hover theme-hover-border transition-colors flex justify-between items-center group">
                      <span className="font-bold text-xl">{t("Créer un compte")}</span>
                      <ArrowRight className="opacity-0 group-hover:opacity-100 transition-opacity" />
                    </Link>

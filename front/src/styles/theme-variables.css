@@ -1,0 +1,98 @@
+/**
+ * theme-variables.css — Classes utilitaires du thème MarsIA
+ * 
+ * Les tokens principaux vivent dans styles.css (:root + @theme).
+ * Ce fichier fournit des classes utilitaires legacy.
+ * Privilégier les tokens Tailwind (bg-t-surface, text-t-text, etc.)
+ */
+
+/* ─── Transitions douces sur le thème ─── */
+body,
+body *:not(input):not(textarea):not(select) {
+  transition: background-color 0.4s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* ─── Mode clair / sombre via data-theme ─── */
+[data-theme="light"] { color-scheme: light; }
+[data-theme="dark"]  { color-scheme: dark; }
+
+/* ─── Classes utilitaires Backgrounds ─── */
+.theme-bg-deep      { background-color: var(--theme-bg-deep); }
+.theme-bg-primary   { background-color: var(--theme-bg-primary); }
+.theme-bg-secondary { background-color: var(--theme-bg-secondary); }
+
+/* ─── Classes utilitaires Textes ─── */
+.theme-text-primary   { color: var(--theme-text-primary); }
+.theme-text-secondary { color: var(--theme-text-secondary); }
+.theme-text-muted     { color: var(--theme-text-muted); }
+.theme-text-accent    { color: var(--theme-primary); }
+
+/* ─── Classes utilitaires Boutons ─── */
+.theme-btn {
+  background-color: var(--theme-button-bg);
+  color: var(--theme-button-text);
+}
+.theme-btn:hover {
+  background-color: var(--theme-button-hover-bg);
+}
+
+/* ─── Classes utilitaires Liens ─── */
+.theme-link       { color: var(--theme-link); }
+.theme-link:hover { color: var(--theme-link-hover); }
+
+/* ─── Classes utilitaires Gradients ─── */
+.theme-gradient {
+  background: linear-gradient(135deg, var(--theme-gradient-start), var(--theme-gradient-end));
+}
+.theme-gradient-text {
+  background: linear-gradient(135deg, var(--theme-primary), var(--theme-secondary));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ─── Classes utilitaires Bordures ─── */
+.theme-border        { border-color: var(--theme-primary); }
+.theme-border-subtle { border-color: color-mix(in srgb, var(--theme-primary) 20%, transparent); }
+
+/* ─── Classes utilitaires Glow ─── */
+.theme-glow {
+  box-shadow: 0 0 20px color-mix(in srgb, var(--theme-primary) 30%, transparent);
+}
+
+/* ─── Hover : texte prend la couleur primaire du thème ─── */
+.theme-hover { transition: color 0.3s ease; }
+.theme-hover:hover { color: var(--theme-primary) !important; }
+
+/* ─── Hover : bordure prend la couleur primaire du thème ─── */
+.theme-hover-border { transition: border-color 0.3s ease; }
+.theme-hover-border:hover { border-color: var(--theme-primary) !important; }
+
+/* ─── Hover : bouton icône (réseaux sociaux, etc.) → bg + bordure thème ─── */
+.theme-hover-icon-btn { transition: all 0.3s ease; }
+.theme-hover-icon-btn:hover {
+  background-color: var(--theme-primary) !important;
+  border-color: var(--theme-primary) !important;
+  color: var(--theme-button-text, #000) !important;
+}
+
+/* ─── Group-hover : enfants qui réagissent au hover du parent ─── */
+.group:hover .theme-on-group-hover { color: var(--theme-primary) !important; }
+.group:hover .theme-on-group-hover-border {
+  border-color: var(--theme-primary) !important;
+  background-color: color-mix(in srgb, var(--theme-primary) 10%, transparent) !important;
+}
+
+/* ─── Focus : inputs / champs de formulaire ─── */
+.theme-focus:focus,
+.theme-focus:focus-visible {
+  border-color: var(--theme-primary) !important;
+  outline: none !important;
+}
+
+/* ─── Badge / logo pill → fond couleur bouton du thème ─── */
+.theme-badge {
+  background-color: var(--theme-button-bg) !important;
+  color: var(--theme-button-text) !important;
+  box-shadow: 0 0 15px color-mix(in srgb, var(--theme-button-bg) 40%, transparent);
+}

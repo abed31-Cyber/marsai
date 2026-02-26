@@ -121,7 +121,7 @@ export default function GoogleAuthButton({ onAuthSuccess, onAuthError }) {
     <div className="space-y-2">
       <div ref={containerRef} className="flex justify-center" />
       {loading ? (
-        <p className="text-center text-xs font-bold uppercase tracking-[0.12em] text-slate-400">
+        <p className="text-center text-xs font-bold uppercase tracking-[0.12em] text-t-text-sub">
           {t("Connexion Google...")}
         </p>
       ) : null}

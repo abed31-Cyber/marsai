@@ -10,7 +10,7 @@ function MediaDiffusion({
 }) {
   return (
     <>
-      <p className="font-semibold tracking-wide text-[#FF5845] drop-shadow-sm -700 text-sm mb-4">
+      <p className="font-semibold tracking-wide text-t-error drop-shadow-sm -700 text-sm mb-4">
         {t("02. MÉDIA & DIFFUSION")}
       </p>
       

@@ -160,8 +160,8 @@ const buildYouTubeCandidates = (value) => {
 };
 
 export const buildVideoCandidates = (film) => {
+  const youtubeOrRemoteSource = normalizeMediaUrl(film?.video_url);
   const fileSource = normalizeMediaUrl(film?.video_file_url);
-  const youtubeOrRemoteSource = normalizeMediaUrl(film?.video_file_url);
 
   const expanded = [];
 

@@ -93,7 +93,7 @@ const SocialMediaService = {
 
     const youtubeCandidates = [
       safeFilm.youtube_url,
-      safeFilm.video_linkYt_url,
+      safeFilm.video_file_url,
       safeFilm.video_link_yt_url,
       safeFilm.video_url,
     ].map(normalizeUrl).filter(Boolean);
@@ -225,13 +225,13 @@ const YouTubeShare = ({ film }) => {
 
   return (
     <>
-      <div className="bg-white rounded-lg shadow-lg p-6">
-        <h3 className="text-xl font-bold mb-2 text-gray-800">
+      <div className="p-6 rounded-2xl bg-[#09090b] border border-white/5 backdrop-blur-xl">
+        <h3 className="text-lg font-mono uppercase tracking-widest text-slate-400 mb-2">
           Partager ce film
         </h3>
         
         {safeFilm.title && (
-          <p className="text-sm text-gray-600 mb-6">
+         <p className="text-sm text-slate-500 mb-6">
             <span className="font-semibold">{safeFilm.title}</span>
             {safeFilm.directorName && <span> • {safeFilm.directorName}</span>}
           </p>

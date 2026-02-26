@@ -13,7 +13,7 @@ export default function StatsCard({ icon: IconComponent, label, value, trend, tr
   const theme = colorConfig[color] || colorConfig.cyan;
 
   return (
-    <div className="relative group overflow-hidden rounded-2xl bg-[#09090b] border border-white/5 hover:border-white/10 transition-all duration-300">
+    <div className="relative group overflow-hidden rounded-2xl bg-t-surface border border-white/5 hover:border-white/10 transition-all duration-300">
       {/* Background Glow Effect on Hover */}
       <div 
         className="absolute -right-10 -top-10 w-32 h-32 rounded-full blur-[60px] opacity-0 group-hover:opacity-40 transition-opacity duration-500 pointer-events-none"
@@ -38,8 +38,8 @@ export default function StatsCard({ icon: IconComponent, label, value, trend, tr
           {trend && (
             <div className={`flex items-center gap-1 text-xs font-medium px-2 py-1 rounded-full border ${
               trendUp 
-                ? "bg-green-500/10 text-[#22f2a2] border-green-500/20" 
-                : "bg-orange-500/10 text-[#f97316] border-orange-500/20"
+                ? "bg-green-500/10 text-t-success border-green-500/20" 
+                : "bg-orange-500/10 text-t-warning border-orange-500/20"
             }`}>
               {trendUp ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
               <span>{trend}</span>
@@ -52,14 +52,14 @@ export default function StatsCard({ icon: IconComponent, label, value, trend, tr
           <h3 className="text-3xl font-bold text-white tracking-tight font-sans">
             {value}
           </h3>
-          <p className="text-xs uppercase tracking-widest text-slate-400 font-medium">
+          <p className="text-xs uppercase tracking-widest text-t-text-sub font-medium">
             {label}
           </p>
         </div>
       </div>
       
       {/* Bottom Progress Line */}
-      <div className="absolute bottom-0 left-0 w-full h-[2px] bg-white/5">
+      <div className="absolute bottom-0 left-0 w-full h-0.5 bg-white/5">
         <div 
           className="h-full transition-all duration-1000 group-hover:w-full w-1/3"
           style={{ background: theme.text, boxShadow: `0 0 10px ${theme.text}` }}

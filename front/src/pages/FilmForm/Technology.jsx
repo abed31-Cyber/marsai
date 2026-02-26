@@ -14,7 +14,7 @@ function Technology({
 }) {
   return (
     <>
-      <p className="font-semibold tracking-wide uppercase text-xs mb-4 text-[#FF5845] drop-shadow-sm -700">
+      <p className="font-semibold tracking-wide uppercase text-xs mb-4 text-t-error drop-shadow-sm -700">
         {t("03. DÉCLARATION TECHNOLOGIQUE")}
       </p>
       

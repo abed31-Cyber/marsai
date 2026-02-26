@@ -32,6 +32,10 @@ const toBoolean = (value) => {
 const MAX_CONCURRENCY = toPositiveInt(process.env.YOUTUBE_UPLOAD_CONCURRENCY, 2);
 const JOB_ATTEMPTS = toPositiveInt(process.env.YOUTUBE_UPLOAD_JOB_ATTEMPTS, 1);
 const JOB_BACKOFF_MS = toPositiveInt(process.env.YOUTUBE_UPLOAD_JOB_BACKOFF_MS, 15000);
+const getFestivalYoutubeRefreshToken = () =>
+  String(process.env.YOUTUBE_REFRESH_TOKEN || '').trim();
+const useDirectorYoutubeAccountOnly = () =>
+  String(process.env.YOUTUBE_UPLOAD_ACCOUNT_MODE || '').trim().toLowerCase() === 'director';
 
 const buildRedisOptions = () => {
   const options = {
@@ -158,27 +162,37 @@ const processJob = async (jobPayload) => {
     String(film.video_linkYt_url || '').trim() || `/uploads/${path.basename(resolvedVideoPath)}`;
 
   const ownerUserId = Number(film.user_id);
-  if (!Number.isFinite(ownerUserId) || ownerUserId <= 0) {
-    const message = 'Impossible de traiter ce film: propriétaire introuvable pour OAuth YouTube.';
-    await failOAuthPrecondition({ film, taskId, message });
-    keepLocalVideoForPlayback = true;
-    return { ok: false, reason: 'owner_missing' };
+  const festivalRefreshToken = getFestivalYoutubeRefreshToken();
+  let selectedRefreshToken = '';
+
+  if (!useDirectorYoutubeAccountOnly() && festivalRefreshToken) {
+    selectedRefreshToken = festivalRefreshToken;
   }
 
-  let oauthCredentials = null;
-  try {
-    oauthCredentials = await getUserYoutubeRefreshToken(ownerUserId);
-  } catch (error) {
-    const message =
-      error?.message || "Impossible de lire les identifiants YouTube du réalisateur.";
-    await failOAuthPrecondition({ film, taskId, message });
-    keepLocalVideoForPlayback = true;
-    return { ok: false, reason: 'oauth_unreadable' };
+  if (!selectedRefreshToken) {
+    if (!Number.isFinite(ownerUserId) || ownerUserId <= 0) {
+      const message =
+        "Impossible de traiter ce film: aucun token YouTube disponible (festival ou réalisateur).";
+      await failOAuthPrecondition({ film, taskId, message });
+      keepLocalVideoForPlayback = true;
+      return { ok: false, reason: 'owner_missing' };
+    }
+
+    try {
+      const oauthCredentials = await getUserYoutubeRefreshToken(ownerUserId);
+      selectedRefreshToken = String(oauthCredentials?.refreshToken || '').trim();
+    } catch (error) {
+      const message =
+        error?.message || "Impossible de lire les identifiants YouTube du réalisateur.";
+      await failOAuthPrecondition({ film, taskId, message });
+      keepLocalVideoForPlayback = true;
+      return { ok: false, reason: 'oauth_unreadable' };
+    }
   }
 
-  if (!oauthCredentials?.refreshToken) {
+  if (!selectedRefreshToken) {
     const message =
-      'Compte YouTube non connecté pour ce réalisateur. Connectez votre chaîne dans le dashboard puis relancez la soumission.';
+      "Aucun token YouTube valide: configurez YOUTUBE_REFRESH_TOKEN (compte festival) ou connectez la chaîne du réalisateur.";
     await failOAuthPrecondition({ film, taskId, message });
     keepLocalVideoForPlayback = true;
     return { ok: false, reason: 'oauth_missing' };
@@ -202,13 +216,13 @@ const processJob = async (jobPayload) => {
       originalFilename: path.basename(resolvedVideoPath || ''),
       title,
       synopsis,
-      refreshToken: oauthCredentials.refreshToken,
+      refreshToken: selectedRefreshToken,
       onProgress: (payload) => updateTaskProgress(taskId, payload),
     });
 
     if (youtubeReview?.approved) {
       await film.update({
-        video_file_url: youtubeReview.videoUrl,
+        video_url: youtubeReview.videoUrl,
         video_file_url: null,
         yt_status: youtubeReview.status || 'APPROVED',
         yt_reason_message: youtubeReview.reason || null,
@@ -240,7 +254,7 @@ const processJob = async (jobPayload) => {
       await film.update({
         video_url: youtubeReview?.videoUrl || null,
         // Keep local fallback while YouTube is still processing.
-        video_linkYt_url: localVideoPublicUrl,
+        video_file_url: localVideoPublicUrl,
         yt_status: youtubeReview.status,
         yt_reason_message: youtubeReview.reason || "Analyse YouTube en cours.",
         selection_status: 'PENDING',

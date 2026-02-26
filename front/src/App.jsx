@@ -44,6 +44,8 @@ import PrivateRoutes from "./utils/PrivateRoute";
 
 // --- IMPORT CONTEXT ---
 import { SiteContentProvider } from "./context/SiteContentContext";
+import { ThemeProvider } from "./context/ThemeContext";
+import { ScrollProvider } from "./context/ScrollContext";
 
 const PUBLIC_CHROME_PATHS = new Set([
   "/",
@@ -90,7 +92,7 @@ function AppShell() {
   }, [normalizedPath, i18n.resolvedLanguage, t]);
 
   return (
-    <div className="font-jakarta text-white min-h-screen">
+    <div className="font-jakarta min-h-screen" style={{ color: 'var(--theme-text-primary)' }}>
       <Toaster position="top-right" />
 
       {showNavbar && (
@@ -102,8 +104,6 @@ function AppShell() {
           <CookieConsent />
         </>
       )}
-
-      {showPublicBackground ? <SpaceBackground /> : null}
 
       <div className={showNavbar && !isPublicChromePath ? "pt-24" : ""}>
         <Routes key={i18n.resolvedLanguage || i18n.language}>
@@ -166,10 +166,14 @@ function AppShell() {
 
 export default function App() {
   return (
-    <SiteContentProvider>
-      <BrowserRouter>
-        <AppShell />
-      </BrowserRouter>
-    </SiteContentProvider>
+    <ThemeProvider>
+      <SiteContentProvider>
+        <ScrollProvider>
+          <BrowserRouter>
+            <AppShell />
+          </BrowserRouter>
+        </ScrollProvider>
+      </SiteContentProvider>
+    </ThemeProvider>
   );
 }

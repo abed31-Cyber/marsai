@@ -282,16 +282,16 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
     <div className="space-y-6">
       {showHeader ?
       <section className="space-y-4">
-          <div className="flex items-center gap-3 text-[#FF9FFC]">
-            <span className="h-2 w-2 rounded-full bg-[#FF9FFC] animate-pulse" />
+          <div className="flex items-center gap-3 text-t-accent">
+            <span className="h-2 w-2 rounded-full bg-t-accent animate-pulse" />
             <p className="text-xs font-semibold uppercase tracking-[0.24em]">
               {t("Admin Management")}
             </p>
           </div>
-          <h1 className="text-3xl font-bold uppercase text-[#f1f5f9] tracking-wide" style={{ fontFamily: 'Orbitron, sans-serif' }}>
+          <h1 className="text-3xl font-bold uppercase text-t-text tracking-wide" style={{ fontFamily: 'Orbitron, sans-serif' }}>
             {t("Distribution & Comit\xE9")}
           </h1>
-          <p className="max-w-2xl text-sm text-[#64748b]">
+          <p className="max-w-2xl text-sm text-t-muted">
             {t("G\xE9rez les lots de visionnage pour chaque membre du comit\xE9.")}
           </p>
         </section> :
@@ -325,8 +325,8 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
 
                 {member.initial}
                 {member.color === COMPLETED_COLOR &&
-              <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-[#22f2a2] rounded-full flex items-center justify-center">
-                    <svg className="w-3 h-3 text-[#0a0c11]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-t-success rounded-full flex items-center justify-center">
+                    <svg className="w-3 h-3 text-t-btn-text" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
                     </svg>
                   </div>
@@ -335,11 +335,11 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
               
               {/* Info */}
               <div className="min-w-0 space-y-1">
-                <div className="truncate text-base font-semibold text-[#f1f5f9]">
+                <div className="truncate text-base font-semibold text-t-text">
                   {member.name}
                 </div>
-                <div className="flex flex-wrap items-center gap-2 text-xs text-[#64748b]">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#22f2a2]" />
+                <div className="flex flex-wrap items-center gap-2 text-xs text-t-muted">
+                  <span className="w-1.5 h-1.5 rounded-full bg-t-success" />
                   {t("Activit\xE9 :")} {member.activity}
                 </div>
               </div>
@@ -349,10 +349,10 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
             <div className="flex w-full flex-col gap-4 sm:flex-row sm:items-center sm:justify-between xl:w-auto xl:flex-1 xl:justify-end">
               <div className="w-full space-y-2 sm:max-w-xs">
                 <div className="flex items-center justify-between text-xs font-medium">
-                  <span className={member.color === COMPLETED_COLOR ? 'text-[#22f2a2]' : 'text-[#00f2ff]'}>
+                  <span className={member.color === COMPLETED_COLOR ? 'text-t-success' : 'text-t-primary'}>
                     {member.percent}{t("%")}
                   </span>
-                  <span className="text-[#64748b]">
+                  <span className="text-t-muted">
                     {member.assigned}{t("/")}{member.total} {t("films")}
                   </span>
                 </div>
@@ -365,11 +365,11 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
               {/* Status Indicator */}
               <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl transition-all duration-300 ${
             member.color === COMPLETED_COLOR ?
-            'bg-[#22f2a2]/10 border border-[#22f2a2]/30' :
+            'bg-t-success/10 border border-t-success/30' :
             'bg-white/5 border border-white/10'}`
             }>
                 <Users className={`w-5 h-5 ${
-              member.color === COMPLETED_COLOR ? 'text-[#22f2a2]' : 'text-[#64748b]'}`
+              member.color === COMPLETED_COLOR ? 'text-t-success' : 'text-t-muted'}`
               } strokeWidth={1.5} />
               </div>
             </div>
@@ -380,19 +380,19 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
       {/* Action Cards */}
       <section className="grid gap-6 lg:grid-cols-2">
         {/* Auto Distribution Card */}
-        <div className="marsia-glass rounded-2xl p-6 border border-[#a855f7]/20 relative overflow-hidden">
+        <div className="marsia-glass rounded-2xl p-6 border border-t-secondary/20 relative overflow-hidden">
           {/* Background glow */}
-          <div className="absolute top-0 right-0 w-48 h-48 bg-gradient-to-br from-[#a855f7]/20 to-transparent rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute top-0 right-0 w-48 h-48 bg-gradient-to-br from-t-secondary/20 to-transparent rounded-full blur-3xl pointer-events-none" />
           
           <div className="relative flex items-start gap-4">
-            <div className="p-3 rounded-xl bg-[#a855f7]/15 border border-[#a855f7]/30">
-              <Zap className="w-5 h-5 text-[#a855f7]" strokeWidth={1.5} />
+            <div className="p-3 rounded-xl bg-t-secondary/15 border border-t-secondary/30">
+              <Zap className="w-5 h-5 text-t-secondary" strokeWidth={1.5} />
             </div>
             <div className="space-y-2 flex-1">
-              <h2 className="text-xl font-bold text-[#f1f5f9]" style={{ fontFamily: 'Orbitron, sans-serif' }}>
+              <h2 className="text-xl font-bold text-t-text" style={{ fontFamily: 'Orbitron, sans-serif' }}>
                 {t("Distribution Auto")}
               </h2>
-              <p className="text-xs text-[#64748b] leading-relaxed">
+              <p className="text-xs text-t-muted leading-relaxed">
                 {t("L'algorithme r\xE9partit les films entre les membres du comit\xE9. Chaque film\n                peut \xEAtre assign\xE9 \xE0 plusieurs membres selon les r\xE8gles.")}
               
               </p>
@@ -405,7 +405,7 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
               onClick={handleAutoAssign}
               disabled={actionLoading || loading}
               className="flex w-full items-center justify-center gap-2 rounded-xl 
-                         bg-gradient-to-r from-[#a855f7] to-[#3b82f6] px-6 py-3 
+                         bg-gradient-to-r from-t-secondary to-blue-500 px-6 py-3 
                          text-sm font-semibold text-white transition-all duration-300
                          hover:shadow-[0_0_30px_rgba(168,85,247,0.4)]
                          disabled:opacity-50 disabled:cursor-not-allowed">
@@ -429,8 +429,8 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
               href="#manual-assign"
               className="flex w-full items-center justify-center gap-2 rounded-xl 
                          border border-white/10 bg-white/[0.02] px-6 py-3 
-                         text-sm font-medium text-[#94a3b8] transition-all duration-300
-                         hover:bg-white/[0.05] hover:border-[#00f2ff]/30 hover:text-[#00f2ff]">
+                         text-sm font-medium text-t-text-sub transition-all duration-300
+                         hover:bg-white/[0.05] hover:border-t-primary/30 hover:text-t-primary">
 
 
 
@@ -450,14 +450,14 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
           className="marsia-glass rounded-2xl p-6 border border-white/5">
 
           <div className="flex items-center gap-3 mb-4">
-            <div className="p-2 rounded-lg bg-[#00f2ff]/15 border border-[#00f2ff]/30">
-              <UserPlus className="w-4 h-4 text-[#00f2ff]" strokeWidth={1.5} />
+            <div className="p-2 rounded-lg bg-t-primary/15 border border-t-primary/30">
+              <UserPlus className="w-4 h-4 text-t-primary" strokeWidth={1.5} />
             </div>
             <div>
-              <h3 className="text-lg font-semibold text-[#f1f5f9]">
+              <h3 className="text-lg font-semibold text-t-text">
                 {t("Attribution manuelle")}
               </h3>
-              <p className="text-xs text-[#64748b]">
+              <p className="text-xs text-t-muted">
                 {t("Associez un lot de films \xE0 un membre sp\xE9cifique")}
               </p>
             </div>
@@ -465,7 +465,7 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
 
           <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2">
-              <label className="text-xs font-medium uppercase tracking-wider text-[#64748b]">
+              <label className="text-xs font-medium uppercase tracking-wider text-t-muted">
                 {t("Membre du comit\xE9")}
               </label>
               <select
@@ -481,7 +481,7 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
               </select>
             </div>
             <div className="space-y-2">
-              <label className="text-xs font-medium uppercase tracking-wider text-[#64748b]">
+              <label className="text-xs font-medium uppercase tracking-wider text-t-muted">
                 {t("Nombre de films")}
               </label>
               <input
@@ -499,9 +499,9 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
               type="button"
               onClick={handleManualAssign}
               disabled={actionLoading || loading}
-              className="flex items-center gap-2 rounded-xl bg-[#00f2ff]/15 border border-[#00f2ff]/30 
-                         px-5 py-2.5 text-sm font-medium text-[#00f2ff] transition-all duration-300
-                         hover:bg-[#00f2ff]/25 hover:shadow-[0_0_20px_rgba(0,242,255,0.2)]
+              className="flex items-center gap-2 rounded-xl bg-t-primary/15 border border-t-primary/30 
+                         px-5 py-2.5 text-sm font-medium text-t-primary transition-all duration-300
+                         hover:bg-t-primary/25 hover:shadow-[0_0_20px_rgba(0,242,255,0.2)]
                          disabled:opacity-50 disabled:cursor-not-allowed">
 
 
@@ -521,7 +521,7 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
               type="button"
               onClick={handleResetManual}
               className="rounded-xl border border-white/10 px-5 py-2.5 text-sm font-medium 
-                         text-[#64748b] transition-all hover:bg-white/5 hover:text-[#94a3b8]">
+                         text-t-muted transition-all hover:bg-white/5 hover:text-t-text-sub">
 
               {t("R\xE9initialiser")}
             
@@ -540,10 +540,10 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
           {/* Stats Badge */}
           <div className="mt-6 p-4 rounded-xl bg-white/[0.02] border border-white/5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium uppercase tracking-wider text-[#64748b]">
+              <span className="text-xs font-medium uppercase tracking-wider text-t-muted">
                 {t("Total assign\xE9")}
               </span>
-              <span className="text-sm font-semibold text-[#00f2ff]">
+              <span className="text-sm font-semibold text-t-primary">
                 {assignedUniqueCount}{t("/")}{totalFilms} {t("films")}
               </span>
             </div>
@@ -552,7 +552,7 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
           {/* Status Messages */}
           {loading &&
           <div className="mt-4 p-3 rounded-xl bg-white/[0.02] border border-white/5 
-                           flex items-center gap-2 text-xs text-[#64748b]">
+                           flex items-center gap-2 text-xs text-t-muted">
 
 
               <RefreshCw className="w-3 h-3 animate-spin" />
@@ -560,16 +560,16 @@ export default function ComiteDistributionPanel({ showHeader = true }) {
             </div>
           }
           {error &&
-          <div className="mt-4 p-3 rounded-xl bg-[#ef4444]/10 border border-[#ef4444]/30 
-                           text-xs font-medium text-[#ef4444]">
+          <div className="mt-4 p-3 rounded-xl bg-t-danger/10 border border-t-danger/30 
+                           text-xs font-medium text-t-danger">
 
 
               {error}
             </div>
           }
           {message &&
-          <div className="mt-4 p-3 rounded-xl bg-[#22f2a2]/10 border border-[#22f2a2]/30 
-                           text-xs font-medium text-[#22f2a2]">
+          <div className="mt-4 p-3 rounded-xl bg-t-success/10 border border-t-success/30 
+                           text-xs font-medium text-t-success">
 
 
               {message}

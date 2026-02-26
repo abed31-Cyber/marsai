@@ -25,11 +25,23 @@ export default function NewslettersLayout() {
       const currentLang = i18n?.language || 'fr';
       const lang = currentLang.startsWith('en') ? 'en' : 'fr';
 
-      await api.post('/newsletters', {
-        email: email,
-        language_pref: lang,
-        consent_at: new Date().toISOString()
-      });
+      // await api.post('/newsletters', {
+      //   email: email,
+      //   language_pref: lang,
+      //   consent_at: new Date().toISOString()
+      // });
+
+      const headers = new Headers()
+      headers.append("Content-type","application/json")
+      const res = await fetch("/api/newsletters/",{
+        body: JSON.stringify({
+          email: email,
+          language_pref: lang,
+          consent_at: new Date().toISOString(),
+        }),
+        headers,
+        method: "POST"
+      })
 
       setMessage({ type: 'success', text: "Inscription réussie ! Merci." });
       setEmail(""); // Vide le champ (grâce à value={email})
@@ -50,7 +62,7 @@ export default function NewslettersLayout() {
 
   return (
     <div>
-      <h4 className="font-bold mb-6 text-sm uppercase tracking-wider text-white border-l-2 border-orange-500 pl-3">
+      <h4 className="font-bold mb-6 text-sm uppercase tracking-wider text-white border-l-2 theme-border pl-3">
         Restez informé
       </h4>
 
@@ -64,14 +76,14 @@ export default function NewslettersLayout() {
             onChange={(e) => setEmail(e.target.value)}
             placeholder="Votre email"
             disabled={loading}
-            className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:border-orange-500 text-sm text-white placeholder-slate-500 transition-all disabled:opacity-50"
+            className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none theme-focus text-sm text-white placeholder-slate-500 transition-all disabled:opacity-50"
           />
         </div>
 
         <button 
           type="submit" 
           disabled={loading} 
-          className="w-full py-3 bg-orange-500 text-white font-bold rounded-lg hover:bg-orange-600 transition-colors text-sm disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+          className="w-full py-3 theme-btn font-bold rounded-lg transition-colors text-sm disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2"
         >
           {loading ? (
             <>
