@@ -136,7 +136,7 @@ export const sendBroadcast = async ({ subject, html, name, segmentId }) => {
       };
     }
         const createResponse = await resend.broadcasts.create({
-            segmentId,
+            segmentId: sid,
             from: 'Mars.AI <billy@whiletrue.fr>',
             subject,
             html,
