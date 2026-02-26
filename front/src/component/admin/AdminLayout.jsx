@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
-import { useTranslation } from "react-i18next";
 import BlurText from "../reactbits/BlurText";
 import {
   LayoutDashboard,
@@ -21,6 +20,7 @@ import {
 "lucide-react";
 import "./admin.css";
 import AdminSiteManagement from "./AdminSiteManagement";
+import LanguageSwitch from "../layout/LanguageSwitch";
 
 /**
  * Layout principal pour le dashboard admin - MarsIA Theme
@@ -28,12 +28,10 @@ import AdminSiteManagement from "./AdminSiteManagement";
  */
 import { t } from "@i18n";
 export default function AdminLayout({ children }) {
-  const { i18n } = useTranslation();
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
-  const activeLang = (i18n.resolvedLanguage || i18n.language || "fr").split("-")[0];
 
   // Menu de navigation admin avec icônes Lucide
   const menuItems = [
@@ -249,22 +247,8 @@ export default function AdminLayout({ children }) {
       <main className="flex-1 overflow-auto marsia-main-content">
         {/* Scanline overlay */}
         <div className="marsia-scanlines pointer-events-none" />
-        <div className="fixed right-4 top-4 z-55 inline-flex items-center rounded-full border border-white/10 bg-black/45 p-1 backdrop-blur-md">
-          {["fr", "en"].map((lang) =>
-          <button
-            key={lang}
-            type="button"
-            onClick={() => i18n.changeLanguage(lang)}
-            className={`rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-widest transition-all ${
-            activeLang === lang ?
-            "bg-t-primary/18 text-t-primary shadow-[0_0_12px_rgba(0,242,255,0.25)]" :
-            "text-t-text-sub hover:bg-white/10 hover:text-white"}`
-            }
-            aria-pressed={activeLang === lang}
-            title={lang === "fr" ? "Français" : "English"}>
-              {lang.toUpperCase()}
-            </button>
-          )}
+        <div className="fixed right-4 top-4 z-55">
+          <LanguageSwitch fixed={false} className="border-white/10 bg-black/45" />
         </div>
         {isMobile ?
         <button

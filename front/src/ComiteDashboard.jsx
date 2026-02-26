@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { Film, ShieldUser } from "lucide-react";
-import { useTranslation } from "react-i18next";
 import { t } from "@i18n";
+import LanguageSwitch from "./component/layout/LanguageSwitch";
 
 const normalizeStatus = (value) =>
 String(value ?? "").
@@ -138,7 +138,6 @@ const StatCard = ({
 
 
 export default function ComiteDashboard() {
-  const { i18n } = useTranslation();
   const [data, setData] = useState({ counts: null, films: [] });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -265,7 +264,6 @@ export default function ComiteDashboard() {
   const total = counts.notSeen + counts.toDiscuss + counts.selected + counts.refused;
   const completed = counts.selected + counts.refused;
   const progress = total > 0 ? Math.round(completed / total * 100) : 0;
-  const activeLang = (i18n.resolvedLanguage || i18n.language || "fr").split("-")[0];
   const navLabels = {
     dashboard: t("Dashboard"),
     remaining: t("Films a evaluer"),
@@ -418,23 +416,7 @@ export default function ComiteDashboard() {
               </div>
 
               <div className="flex items-center gap-6">
-                 <div className="inline-flex items-center rounded-full border border-white/10 bg-white/5 p-1">
-                  {["fr", "en"].map((lang) =>
-                  <button
-                    key={lang}
-                    type="button"
-                    onClick={() => i18n.changeLanguage(lang)}
-                    className={`rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-widest transition-all ${
-                    activeLang === lang ?
-                    "bg-t-primary/15 text-t-primary shadow-[0_0_12px_rgba(0,242,255,0.25)]" :
-                    "text-t-text-sub hover:text-white hover:bg-white/8"}`
-                    }
-                    aria-pressed={activeLang === lang}
-                    title={lang === "fr" ? t("Français") : t("English")}>
-                      {lang.toUpperCase()}
-                    </button>
-                  )}
-                </div>
+                 <LanguageSwitch fixed={false} className="border-white/10 bg-white/5" />
 
                  <div className="text-right hidden sm:block">
                   <p className="text-xs font-bold uppercase tracking-wider text-white">

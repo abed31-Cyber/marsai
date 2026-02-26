@@ -33,12 +33,18 @@ const LANGS = [
   { code: 'en', Flag: EnFlag, label: 'English' }
 ];
 
-export default function LanguageSwitch() {
+export default function LanguageSwitch({ fixed = true, className = '' }) {
   const { i18n } = useTranslation();
   const current = (i18n.resolvedLanguage || i18n.language || 'fr').split('-')[0];
+  const baseClassName = fixed
+    ? "fixed right-6 top-6 z-50 flex items-center gap-2 rounded-full border p-1.5 backdrop-blur-md shadow-lg transition-all max-[475px]:mr-10"
+    : "flex items-center gap-2 rounded-full border p-1.5 backdrop-blur-md shadow-lg transition-all";
 
   return (
-    <div className="fixed right-6 top-6 z-50 flex items-center gap-2 rounded-full border p-1.5 backdrop-blur-md shadow-lg transition-all max-[475px]:mr-10" style={{ borderColor: 'var(--theme-border)', backgroundColor: 'var(--theme-overlay)' }}>
+    <div
+      className={`${baseClassName} ${className}`.trim()}
+      style={{ borderColor: 'var(--theme-border)', backgroundColor: 'var(--theme-overlay)' }}
+    >
       {LANGS.map(({ code, Flag, label }) => {
         const isActive = current === code;
         return (

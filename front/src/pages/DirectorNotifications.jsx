@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import useNotifications from "../hooks/useNotifications";
 import NotificationToasts from "../component/NotificationToasts";
 import { t } from "@i18n";
+import LanguageSwitch from "../component/layout/LanguageSwitch";
 
 const TYPE_META = {
   INFO: {
@@ -109,6 +110,7 @@ export default function DirectorNotifications() {
 
   return (
     <div className="font-system min-h-screen w-full selection:bg-t-info/30" style={{ backgroundColor: 'var(--theme-bg-deep)', color: 'var(--theme-text-primary)' }}>
+      <LanguageSwitch />
       <section className="relative overflow-hidden">
         <div className="absolute inset-0 bg-[linear-gradient(135deg,#1C398E_0%,#59168B_50%,#000000_100%)]" />
         <div className="absolute inset-0 bg-[linear-gradient(180deg,#050505_0%,rgba(0,0,0,0)_100%)]" />
