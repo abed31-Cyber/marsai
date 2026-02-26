@@ -25,11 +25,23 @@ export default function NewslettersLayout() {
       const currentLang = i18n?.language || 'fr';
       const lang = currentLang.startsWith('en') ? 'en' : 'fr';
 
-      await api.post('/newsletters', {
-        email: email,
-        language_pref: lang,
-        consent_at: new Date().toISOString()
-      });
+      // await api.post('/newsletters', {
+      //   email: email,
+      //   language_pref: lang,
+      //   consent_at: new Date().toISOString()
+      // });
+
+      const headers = new Headers()
+      headers.append("Content-type","application/json")
+      const res = await fetch("/api/newsletters/",{
+        body: JSON.stringify({
+          email: email,
+          language_pref: lang,
+          consent_at: new Date().toISOString(),
+        }),
+        headers,
+        method: "POST"
+      })
 
       setMessage({ type: 'success', text: "Inscription réussie ! Merci." });
       setEmail(""); // Vide le champ (grâce à value={email})
