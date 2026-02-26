@@ -40,9 +40,12 @@ import SpaceBackground from "./component/layout/SpaceBackground";
 import CookieConsent from "./component/sharedComponent/ui/CookiesConsent";
 import LanguageSwitch from "./component/layout/LanguageSwitch";
 import Createrole from "./component/createrole";
+import PrivateRoutes from "./utils/PrivateRoute";
 
 // --- IMPORT CONTEXT ---
 import { SiteContentProvider } from "./context/SiteContentContext";
+import { ThemeProvider } from "./context/ThemeContext";
+import { ScrollProvider } from "./context/ScrollContext";
 
 const PUBLIC_CHROME_PATHS = new Set([
   "/",
@@ -52,13 +55,13 @@ const PUBLIC_CHROME_PATHS = new Set([
   "/explore",
   "/ex",
 ]);
-const PRIVATE_LAYOUT_PREFIXES = ["/admin", "/director", "/comite", "/filmform", "/test"];
+const PRIVATE_LAYOUT_PREFIXES = ["/admin", "/director", "/comite", "/filmform", "/test", "/createrole"];
     
 function AppShell() {
   const location = useLocation();
   const { i18n, t } = useTranslation();
   const normalizedPath = (location.pathname || "").toLowerCase();
-  
+
   const isFilmDetailPath = normalizedPath.startsWith("/film/");
   const isAdminPath = normalizedPath.startsWith("/admin");
   const isDirectorPath = normalizedPath.startsWith("/director");
@@ -89,7 +92,7 @@ function AppShell() {
   }, [normalizedPath, i18n.resolvedLanguage, t]);
 
   return (
-    <div className="font-jakarta text-white min-h-screen">
+    <div className="font-jakarta min-h-screen" style={{ color: 'var(--theme-text-primary)' }}>
       <Toaster position="top-right" />
 
       {showNavbar && (
@@ -101,8 +104,6 @@ function AppShell() {
           <CookieConsent />
         </>
       )}
-
-      {showPublicBackground ? <SpaceBackground /> : null}
 
       <div className={showNavbar && !isPublicChromePath ? "pt-24" : ""}>
         <Routes key={i18n.resolvedLanguage || i18n.language}>
@@ -124,8 +125,6 @@ function AppShell() {
 
           {/* --- EXPLORE --- */}
           <Route path="/explorer" element={<Explore />} />
-          <Route path="/explore" element={<Navigate to="/explorer" replace />} />
-          <Route path="/ex" element={<Navigate to="/explorer" replace />} />
 
           {/* --- PROCESSUS DÉPÔT & JURY --- */}
           <Route path="/FilmForm" element={<FilmForm />} />
@@ -140,6 +139,9 @@ function AppShell() {
           <Route path="/director" element={<DashboardRealisateur />} />
           <Route path="/director/notifications" element={<DirectorNotifications />} />
 
+            {/*Fermer les routes  */}
+          <Route element={<PrivateRoutes />}>
+
           {/* --- ESPACE ADMIN --- */}
           <Route path="/admin/dashboard" element={<Dashboard />} />
           <Route path="/admin/selection-period" element={<SelectionPeriodPage />} />
@@ -153,6 +155,9 @@ function AppShell() {
           <Route path="/admin/events" element={<AdminPlaceholder />} />
           <Route path="/admin/settings" element={<AdminPlaceholder />} />
 
+          </Route>
+
+
         </Routes>
       </div>
     </div>
@@ -161,10 +166,14 @@ function AppShell() {
 
 export default function App() {
   return (
-    <SiteContentProvider>
-      <BrowserRouter>
-        <AppShell />
-      </BrowserRouter>
-    </SiteContentProvider>
+    <ThemeProvider>
+      <SiteContentProvider>
+        <ScrollProvider>
+          <BrowserRouter>
+            <AppShell />
+          </BrowserRouter>
+        </ScrollProvider>
+      </SiteContentProvider>
+    </ThemeProvider>
   );
 }

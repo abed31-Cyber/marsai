@@ -527,23 +527,19 @@ router.delete('/:id', authMiddleware, validateRequest({ params: filmIdParams }),
       return res.status(403).json({ error: 'FORBIDDEN', message: 'not owner' });
     }
 
-    const youtubeSources = [film.video_file_url, film.video_file_url]
+    const youtubeSources = [film.video_url, film.video_file_url]
       .map((value) => String(value || '').trim())
       .filter(Boolean);
 
-    let youtubeRefreshToken = null;
+    let youtubeRefreshToken = String(process.env.YOUTUBE_REFRESH_TOKEN || '').trim() || null;
     const ownerUserId = Number(film.user_id);
-    if (Number.isFinite(ownerUserId) && ownerUserId > 0) {
+    if (!youtubeRefreshToken && Number.isFinite(ownerUserId) && ownerUserId > 0) {
       try {
         const oauth = await getUserYoutubeRefreshToken(ownerUserId);
         youtubeRefreshToken = oauth?.refreshToken || null;
-      } catch (oauthError) {
-        return res.status(500).json({
-          error: 'YOUTUBE_OAUTH_TOKEN_ERROR',
-          message:
-            oauthError?.message ||
-            "Impossible de lire le token YouTube du réalisateur pour supprimer la vidéo.",
-        });
+      } catch {
+        // Ignore here: deleteUploadedYouTubeVideo will still try env fallback and surface final errors.
+        youtubeRefreshToken = null;
       }
     }
 

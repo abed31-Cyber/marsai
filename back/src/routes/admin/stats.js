@@ -4,15 +4,13 @@ import { z } from '../../validation/common.js';
 import { Op, db } from './_shared.js';
 import {
   DECISION_STATUSES,
-  FEMALE_CIVILITIES,
-  MALE_CIVILITIES,
   incrementMap,
   mapToTopArray,
   normalizeToken,
   splitTokens,
 } from './_shared.js';
 
-const { Film, Comments, FilmRating, User, Collaborator } = db;
+const { Film, Comments, FilmRating, User, DirectorProfil } = db;
 
 const router = express.Router();
 const statsQuerySchema = z
@@ -24,7 +22,7 @@ const statsQuerySchema = z
 router.get('/stats', validateRequest({ query: statsQuerySchema }), async (req, res) => {
   try {
     const topLimit = req.query.top ?? 12;
-    const [films, commentCount, ratingCount, registrationCount, collaborators] = await Promise.all([
+    const [films, commentCount, ratingCount, registrationCount, directors] = await Promise.all([
       Film.findAll({
         attributes: ['id', 'country', 'ai_tool_name', 'music_credits', 'selection_status'],
         raw: true,
@@ -38,8 +36,8 @@ router.get('/stats', validateRequest({ query: statsQuerySchema }), async (req, r
           },
         },
       }),
-      Collaborator.findAll({
-        attributes: ['civility'],
+      DirectorProfil.findAll({
+        attributes: ['gender'],
         raw: true,
       }),
     ]);
@@ -47,7 +45,7 @@ router.get('/stats', validateRequest({ query: statsQuerySchema }), async (req, r
     const countryMap = new Map();
     const aiToolsMap = new Map();
     const musicMap = new Map();
-    const genderCounts = { male: 0, female: 0 };
+    const genderCounts = { male: 0, female: 0, other: 0 };
     const votedFilms = films.reduce((acc, film) => {
       const status = normalizeToken(film?.selection_status);
       return DECISION_STATUSES.has(status) ? acc + 1 : acc;
@@ -59,12 +57,14 @@ router.get('/stats', validateRequest({ query: statsQuerySchema }), async (req, r
       splitTokens(film.music_credits).forEach((music) => incrementMap(musicMap, music));
     }
 
-    for (const collaborator of collaborators) {
-      const civility = normalizeToken(collaborator?.civility);
-      if (MALE_CIVILITIES.has(civility)) {
+    for (const director of directors) {
+      const gender = normalizeToken(director?.gender);
+      if (gender === 'male') {
         genderCounts.male += 1;
-      } else if (FEMALE_CIVILITIES.has(civility)) {
+      } else if (gender === 'female') {
         genderCounts.female += 1;
+      } else {
+        genderCounts.other += 1;
       }
     }
 
@@ -80,6 +80,7 @@ router.get('/stats', validateRequest({ query: statsQuerySchema }), async (req, r
       genderBreakdown: [
         { label: 'Homme', count: genderCounts.male },
         { label: 'Femme', count: genderCounts.female },
+        { label: 'Autres', count: genderCounts.other },
       ],
       filmsByCountry: mapToTopArray(countryMap, topLimit),
       mostUsedAiTools: mapToTopArray(aiToolsMap, topLimit),

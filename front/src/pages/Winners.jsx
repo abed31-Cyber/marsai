@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import Footer from "../component/layout/Footer";
 import { toCompetitionFilm } from "../utils/competitionFilms";
 
+
 const toTimestamp = (value) => {
   if (!value) return 0;
   const date = new Date(value);
@@ -65,7 +66,7 @@ export default function Winners() {
   const otherWinners = rankedFilms.slice(1);
 
   return (
-    <div className="min-h-screen bg-[#050505] text-white font-sans pt-24">
+    <div className="min-h-screen font-sans pt-24" style={{ backgroundColor: 'var(--theme-bg-deep)', color: 'var(--theme-text-primary)' }}>
       <div className="container mx-auto px-6">
         <div className="text-center mb-16">
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-yellow-500/10 border border-yellow-500/20 mb-6">
@@ -76,11 +77,11 @@ export default function Winners() {
           </div>
           <h1 className="text-4xl md:text-7xl font-black uppercase tracking-tighter mb-4">
             Les Grands <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500">
+            <span className="text-transparent bg-clip-text bg-linear-to-r from-yellow-400 via-orange-500 to-red-500">
               Vainqueurs
             </span>
           </h1>
-          <p className="text-slate-400 max-w-2xl mx-auto">
+          <p className="text-t-text-sub max-w-2xl mx-auto">
             Films sélectionnés classés selon leur audience et leur activité récente.
           </p>
         </div>
@@ -92,13 +93,13 @@ export default function Winners() {
         ) : null}
 
         {loading ? (
-          <div className="rounded-2xl border border-white/10 bg-white/5 px-6 py-12 text-center text-slate-300 mb-16">
+          <div className="rounded-2xl border border-white/10 bg-white/5 px-6 py-12 text-center text-t-text-sub mb-16">
             Chargement du palmarès...
           </div>
         ) : null}
 
         {!loading && !grandPrix ? (
-          <div className="rounded-2xl border border-white/10 bg-white/5 px-6 py-12 text-center text-slate-300 mb-16">
+          <div className="rounded-2xl border border-white/10 bg-white/5 px-6 py-12 text-center text-t-text-sub mb-16">
             Aucun film sélectionné disponible pour afficher le palmarès.
           </div>
         ) : null}
@@ -111,7 +112,7 @@ export default function Winners() {
                 alt=""
                 className="w-full h-full object-cover opacity-40 blur-sm scale-105"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black via-black/80 to-transparent" />
+              <div className="absolute inset-0 bg-linear-to-t from-black via-black/80 to-transparent" />
             </div>
 
             <div className="relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-12 p-8 md:p-16 items-center">
@@ -127,7 +128,7 @@ export default function Winners() {
                   {grandPrix.title}
                 </h2>
 
-                <p className="text-xl text-slate-300 mb-8 leading-relaxed">{grandPrix.synopsisText}</p>
+                <p className="text-xl text-t-text-sub mb-8 leading-relaxed">{grandPrix.synopsisText}</p>
 
                 <div className="flex flex-col sm:flex-row gap-4">
                   <Link
@@ -159,10 +160,10 @@ export default function Winners() {
               <Link
                 key={film.id}
                 to={`/film/${film.id}`}
-                className="group relative p-1 rounded-3xl bg-gradient-to-br from-white/10 to-white/0 hover:from-orange-500/50 transition-all duration-300"
+                className="group relative p-1 rounded-3xl bg-linear-to-br from-white/10 to-white/0 hover:from-orange-500/50 transition-all duration-300"
               >
-                <div className="relative h-full bg-[#09090b] rounded-[22px] p-6 flex flex-col md:flex-row gap-6 overflow-hidden">
-                  <div className="w-full md:w-48 h-32 rounded-xl overflow-hidden flex-shrink-0 relative">
+                <div className="relative h-full bg-t-surface rounded-[22px] p-6 flex flex-col md:flex-row gap-6 overflow-hidden">
+                  <div className="w-full md:w-48 h-32 rounded-xl overflow-hidden shrink-0 relative">
                     <img
                       src={film.posterUrl}
                       alt={film.title}
@@ -181,7 +182,7 @@ export default function Winners() {
                     <h3 className="text-2xl font-bold text-white mb-2 group-hover:text-orange-500 transition-colors">
                       {film.title}
                     </h3>
-                    <p className="text-sm text-slate-500 mb-4">de {film.directorName}</p>
+                    <p className="text-sm text-t-muted mb-4">de {film.directorName}</p>
 
                     <div className="flex items-center gap-2 text-sm font-bold text-white group-hover:gap-4 transition-all">
                       Voir le film <ArrowRight className="w-4 h-4 text-orange-500" />

@@ -1,7 +1,7 @@
-
-
-// Validation lazy : on ne valide pas au top-level car dotenv n'est peut-etre pas encore charge.
-let resendClientPromise = null;
+import { ALL } from 'dns';
+import { exit } from 'process';
+import { Resend } from 'resend';
+import { success } from 'zod';
 
 const providerUnavailable = (details) => ({
   code: 'EMAIL_PROVIDER_UNAVAILABLE',
@@ -16,18 +16,35 @@ const toResultError = (error) => {
   return providerUnavailable(error.message || String(error));
 };
 
+let resendClientPromise = null;
+let segmentWarningLogged = false;
+
+const getResendApiKey = () => String(process.env.RESEND_API_KEY || '').trim();
+
+const getDefaultSegmentId = () => {
+  const segmentId = String(process.env.RESEND_SEGMENT_ID || '').trim();
+  // console.log(segmentId)
+  if (!segmentId && !segmentWarningLogged) {
+    console.warn('[email] RESEND_SEGMENT_ID missing in environment, contact sync and broadcasts are limited.');
+    segmentWarningLogged = true;
+  }
+  return segmentId || null;
+};
+
 const getResendClient = async () => {
-  if (resendClientPromise) return resendClientPromise;
+  const apiKey = getResendApiKey();
+  // //log 2
+  // console.log(apiKey)
 
-  resendClientPromise = (async () => {
-    if (!process.env.RESEND_API_KEY) {
-      throw new Error('RESEND_API_KEY is missing');
-    }
+  if (!apiKey) {
+    throw providerUnavailable('RESEND_API_KEY missing in environment.');
+  }
 
-    const { Resend } = await import('resend');
-    return new Resend(process.env.RESEND_API_KEY);
-  })();
-
+  if (!resendClientPromise) {
+    resendClientPromise = Promise.resolve(new Resend(apiKey));
+  }
+  //log 3
+  // console.log(resendClientPromise)
   return resendClientPromise;
 };
 
@@ -77,43 +94,81 @@ export const addContact = async ({ email, firstName, lastName, segmentId }) => {
   }
 };
 
+export const getContacts = async ({ segmentId }) => {
+  try {
+    const resend = await getResendClient();
+    const contactId  = await resend.contacts.get({ email: ALL })
+    const sid = String(segmentId || getDefaultSegmentId() || '').trim() || null;
+
+    const response = await resend.contacts.segments.add({
+      contactId : contactId,
+      segmentId : sid,
+    });
+    
+    if (response?.error) {
+      return { success: false, error: toResultError(response.error) };
+    }
+
+    return { success: true, data: response?.data ?? response};
+  } catch (error) {
+    console.error(error)
+  }
+}
+
+
 // Creates and sends a newsletter broadcast to a segment.
 export const sendBroadcast = async ({ subject, html, name, segmentId }) => {
   try {
-    const targetSegmentId = segmentId || process.env.RESEND_SEGMENT_ID;
-    if (!targetSegmentId) {
-      return { 
-        success: false, 
-        error: { 
-          code: 'MISSING_SEGMENT_ID', 
-          message: 'Target segment ID is missing. Configure RESEND_SEGMENT_ID or provide a segmentId.' 
-        } 
+    const resend = await getResendClient();
+    //log 4
+    // console.log(resend);
+    const sid = getDefaultSegmentId();
+    // console.log(sid)
+
+    if (!sid) {
+      return {
+        success: false,
+        error: {
+          code: 'EMAIL_SEGMENT_ID_MISSING',
+          message: 'RESEND_SEGMENT_ID is required to send a broadcast.',
+          details: 'Set RESEND_SEGMENT_ID in environment or pass segmentId.',
+        },
       };
     }
-
-    const resend = await getResendClient();
-
-    const createResponse = await resend.broadcasts.create({
-      segmentId: targetSegmentId,
-      // Si vous n'avez pas de domaine vérifié, utilisez 'onboarding@resend.dev'
-      from: 'Mars.AI <onboarding@resend.dev>', 
-      subject,
-      html,
-      name: name || subject, // Nom interne pour le dashboard Resend
-    });
+        const createResponse = await resend.broadcasts.create({
+            segmentId: sid,
+            from: 'Mars.AI <billy@whiletrue.fr>',
+            subject,
+            html,
+            name,
+        });
+    // const createResponse = await resend.broadcasts.create({
+    //   segmentId: sid,
+    //   from: 'Mars.AI <billy@whiletrue.fr>',
+    //   subject,
+    //   html,
+    //   name,
+    // });
 
     if (createResponse?.error) {
+      console.log("Erreur createResponse")
+      console.log(createResponse)
+      
       return { success: false, error: toResultError(createResponse.error) };
     }
-
+    
     const broadcastId = createResponse?.data?.id;
     if (!broadcastId) {
-      return { success: false, error: providerUnavailable('Missing broadcast id in provider response') };
+      console.log("Erreur  ,issing borqdcqst id")
+      return {
+        success: false,
+        error: providerUnavailable('Missing broadcast id in provider response'),
+      };
     }
-
-    // 2. Envoi du broadcast
+    
     const sendResponse = await resend.broadcasts.send(broadcastId);
     if (sendResponse?.error) {
+      console.log("Erreur sendResponse")
       return { success: false, error: toResultError(sendResponse.error) };
     }
 

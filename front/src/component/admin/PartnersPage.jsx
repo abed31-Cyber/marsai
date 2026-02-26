@@ -74,31 +74,31 @@ export default function PartnersPage() {
 
   return (
     <AdminLayout>
-      <div className="min-h-screen bg-[#050505] text-slate-200 selection:bg-cyan-500/30">
-        <div className="mx-auto max-w-[1600px] px-6 pb-10 pt-8 lg:px-8">
+      <div className="min-h-screen bg-t-bg-deep text-t-text selection:bg-cyan-500/30">
+        <div className="mx-auto max-w-400 px-6 pb-10 pt-8 lg:px-8">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <div className="rounded border border-cyan-500/20 bg-cyan-500/10 p-2 shadow-[0_0_15px_rgba(0,242,255,0.3)]">
-                <Handshake className="h-6 w-6 text-[#00f2ff]" strokeWidth={2} />
+                <Handshake className="h-6 w-6 text-t-primary" strokeWidth={2} />
               </div>
               <div>
                 <h1 className="text-3xl font-black uppercase tracking-widest text-white lg:text-4xl">
                   {t("Partenaires")}
                 </h1>
-                <p className="font-mono text-xs text-slate-500">
+                <p className="font-mono text-xs text-t-muted">
                   {filteredPartners.length} / {partners.length}
                 </p>
               </div>
             </div>
 
-            <label className="flex min-w-[280px] items-center gap-2 rounded-xl border border-white/10 bg-[#09090b]/80 px-3 py-2">
-              <Search className="h-4 w-4 text-slate-400" />
+            <label className="flex min-w-70 items-center gap-2 rounded-xl border border-white/10 bg-t-surface/80 px-3 py-2">
+              <Search className="h-4 w-4 text-t-text-sub" />
               <input
                 type="text"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Rechercher nom, website, prix..."
-                className="w-full bg-transparent text-sm text-white outline-none placeholder:text-slate-500"
+                className="w-full bg-transparent text-sm text-white outline-none placeholder:text-t-muted"
               />
             </label>
           </div>
@@ -133,10 +133,10 @@ export default function PartnersPage() {
             </div>
           ) : null}
 
-          <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#09090b]/80">
+          <div className="overflow-hidden rounded-2xl border border-white/10 bg-t-surface/80">
             <div className="overflow-x-auto">
               <table className="min-w-full text-sm">
-                <thead className="bg-black/40 text-slate-300">
+                <thead className="bg-black/40 text-t-text-sub">
                   <tr>
                     <th className="px-4 py-3 text-left text-xs uppercase tracking-[0.12em]">Nom</th>
                     <th className="px-4 py-3 text-left text-xs uppercase tracking-[0.12em]">Logo</th>
@@ -148,7 +148,7 @@ export default function PartnersPage() {
                 <tbody>
                   {loading ? (
                     <tr>
-                      <td colSpan={5} className="px-4 py-8 text-center text-slate-400">
+                      <td colSpan={5} className="px-4 py-8 text-center text-t-text-sub">
                         Chargement...
                       </td>
                     </tr>
@@ -156,7 +156,7 @@ export default function PartnersPage() {
 
                   {!loading && !filteredPartners.length ? (
                     <tr>
-                      <td colSpan={5} className="px-4 py-8 text-center text-slate-500">
+                      <td colSpan={5} className="px-4 py-8 text-center text-t-muted">
                         Aucun partenaire.
                       </td>
                     </tr>
@@ -168,8 +168,8 @@ export default function PartnersPage() {
                       const href = toHref(partner?.website_url);
                       return (
                         <tr key={partner.id} className="border-t border-white/5">
-                          <td className="px-4 py-3 text-slate-100">{partner?.name || `#${partner.id}`}</td>
-                          <td className="px-4 py-3 text-slate-300">
+                          <td className="px-4 py-3 text-t-text">{partner?.name || `#${partner.id}`}</td>
+                          <td className="px-4 py-3 text-t-text-sub">
                             {logoUrl ? (
                               <img
                                 src={logoUrl}
@@ -181,13 +181,13 @@ export default function PartnersPage() {
                               "-"
                             )}
                           </td>
-                          <td className="px-4 py-3 text-slate-300">
+                          <td className="px-4 py-3 text-t-text-sub">
                             {href ? (
                               <a
                                 href={href}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="inline-flex max-w-[220px] items-center text-cyan-300 hover:text-cyan-200"
+                                className="inline-flex max-w-55 items-center text-cyan-300 hover:text-cyan-200"
                               >
                                 <span className="truncate">{partner?.website_url}</span>
                               </a>
@@ -195,8 +195,8 @@ export default function PartnersPage() {
                               "-"
                             )}
                           </td>
-                          <td className="px-4 py-3 text-slate-300">{partner?.prices_id ?? "-"}</td>
-                          <td className="px-4 py-3 text-slate-400">{formatDate(partner?.created_at)}</td>
+                          <td className="px-4 py-3 text-t-text-sub">{partner?.prices_id ?? "-"}</td>
+                          <td className="px-4 py-3 text-t-text-sub">{formatDate(partner?.created_at)}</td>
                         </tr>
                       );
                     })}

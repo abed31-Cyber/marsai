@@ -75,6 +75,7 @@ services:
       YOUTUBE_OAUTH_STATE_SECRET: "${YOUTUBE_OAUTH_STATE_SECRET:?Set YOUTUBE_OAUTH_STATE_SECRET in .env}"
       YOUTUBE_TOKEN_ENCRYPTION_KEY: "${YOUTUBE_TOKEN_ENCRYPTION_KEY:?Set YOUTUBE_TOKEN_ENCRYPTION_KEY in .env}"
       FRONTEND_BASE_URL: "${FRONTEND_BASE_URL:-http://localhost:5173}"
+      BERGAMOT_URL: "${BERGAMOT_URL:-http://bergamot:8080}"
       REDIS_HOST: redis
       REDIS_PORT: 6379
       REDIS_DB: 0
@@ -132,7 +133,10 @@ services:
     command: sh -c "npm install --include=dev && npm run i18n:extract && npm run worker:youtube"
 
   front:
-    image: node:20-alpine
+    build:
+      context: ./front
+      dockerfile: Dockerfile
+      target: dev
     container_name: marsai_front
     working_dir: /app/front
     restart: unless-stopped

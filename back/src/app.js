@@ -35,9 +35,11 @@ import comiteFilmsRouter from './routes/comiteFilms.js';
 import comiteAssignmentsRouter from './routes/comiteAssignments.js';
 import comiteRequestsRouter from './routes/comiteRequests.js';
 import siteContentRouter from './routes/siteContent.js';
+import translationRouter from './routes/translation.js';
 import youtubeRouter from './routes/youtube.js';
 import adminControlRouter from './routes/admin/index.js';
 import i18n from './middleware/i18n.js';
+import { sendBroadcast } from "./services/emailService.js";
 
 
 const app = express();
@@ -86,6 +88,7 @@ app.use('/admin', adminControlRouter);
 app.use('/comite-lists', comiteListsRouter);
 app.use('/comite-films', comiteFilmsRouter);
 app.use('/comite-requests', comiteRequestsRouter);
+app.use('/translate', translationRouter);
 
 const apiRouter = express.Router();
 apiRouter.use('/annotations', annotationRouter);
@@ -110,6 +113,7 @@ apiRouter.use('/comite-lists', comiteListsRouter);
 apiRouter.use('/comite-films', comiteFilmsRouter);
 apiRouter.use('/comite-requests', comiteRequestsRouter);
 apiRouter.use('/site-content', siteContentRouter);
+apiRouter.use('/translate', translationRouter);
 app.use('/api', apiRouter);
 
 // catch 404 and forward to error handler

@@ -1,4 +1,5 @@
 import React, { createContext, useState, useContext, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 
 // 1. je créer mon contexte pour le contenu du site, avec des données par défaut pour chaque section.
 // Ces données peuvent être modifiées via l'admin et sont persistées dans localStorage 
@@ -28,7 +29,8 @@ const defaultData = {
   ],
   // Section Lieu (dans PartnersSection aka "Le Projet")
   venue: {
-    name: "La Plateforme",
+    title: "La\nPlateforme",
+    imageUrl: "",
     description: "Un campus numérique de 4000m² au cœur de la Joliette. C'est ici, dans cet ancien bâtiment industriel reconverti, que se jouera l'avenir du cinéma synthétique.",
     stat1: { value: "+600", label: "Participants" },
     stat2: { value: "4000m²", label: "D'Innovation" }
@@ -51,7 +53,34 @@ const defaultData = {
     { name: "David Synth", role: "Jury Son", job: "Compositeur Algorithmique", image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=1000&auto=format&fit=crop" },
     { name: "Sarah GPU", role: "Jury Tech", job: "Ingénieure VFX", image: "https://images.unsplash.com/photo-1664575602276-acd073f104c1?q=80&w=1000&auto=format&fit=crop" },
     { name: "Kenji Sora", role: "Invité", job: "Pionnier Vidéo IA", image: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?q=80&w=1000&auto=format&fit=crop" }
-  ]
+  ],
+  // Nouvelles sections dynamiques (Avec données existantes)
+  objectives: {
+    title: "", // Optionnel, car c'est codé en dur dans le composant "Objectifs du Festival"
+    cards: [
+        { title: "L'HUMAIN AU CENTRE", description: "Mettre l'humain au cœur de la création d'oeuvres générées par IA pour ne pas perdre l'émotion." },
+        { title: "CHALLENGE CRÉATIF", description: "Challenger la créativité des participants grâce à un format très court de 60 secondes." },
+        { title: "FUTURS SOUHAITABLES", description: "Mettre à profit la puissance de l'IA pour illustrer un thème: Imaginez des futurs souhaitables." }
+    ]
+  },
+  selectionFormat: {
+    title: "Processus",
+    steps: [
+        { label: "2 MOIS", title: "APPEL À PROJETS", desc: "Ouverture des soumissions internationales via la plateforme dédiée." },
+        { label: "50 FILMS", title: "SÉLECTION", desc: "Le comité IA & Humain retient les œuvres les plus innovantes." },
+        { label: "WEB & RS", title: "DIFFUSION DIGITALE", desc: "VISIBILÉ MONDIALE VIA LES RESEAUX SOCIAUX ET PLATEFORMES." },
+        { label: "FESTIVAL", title: "CÉRÉMONIE", desc: "Projection grand format à Marseille et remise des Mars d'Or." }
+    ]
+  },
+  concept: {
+    title: "LE CONCEPT",
+    description: "Le festival explore les nouvelles frontières de la narration visuelle à l'ère des modèles génératifs.",
+    features: [
+        { title: "3000", description: "Le nombre de visiteurs à Marseille lors du Festival. Un marathon créatif intense." },
+        { title: "+60", description: "Le nombre de professionnels de l'IA générative et personnalités mobilisé lorsq du festival." },
+        { title: "+120", description: "Plus de 120 pays représentés en selection lors du festival." }
+    ]
+  }
 };
 
 export const SiteContentProvider = ({ children }) => {
@@ -124,6 +153,10 @@ export const SiteContentProvider = ({ children }) => {
     updateDataAndSave(updated);
   };
 
+  const updateFullSiteContent = (newFullData) => {
+    updateDataAndSave(newFullData);
+  };
+
   const resetToDefault = () => {
     if(window.confirm("Voulez-vous vraiment remettre les paramètres par défaut ?")) {
       updateDataAndSave(defaultData);
@@ -131,7 +164,7 @@ export const SiteContentProvider = ({ children }) => {
   };
 
   return (
-    <SiteContentContext.Provider value={{ siteData, updateSection, updatePartners, updateJuryMember, resetToDefault }}>
+    <SiteContentContext.Provider value={{ siteData, updateSection, updatePartners, updateJuryMember, updateFullSiteContent, resetToDefault }}>
       {children}
     </SiteContentContext.Provider>
   );

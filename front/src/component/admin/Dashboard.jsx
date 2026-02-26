@@ -31,12 +31,12 @@ const TopList = ({ title, items, emptyLabel = t("Aucune donnée.") }) => (
             key={`${title}-${item.label}`}
             className="flex items-center justify-between rounded-lg border border-white/5 bg-black/20 px-3 py-2 text-xs"
           >
-            <span className="max-w-[70%] truncate text-slate-300">{item.label}</span>
+            <span className="max-w-[70%] truncate text-t-text-sub">{item.label}</span>
             <span className="font-bold text-cyan-300">{item.count}</span>
           </div>
         ))
       ) : (
-        <div className="rounded-lg border border-dashed border-white/10 px-3 py-2 text-xs text-slate-500">
+        <div className="rounded-lg border border-dashed border-white/10 px-3 py-2 text-xs text-t-muted">
           {emptyLabel}
         </div>
       )}
@@ -241,23 +241,23 @@ export default function Dashboard() {
 
   return (
     <AdminLayout>
-      <div className="font-system min-h-screen bg-[#050505] text-slate-200 selection:bg-cyan-500/30">
+      <div className="font-system min-h-screen bg-t-bg-deep text-t-text selection:bg-cyan-500/30">
         <div className="px-6 pt-8 pb-10 lg:px-8 max-w-400 mx-auto">
           <div className="flex flex-col gap-2 mb-8">
             <div className="flex items-center gap-3">
               <div className="p-2 rounded bg-cyan-500/10 border border-cyan-500/20 shadow-[0_0_15px_rgba(0,242,255,0.3)]">
-                <Zap className="w-6 h-6 text-[#00f2ff]" strokeWidth={2} />
+                <Zap className="w-6 h-6 text-t-primary" strokeWidth={2} />
               </div>
               <h1 className="text-3xl lg:text-4xl font-black text-white uppercase tracking-widest leading-none">
                 <BlurText text={t("VUE D'ENSEMBLE")} delay={50} animateBy="letters" />
               </h1>
             </div>
-            <p className="text-slate-500 font-mono text-sm pl-13">
+            <p className="text-t-muted font-mono text-sm pl-13">
               {t(":: ADMIN_CONSOLE // v2.4.0 // MARS_PROTOCOL")}
             </p>
           </div>
 
-          <div className="relative w-full h-55 lg:h-65 mb-8 rounded-2xl overflow-hidden border border-white/10 bg-[#0a0a0a] shadow-2xl">
+          <div className="relative w-full h-55 lg:h-65 mb-8 rounded-2xl overflow-hidden border border-white/10 bg-t-bg-deep shadow-2xl">
             <div className="absolute top-4 left-4 z-10 px-3 py-1 bg-black/50 backdrop-blur border border-white/10 rounded-full text-xs font-mono text-cyan-400">
               {t("● FLUX DE DONNEES EN TEMPS REEL")}
             </div>
@@ -321,12 +321,12 @@ export default function Dashboard() {
               <QuickActions />
             </div>
             <div className="lg:col-span-8 space-y-6">
-              <div className="rounded-2xl border border-white/10 bg-[#09090b]/80 p-6 space-y-4">
+              <div className="rounded-2xl border border-white/10 bg-t-surface/80 p-6 space-y-4">
                 <h3 className="text-lg font-bold uppercase tracking-wider text-white">
                   {t("Statistiques administrateur")}
                 </h3>
                 <p className="text-xs text-slate-400">
-                  {t("Repartition homme/femme, inscriptions, pays, outils IA et musiques declares.")}
+                  {t("Repartition homme/femme/autres, inscriptions, pays, outils IA et musiques declares.")}
                 </p>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <TopList title={t("Repartition par genre")} items={stats?.genderBreakdown || []} />
@@ -343,7 +343,7 @@ export default function Dashboard() {
             <SelectionPeriodAdmin showQuickAction />
           </div>
 
-          <div className="rounded-2xl border border-white/10 bg-[#09090b]/80 p-6 mb-8">
+          <div className="rounded-2xl border border-white/10 bg-t-surface/80 p-6 mb-8">
             <h3 className="text-lg font-bold uppercase tracking-wider text-white">
               {t("Management comite")}
             </h3>
@@ -355,7 +355,7 @@ export default function Dashboard() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-white/10 bg-[#09090b]/80 p-6 mb-8">
+          <div className="rounded-2xl border border-white/10 bg-t-surface/80 p-6 mb-8">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <h3 className="text-lg font-bold uppercase tracking-wider text-white">
@@ -374,7 +374,7 @@ export default function Dashboard() {
                     className={`rounded-lg px-3 py-2 text-xs font-bold uppercase tracking-[0.12em] transition ${
                       activeModerationTab === tab
                         ? "bg-cyan-500/20 text-cyan-200"
-                        : "text-slate-400 hover:text-white"
+                        : "text-t-text-sub hover:text-white"
                     }`}
                   >
                     {tab === "films" ? t("Films") : tab === "comments" ? t("Commentaires") : t("Notes")}
@@ -391,7 +391,7 @@ export default function Dashboard() {
 
             <div className="mt-4 overflow-hidden rounded-xl border border-white/10">
               <table className="min-w-full text-sm">
-                <thead className="bg-black/40 text-slate-300">
+                <thead className="bg-black/40 text-t-text-sub">
                   <tr>
                     <th className="px-4 py-3 text-left uppercase tracking-[0.12em] text-xs">{t("Contenu")}</th>
                     <th className="px-4 py-3 text-left uppercase tracking-[0.12em] text-xs">{t("Details")}</th>
@@ -423,12 +423,12 @@ export default function Dashboard() {
 
                       return (
                         <tr key={`${activeModerationTab}-${row.id}`} className="border-t border-white/5">
-                          <td className="px-4 py-3 text-slate-200">
+                          <td className="px-4 py-3 text-t-text">
                             <span className="line-clamp-2 break-all">
                               {renderModerationPrimary(activeModerationTab, row)}
                             </span>
                           </td>
-                          <td className="px-4 py-3 text-slate-400">
+                          <td className="px-4 py-3 text-t-text-sub">
                             <span className="line-clamp-2">{renderModerationSecondary(activeModerationTab, row)}</span>
                           </td>
                           <td className="px-4 py-3">
@@ -464,7 +464,7 @@ export default function Dashboard() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-white/10 bg-[#09090b]/80 p-6">
+          <div className="rounded-2xl border border-white/10 bg-t-surface/80 p-6">
             <h3 className="text-lg font-bold uppercase tracking-wider text-white">
               {t("Demandes en attente")}
             </h3>
@@ -522,7 +522,7 @@ export default function Dashboard() {
                           previewLines.map((line) => (
                             <div
                               key={`${request.id}-${line}`}
-                              className="rounded-lg border border-white/5 bg-white/2 px-3 py-2 text-xs text-slate-300"
+                              className="rounded-lg border border-white/5 bg-white/2 px-3 py-2 text-xs text-t-text-sub"
                             >
                               {line}
                             </div>
