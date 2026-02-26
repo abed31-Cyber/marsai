@@ -208,10 +208,6 @@
   "Utilisateur supprimé avec succès.": "Utilisateur supprimé avec succès.",
   "Impossible de supprimer cet utilisateur.": "Impossible de supprimer cet utilisateur.",
   "Ajouter un compte": "Ajouter un compte",
-<<<<<<< HEAD
-=======
-  "Suppression...": "Suppression...",
->>>>>>> 187-modifications-cms
   "Protégé": "Protégé",
   "Google Auth non configuré (VITE_GOOGLE_CLIENT_ID manquant).": "Google Auth non configuré (VITE_GOOGLE_CLIENT_ID manquant).",
   "Client ID Google invalide. Vérifiez VITE_GOOGLE_CLIENT_ID.": "Client ID Google invalide. Vérifiez VITE_GOOGLE_CLIENT_ID.",
@@ -263,7 +259,6 @@
   "LE PROJET": "LE PROJET",
   "UN ÉVÉNEMENT HYBRIDE UNIQUE EN EUROPE, RÉUNISSANT LES PLUS GRANDS EXPERTS DE L'IA ET DE LA CRÉATION CINÉMATOGRAPHIQUE.": "UN ÉVÉNEMENT HYBRIDE UNIQUE EN EUROPE, RÉUNISSANT LES PLUS GRANDS EXPERTS DE L'IA ET DE LA CRÉATION CINÉMATOGRAPHIQUE.",
   "Nos Partenaires": "Nos Partenaires",
-<<<<<<< HEAD
   "DURÉE": "DURÉE",
   "ACCÈS": "ACCÈS",
   "PUBLIC": "PUBLIC",
@@ -276,8 +271,6 @@
   "Participants": "Participants",
   "D'Innovation": "D'Innovation",
   "La Plateforme Marseille": "La Plateforme Marseille",
-=======
->>>>>>> 187-modifications-cms
   "Ils soutiennent le futur": "Ils soutiennent le futur",
   "Vous souhaitez devenir partenaire ?": "Vous souhaitez devenir partenaire ?",
   "Contactez-nous": "Contactez-nous",
@@ -643,10 +636,6 @@
   "Ecole": "Ecole",
   "La Plateforme": "La Plateforme",
   "Genre": "Genre",
-<<<<<<< HEAD
-=======
-  "Autres": "Autres",
->>>>>>> 187-modifications-cms
   "Date de naissance": "Date de naissance",
   "Bio": "Bio",
   "Votre bio": "Votre bio",
@@ -664,7 +653,6 @@
   "zola": "zola",
   "bonjour page test": "bonjour page test",
   "Erreur de saisie": "Erreur de saisie",
-<<<<<<< HEAD
   "Repartition homme/femme, inscriptions, pays, outils IA et musiques declares.": "Repartition homme/femme, inscriptions, pays, outils IA et musiques declares.",
   "France": "France",
   "Deja inscrit ? Connectez-vous ici": "Deja inscrit ? Connectez-vous ici",
@@ -758,26 +746,6 @@
   "Le portail est": "Le portail est",
   "ACTIF": "ACTIF",
   ". Assurez-vous que la communication aux participants est synchronisée.": ". Assurez-vous que la communication aux participants est synchronisée.",
-=======
-  "Deux Journées": "Deux Journées",
-  "D'Immersion": "D'Immersion",
-  "Tables Rondes & Talks": "Tables Rondes & Talks",
-  "Des échanges sans filtre...": "Des échanges sans filtre...",
-  "Projections": "Projections",
-  "Une sélection pointue...": "Une sélection pointue...",
-  "Masterclasses": "Masterclasses",
-  "Workshops pratiques...": "Workshops pratiques...",
-  "Demo Zone": "Demo Zone",
-  "Découvrez les derniers outils...": "Découvrez les derniers outils...",
-  "En présence d'un jury international...": "En présence d'un jury international...",
-  "Fruit du Mobile Film Festival et de son expertise, et porté par la Plateforme, Mars.A.I vise une portée mondiale : plus de 120 pays attendus, plus de 600 films en compétition, et une communauté créative au cœur du festival.": "Fruit du Mobile Film Festival et de son expertise, et porté par la Plateforme, Mars.A.I vise une portée mondiale : plus de 120 pays attendus, plus de 600 films en compétition, et une communauté créative au cœur du festival.",
-  "DURÉE": "DURÉE",
-  "ACCÈS": "ACCÈS",
-  "PUBLIC": "PUBLIC",
-  "VISION": "VISION",
-  "Un campus numérique de 4000m² au cœur de la Joliette...": "Un campus numérique de 4000m² au cœur de la Joliette...",
-  "France": "France",
->>>>>>> 187-modifications-cms
   "IMAGINEZ DES FUTURS": "IMAGINEZ DES FUTURS",
   "SOUHAITABLES": "SOUHAITABLES",
   "Le 1er festival mondial dédié à la narration générative.": "Le 1er festival mondial dédié à la narration générative.",
@@ -809,7 +777,6 @@
   "+600": "+600",
   "4000m²": "4000m²",
   "Des échanges sans filtre sur l'éthique, le droit d'auteur et l'avenir des studios face à l'IA générative.": "Des échanges sans filtre sur l'éthique, le droit d'auteur et l'avenir des studios face à l'IA générative.",
-<<<<<<< HEAD
   "10:00 - 12:30 • Grand Auditorium": "10:00 - 12:30 • Grand Auditorium",
   "Workshops Techniques": "Workshops Techniques",
   "Prenez le contrôle de ComfyUI, Runway et Pika. Sessions pratiques encadrées par des experts du prompt.": "Prenez le contrôle de ComfyUI, Runway et Pika. Sessions pratiques encadrées par des experts du prompt.",
@@ -870,20 +837,4 @@
   "Réseaux": "Réseaux",
   "Vous aimerez aussi": "Vous aimerez aussi",
   "Pas d'autres films disponibles.": "Pas d'autres films disponibles."
-=======
-  "Une sélection pointue des meilleures œuvres générées par IA. Le cinéma de demain, aujourd'hui sur grand écran.": "Une sélection pointue des meilleures œuvres générées par IA. Le cinéma de demain, aujourd'hui sur grand écran.",
-  "Workshops pratiques pour maîtriser ComfyUI, Runway et Pika. Scénario, création et post-production.": "Workshops pratiques pour maîtriser ComfyUI, Runway et Pika. Scénario, création et post-production.",
-  "Découvrez les derniers outils en temps réel et testez les innovations hardware.": "Découvrez les derniers outils en temps réel et testez les innovations hardware.",
-  "En présence d'un jury international de cinéastes et créateurs de renom.": "En présence d'un jury international de cinéastes et créateurs de renom.",
-  "2 MOIS": "2 MOIS",
-  "50 FILMS": "50 FILMS",
-  "WEB & RS": "WEB & RS",
-  "FESTIVAL": "FESTIVAL",
-  "APPEL À PROJETS": "APPEL À PROJETS",
-  "SÉLECTION": "SÉLECTION",
-  "DIFFUSION DIGITALE": "DIFFUSION DIGITALE",
-  "CÉRÉMONIE": "CÉRÉMONIE",
-  "Le 1er festival mondial dédié à la narration générative. Explorez les frontières entre l'humain et la machine au cœur de Marseille.": "Le 1er festival mondial dédié à la narration générative. Explorez les frontières entre l'humain et la machine au cœur de Marseille.",
-  "Le festival explore les nouvelles frontières de la narration visuelle à l'ère des modèles génératifs.": "Le festival explore les nouvelles frontières de la narration visuelle à l'ère des modèles génératifs."
->>>>>>> 187-modifications-cms
 }

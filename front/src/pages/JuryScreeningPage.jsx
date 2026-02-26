@@ -131,9 +131,9 @@ const parseUserId = (value) => {
 };
 
 const buildVideoCandidates = (film) => {
-  // Prefer an explicitly uploaded file when present; fall back to video_file_url otherwise.
-  const fileSource = normalizeVideoUrl(film?.video_file_url ?? film?.video_file_url);
-  const youtubeOrRemoteSource = normalizeVideoUrl(film?.video_file_url);
+  // Keep local upload as first choice for committee playback; keep YouTube as fallback source.
+  const fileSource = normalizeVideoUrl(film?.video_file_url);
+  const youtubeOrRemoteSource = normalizeVideoUrl(film?.video_url);
 
   const expanded = [];
 

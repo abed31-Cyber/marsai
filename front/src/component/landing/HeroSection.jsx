@@ -3,16 +3,11 @@ import { ArrowRight, Info, Sparkles, Clock, Ticket, Users, Eye } from "lucide-re
 import { useSiteContent } from "../../context/SiteContentContext";
 import { useTranslation } from "react-i18next";
 import { useStaggerReveal } from "../../hooks/useScrollReveal";
-<<<<<<< HEAD
 
 
 import bodyImage from "../../../image/bodyImage.jpg";
 
 
-import { t } from "@i18n";
-=======
-import vidéoaccueil from "../../../image/vidéoaccueil.mp4";
->>>>>>> 187-modifications-cms
 import { useNavigate } from "react-router";
 
 

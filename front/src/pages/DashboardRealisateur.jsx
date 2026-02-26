@@ -87,6 +87,7 @@ const TYPE_META = {
 };
 
 const GOOGLE_PROFILE_PLACEHOLDERS = {
+  last_name: new Set(["google"]),
   country: new Set(["unknown"]),
   phone: new Set(["+0000000000"]),
   school: new Set(["google"]),
@@ -94,6 +95,16 @@ const GOOGLE_PROFILE_PLACEHOLDERS = {
 };
 
 const normalizeToken = (value) => String(value ?? "").trim().toLowerCase();
+const sanitizeGooglePlaceholderFields = (profile) => {
+  if (!profile || typeof profile !== "object") return profile;
+  const next = { ...profile };
+  for (const [key, placeholders] of Object.entries(GOOGLE_PROFILE_PLACEHOLDERS)) {
+    if (placeholders.has(normalizeToken(next[key]))) {
+      next[key] = "";
+    }
+  }
+  return next;
+};
 
 const DIRECTOR_PROFILE_REQUIRED_FIELDS = [
   { key: "first_name", label: "Prenom" },
@@ -109,6 +120,42 @@ const DIRECTOR_PROFILE_REQUIRED_FIELDS = [
 const DIRECTOR_PROFILE_FIELD_LABELS = Object.fromEntries(
   DIRECTOR_PROFILE_REQUIRED_FIELDS.map((field) => [field.key, field.label])
 );
+
+const FrFlag = ({ className }) => (
+  <svg viewBox="0 0 900 600" className={className} xmlns="http://www.w3.org/2000/svg">
+    <rect width="900" height="600" fill="#ED2939" />
+    <rect width="600" height="600" fill="#fff" />
+    <rect width="300" height="600" fill="#002395" />
+  </svg>
+);
+
+const EnFlag = ({ className }) => (
+  <svg viewBox="0 0 60 30" className={className} xmlns="http://www.w3.org/2000/svg">
+    <clipPath id="dashboard-en-flag-box">
+      <path d="M0,0 v30 h60 v-30 z" />
+    </clipPath>
+    <clipPath id="dashboard-en-flag-cross">
+      <path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z" />
+    </clipPath>
+    <g clipPath="url(#dashboard-en-flag-box)">
+      <path d="M0,0 v30 h60 v-30 z" fill="#012169" />
+      <path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" strokeWidth="6" />
+      <path
+        d="M0,0 L60,30 M60,0 L0,30"
+        clipPath="url(#dashboard-en-flag-cross)"
+        stroke="#C8102E"
+        strokeWidth="4"
+      />
+      <path d="M30,0 v30 M0,15 h60" stroke="#fff" strokeWidth="10" />
+      <path d="M30,0 v30 M0,15 h60" stroke="#C8102E" strokeWidth="6" />
+    </g>
+  </svg>
+);
+
+const DASHBOARD_LANGUAGES = [
+  { code: "fr", Flag: FrFlag, label: "Français" },
+  { code: "en", Flag: EnFlag, label: "English" }
+];
 
 const getIncompleteDirectorProfileFieldKeys = (profile) => {
   const missing = [];
@@ -204,7 +251,7 @@ export default function DashboardRealisateur() {
       );
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const payload = await response.json();
-      setProfile(payload || null);
+      setProfile(sanitizeGooglePlaceholderFields(payload || null));
     } catch (err) {
       setProfileStatus(err.message || "Erreur chargement profil");
     }
@@ -447,7 +494,7 @@ export default function DashboardRealisateur() {
         throw new Error(raw || `HTTP ${response.status}`);
       }
       const payload = await response.json();
-      setProfile(payload || profile);
+      setProfile(sanitizeGooglePlaceholderFields(payload || profile));
       setProfileStatus("Profil mis a jour.");
       toast.success("Profil mis à jour ", { id: toastId });
       setAvatarFile(null);
@@ -551,45 +598,40 @@ export default function DashboardRealisateur() {
                 <div className="text-[10px] font-bold uppercase tracking-[0.3em] text-white/70">
                   {t("espace realisateur / tableau de bord")}
                 </div>
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="rounded-full border border-white/20 bg-black/30 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.2em] text-white/80 transition hover:border-[#2B7FFF] hover:text-white"
-                >
-                  {t("Deconnexion")}
-                </button>
-              </div>
-              <div className="flex items-center gap-3">
-                <div className="inline-flex items-center rounded-full border border-white/20 bg-black/30 p-1">
-                  {["fr", "en"].map((lang) => (
+                <div className="ml-auto flex items-center gap-3">
+                  <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/30 p-1.5">
+                    {DASHBOARD_LANGUAGES.map(({ code, Flag, label }) => (
                     <button
-                      key={lang}
+                      key={code}
                       type="button"
-                      onClick={() => i18n.changeLanguage(lang)}
-                      className={`rounded-full px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.16em] transition ${
-                        activeLang === lang
-                          ? "bg-[#2B7FFF]/30 text-white"
-                          : "text-white/70 hover:text-white hover:bg-white/10"
+                      onClick={() => i18n.changeLanguage(code)}
+                      className={`group relative flex items-center justify-center rounded-full p-1 transition ${
+                        activeLang === code
+                          ? "bg-[#2B7FFF]/30"
+                          : "hover:bg-white/10"
                       }`}
-                      aria-pressed={activeLang === lang}
-                      title={lang === "fr" ? "Français" : "English"}
+                      aria-pressed={activeLang === code}
+                      title={label}
                     >
-                      {lang.toUpperCase()}
+                      <Flag
+                        className={`h-4 w-6 rounded shadow-sm transition ${
+                          activeLang === code
+                            ? "scale-105 opacity-100"
+                            : "scale-95 opacity-70 group-hover:scale-100 group-hover:opacity-100"
+                        }`}
+                      />
                     </button>
-                  ))}
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="rounded-full border border-white/20 bg-black/30 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.2em] text-white/80 transition hover:border-[#2B7FFF] hover:text-white"
+                  >
+                    {t("Deconnexion")}
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="rounded-full border border-white/20 bg-black/30 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.2em] text-white/80 transition hover:border-[#2B7FFF] hover:text-white"
-                >
-                  {t("Deconnexion")}
-                </button>
               </div>
-<<<<<<< HEAD
-=======
-            </div>
->>>>>>> 187-modifications-cms
 
               <div className="mt-8 flex flex-wrap items-end justify-between gap-8">
                 <div className="flex items-center gap-6">
@@ -1094,7 +1136,6 @@ export default function DashboardRealisateur() {
 
                 </div>
 
-<<<<<<< HEAD
                 <div className="space-y-2">
                   <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-slate-300">
                     {t("Genre*")}
@@ -1127,8 +1168,6 @@ export default function DashboardRealisateur() {
                     null}
                 </div>
 
-=======
->>>>>>> 187-modifications-cms
                 <div className="space-y-2">
                   <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-slate-300">
                     {t("Pays*")}

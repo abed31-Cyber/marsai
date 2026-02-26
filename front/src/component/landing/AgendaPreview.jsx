@@ -3,8 +3,8 @@ import { useScrollContext } from "../../context/ScrollContext";
 import { Calendar, Clock, ArrowUpRight, Mic, Video, Film, Trophy, Sparkles, MonitorPlay, Users } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useSiteContent } from "../../context/SiteContentContext";
-import couronne from "../../../image/couronne.jpg";
-import MarsByNight from "../../../image/MarsByNight.png";
+import couronne from "../../../image/Sparkling.png";
+import MarsByNight from "../../../image/bodyImage.jpg";
 
 export default function AgendaPreview() {
   const { t } = useTranslation();

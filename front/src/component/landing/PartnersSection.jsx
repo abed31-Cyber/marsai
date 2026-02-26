@@ -203,11 +203,8 @@ export default function PartnersSection() {
           >
             {t("Nos Partenaires")}
             <span className="text-xs opacity-60">({totalPartners})</span>
-<<<<<<< HEAD
 
             {/* Icône flèche rotative */}
-=======
->>>>>>> 187-modifications-cms
             <ChevronDown
               className="w-5 h-5 transition-transform duration-300"
               style={{

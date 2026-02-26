@@ -14,11 +14,15 @@ import {
 const { Film, User, DirectorProfil } = db;
 
 const GOOGLE_PROFILE_PLACEHOLDERS = {
+  last_name: new Set(["google"]),
   country: new Set(["unknown"]),
   phone: new Set(["+0000000000"]),
   school: new Set(["google"]),
   bio: new Set(["registered with google sign-in"]),
 };
+
+const getFestivalYoutubeRefreshToken = () =>
+  String(process.env.YOUTUBE_REFRESH_TOKEN || "").trim();
 
 const toBoolean = (value) => {
   if (typeof value === "boolean") return value;
@@ -107,6 +111,8 @@ const getDirectorProfileIncompleteFields = (profile) => {
   for (const [key, placeholders] of Object.entries(GOOGLE_PROFILE_PLACEHOLDERS)) {
     if (placeholders.has(normalizeToken(profile?.[key]))) {
       const label =
+        key === "last_name" ?
+          "Nom réalisateur" :
         key === "country" ?
           "Pays" :
           key === "phone" ?
@@ -169,6 +175,9 @@ const requireAuthenticatedDirector = async (req) => {
 };
 
 const requireYoutubeOAuthConnection = async (userId) => {
+  if (getFestivalYoutubeRefreshToken()) {
+    return;
+  }
   const oauth = await getUserYoutubeOauthRecord(userId);
   if (!oauth) {
     throw buildHttpError({
@@ -316,8 +325,10 @@ export const submitFilm = async (req, res) => {
       message: "Upload YouTube en attente...",
     });
 
-    const oauthCredentials = await getUserYoutubeRefreshToken(authUserId);
-    if (!oauthCredentials?.refreshToken) {
+    const refreshToken =
+      getFestivalYoutubeRefreshToken() ||
+      String((await getUserYoutubeRefreshToken(authUserId))?.refreshToken || "").trim();
+    if (!refreshToken) {
       throw buildHttpError({
         status: 412,
         code: "YOUTUBE_OAUTH_REQUIRED",
@@ -335,7 +346,7 @@ export const submitFilm = async (req, res) => {
         mimeType: videoFile.mimetype,
         title,
         synopsis,
-        refreshToken: oauthCredentials.refreshToken,
+        refreshToken,
         onProgress: (payload) => reportProgress(req, payload),
       });
     } finally {
@@ -377,7 +388,7 @@ export const submitFilm = async (req, res) => {
       country: toNullableString(country),
       language: toNullableString(language),
       original_language: toNullableString(original_language),
-      video_file_url: youtubeReview.videoUrl,
+      video_url: youtubeReview.videoUrl,
       video_file_url: null,
 
       poster_url: `/uploads/${poster.filename}`,
@@ -608,7 +619,7 @@ export const submitFilmAsync = async (req, res) => {
       country: toNullableString(country),
       language: normalizedLanguage,
       original_language: toNullableString(original_language),
-      video_file_url: null,
+      video_url: null,
       video_file_url: `/uploads/${videoFile.filename}`,
 
       poster_url: `/uploads/${poster.filename}`,
