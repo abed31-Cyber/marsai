@@ -10,6 +10,7 @@ import createComments from './Comments.js';
 import createCollaborator from './Collaborator.js';
 import createComiteList from './ComiteList.js';
 import createComiteListItem from './ComiteListItem.js';
+import createContentReport from './ContentReport.js';
 import createDirectorProfil from './DirectorProfil.js';
 import createFilm from './Film.js';
 import createFilmAssignment from './FilmAssignment.js';
@@ -63,6 +64,7 @@ const Collaborator = createCollaborator(sequelize);
 const ComiteList = createComiteList(sequelize);
 const ComiteListItem = createComiteListItem(sequelize);
 const Comments = createComments(sequelize);
+const ContentReport = createContentReport(sequelize);
 const DirectorProfil = createDirectorProfil(sequelize);
 const Film = createFilm(sequelize);
 const FilmAssignment = createFilmAssignment(sequelize);
@@ -88,6 +90,7 @@ const db = {
   ComiteListItem,
   Collaborator,
   Comments,
+  ContentReport,
   DirectorProfil,
   Film,
   FilmAssignment,
@@ -116,6 +119,7 @@ export {
   ComiteListItem,
   Collaborator,
   Comments,
+  ContentReport,
   DirectorProfil,
   Film,
   FilmAssignment,

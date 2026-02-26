@@ -98,6 +98,10 @@ export default function Dashboard() {
   const [moderationLoading, setModerationLoading] = useState(false);
   const [moderationError, setModerationError] = useState("");
   const [moderationActionKey, setModerationActionKey] = useState("");
+  const [reportTickets, setReportTickets] = useState([]);
+  const [reportTicketsLoading, setReportTicketsLoading] = useState(false);
+  const [reportTicketsError, setReportTicketsError] = useState("");
+  const [reportActionKey, setReportActionKey] = useState("");
 
   const [requests, setRequests] = useState([]);
   const [requestsLoading, setRequestsLoading] = useState(false);
@@ -179,8 +183,22 @@ export default function Dashboard() {
     }
   };
 
+  const loadReportTickets = async () => {
+    if (!adminUserId) return;
+    setReportTicketsLoading(true);
+    setReportTicketsError("");
+    try {
+      const payload = await fetchJson("/api/admin/moderation/reports?status=PENDING&limit=150");
+      setReportTickets(Array.isArray(payload) ? payload : []);
+    } catch (error) {
+      setReportTicketsError(error.message || t("Impossible de charger les tickets de signalement."));
+    } finally {
+      setReportTicketsLoading(false);
+    }
+  };
+
   const loadAll = async () => {
-    await Promise.all([loadStats(), loadModeration(), loadRequests()]);
+    await Promise.all([loadStats(), loadModeration(), loadRequests(), loadReportTickets()]);
   };
 
   useEffect(() => {
@@ -233,6 +251,27 @@ export default function Dashboard() {
       setRequestsError(error.message || t("Impossible de traiter la demande."));
     } finally {
       setRequestActionId(null);
+    }
+  };
+
+  const onReviewReportTicket = async (ticket, decision) => {
+    if (!ticket?.id) return;
+    const key = `${ticket.id}:${decision}`;
+    setReportActionKey(key);
+    setReportTicketsError("");
+    try {
+      await fetchJson(`/api/admin/moderation/reports/${ticket.id}/review`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ decision }),
+      });
+      await Promise.all([loadReportTickets(), loadModeration(), loadStats()]);
+    } catch (error) {
+      setReportTicketsError(error.message || t("Impossible de traiter le signalement."));
+    } finally {
+      setReportActionKey("");
     }
   };
 
@@ -455,6 +494,101 @@ export default function Dashboard() {
                             >
                               {processing ? "..." : isDeleted ? t("Annuler suppression") : t("Supprimer")}
                             </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-white/10 bg-t-surface/80 p-6">
+            <h3 className="text-lg font-bold uppercase tracking-wider text-white">
+              {t("Tickets de signalement")}
+            </h3>
+            <p className="mt-1 text-xs text-slate-400">
+              {t("Traitez les signalements: bannir le contenu ou refuser la demande.")}
+            </p>
+
+            {reportTicketsError ? (
+              <div className="mt-4 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+                {reportTicketsError}
+              </div>
+            ) : null}
+
+            <div className="mt-4 overflow-hidden rounded-xl border border-white/10">
+              <table className="min-w-full text-sm">
+                <thead className="bg-black/40 text-t-text-sub">
+                  <tr>
+                    <th className="px-4 py-3 text-left uppercase tracking-[0.12em] text-xs">{t("Oeuvre")}</th>
+                    <th className="px-4 py-3 text-left uppercase tracking-[0.12em] text-xs">{t("Signalement")}</th>
+                    <th className="px-4 py-3 text-left uppercase tracking-[0.12em] text-xs">{t("Compteurs")}</th>
+                    <th className="px-4 py-3 text-right uppercase tracking-[0.12em] text-xs">{t("Action")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {reportTicketsLoading ? (
+                    <tr>
+                      <td colSpan={4} className="px-4 py-6 text-center text-slate-400">
+                        {t("Chargement des signalements...")}
+                      </td>
+                    </tr>
+                  ) : null}
+                  {!reportTicketsLoading && !reportTickets.length ? (
+                    <tr>
+                      <td colSpan={4} className="px-4 py-6 text-center text-slate-500">
+                        {t("Aucun ticket de signalement en attente.")}
+                      </td>
+                    </tr>
+                  ) : null}
+                  {!reportTicketsLoading &&
+                    reportTickets.map((ticket) => {
+                      const approveKey = `${ticket.id}:APPROVE`;
+                      const rejectKey = `${ticket.id}:REJECT`;
+                      const approving = reportActionKey === approveKey;
+                      const rejecting = reportActionKey === rejectKey;
+                      return (
+                        <tr key={`report-ticket-${ticket.id}`} className="border-t border-white/5">
+                          <td className="px-4 py-3 align-top text-t-text">
+                            <div className="font-semibold">{ticket?.film?.title || `${t("Film")} #${ticket.film_id}`}</div>
+                            <div className="mt-1 text-xs text-slate-400">#{ticket.id}</div>
+                          </td>
+                          <td className="px-4 py-3 align-top text-t-text-sub">
+                            <div>{ticket?.reporter?.email || `user:${ticket.reporter_user_id}`}</div>
+                            <div className="mt-1 line-clamp-2 text-xs text-slate-400">
+                              {ticket.reason || t("Sans motif precise.")}
+                            </div>
+                          </td>
+                          <td className="px-4 py-3 align-top">
+                            <div className="inline-flex flex-wrap gap-2">
+                              <span className="rounded-full bg-cyan-500/20 px-2 py-1 text-[10px] font-extrabold uppercase tracking-[0.12em] text-cyan-100">
+                                {t("Total signalements")}: {Number(ticket.total_reports) || 0}
+                              </span>
+                              <span className="rounded-full bg-orange-500/20 px-2 py-1 text-[10px] font-extrabold uppercase tracking-[0.12em] text-orange-100">
+                                {t("Rejets precedents")}: {Number(ticket.rejected_reports) || 0}
+                              </span>
+                            </div>
+                          </td>
+                          <td className="px-4 py-3 align-top text-right">
+                            <div className="inline-flex gap-2">
+                              <button
+                                type="button"
+                                disabled={Boolean(reportActionKey)}
+                                onClick={() => onReviewReportTicket(ticket, "APPROVE")}
+                                className="rounded-lg bg-red-500/20 px-3 py-2 text-xs font-bold uppercase tracking-[0.12em] text-red-200 hover:bg-red-500/30 disabled:opacity-50"
+                              >
+                                {approving ? "..." : t("Bannir")}
+                              </button>
+                              <button
+                                type="button"
+                                disabled={Boolean(reportActionKey)}
+                                onClick={() => onReviewReportTicket(ticket, "REJECT")}
+                                className="rounded-lg bg-green-500/20 px-3 py-2 text-xs font-bold uppercase tracking-[0.12em] text-green-200 hover:bg-green-500/30 disabled:opacity-50"
+                              >
+                                {rejecting ? "..." : t("Refuser")}
+                              </button>
+                            </div>
                           </td>
                         </tr>
                       );

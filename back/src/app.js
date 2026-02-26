@@ -38,6 +38,7 @@ import siteContentRouter from './routes/siteContent.js';
 import translationRouter from './routes/translation.js';
 import youtubeRouter from './routes/youtube.js';
 import adminControlRouter from './routes/admin/index.js';
+import contentReportsRouter from './routes/contentReports.js';
 import i18n from './middleware/i18n.js';
 import { sendBroadcast } from "./services/emailService.js";
 
@@ -88,6 +89,7 @@ app.use('/admin', adminControlRouter);
 app.use('/comite-lists', comiteListsRouter);
 app.use('/comite-films', comiteFilmsRouter);
 app.use('/comite-requests', comiteRequestsRouter);
+app.use('/content-reports', contentReportsRouter);
 app.use('/translate', translationRouter);
 
 const apiRouter = express.Router();
@@ -112,6 +114,7 @@ apiRouter.use('/admin', adminControlRouter);
 apiRouter.use('/comite-lists', comiteListsRouter);
 apiRouter.use('/comite-films', comiteFilmsRouter);
 apiRouter.use('/comite-requests', comiteRequestsRouter);
+apiRouter.use('/content-reports', contentReportsRouter);
 apiRouter.use('/site-content', siteContentRouter);
 apiRouter.use('/translate', translationRouter);
 app.use('/api', apiRouter);

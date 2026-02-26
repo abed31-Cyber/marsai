@@ -7,6 +7,7 @@ const applyAssociations = (models) => {
     ComiteListItem,
     FilmAssignment,
     Comments,
+    ContentReport,
     Annotation,
     FilmRating,
     ModificationRequest,
@@ -83,6 +84,19 @@ const applyAssociations = (models) => {
   if (Film && Comments) {
     Film.hasMany(Comments, { foreignKey: 'film_id', as: 'comments' });
     Comments.belongsTo(Film, { foreignKey: 'film_id', as: 'film' });
+  }
+
+  if (Film && ContentReport) {
+    Film.hasMany(ContentReport, { foreignKey: 'film_id', as: 'contentReports' });
+    ContentReport.belongsTo(Film, { foreignKey: 'film_id', as: 'film' });
+  }
+
+  if (User && ContentReport) {
+    User.hasMany(ContentReport, { foreignKey: 'reporter_user_id', as: 'submittedContentReports' });
+    ContentReport.belongsTo(User, { foreignKey: 'reporter_user_id', as: 'reporter' });
+
+    User.hasMany(ContentReport, { foreignKey: 'reviewed_by_user_id', as: 'reviewedContentReports' });
+    ContentReport.belongsTo(User, { foreignKey: 'reviewed_by_user_id', as: 'reviewedBy' });
   }
 
   if (User && Comments) {
