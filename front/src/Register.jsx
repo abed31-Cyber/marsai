@@ -113,7 +113,7 @@ export default function Register() {
   return (
     <div className="min-h-screen bg-transparent text-t-text relative z-10">
        <nav className="mx-auto flex w-full max-w-[1280px] items-center justify-between px-8 py-10">
-        <div className="inline-flex h-[60px] w-[125px] items-center justify-center rounded-xl bg-orange-600 text-sm font-extrabold uppercase tracking-[0.12em] text-white shadow-[0_0_15px_rgba(234,88,12,0.4)]">
+        <div className="inline-flex h-[60px] w-[125px] items-center justify-center rounded-xl theme-badge text-sm font-extrabold uppercase tracking-[0.12em]">
           Mars.AI
         </div>
 
@@ -345,7 +345,7 @@ export default function Register() {
             <button
               type="submit"
               disabled={loading}
-              className="mt-4 flex w-full items-center justify-center rounded-2xl bg-orange-600 px-6 py-4 text-sm font-extrabold uppercase tracking-[0.12em] text-white hover:bg-orange-700 transition-colors shadow-[0_0_20px_rgba(234,88,12,0.3)]"
+              className="mt-4 flex w-full items-center justify-center rounded-2xl theme-btn theme-glow px-6 py-4 text-sm font-extrabold uppercase tracking-[0.12em] transition-colors"
             >
               {loading ? t("Envoi...") : t("Creer mon profil")}
             </button>
@@ -367,17 +367,17 @@ export default function Register() {
               <button
                 type="button"
                 onClick={() => navigate("/login")}
-                className="bg-transparent border-none p-0 font-extrabold uppercase tracking-[0.16em] text-orange-400 hover:text-orange-300 cursor-pointer"
+                className="bg-transparent border-none p-0 font-extrabold uppercase tracking-[0.16em] theme-text-accent theme-hover cursor-pointer"
               >
                 {t("Connectez-vous ici")}
               </button>
             </div>
           </form>
 
-          <div className="flex items-center gap-3 text-base font-bold uppercase tracking-[0.06em] text-orange-500">
+          <div className="flex items-center gap-3 text-base font-bold uppercase tracking-[0.06em] theme-text-accent">
             <button
             onClick={submit}
-            className="flex items-center gap-2 hover:text-orange-400 transition-colors bg-transparent border-none cursor-pointer">
+            className="flex items-center gap-2 theme-hover transition-colors bg-transparent border-none cursor-pointer">
             <ArrowLeft className="w-5 h-5"/>
             <span>{t("Retour accueil")}</span>
           </button>
@@ -389,7 +389,7 @@ export default function Register() {
         <div className="mx-auto flex w-full max-w-[1160px] flex-col gap-10">
           <div className="flex flex-wrap items-start justify-between gap-10">
             <div className="space-y-6">
-              <div className="inline-flex h-[60px] w-[125px] items-center justify-center rounded-xl bg-orange-600 text-sm font-extrabold uppercase tracking-[0.12em] text-white shadow-[0_0_15px_rgba(234,88,12,0.4)]">
+              <div className="inline-flex h-[60px] w-[125px] items-center justify-center rounded-xl theme-badge text-sm font-extrabold uppercase tracking-[0.12em]">
                 Mars.AI
               </div>
               <p className="max-w-xl text-sm font-medium uppercase tracking-[0.16em] text-t-text-sub">
@@ -407,7 +407,7 @@ export default function Register() {
               <h3 className="text-3xl font-extrabold uppercase text-white">{t("Restez connectes")}</h3>
               <div className="flex w-full flex-wrap items-center justify-center gap-4 rounded-full border border-white/10 bg-black/50 px-6 py-3 text-sm">
                 <span className="text-t-text-sub">{t("votre@email.com")}</span>
-                <button className="rounded-full bg-orange-600 px-6 py-2 text-xs font-extrabold uppercase tracking-[0.12em] text-white hover:bg-orange-700 transition-colors">
+                <button className="rounded-full theme-btn px-6 py-2 text-xs font-extrabold uppercase tracking-[0.12em] transition-colors">
                   {t("S’inscrire")}
                 </button>
               </div>

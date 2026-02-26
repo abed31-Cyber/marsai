@@ -144,25 +144,25 @@ const COLOR_SECTIONS = [
 
 // ─── Color Picker Individuel ───────────────────────────────────────────
 function ColorPickerField({ label, description, value, onChange }) {
-  const [isEditing, setIsEditing] = useState(false);
+  const inputRef = React.useRef(null);
 
   return (
     <div className="group flex items-center gap-3 p-3 rounded-xl bg-white/2 hover:bg-white/5 border border-white/5 hover:border-white/10 transition-all duration-300">
-      {/* Le swatch color picker */}
-      <div className="relative">
+      {/* Swatch cliquable → ouvre le vrai color picker natif */}
+      <label className="relative cursor-pointer shrink-0">
         <div
-          className="w-10 h-10 rounded-lg border-2 border-white/20 cursor-pointer shadow-lg transition-all duration-300 hover:scale-110 hover:border-white/40"
+          className="w-10 h-10 rounded-lg border-2 border-white/20 shadow-lg transition-all duration-300 hover:scale-110 hover:border-white/40"
           style={{ backgroundColor: value }}
-          onClick={() => setIsEditing(!isEditing)}
         />
         <input
+          ref={inputRef}
           type="color"
           value={value?.startsWith('#') ? value.substring(0, 7) : '#000000'}
           onChange={(e) => onChange(e.target.value)}
-          className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+          className="sr-only"
           title={label}
         />
-      </div>
+      </label>
 
       {/* Label + description */}
       <div className="flex-1 min-w-0">
@@ -178,6 +178,16 @@ function ColorPickerField({ label, description, value, onChange }) {
         className="w-24 text-xs font-mono bg-black/30 border border-white/10 rounded-lg px-2 py-1.5 text-t-text-sub focus:border-cyan-500/50 focus:outline-none transition-colors text-center"
         spellCheck={false}
       />
+
+      {/* Bouton explicite pour ouvrir le picker */}
+      <button
+        type="button"
+        onClick={() => inputRef.current?.click()}
+        className="p-1.5 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 hover:border-white/20 transition-all text-t-muted hover:text-white"
+        title="Ouvrir le sélecteur de couleur"
+      >
+        <Palette size={14} />
+      </button>
     </div>
   );
 }

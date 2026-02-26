@@ -66,7 +66,7 @@ export default function Navbar() {
           {/* --- LOGO --- */}
           <Link
             to="/"
-            className="text-2xl font-black tracking-tighter text-white hover:text-orange-500 transition-colors"
+            className="text-2xl font-black tracking-tighter text-white theme-hover transition-colors"
             onClick={() => {
               setIsMenuOpen(false);
               window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -84,7 +84,7 @@ export default function Navbar() {
                 to="/register"
                 className={`hidden md:flex items-center gap-2 text-sm font-bold transition-all duration-300 ${
                   isMenuOpen ? "opacity-0 translate-x-10" : "opacity-100"
-                } px-5 py-2.5 rounded-full bg-orange-500 hover:bg-orange-600 text-white shadow-[0_0_20px_rgba(249,115,22,0.3)]`}
+                } px-5 py-2.5 rounded-full theme-btn theme-glow`}
               >
                 <Rocket className="w-4 h-4" />
                 <span>{t("S'inscrire")}</span>
@@ -96,10 +96,10 @@ export default function Navbar() {
               onClick={() => setIsMenuOpen(!isMenuOpen)}
               className="group flex items-center gap-3 focus:outline-none"
             >
-              <span className="hidden md:block text-xs font-mono font-bold tracking-[0.2em] text-white uppercase group-hover:text-orange-500 transition-colors">
+              <span className="hidden md:block text-xs font-mono font-bold tracking-[0.2em] text-white uppercase theme-on-group-hover transition-colors">
                 {isMenuOpen ? t("Fermer") : t("Menu")}
               </span>
-              <div className={`relative w-10 h-10 rounded-full border border-white/20 flex items-center justify-center transition-all duration-300 group-hover:border-orange-500 group-hover:bg-orange-500/10 ${isMenuOpen ? "rotate-90 border-white" : ""}`}>
+              <div className={`relative w-10 h-10 rounded-full border border-white/20 flex items-center justify-center transition-all duration-300 theme-on-group-hover-border ${isMenuOpen ? "rotate-90 border-white" : ""}`}>
                 {isMenuOpen ? <X size={20} className="text-white" /> : <Menu size={20} className="text-white" />}
               </div>
             </button>
@@ -145,7 +145,7 @@ export default function Navbar() {
                   </a>
 
                   {/* Subtitle / Description au survol */}
-                  <div className="hidden md:flex items-center gap-4 text-orange-500 opacity-0 group-hover:opacity-100 transition-all duration-300 transform -translate-x-5 group-hover:translate-x-2 pl-2">
+                  <div className="hidden md:flex items-center gap-4 theme-text-accent opacity-0 group-hover:opacity-100 transition-all duration-300 transform -translate-x-5 group-hover:translate-x-2 pl-2">
                     <ArrowRight className="w-6 h-6" />
                     <span className="font-mono text-sm tracking-widest uppercase">{link.sub}</span>
                   </div>
@@ -162,12 +162,12 @@ export default function Navbar() {
                </div>
 
                <div className="flex flex-col gap-4 w-full max-w-sm">
-                 <Link to="/login" onClick={() => setIsMenuOpen(false)} className="py-4 border-b border-white/10 text-white hover:text-orange-500 hover:border-orange-500 transition-colors flex justify-between items-center group">
+                 <Link to="/login" onClick={() => setIsMenuOpen(false)} className="py-4 border-b border-white/10 text-white theme-hover theme-hover-border transition-colors flex justify-between items-center group">
                    <span className="font-bold text-xl">{t("Se connecter")}</span>
                    <ArrowRight className="opacity-0 group-hover:opacity-100 transition-opacity" />
                  </Link>
                  {showRegisterCta ? (
-                   <Link to="/register" onClick={() => setIsMenuOpen(false)} className="py-4 border-b border-white/10 text-white hover:text-orange-500 hover:border-orange-500 transition-colors flex justify-between items-center group">
+                   <Link to="/register" onClick={() => setIsMenuOpen(false)} className="py-4 border-b border-white/10 text-white theme-hover theme-hover-border transition-colors flex justify-between items-center group">
                      <span className="font-bold text-xl">{t("Créer un compte")}</span>
                      <ArrowRight className="opacity-0 group-hover:opacity-100 transition-opacity" />
                    </Link>

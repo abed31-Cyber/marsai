@@ -54,7 +54,7 @@ export default function Footer() {
               {partners.map((name) => (
                 <span
                   key={name}
-                  className="text-xs font-black tracking-[0.15em] text-t-muted hover:text-orange-500 transition-colors uppercase cursor-default"
+                  className="text-xs font-black tracking-[0.15em] text-t-muted theme-hover transition-colors uppercase cursor-default"
                 >
                   {name}
                 </span>
@@ -72,7 +72,7 @@ export default function Footer() {
           <div className="sm:col-span-2 lg:col-span-1">
             {/* Logo */}
             <h2 className="text-3xl font-black tracking-tighter mb-4">
-              {t("MARS")}<span className="text-orange-500">{t(".AI")}</span>
+              {t("MARS")}<span className="theme-text-accent">{t(".AI")}</span>
             </h2>
 
             {/* Description */}
@@ -80,22 +80,22 @@ export default function Footer() {
               {t("Le premier festival international dédié au cinéma génératif et aux nouvelles narrations.")}
             </p>
             <p className="flex items-center gap-2 text-xs text-t-muted mb-8">
-              <MapPin size={12} className="text-orange-500/70 shrink-0" />
+              <MapPin size={12} className="shrink-0 theme-text-accent" style={{ opacity: 0.7 }} />
               {t("Marseille, France — Juin 2026")}
             </p>
 
             {/* Réseaux sociaux */}
             <div className="flex gap-3">
-              <a href="#" aria-label="Twitter" className="p-2.5 bg-white/5 rounded-xl border border-white/5 hover:bg-orange-500 hover:border-orange-500 hover:text-white transition-all duration-300">
+              <a href="#" aria-label="Twitter" className="p-2.5 bg-white/5 rounded-xl border border-white/5 theme-hover-icon-btn transition-all duration-300">
                 <Twitter size={16} />
               </a>
-              <a href="#" aria-label="Instagram" className="p-2.5 bg-white/5 rounded-xl border border-white/5 hover:bg-orange-500 hover:border-orange-500 hover:text-white transition-all duration-300">
+              <a href="#" aria-label="Instagram" className="p-2.5 bg-white/5 rounded-xl border border-white/5 theme-hover-icon-btn transition-all duration-300">
                 <Instagram size={16} />
               </a>
-              <a href="#" aria-label="LinkedIn" className="p-2.5 bg-white/5 rounded-xl border border-white/5 hover:bg-orange-500 hover:border-orange-500 hover:text-white transition-all duration-300">
+              <a href="#" aria-label="LinkedIn" className="p-2.5 bg-white/5 rounded-xl border border-white/5 theme-hover-icon-btn transition-all duration-300">
                 <Linkedin size={16} />
               </a>
-              <a href="#" aria-label="YouTube" className="p-2.5 bg-white/5 rounded-xl border border-white/5 hover:bg-orange-500 hover:border-orange-500 hover:text-white transition-all duration-300">
+              <a href="#" aria-label="YouTube" className="p-2.5 bg-white/5 rounded-xl border border-white/5 theme-hover-icon-btn transition-all duration-300">
                 <Youtube size={16} />
               </a>
             </div>
@@ -103,7 +103,7 @@ export default function Footer() {
 
           {/* ── COLONNE 2 : LE FESTIVAL ── */}
           <div>
-            <h4 className="text-sm font-bold uppercase tracking-[0.15em] mb-6 border-l-2 border-orange-500 pl-3">
+            <h4 className="text-sm font-bold uppercase tracking-[0.15em] mb-6 border-l-2 theme-border pl-3">
               {t("Le Festival")}
             </h4>
             <ul className="space-y-3">
@@ -112,9 +112,9 @@ export default function Footer() {
                 <button
                   type="button"
                   onClick={handleAgendaClick}
-                  className="group flex items-center gap-2 text-sm text-t-text-sub hover:text-orange-500 transition-colors duration-200 focus:outline-none"
+                  className="group flex items-center gap-2 text-sm text-t-text-sub theme-hover transition-colors duration-200 focus:outline-none"
                 >
-                  <ChevronRight size={13} className="opacity-0 group-hover:opacity-100 -ml-4 group-hover:ml-0 transition-all duration-200 text-orange-500" />
+                  <ChevronRight size={13} className="opacity-0 group-hover:opacity-100 -ml-4 group-hover:ml-0 transition-all duration-200 theme-text-accent" />
                   {t("Programmation 2026")}
                 </button>
               </li>
@@ -123,9 +123,9 @@ export default function Footer() {
                 <button
                   type="button"
                   onClick={handleJuryClick}
-                  className="group flex items-center gap-2 text-sm text-t-text-sub hover:text-orange-500 transition-colors duration-200 focus:outline-none"
+                  className="group flex items-center gap-2 text-sm text-t-text-sub theme-hover transition-colors duration-200 focus:outline-none"
                 >
-                  <ChevronRight size={13} className="opacity-0 group-hover:opacity-100 -ml-4 group-hover:ml-0 transition-all duration-200 text-orange-500" />
+                  <ChevronRight size={13} className="opacity-0 group-hover:opacity-100 -ml-4 group-hover:ml-0 transition-all duration-200 theme-text-accent" />
                   {t("Le Jury International")}
                 </button>
               </li>
@@ -137,9 +137,9 @@ export default function Footer() {
                 <li key={to}>
                   <Link
                     to={to}
-                    className="group flex items-center gap-2 text-sm text-t-text-sub hover:text-orange-500 transition-colors duration-200"
+                    className="group flex items-center gap-2 text-sm text-t-text-sub theme-hover transition-colors duration-200"
                   >
-                    <ChevronRight size={13} className="opacity-0 group-hover:opacity-100 -ml-4 group-hover:ml-0 transition-all duration-200 text-orange-500" />
+                    <ChevronRight size={13} className="opacity-0 group-hover:opacity-100 -ml-4 group-hover:ml-0 transition-all duration-200 theme-text-accent" />
                     {label}
                   </Link>
                 </li>
@@ -149,7 +149,7 @@ export default function Footer() {
 
           {/* ── COLONNE 3 : AIDE & RESSOURCES ── */}
           <div>
-            <h4 className="text-sm font-bold uppercase tracking-[0.15em] mb-6 border-l-2 border-orange-500 pl-3">
+            <h4 className="text-sm font-bold uppercase tracking-[0.15em] mb-6 border-l-2 theme-border pl-3">
               {t("Aide & Ressources")}
             </h4>
             <ul className="space-y-3">
@@ -163,9 +163,9 @@ export default function Footer() {
                 <li key={label}>
                   <Link
                     to={to}
-                    className="group flex items-center gap-2 text-sm text-t-text-sub hover:text-orange-500 transition-colors duration-200"
+                    className="group flex items-center gap-2 text-sm text-t-text-sub theme-hover transition-colors duration-200"
                   >
-                    <ChevronRight size={13} className="opacity-0 group-hover:opacity-100 -ml-4 group-hover:ml-0 transition-all duration-200 text-orange-500" />
+                    <ChevronRight size={13} className="opacity-0 group-hover:opacity-100 -ml-4 group-hover:ml-0 transition-all duration-200 theme-text-accent" />
                     {label}
                   </Link>
                 </li>

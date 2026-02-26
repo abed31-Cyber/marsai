@@ -154,10 +154,10 @@ export default function HeroSection() {
               </div>
               {/* Secondes */}
               <div className="flex flex-col items-center">
-                <span className="text-3xl md:text-4xl font-bold text-orange-500 tabular-nums tracking-tighter w-12 text-center">
+                <span className="text-3xl md:text-4xl font-bold theme-text-accent tabular-nums tracking-tighter w-12 text-center">
                   {String(timeLeft.seconds).padStart(2, '0')}
                 </span>
-                <span className="text-[10px] md:text-xs font-mono text-orange-500/80 uppercase tracking-widest mt-1">{t("Sec")}</span>
+                <span className="text-[10px] md:text-xs font-mono uppercase tracking-widest mt-1 theme-text-accent" style={{ opacity: 0.8 }}>{t("Sec")}</span>
               </div>
             </div>
           )}

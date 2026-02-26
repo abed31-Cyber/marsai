@@ -144,7 +144,7 @@ export default function Login() {
           <button
             type="submit"
             disabled={loading}
-            className="mt-4 flex w-full items-center justify-center rounded-2xl bg-orange-600 px-6 py-4 text-sm font-extrabold uppercase tracking-[0.12em] text-white hover:bg-orange-700 transition-colors shadow-[0_0_20px_rgba(234,88,12,0.3)]"
+            className="mt-4 flex w-full items-center justify-center rounded-2xl theme-btn theme-glow px-6 py-4 text-sm font-extrabold uppercase tracking-[0.12em] transition-colors"
           >
             {loading ? t("Connexion...") : t("Se connecter")}
           </button>

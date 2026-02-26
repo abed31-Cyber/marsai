@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import Footer from "../component/layout/Footer";
 import { toCompetitionFilm } from "../utils/competitionFilms";
 
+
 const toTimestamp = (value) => {
   if (!value) return 0;
   const date = new Date(value);

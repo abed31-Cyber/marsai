@@ -59,3 +59,40 @@ body *:not(input):not(textarea):not(select) {
 .theme-glow {
   box-shadow: 0 0 20px color-mix(in srgb, var(--theme-primary) 30%, transparent);
 }
+
+/* ─── Hover : texte prend la couleur primaire du thème ─── */
+.theme-hover { transition: color 0.3s ease; }
+.theme-hover:hover { color: var(--theme-primary) !important; }
+
+/* ─── Hover : bordure prend la couleur primaire du thème ─── */
+.theme-hover-border { transition: border-color 0.3s ease; }
+.theme-hover-border:hover { border-color: var(--theme-primary) !important; }
+
+/* ─── Hover : bouton icône (réseaux sociaux, etc.) → bg + bordure thème ─── */
+.theme-hover-icon-btn { transition: all 0.3s ease; }
+.theme-hover-icon-btn:hover {
+  background-color: var(--theme-primary) !important;
+  border-color: var(--theme-primary) !important;
+  color: var(--theme-button-text, #000) !important;
+}
+
+/* ─── Group-hover : enfants qui réagissent au hover du parent ─── */
+.group:hover .theme-on-group-hover { color: var(--theme-primary) !important; }
+.group:hover .theme-on-group-hover-border {
+  border-color: var(--theme-primary) !important;
+  background-color: color-mix(in srgb, var(--theme-primary) 10%, transparent) !important;
+}
+
+/* ─── Focus : inputs / champs de formulaire ─── */
+.theme-focus:focus,
+.theme-focus:focus-visible {
+  border-color: var(--theme-primary) !important;
+  outline: none !important;
+}
+
+/* ─── Badge / logo pill → fond couleur bouton du thème ─── */
+.theme-badge {
+  background-color: var(--theme-button-bg) !important;
+  color: var(--theme-button-text) !important;
+  box-shadow: 0 0 15px color-mix(in srgb, var(--theme-button-bg) 40%, transparent);
+}
