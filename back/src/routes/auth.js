@@ -48,19 +48,23 @@ const normalizeNamePart = (value, fallback, max = 80) => {
 };
 
 const buildDirectorDefaultsFromGoogle = (tokenInfo, email) => {
-  const localPart = String(email || 'google.user').split('@')[0] || 'google.user';
+  const localPart = String(email || 'user').split('@')[0] || 'user';
+  const localPartTokens = localPart
+    .split(/[._-]+/)
+    .map((token) => token.trim())
+    .filter(Boolean);
   const nameTokens = String(tokenInfo?.name || '')
     .trim()
     .split(/\s+/)
     .filter(Boolean);
 
   const guessedFirstName =
-    tokenInfo?.given_name || nameTokens[0] || localPart;
+    tokenInfo?.given_name || nameTokens[0] || localPartTokens[0] || localPart;
   const guessedLastName =
-    tokenInfo?.family_name || nameTokens.slice(1).join(' ') || 'Google';
+    tokenInfo?.family_name || nameTokens.slice(1).join(' ') || localPartTokens.slice(1).join(' ');
 
   return {
-    first_name: normalizeNamePart(guessedFirstName, 'Google'),
+    first_name: normalizeNamePart(guessedFirstName, 'User'),
     last_name: normalizeNamePart(guessedLastName, 'User'),
     country: 'Unknown',
     gender: 'other',
