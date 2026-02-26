@@ -208,6 +208,7 @@
   "Utilisateur supprimé avec succès.": "Utilisateur supprimé avec succès.",
   "Impossible de supprimer cet utilisateur.": "Impossible de supprimer cet utilisateur.",
   "Ajouter un compte": "Ajouter un compte",
+  "Suppression...": "Suppression...",
   "Protégé": "Protégé",
   "Google Auth non configuré (VITE_GOOGLE_CLIENT_ID manquant).": "Google Auth non configuré (VITE_GOOGLE_CLIENT_ID manquant).",
   "Client ID Google invalide. Vérifiez VITE_GOOGLE_CLIENT_ID.": "Client ID Google invalide. Vérifiez VITE_GOOGLE_CLIENT_ID.",

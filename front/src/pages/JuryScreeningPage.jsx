@@ -4,30 +4,41 @@ import { comiteStatusSchema, listNameSchema, safeId } from "../validation/schema
 import { t } from "@i18n";
 import toast from "react-hot-toast";
 import "./JuryScreeningPage.css";
+// import addNotification from "react-push-notification";
+
 
 import JuryPhotoManager from "../component/JuryPhotoManager";
 
 const normalizeStatus = (value) =>
-String(value ?? "").
-normalize("NFD").
-replace(/[\u0300-\u036f]/g, "").
-replace(/[_-]+/g, " ").
-replace(/\s+/g, " ").
-trim().
-toLowerCase();
+  String(value ?? "").
+    normalize("NFD").
+    replace(/[\u0300-\u036f]/g, "").
+    replace(/[_-]+/g, " ").
+    replace(/\s+/g, " ").
+    trim().
+    toLowerCase();
+
+const MOTIF_OPTIONS = [
+  { value: "violence", label: "Violence" },
+  { value: "spams", label: "Spams" },
+  { value: "haine", label: "Haine" },
+  { value: "racisme", label: "Racisme" },
+  { value: "sexisme", label: "Sexisme" },
+  { value: "pornographie", label: "Pornographie" },
+];
 
 const NOT_SEEN_STATUSES = new Set([
-"pending",
-"submitted",
-"not seen",
-"non visionnee",
-"non visionne"]
+  "pending",
+  "submitted",
+  "not seen",
+  "non visionnee",
+  "non visionne"]
 );
 const TO_DISCUSS_STATUSES = new Set([
-"to discuss",
-"to_discuss",
-"a discuter",
-"discussion"]
+  "to discuss",
+  "to_discuss",
+  "a discuter",
+  "discussion"]
 );
 const SELECTED_STATUSES = new Set(["selected", "selectionne", "selectionnee"]);
 const REFUSED_STATUSES = new Set(["rejected", "refused", "refuse", "refusee"]);
@@ -43,14 +54,14 @@ const getStatusGroup = (film) => {
 };
 
 const groupFilms = (films) =>
-films.reduce(
-  (acc, film) => {
-    const group = getStatusGroup(film);
-    acc[group].push(film);
-    return acc;
-  },
-  { notSeen: [], toDiscuss: [], selected: [], refused: [] }
-);
+  films.reduce(
+    (acc, film) => {
+      const group = getStatusGroup(film);
+      acc[group].push(film);
+      return acc;
+    },
+    { notSeen: [], toDiscuss: [], selected: [], refused: [] }
+  );
 
 const normalizeVideoUrl = (value) => {
   const raw = String(value ?? "").trim();
@@ -178,15 +189,15 @@ export default function JuryScreeningPage() {
   const navigate = useNavigate();
 
   const searchParams =
-  typeof window !== "undefined" ? new URLSearchParams(window.location.search) : new URLSearchParams();
+    typeof window !== "undefined" ? new URLSearchParams(window.location.search) : new URLSearchParams();
   const queryUserId = parseUserId(searchParams.get("user_id"));
   const storedUserId =
-  typeof window !== "undefined" ? parseUserId(localStorage.getItem("marsai_user_id")) : null;
+    typeof window !== "undefined" ? parseUserId(localStorage.getItem("marsai_user_id")) : null;
   const userId = queryUserId || storedUserId;
   const filmIdParamRaw = searchParams.get("film_id");
   const filmIdParam = Number.isFinite(Number(filmIdParamRaw)) ?
-  Number(filmIdParamRaw) :
-  null;
+    Number(filmIdParamRaw) :
+    null;
 
   useEffect(() => {
     if (!userId) return;
@@ -260,16 +271,16 @@ export default function JuryScreeningPage() {
 
   const visibleFilms = useMemo(() => {
     const base =
-    activeTab === "A_VOIR" ?
-    remainingFilms :
-    activeTab === "NOTES" ?
-    completedFilms :
-    films;
+      activeTab === "A_VOIR" ?
+        remainingFilms :
+        activeTab === "NOTES" ?
+          completedFilms :
+          films;
 
     if (!search) return base;
     const query = search.trim().toLowerCase();
     return base.filter((film) =>
-    String(film.title ?? "").toLowerCase().includes(query)
+      String(film.title ?? "").toLowerCase().includes(query)
     );
   }, [activeTab, remainingFilms, completedFilms, films, search]);
 
@@ -363,19 +374,19 @@ export default function JuryScreeningPage() {
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
       const resolvedList =
-      listMeta || lists.find((item) => item.id === safeListId);
+        listMeta || lists.find((item) => item.id === safeListId);
       setFilms((prev) =>
-      prev.map((film) =>
-      film.id === safeFilmId ?
-      {
-        ...film,
-        tri_list_id: safeListId,
-        tri_list_name: resolvedList?.name ?? null,
-        tri_list_is_default: resolvedList?.is_default ?? false,
-        selection_status: "TO_DISCUSS"
-      } :
-      film
-      )
+        prev.map((film) =>
+          film.id === safeFilmId ?
+            {
+              ...film,
+              tri_list_id: safeListId,
+              tri_list_name: resolvedList?.name ?? null,
+              tri_list_is_default: resolvedList?.is_default ?? false,
+              selection_status: "TO_DISCUSS"
+            } :
+            film
+        )
       );
       await fetchLists();
       setListModalOpen(false);
@@ -410,17 +421,17 @@ export default function JuryScreeningPage() {
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
       setFilms((prev) =>
-      prev.map((film) =>
-      film.id === selectedFilm.id ?
-      {
-        ...film,
-        tri_list_id: defaultList?.id ?? null,
-        tri_list_name: defaultList?.name ?? null,
-        tri_list_is_default: defaultList?.is_default ?? false,
-        selection_status: "TO_DISCUSS"
-      } :
-      film
-      )
+        prev.map((film) =>
+          film.id === selectedFilm.id ?
+            {
+              ...film,
+              tri_list_id: defaultList?.id ?? null,
+              tri_list_name: defaultList?.name ?? null,
+              tri_list_is_default: defaultList?.is_default ?? false,
+              selection_status: "TO_DISCUSS"
+            } :
+            film
+        )
       );
       await fetchLists();
     } catch (err) {
@@ -483,17 +494,17 @@ export default function JuryScreeningPage() {
 
       const currentDefault = lists.find((list) => list.is_default);
       setFilms((prev) =>
-      prev.map((film) =>
-      film.tri_list_id === safeListId ?
-      {
-        ...film,
-        tri_list_id: currentDefault?.id ?? null,
-        tri_list_name: currentDefault?.name ?? null,
-        tri_list_is_default: currentDefault?.is_default ?? false,
-        selection_status: "TO_DISCUSS"
-      } :
-      film
-      )
+        prev.map((film) =>
+          film.tri_list_id === safeListId ?
+            {
+              ...film,
+              tri_list_id: currentDefault?.id ?? null,
+              tri_list_name: currentDefault?.name ?? null,
+              tri_list_is_default: currentDefault?.is_default ?? false,
+              selection_status: "TO_DISCUSS"
+            } :
+            film
+        )
       );
 
       await fetchLists();
@@ -502,61 +513,61 @@ export default function JuryScreeningPage() {
     }
   };
 
- const handleUpdateStatus = async (status) => {
-  if (!selectedFilm) return;
-  setError("");
+  const handleUpdateStatus = async (status) => {
+    if (!selectedFilm) return;
+    setError("");
 
-  const statusResult = comiteStatusSchema.safeParse({ status });
-  if (!statusResult.success) {
-    setError(statusResult.error.issues?.[0]?.message || t("Statut invalide."));
-    return;
-  }
+    const statusResult = comiteStatusSchema.safeParse({ status });
+    if (!statusResult.success) {
+      setError(statusResult.error.issues?.[0]?.message || t("Statut invalide."));
+      return;
+    }
 
-  const filmIdResult = safeId.safeParse(selectedFilm.id);
-  if (!filmIdResult.success) {
-    setError(t("Film invalide."));
-    return;
-  }
+    const filmIdResult = safeId.safeParse(selectedFilm.id);
+    if (!filmIdResult.success) {
+      setError(t("Film invalide."));
+      return;
+    }
 
-  const safeStatus = statusResult.data.status;
-  const safeFilmId = filmIdResult.data;
+    const safeStatus = statusResult.data.status;
+    const safeFilmId = filmIdResult.data;
 
-  try {
-    const response = await fetch(`/api/comite-films/${safeFilmId}/status`, {
-      method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-        "x-user-id": userId
-      },
-      body: JSON.stringify({ status: safeStatus })
-    });
+    try {
+      const response = await fetch(`/api/comite-films/${safeFilmId}/status`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          "x-user-id": userId
+        },
+        body: JSON.stringify({ status: safeStatus })
+      });
 
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
-    setFilms((prev) =>
-      prev.map((film) =>
-        film.id === safeFilmId
-          ? {
+      setFilms((prev) =>
+        prev.map((film) =>
+          film.id === safeFilmId
+            ? {
               ...film,
               selection_status: safeStatus.toUpperCase(),
               tri_list_id: null,
               tri_list_name: null,
               tri_list_is_default: false
             }
-          : film
-      )
-    );
+            : film
+        )
+      );
 
-    if (safeStatus === "selected") toast.success(t("Film sélectionné"));
-    if (safeStatus === "refused") toast.success(t("Film refusé"));
-  } catch (e) {
-    toast.error(t("Action impossible"));
-    setError(e.message || t("Erreur lors de la mise à jour du statut"));
-  }
-};
+      if (safeStatus === "selected") toast.success(t("Film sélectionné"));
+      if (safeStatus === "refused") toast.success(t("Film refusé"));
+    } catch (e) {
+      toast.error(t("Action impossible"));
+      setError(e.message || t("Erreur lors de la mise à jour du statut"));
+    }
+  };
 
-      
-    
+
+
 
   const handleSaveReview = async () => {
     if (!selectedFilm) return;
@@ -603,35 +614,35 @@ export default function JuryScreeningPage() {
     setIsFast(true);
   };
 
-const handlePressEnd = () => {
-  if (isYoutubeSource) return;
-  setPlaybackRate(1);
-  setIsFast(false);
-};
+  const handlePressEnd = () => {
+    if (isYoutubeSource) return;
+    setPlaybackRate(1);
+    setIsFast(false);
+  };
 
-const filmCountLabel = remainingFilms.length || 0;
-const videoCandidates = useMemo(
-  () => buildVideoCandidates(selectedFilm),
-  [selectedFilm?.id, selectedFilm?.video_file_url]
-);
-const videoUrl = videoCandidates[videoSourceIndex] || "";
-const youtubeVideoId = useMemo(() => extractYouTubeVideoId(videoUrl), [videoUrl]);
-const isYoutubeSource = Boolean(youtubeVideoId);
-const youtubeEmbedUrl = youtubeVideoId
-  ? `https://www.youtube.com/embed/${youtubeVideoId}?rel=0&modestbranding=1&playsinline=1`
-  : "";
-
-const handleVideoError = useCallback(() => {
-  setVideoReady(false);
-  setVideoLoadError("");
-  if (videoSourceIndex + 1 < videoCandidates.length) {
-    setVideoSourceIndex(videoSourceIndex + 1);
-    return;
-  }
-  setVideoLoadError(
-    t("Impossible de lire cette vidéo. Vérifiez le lien YouTube ou le fichier uploadé. L'intégration YouTube peut aussi être désactivée par le propriétaire de la vidéo.")
+  const filmCountLabel = remainingFilms.length || 0;
+  const videoCandidates = useMemo(
+    () => buildVideoCandidates(selectedFilm),
+    [selectedFilm?.id, selectedFilm?.video_file_url]
   );
-}, [videoCandidates.length, videoSourceIndex]);
+  const videoUrl = videoCandidates[videoSourceIndex] || "";
+  const youtubeVideoId = useMemo(() => extractYouTubeVideoId(videoUrl), [videoUrl]);
+  const isYoutubeSource = Boolean(youtubeVideoId);
+  const youtubeEmbedUrl = youtubeVideoId
+    ? `https://www.youtube.com/embed/${youtubeVideoId}?rel=0&modestbranding=1&playsinline=1`
+    : "";
+
+  const handleVideoError = useCallback(() => {
+    setVideoReady(false);
+    setVideoLoadError("");
+    if (videoSourceIndex + 1 < videoCandidates.length) {
+      setVideoSourceIndex(videoSourceIndex + 1);
+      return;
+    }
+    setVideoLoadError(
+      t("Impossible de lire cette vidéo. Vérifiez le lien YouTube ou le fichier uploadé. L'intégration YouTube peut aussi être désactivée par le propriétaire de la vidéo.")
+    );
+  }, [videoCandidates.length, videoSourceIndex]);
 
   useEffect(() => {
     setVideoReady(false);
@@ -672,6 +683,29 @@ const handleVideoError = useCallback(() => {
     }
   }, [isYoutubeSource, playbackRate, videoUrl]);
 
+    const [formData, setFormData] = useState({
+    role: "Violence",
+  });
+  const handleChange = (event) =>{
+     const { name, value } = event.target;
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+
+    addNotification({
+      title:'test',
+      message:"Cette vidéo n'est pas accepter",
+      duration:4000,
+      native:true,
+    })
+
+
+
+
+    console.log(value)
+  }
+
   return (
     <div className="jury-screening-page min-h-screen w-full font-['Outfit']" style={{ backgroundColor: 'var(--theme-bg-deep)', color: 'var(--theme-text-primary)' }}>
       <div className="jury-screening-shell mx-auto max-w-330 px-4 py-6">
@@ -679,9 +713,9 @@ const handleVideoError = useCallback(() => {
           <button
             type="button"
             onClick={() =>
-            userId ?
-            navigate(`/comite?user_id=${encodeURIComponent(userId)}`) :
-            navigate("/comite")
+              userId ?
+                navigate(`/comite?user_id=${encodeURIComponent(userId)}`) :
+                navigate("/comite")
             }
             className="jury-btn jury-btn-outline group inline-flex items-center gap-2 px-3 py-2 text-sm font-semibold text-t-text">
 
@@ -690,7 +724,6 @@ const handleVideoError = useCallback(() => {
             </span>
             <span className="hidden sm:inline tracking-widest">{t("RETOUR")}</span>
           </button>
-
           <div className="flex items-center">
             <span className="inline-flex items-center rounded-xl border border-cyan-400/30 bg-t-bg-alt/80 px-4 py-2 text-sm font-black tracking-[0.24em] text-white shadow-[0_0_24px_rgba(0,242,255,0.18)] font-['Orbitron']">
               MARS<span className="text-t-primary">.AI</span>
@@ -770,19 +803,19 @@ const handleVideoError = useCallback(() => {
                 active={activeTab === "A_VOIR"}
                 onClick={() => setActiveTab("A_VOIR")}>
                 {t("\xC0 \xC9VALUER")}
-              
+
               </TabButton>
               <TabButton
                 active={activeTab === "NOTES"}
                 onClick={() => setActiveTab("NOTES")}>
                 {t("D\xC9CID\xC9S")}
-              
+
               </TabButton>
               <TabButton
                 active={activeTab === "TOUS"}
                 onClick={() => setActiveTab("TOUS")}>
                 {t("TOUS")}
-              
+
               </TabButton>
             </div>
 
@@ -790,13 +823,13 @@ const handleVideoError = useCallback(() => {
             <div className="mt-4 text-xs uppercase tracking-widest text-t-text-sub">
                 {t("Chargement...")}
               </div> :
-            null}
+              null}
 
             {error ?
-            <div className="mt-4 rounded-xl bg-red-50 px-3 py-2 text-xs font-semibold text-red-600">
+              <div className="mt-4 rounded-xl bg-red-50 px-3 py-2 text-xs font-semibold text-red-600">
                 {error}
               </div> :
-            null}
+              null}
 
             <div className="mt-4 space-y-3">
               {visibleFilms.length === 0 ?
@@ -821,16 +854,16 @@ const handleVideoError = useCallback(() => {
                       <div className="flex items-center gap-3">
                         <div className="h-14 w-14 overflow-hidden rounded-xl bg-slate-200 ring-1 ring-black/5">
                           {film.poster_url ?
-                        <img
-                          src={film.poster_url}
-                          alt=""
-                          className="h-full w-full object-cover" /> :
+                            <img
+                              src={film.poster_url}
+                              alt=""
+                              className="h-full w-full object-cover" /> :
 
 
                         <div className="flex h-full w-full items-center justify-center text-xs text-t-text-sub">
                               {t("N/A")}
                             </div>
-                        }
+                          }
                         </div>
                         <div className="min-w-0">
                           <div className="truncate text-sm font-extrabold">
@@ -848,7 +881,7 @@ const handleVideoError = useCallback(() => {
                       </div>
                     </button>);
 
-              })
+                })
               }
             </div>
           </aside>
@@ -868,7 +901,7 @@ const handleVideoError = useCallback(() => {
                 </h1>
                 <p className="mt-3 max-w-xl text-sm font-medium text-t-muted">
                   {t("S\xE9lectionnez un film dans la file d'attente \xE0 gauche pour commencer\n                  le visionnage et attribuer une note.")}
-                
+
                 </p>
 
                 <div className="mt-6 flex w-full max-w-2xl items-center justify-between px-4">
@@ -887,77 +920,77 @@ const handleVideoError = useCallback(() => {
             </section>
 
             {hasReviewableFilm ?
-            <section className="jury-card jury-player-card overflow-hidden rounded-3xl bg-slate-100 shadow-sm ring-1 ring-slate-200">
+              <section className="jury-card jury-player-card overflow-hidden rounded-3xl bg-slate-100 shadow-sm ring-1 ring-slate-200">
                 <div
-                className="relative aspect-16/7 w-full"
-                onPointerDown={handlePressStart}
-                onPointerUp={handlePressEnd}
-                onPointerLeave={handlePressEnd}
-                onPointerCancel={handlePressEnd}>
+                  className="relative aspect-16/7 w-full"
+                  onPointerDown={handlePressStart}
+                  onPointerUp={handlePressEnd}
+                  onPointerLeave={handlePressEnd}
+                  onPointerCancel={handlePressEnd}>
 
                   {videoUrl && !videoLoadError ?
-                  isYoutubeSource ?
-                  <iframe
-                    title={selectedFilm?.title || t("video")}
-                    src={youtubeEmbedUrl}
-                    className="absolute inset-0 h-full w-full"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    referrerPolicy="strict-origin-when-cross-origin"
-                    allowFullScreen
-                    onLoad={() => setVideoReady(true)} /> :
-                  <video
-                    ref={videoRef}
-                    src={videoUrl}
-                    className="absolute inset-0 h-full w-full"
-                    controls
-                    preload="metadata"
-                    playsInline
-                    onLoadedData={() => setVideoReady(true)}
-                    onCanPlay={() => setVideoReady(true)}
-                    onError={handleVideoError} /> :
+                    isYoutubeSource ?
+                      <iframe
+                        title={selectedFilm?.title || t("video")}
+                        src={youtubeEmbedUrl}
+                        className="absolute inset-0 h-full w-full"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        referrerPolicy="strict-origin-when-cross-origin"
+                        allowFullScreen
+                        onLoad={() => setVideoReady(true)} /> :
+                      <video
+                        ref={videoRef}
+                        src={videoUrl}
+                        className="absolute inset-0 h-full w-full"
+                        controls
+                        preload="metadata"
+                        playsInline
+                        onLoadedData={() => setVideoReady(true)}
+                        onCanPlay={() => setVideoReady(true)}
+                        onError={handleVideoError} /> :
 
 
-                  <img
-                    alt={t("video")}
-                    className="absolute inset-0 h-full w-full object-cover"
-                    src="https://images.unsplash.com/photo-1529421306624-4f0c9b7b6222?auto=format&fit=crop&w=1600&q=70" />
+                    <img
+                      alt={t("video")}
+                      className="absolute inset-0 h-full w-full object-cover"
+                      src="https://images.unsplash.com/photo-1529421306624-4f0c9b7b6222?auto=format&fit=crop&w=1600&q=70" />
 
                   }
                   <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/15 via-transparent to-transparent" />
 
                   {isFast && !isYoutubeSource ?
-                  <div className="pointer-events-none absolute left-4 top-4 rounded-full bg-black/70 px-3 py-1 text-xs font-bold uppercase tracking-widest text-white">
+                    <div className="pointer-events-none absolute left-4 top-4 rounded-full bg-black/70 px-3 py-1 text-xs font-bold uppercase tracking-widest text-white">
                       {t("x2")}
                     </div> :
-                  null}
+                    null}
 
                   {!videoUrl || videoLoadError ?
-                  <div className="absolute inset-0 grid place-items-center">
+                    <div className="absolute inset-0 grid place-items-center">
                       <div className="grid h-16 w-24 place-items-center rounded-2xl bg-red-500/90 shadow-[0_12px_24px_rgba(0,0,0,0.18)] ring-1 ring-white/30">
                         <TrianglePlay className="h-7 w-7 text-white" />
                       </div>
                     </div> :
-                  null}
+                    null}
                 </div>
                 {videoLoadError ?
-                <div className="border-t border-red-100 bg-red-50 px-4 py-3 text-xs font-semibold text-red-700">
+                  <div className="border-t border-red-100 bg-red-50 px-4 py-3 text-xs font-semibold text-red-700">
                     {videoLoadError}
                     {videoUrl ?
-                    <p className="mt-2 break-all font-mono text-[11px] text-red-600/90">
+                      <p className="mt-2 break-all font-mono text-[11px] text-red-600/90">
                         {t("Source")}: {videoUrl}
                       </p> :
-                    null}
+                      null}
                     {/^https?:\/\//i.test(videoUrl || "") ?
-                    <a
-                      href={videoUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="mt-2 inline-block text-[11px] font-bold underline underline-offset-2 hover:text-red-800">
+                      <a
+                        href={videoUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="mt-2 inline-block text-[11px] font-bold underline underline-offset-2 hover:text-red-800">
                         {t("Ouvrir la vidéo dans un nouvel onglet")}
                       </a> :
-                    null}
+                      null}
                   </div> :
-                null}
+                  null}
               </section> :
             <section className="jury-card rounded-3xl p-8 ring-1 ring-slate-200">
                 <div className="flex min-h-52 flex-col items-center justify-center rounded-2xl border border-dashed border-white/15 bg-white/2 text-center">
@@ -970,6 +1003,19 @@ const handleVideoError = useCallback(() => {
                 </div>
               </section>
             }
+            <p>Signalez</p>
+            <select
+            onChange={handleChange}>
+
+            {MOTIF_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+            </select>
+
+
+
 
             <section className="jury-card jury-eval-card rounded-3xl bg-slate-100 p-7 shadow-sm ring-1 ring-slate-200">
               <div className="flex items-start justify-between gap-4">
@@ -980,8 +1026,7 @@ const handleVideoError = useCallback(() => {
                   <div className="mt-2 inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-widest text-blue-600">
                     <GlobeIcon className="h-4 w-4" />
                     {selectedFilm?.director_last_name ?
-                    `${selectedFilm.director_first_name ?? ""} ${
-                    selectedFilm.director_last_name}` : t("\xC9quipe de r\xE9alisation")
+                      `${selectedFilm.director_first_name ?? ""} ${selectedFilm.director_last_name}` : t("\xC9quipe de r\xE9alisation")
 
                     }
                   </div>
@@ -1014,7 +1059,7 @@ const handleVideoError = useCallback(() => {
 
                 <div className="mt-2 flex justify-between px-0.5 text-xs font-bold text-t-muted">
                   {Array.from({ length: 11 }, (_, i) =>
-                  <span key={i}>{i}</span>
+                    <span key={i}>{i}</span>
                   )}
                 </div>
               </div>
@@ -1058,16 +1103,16 @@ const handleVideoError = useCallback(() => {
               </div>
 
               {reviewError ?
-              <div className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-xs font-semibold text-red-600">
+                <div className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-xs font-semibold text-red-600">
                   {reviewError}
                 </div> :
-              null}
+                null}
 
               {reviewStatus ?
-              <div className="mt-4 rounded-xl bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-600">
+                <div className="mt-4 rounded-xl bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-600">
                   {reviewStatus}
                 </div> :
-              null}
+                null}
 
               <div className="mt-7 flex flex-wrap justify-center gap-6">
                 <button
@@ -1075,14 +1120,14 @@ const handleVideoError = useCallback(() => {
                   onClick={handleSaveReview}
                   disabled={reviewSaving || !selectedFilm}
                   className="jury-btn jury-btn-primary min-w-47.5 px-6 py-4 text-sm">
-                  {t("VALIDER")} 
+                  {t("VALIDER")}
                   <br /> {t("MA")} <br /> {t("NOTE")}
                 </button>
 
                 <button
                   type="button"
                   className="jury-btn jury-btn-neutral min-w-47.5 px-6 py-4 text-sm">
-                  {t("VISIONNER")} 
+                  {t("VISIONNER")}
                   <br /> {t("LE")} <br /> {t("SUIVANT")}
                 </button>
               </div>
@@ -1104,7 +1149,7 @@ const handleVideoError = useCallback(() => {
                   onClick={() => handleUpdateStatus("selected")}
                   className="jury-btn jury-btn-success px-6 py-3 text-sm">
                   {t("S\xC9LECTIONNER")}
-                
+
                 </button>
 
                 <button
@@ -1112,15 +1157,15 @@ const handleVideoError = useCallback(() => {
                   onClick={() => handleUpdateStatus("refused")}
                   className="jury-btn jury-btn-danger px-6 py-3 text-sm">
                   {t("REFUSER")}
-                
+
                 </button>
 
                 {customLists.map((list) =>
-                <button
-                  key={list.id}
-                  type="button"
-                  onClick={() => handleAssignList(list.id)}
-                  className="jury-btn jury-btn-neutral px-5 py-3 text-xs">
+                  <button
+                    key={list.id}
+                    type="button"
+                    onClick={() => handleAssignList(list.id)}
+                    className="jury-btn jury-btn-neutral px-5 py-3 text-xs">
 
                     {list.name}
                   </button>
@@ -1131,19 +1176,19 @@ const handleVideoError = useCallback(() => {
                   onClick={() => setListModalOpen(true)}
                   className="jury-btn jury-btn-outline px-5 py-3 text-xs">
                   {t("+ Nouvelle liste")}
-                
+
                 </button>
               </div>
 
               {selectedFilm?.tri_list_id && !selectedFilm?.tri_list_is_default ?
-              <button
-                type="button"
-                onClick={handleRemoveFromList}
-                className="jury-btn jury-btn-outline mt-4 px-4 py-2 text-xs font-semibold">
+                <button
+                  type="button"
+                  onClick={handleRemoveFromList}
+                  className="jury-btn jury-btn-outline mt-4 px-4 py-2 text-xs font-semibold">
                   {t("Retirer de cette liste (retour \xE0 \"\xC0 discuter\")")}
-                
-              </button> :
-              null}
+
+                </button> :
+                null}
             </section>
           </main>
         </div>
@@ -1159,25 +1204,55 @@ const handleVideoError = useCallback(() => {
                   {t("Placez le film dans une liste personnalis\xE9e ou revenez \xE0 la liste \"\xC0 discuter\".")}
                 </p>
               </div>
-              <button
-              type="button"
-              onClick={() => setListModalOpen(false)}
-              className="jury-btn jury-btn-outline jury-modal-close rounded-full px-3 py-1 text-xs font-semibold">
-                {t("Fermer")}
-              
-            </button>
-            </div>
 
-            <div className="mt-6 space-y-3">
-              {lists.map((list) =>
-            <div
-              key={list.id}
-              className="jury-modal-row flex items-center justify-between rounded-xl border border-slate-200 px-4 py-3">
+              <div className="mt-6 space-y-3">
+                {lists.map((list) =>
+                  <div
+                    key={list.id}
+                    className="jury-modal-row flex items-center justify-between rounded-xl border border-slate-200 px-4 py-3">
+
+                    <button
+                      type="button"
+                      onClick={() => handleAssignList(list.id)}
+                      className="text-left">
+
+                      <div className="text-sm font-semibold">
+                        {list.name} {list.is_default ? t("(par d\xE9faut)") : ""}
+                      </div>
+                      <div className="text-[11px] uppercase tracking-[0.2em] text-slate-400">
+                        {list.film_count ?? 0} {t("film")}{(list.film_count ?? 0) > 1 ? t("s") : ""}
+                      </div>
+                    </button>
+                    {!list.is_default ?
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteList(list.id)}
+                        className="jury-btn jury-btn-danger px-3 py-1 text-[11px] font-semibold">
+                        {t("Supprimer")}
+
+                      </button> :
+                      null}
+                  </div>
+                )}
+              </div>
+
+              <div className="mt-6">
+                <label className="text-xs font-semibold uppercase tracking-widest text-slate-400">
+                  {t("Nouvelle liste")}
+                </label>
+                <div className="mt-2 flex gap-2">
+                  <input
+                    type="text"
+                    value={newListName}
+                    onChange={(event) => setNewListName(event.target.value)}
+                    className="jury-field w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300"
+                    placeholder={t("Nom de la liste")} />
 
                   <button
-                type="button"
-                onClick={() => handleAssignList(list.id)}
-                className="text-left">
+                    type="button"
+                    onClick={handleCreateList}
+                    className="jury-btn jury-btn-primary px-4 py-3 text-xs">
+                    {t("Cr\xE9er")}
 
                     <div className="text-sm font-semibold">
                       {list.name} {list.is_default ? t("(par d\xE9faut)") : ""}
@@ -1186,15 +1261,6 @@ const handleVideoError = useCallback(() => {
                       {list.film_count ?? 0} {t("film")}{(list.film_count ?? 0) > 1 ? t("s") : ""}
                     </div>
                   </button>
-                  {!list.is_default ?
-              <button
-                type="button"
-                onClick={() => handleDeleteList(list.id)}
-                className="jury-btn jury-btn-danger px-3 py-1 text-[11px] font-semibold">
-                      {t("Supprimer")}
-                    
-              </button> :
-              null}
                 </div>
             )}
             </div>
@@ -1220,10 +1286,10 @@ const handleVideoError = useCallback(() => {
               </button>
               </div>
             </div>
-          </div>
-        </div> :
-      null}
-    </div>);
+          </div> :
+          null
+      }
+    </div >);
 
 }
 

@@ -8,7 +8,7 @@ import { DataTypes } from 'sequelize';
 const createNotification = (sequelize) => {
   const Notification = sequelize.define(
     'Notification',
-    {
+    { 
       id: {
         type: DataTypes.INTEGER,
         primaryKey: true,

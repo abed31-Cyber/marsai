@@ -36,6 +36,7 @@ export default function Createrole() {
       ...prev,
       [name]: value,
     }));
+    
   };
 
   const handleSubmit = async (event) => {
