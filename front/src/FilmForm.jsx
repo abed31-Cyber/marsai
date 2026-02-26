@@ -9,6 +9,7 @@ import { t } from "@i18n";
 import { Link } from "react-router";
 import InternalRegulations from "./component/sharedComponent/internalRegulations";
 import { getCountryOptions, isKnownCountryValue } from "./constants/countries.js";
+import LanguageSwitch from "./component/layout/LanguageSwitch";
 
 
 
@@ -774,6 +775,7 @@ export default function FilmSubmissionForm() {
 
   return (
     <div className="min-h-screen bg-t-bg-deep font-system text-t-text selection:bg-t-info/30">
+      <LanguageSwitch />
       <section className="relative min-h-90 overflow-hidden sm:min-h-100">
         <div className="absolute inset-0 bg-[linear-gradient(135deg,#1C398E_0%,#59168B_50%,#000000_100%)]" />
         <div className="absolute inset-0 bg-[linear-gradient(180deg,#050505_0%,rgba(0,0,0,0)_100%)]" />

@@ -7,13 +7,13 @@ export default function NewslettersLayout() {
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState(null); // null, { type: 'success' | 'error', text: '' }
   const [loading, setLoading] = useState(false);
-  const { i18n } = useTranslation();
+  const { i18n, t } = useTranslation();
 
   const handleSubmit = async (e) => {
     e.preventDefault(); // Empêche le rechargement de la page
     
     if (!email.trim()) {
-      setMessage({ type: 'error', text: "Veuillez entrer un email valide." });
+      setMessage({ type: 'error', text: t("Veuillez entrer un email valide.") });
       return;
     }
 
@@ -43,7 +43,7 @@ export default function NewslettersLayout() {
         method: "POST"
       })
 
-      setMessage({ type: 'success', text: "Inscription réussie ! Merci." });
+      setMessage({ type: 'success', text: t("Inscription réussie ! Merci.") });
       setEmail(""); // Vide le champ (grâce à value={email})
 
     } catch (error) {
@@ -51,9 +51,9 @@ export default function NewslettersLayout() {
       const errorResponse = error.response?.data?.error;
       
       if (errorResponse === 'EMAIL_ALREADY_REGISTERED' || error.response?.status === 409) {
-        setMessage({ type: 'error', text: "Cet email est déjà inscrit." });
+        setMessage({ type: 'error', text: t("Cet email est déjà inscrit.") });
       } else {
-        setMessage({ type: 'error', text: "Service indisponible, réessayez plus tard." });
+        setMessage({ type: 'error', text: t("Service indisponible, réessayez plus tard.") });
       }
     } finally {
       setLoading(false);
@@ -63,7 +63,7 @@ export default function NewslettersLayout() {
   return (
     <div>
       <h4 className="font-bold mb-6 text-sm uppercase tracking-wider text-white border-l-2 theme-border pl-3">
-        Restez informé
+        {t("Restez informé")}
       </h4>
 
       {/* Utilisation d'une balise form pour gérer la touche "Entrée" */}
@@ -74,7 +74,7 @@ export default function NewslettersLayout() {
             required
             value={email} // Indispensable pour vider le champ après envoi
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="Votre email"
+            placeholder={t("Votre email")}
             disabled={loading}
             className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg focus:outline-none theme-focus text-sm text-white placeholder-slate-500 transition-all disabled:opacity-50"
           />
@@ -88,10 +88,10 @@ export default function NewslettersLayout() {
           {loading ? (
             <>
               <Loader2 size={16} className="animate-spin" />
-              Envoi...
+              {t("Envoi...")}
             </>
           ) : (
-            "S'inscrire"
+            t("S'inscrire (newsletter)")
           )}
         </button>
 

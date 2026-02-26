@@ -13,6 +13,14 @@ export default function VenueSection() {
   const { t } = useTranslation();
   const { siteData } = useSiteContent();
   const sectionRef = useScrollReveal();
+  const translateVenueLine = (line) => {
+    const safeLine = String(line ?? "").trim();
+    const normalized = safeLine.toLowerCase();
+    if (normalized === "la" || normalized === "plateforme" || normalized === "la plateforme") {
+      return safeLine;
+    }
+    return t(safeLine);
+  };
 
   return (
     <section
@@ -52,7 +60,7 @@ export default function VenueSection() {
                           : {}
                       }
                     >
-                      {t(line)}
+                      {translateVenueLine(line)}
                     </span>
                     {i === 0 && <br />}
                   </React.Fragment>
@@ -61,14 +69,14 @@ export default function VenueSection() {
             ) : (
               <h2 className="text-4xl md:text-6xl font-black uppercase tracking-tighter mb-6"
                   style={{ color: "var(--theme-text-primary)" }}>
-                {t("La")} <br />
+                La <br />
                 <span
                   className="text-transparent bg-clip-text"
                   style={{
                     backgroundImage: `linear-gradient(to right, var(--theme-primary), var(--theme-accent))`,
                   }}
                 >
-                  {t("Plateforme")}
+                  Plateforme
                 </span>
               </h2>
             )}
