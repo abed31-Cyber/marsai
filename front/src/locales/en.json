@@ -750,5 +750,20 @@
   "Liste": "List",
   "FILMS À NOTER": "FILMS TO NOTE",
   "Source": "Source",
-  "Ouvrir la vidéo dans un nouvel onglet": "Open the video in a new tab"
+  "Ouvrir la vidéo dans un nouvel onglet": "Open the video in a new tab",
+  "Session admin invalide. Reconnectez-vous.": "Session admin invalide. Reconnect.",
+  "Supprimer définitivement cet utilisateur ? Cette action est irréversible.": "Permanently delete this user? This action is irreversible.",
+  "Utilisateur supprimé avec succès.": "User deleted successfully.",
+  "Impossible de supprimer cet utilisateur.": "Unable to remove this user.",
+  "Ajouter un compte": "Add an account",
+  "Suppression...": "Suppression...",
+  "Protégé": "Protected",
+  "Compte créé avec succès.": "Account successfully created.",
+  "Erreur lors de la création du compte.": "Error when creating the account.",
+  "Comité ou réalisateur": "Committee or director",
+  "Retour": "Return",
+  "Mot de passe temporaire": "Temporary password",
+  "Rôle": "Role",
+  "Création...": "Creation...",
+  "Créer le compte": "Create the account"
 }
