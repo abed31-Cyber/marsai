@@ -95,7 +95,7 @@ export default function Createrole() {
                   {t("Créer un compte")}
                 </h1>
                 <p className="font-mono text-xs text-slate-500">
-                  {t("Comité ou réalisateur")}
+                  {t("Comité,réalisateur ou admin")}
                 </p>
               </div>
             </div>

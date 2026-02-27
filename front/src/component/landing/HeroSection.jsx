@@ -21,6 +21,16 @@ export default function HeroSection() {
   const handleParticipate = () => {
     navigate("/register");
   };
+  const handleLearnMore = () => {
+    if (typeof window === "undefined") return;
+    const target = document.getElementById("home-objectives") || document.getElementById("home-more");
+    if (!target) {
+      window.scrollBy({ top: Math.round(window.innerHeight * 0.7), behavior: "smooth" });
+      return;
+    }
+    const y = target.getBoundingClientRect().top + window.scrollY - 90;
+    window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+  };
 
   const [timeLeft, setTimeLeft] = useState({
     days: 0,
@@ -174,7 +184,12 @@ export default function HeroSection() {
             <ArrowRight className="w-5 h-5" />
           </button>
 
-          <button className="w-full sm:w-auto px-8 py-4 border backdrop-blur-md rounded-full font-medium hover:opacity-80 transition-all duration-300 flex items-center justify-center gap-2" style={{ backgroundColor: 'var(--theme-overlay)', borderColor: 'var(--theme-border)', color: 'var(--theme-text-primary)' }}>
+          <button
+            type="button"
+            onClick={handleLearnMore}
+            className="w-full sm:w-auto px-8 py-4 border backdrop-blur-md rounded-full font-medium hover:opacity-80 transition-all duration-300 flex items-center justify-center gap-2"
+            style={{ backgroundColor: 'var(--theme-overlay)', borderColor: 'var(--theme-border)', color: 'var(--theme-text-primary)' }}
+          >
             <Info className="w-5 h-5" />
             <span>{t("En savoir plus")}</span>
           </button>

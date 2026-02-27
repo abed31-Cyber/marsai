@@ -68,7 +68,7 @@ export default function CompetitionPreview() {
   };
 
   return (
-    <section ref={revealRef} className="relative w-full py-24 overflow-hidden scroll-reveal" style={{ backgroundColor: 'var(--theme-bg-deep)', color: 'var(--theme-text-primary)' }}>
+    <section id="home-more" ref={revealRef} className="relative w-full py-24 overflow-hidden scroll-reveal" style={{ backgroundColor: 'var(--theme-bg-deep)', color: 'var(--theme-text-primary)' }}>
       <div className="absolute left-[-10%] top-1/2 w-[400px] h-[400px] bg-orange-500/10 rounded-full blur-[120px] pointer-events-none" />
 
       <div className="container mx-auto px-6 relative">

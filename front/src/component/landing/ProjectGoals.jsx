@@ -47,7 +47,7 @@ export default function ProjectGoals() {
     : defaultGoals;
 
   return (
-    <section ref={sectionRef} className="relative w-full py-24 scroll-reveal" style={{ backgroundColor: 'var(--theme-bg-deep)', color: 'var(--theme-text-primary)' }}>
+    <section id="home-objectives" ref={sectionRef} className="relative w-full py-24 scroll-reveal" style={{ backgroundColor: 'var(--theme-bg-deep)', color: 'var(--theme-text-primary)' }}>
       <div className="container mx-auto px-6">
         
         {/* Titre de section */}
