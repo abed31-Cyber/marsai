@@ -523,7 +523,7 @@ export default function FilmDetail() {
               id="film-share-panel"
               className="w-full max-w-[380px] max-h-[calc(100%-3rem)] overflow-y-auto"
             >
-              <YoutubeShare film={film} />
+              <YoutubeShare film={film} onClose={() => setShowSharePanel(false)} />
             </div>
           </div>
         ) : null}

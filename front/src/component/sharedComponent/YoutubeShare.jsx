@@ -240,7 +240,7 @@ const YouTubeShare = ({ film, onClose }) => {
 
         {/* Lien YouTube Direct */}
         {shareData.youtubeUrl && (
-          <div className="mb-6 mt-5 p-4 boreder border-arond bg-red-50 bounded-lg">
+          <div className="mb-4 mt-3 p-3 rounded bg-red-50 bounded-lg">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-4">
                 <svg className="w-8 h-8 text-red-600" fill="currentColor" viewBox="0 0 24 24">
@@ -285,7 +285,7 @@ const YouTubeShare = ({ film, onClose }) => {
         )}
 
         {/* Grille des réseaux sociaux */}
-        <div className="grid grid-cols-3 mb-5">
+        <div className="grid grid-cols-3 mb-2">
           <SocialButton
             platform="facebook"
             onClick={() => handleShare('facebook')}
@@ -368,7 +368,7 @@ const YouTubeShare = ({ film, onClose }) => {
         {/* QR Code */}
         <button
           onClick={() => handleShare('qrcode')}
-          className="w-full mt-3 flex items-center justify-center gap-2 border-2 border-dashed border-gray-300 hover:border-gray-400 text-gray-600 px-4 py-3 rounded-lg transition-colors"
+          className="w-full mt-3 flex items-center justify-center gap-2 border-2 border-dashed border-black-300 hover:border-gray-400 text-white-600 px-4 py-3 rounded-lg transition-colors"
         >
           <QRCodeIcon />
           <span className="text-sm font-medium">Générer un QR Code</span>
