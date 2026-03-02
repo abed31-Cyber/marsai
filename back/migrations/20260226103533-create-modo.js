@@ -1,6 +1,5 @@
-'use strict';
 /** @type {import('sequelize-cli').Migration} */
-module.exports = {
+const migration = {
   async up(queryInterface, Sequelize) {
     await queryInterface.createTable('modos', {
       id: {
@@ -10,7 +9,7 @@ module.exports = {
         type: Sequelize.INTEGER
       },
       FilmId: {
-        type: Sequelize.NUMBER
+        type: Sequelize.INTEGER
       },
       FilmTitle: {
         type: Sequelize.STRING
@@ -32,3 +31,5 @@ module.exports = {
     await queryInterface.dropTable('modos');
   }
 };
+
+export default migration;
