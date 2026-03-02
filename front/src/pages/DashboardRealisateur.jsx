@@ -111,7 +111,6 @@ const DIRECTOR_PROFILE_REQUIRED_FIELDS = [
   { key: "last_name", label: "Nom" },
   { key: "phone", label: "Telephone" },
   { key: "country", label: "Pays" },
-  { key: "school", label: "Ecole / formation" },
   { key: "birth_date", label: "Date de naissance" },
   { key: "gender", label: "Genre" },
   { key: "bio", label: "Biographie" },
@@ -1198,7 +1197,7 @@ export default function DashboardRealisateur() {
 
                 <div className="space-y-2">
                   <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-slate-300">
-                    {t("Ecole / formation*")}
+                    {t("Ecole / Entreprise")}
                   </label>
                   <input
                     type="text"
@@ -1209,9 +1208,9 @@ export default function DashboardRealisateur() {
                         ? "border-red-500/70 bg-red-950/20"
                         : "border-white/10 bg-white/5"
                     }`} />
-                  {isProfileFieldMissing("school") ?
+                  {/* {isProfileFieldMissing("school") ?
                     <p className="text-[11px] font-semibold text-red-300">Champ manquant</p> :
-                    null}
+                    null} */}
 
                 </div>
 

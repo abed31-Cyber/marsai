@@ -18,6 +18,29 @@ import {
 const router = express.Router()
 
 /* -------------------------------------------------------------------------- */
+/*                               AGE VALIDATION                               */
+/* -------------------------------------------------------------------------- */
+
+const isAdult = (dateString) => {
+  const today = new Date()
+  const birthDate = new Date(dateString)
+
+  if (isNaN(birthDate)) return false
+
+  let age = today.getFullYear() - birthDate.getFullYear()
+  const monthDiff = today.getMonth() - birthDate.getMonth()
+
+  if (
+    monthDiff < 0 ||
+    (monthDiff === 0 && today.getDate() < birthDate.getDate())
+  ) {
+    age--
+  }
+
+  return age >= 18
+}
+
+/* -------------------------------------------------------------------------- */
 /*                                   SCHEMAS                                  */
 /* -------------------------------------------------------------------------- */
 
@@ -35,11 +58,16 @@ const directorCreateSchema = z
     password: safeText(128),
     country: safeText(80),
     phone: safeText(20),
-    school: safeText(120),
+    school: safeTextOptional(120),
     gender: genderSchema,
     social_links: safeLongTextOptional(800),
-    birth_date: dateString,
-    bio: safeLongText(2000),
+    birth_date: dateString.refine(
+      (date) => isAdult(date),
+      {
+        message:'Vous avez moins de 18 ans. Vous ne pouvez pas vous inscrire',
+      }
+    ),
+    bio: safeLongTextOptional(2000),
   })
   .strict()
 
@@ -52,7 +80,15 @@ const directorUpdateSchema = z
     school: safeTextOptional(120),
     gender: genderSchema.optional(),
     social_links: safeLongTextOptional(800),
-    birth_date: dateStringOptional,
+    birth_date: dateStringOptional.refine(
+      (date) => {
+        if (!date) return true
+        return isAdult(date)
+      },
+      {
+        essage:'Vous avez moins de 18 ans. Vous ne pouvez pas vous inscrire',
+      }
+    ),
     bio: safeLongTextOptional(2000),
   })
   .strict()
@@ -99,11 +135,6 @@ router.post('/', validateRequest({ body: directorCreateSchema }), async (req, re
         bio,
       } = req.body
 
-      const parsedBirthDate = new Date(birth_date)
-      if (isNaN(parsedBirthDate)) {
-        return res.status(400).json({ error: 'Invalid birth date' })
-      }
-
       const existingUser = await User.findOne({ where: { email } })
       if (existingUser) {
       return res.status(409).json({
@@ -127,7 +158,7 @@ router.post('/', validateRequest({ body: directorCreateSchema }), async (req, re
             school,
             gender,
             social_links: social_links || '',
-            birth_date: parsedBirthDate,
+            birth_date: new Date(birth_date),
             bio,
           },
           { transaction }

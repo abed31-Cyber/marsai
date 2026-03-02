@@ -71,9 +71,8 @@ const createDirectorProfil = (sequelize) => {
       },
       school: {
         type: DataTypes.STRING,
-        allowNull: false,
+        allowNull: true,
         validate: {
-          notEmpty: true,
           len: [1, 120],
         },
       },
@@ -101,9 +100,8 @@ const createDirectorProfil = (sequelize) => {
       },
       bio: {
         type: DataTypes.TEXT,
-        allowNull: false,
+        allowNull: true,
         validate: {
-          notEmpty: true,
           len: [1, 4000],
         },
       },

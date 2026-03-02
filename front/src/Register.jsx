@@ -13,11 +13,11 @@ const registerSchema = z.object({
   email: z.string().email(),
   password: z.string().min(6),
   country: z.string().min(1),
-  phone: z.string().min(1).max(20),
-  school: z.string().min(1),
+  phone: z.string().min(1).max(20), 
+  school: z.preprocess((v) => v === "" ? null : v, z.string().nullable().optional()),
   gender: z.enum(["male", "female", "other"]),
   birth_date: z.string().min(1),
-  bio: z.string().optional(),
+  bio: z.preprocess((v) => v === "" ? null : v, z.string().nullable().optional()),
 });
 
 export default function Register() {
@@ -261,7 +261,7 @@ export default function Register() {
 
             <div className="space-y-2">
               <label className="text-xs font-extrabold uppercase tracking-[0.16em] text-t-text-sub">
-                {t("Ecole")}
+                {t("Ecole / Entreprise")}
               </label>
               <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
                 <School className="text-t-text-sub"/>
@@ -269,7 +269,6 @@ export default function Register() {
                   type="text"
                   name="school"
                   placeholder={t("La Plateforme")}
-                  required
                   className="w-full bg-transparent text-sm font-semibold uppercase tracking-[0.12em] text-white placeholder:text-t-muted focus:outline-none"
                 />
               </div>
@@ -336,7 +335,6 @@ export default function Register() {
                   type="text"
                   name="bio"
                   placeholder={t("Votre bio")}
-                  required
                   className="w-full bg-transparent text-sm font-semibold uppercase tracking-[0.12em] text-white placeholder:text-t-muted focus:outline-none"
                 />
               </div>
