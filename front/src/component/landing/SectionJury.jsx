@@ -57,7 +57,7 @@ export default function SectionJury() {
         <div className="w-full max-w-6xl mx-auto">
           <ChromaGrid 
             items={juryMembers} 
-            radius={250} // Taille de la lampe torche
+            radius={500} // Taille de la lampe torche
             columns={3} 
           />
         </div>
