@@ -121,7 +121,7 @@ export default function CompetitionPreview() {
 
         {!loading && films.length === 0 ? (
           <div className="rounded-2xl border border-white/10 bg-white/5 px-6 py-12 text-center text-t-text-sub">
-            Aucun film sélectionné n'est disponible pour le moment.
+            {t("Aucun film n'est disponible pour le moment.")}
           </div>
         ) : null}
 

@@ -5,12 +5,35 @@ import { Link } from "react-router";
 import { useSiteContent } from "../../context/SiteContentContext";
 import { useScrollReveal, useStaggerReveal } from "../../hooks/useScrollReveal";
 
+const normalizeStepToken = (value) =>
+  String(value ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
+
+const STEP_TITLE_ALIASES = {
+  "appel a project": "APPEL À PROJETS",
+  "appel a projets": "APPEL À PROJETS",
+  "selection": "SÉLECTION",
+  "diffusuoon digital": "DIFFUSION DIGITALE",
+  "diffusion digitale": "DIFFUSION DIGITALE",
+  "ceremonie": "CÉRÉMONIE",
+};
+
 export default function SelectionFormat() {
   const { t } = useTranslation();
   const { siteData } = useSiteContent();
   const selectionData = siteData?.selectionFormat || {};
   const sectionRef = useScrollReveal();
   const gridRef = useStaggerReveal();
+  const translateStepTitle = (rawTitle) => {
+    const title = String(rawTitle ?? "").trim();
+    if (!title) return "";
+    const canonical = STEP_TITLE_ALIASES[normalizeStepToken(title)] || title;
+    return t(canonical);
+  };
 
   const defaultSteps = [
     {
@@ -117,7 +140,7 @@ export default function SelectionFormat() {
                       {t(step.label)}
                     </span>
                     <h3 className="text-xl font-bold text-white uppercase">
-                      {t(step.title)}
+                      {translateStepTitle(step.title)}
                     </h3>
                     <p className="text-sm text-t-text-sub leading-relaxed max-w-50 mx-auto">
                       {t(step.desc)}

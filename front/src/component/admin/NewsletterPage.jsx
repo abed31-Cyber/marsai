@@ -55,7 +55,7 @@ export default function NewsletterPage() {
         headers,
         method: "POST"
       })
-      console.log(await res.json())
+      //console.log(await res.json())
       
       setStatus("success");
       setMessage("La newsletter a été envoyée avec succès !");
