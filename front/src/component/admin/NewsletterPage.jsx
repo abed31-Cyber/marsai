@@ -178,17 +178,15 @@ export default function NewsletterPage() {
                     <label className="text-sm font-medium text-t-text-sub">Contenu (HTML) *</label>
                     <div className="relative">
                       <textarea
+                        type="text"
                         name="content"
                         required
                         value={formData.content}
                         onChange={handleChange}
                         rows={12}
-                        placeholder="<h1>Bonjour</h1><p>Votre contenu ici...</p>"
+                        placeholder="Votre contenu ici..."
                         className="w-full bg-black/40 border border-white/10 rounded-lg p-3 text-t-text font-mono text-sm focus:outline-none focus:border-cyan-500/50 transition-colors resize-y"
                       />
-                      <div className="absolute bottom-3 right-3 text-xs text-t-muted">
-                        HTML supporté
-                      </div>
                     </div>
                   </div>
 
