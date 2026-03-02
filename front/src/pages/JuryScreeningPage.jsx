@@ -19,6 +19,7 @@ const normalizeStatus = (value) =>
     toLowerCase();
 
 const MOTIF_OPTIONS = [
+  { value: "", label: "" },
   { value: "violence", label: "Violence" },
   { value: "spams", label: "Spams" },
   { value: "haine", label: "Haine" },
@@ -683,21 +684,21 @@ export default function JuryScreeningPage() {
     }
   }, [isYoutubeSource, playbackRate, videoUrl]);
 
-    const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState({
     role: "Violence",
   });
-  const handleChange = (event) =>{
-     const { name, value } = event.target;
+  const handleChange = (event) => {
+    const { name, value } = event.target;
     setFormData((prev) => ({
       ...prev,
       [name]: value,
     }));
 
     addNotification({
-      title:'test',
-      message:"Cette vidéo n'est pas accepter",
-      duration:4000,
-      native:true,
+      title: 'test',
+      message: "Cette vidéo n'est pas accepter",
+      duration: 4000,
+      native: true,
     })
 
 
@@ -738,14 +739,14 @@ export default function JuryScreeningPage() {
               </div>
             </div>
             <div className="h-11 w-11 overflow-hidden rounded-full ring-2 ring-white/20 bg-t-bg-alt cursor-pointer hover:ring-cyan-400 transition-all"
-                 onClick={() => setIsPhotoModalOpen(true)}
-                 title={t("Modifier ma photo")}>
+              onClick={() => setIsPhotoModalOpen(true)}
+              title={t("Modifier ma photo")}>
               {memberPhotoUrl ?
-              <img
-                alt={memberLabel}
-                className="h-full w-full object-cover"
-                src={memberPhotoUrl} /> :
-              <div className="jury-avatar-empty h-full w-full flex items-center justify-center">
+                <img
+                  alt={memberLabel}
+                  className="h-full w-full object-cover"
+                  src={memberPhotoUrl} /> :
+                <div className="jury-avatar-empty h-full w-full flex items-center justify-center">
                   <UserIcon className="h-4 w-4 text-t-text-sub" />
                 </div>
               }
@@ -756,20 +757,20 @@ export default function JuryScreeningPage() {
         {isPhotoModalOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
             <div className="relative">
-              <button 
+              <button
                 onClick={() => setIsPhotoModalOpen(false)}
                 className="absolute -top-3 -right-3 w-8 h-8 bg-white text-t-text rounded-full flex items-center justify-center shadow-lg hover:bg-slate-200 font-bold z-10"
               >
                 ✕
               </button>
-              <JuryPhotoManager 
-                juryId={member?.user_id || userId} 
-                initialPhotoUrl={member?.pdp_url} 
+              <JuryPhotoManager
+                juryId={member?.user_id || userId}
+                initialPhotoUrl={member?.pdp_url}
                 onPhotoUpdate={(newUrl) => {
                   setMember(prev => ({ ...prev, pdp_url: newUrl }));
                   // Optional: Close modal automatically on success or keep it open
                   // setIsPhotoModalOpen(false); 
-                }} 
+                }}
               />
             </div>
           </div>
@@ -820,7 +821,7 @@ export default function JuryScreeningPage() {
             </div>
 
             {loading ?
-            <div className="mt-4 text-xs uppercase tracking-widest text-t-text-sub">
+              <div className="mt-4 text-xs uppercase tracking-widest text-t-text-sub">
                 {t("Chargement...")}
               </div> :
               null}
@@ -833,23 +834,23 @@ export default function JuryScreeningPage() {
 
             <div className="mt-4 space-y-3">
               {visibleFilms.length === 0 ?
-              <div className="rounded-xl border border-dashed border-slate-200 bg-white px-4 py-6 text-xs text-t-text-sub">
+                <div className="rounded-xl border border-dashed border-slate-200 bg-white px-4 py-6 text-xs text-t-text-sub">
                   {t("Aucun film disponible pour cet onglet.")}
                 </div> :
 
-              visibleFilms.map((film) => {
-                const isSelected = film.id === selectedId;
-                return (
-                  <button
-                    key={film.id ?? film.title}
-                    type="button"
-                    onClick={() => setSelectedId(film.id)}
-                    className={[
-                    "jury-film-item w-full rounded-2xl p-3 text-left ring-1 transition",
-                    isSelected ?
-                    "jury-film-item-active text-white ring-cyan-400/50" :
-                    "jury-film-item-idle text-t-text ring-white/10"].
-                    join(" ")}>
+                visibleFilms.map((film) => {
+                  const isSelected = film.id === selectedId;
+                  return (
+                    <button
+                      key={film.id ?? film.title}
+                      type="button"
+                      onClick={() => setSelectedId(film.id)}
+                      className={[
+                        "jury-film-item w-full rounded-2xl p-3 text-left ring-1 transition",
+                        isSelected ?
+                          "jury-film-item-active text-white ring-cyan-400/50" :
+                          "jury-film-item-idle text-t-text ring-white/10"].
+                        join(" ")}>
 
                       <div className="flex items-center gap-3">
                         <div className="h-14 w-14 overflow-hidden rounded-xl bg-slate-200 ring-1 ring-black/5">
@@ -860,7 +861,7 @@ export default function JuryScreeningPage() {
                               className="h-full w-full object-cover" /> :
 
 
-                        <div className="flex h-full w-full items-center justify-center text-xs text-t-text-sub">
+                            <div className="flex h-full w-full items-center justify-center text-xs text-t-text-sub">
                               {t("N/A")}
                             </div>
                           }
@@ -870,10 +871,10 @@ export default function JuryScreeningPage() {
                             {film.title || t("Film sans titre")}
                           </div>
                           <div
-                          className={[
-                          "mt-1 text-[11px] font-bold uppercase tracking-widest",
-                          isSelected ? "text-white/80" : "text-t-muted"].
-                          join(" ")}>
+                            className={[
+                              "mt-1 text-[11px] font-bold uppercase tracking-widest",
+                              isSelected ? "text-white/80" : "text-t-muted"].
+                              join(" ")}>
 
                             {film.tri_list_name ? `${t("Liste")} : ${film.tri_list_name}` : t("Sans liste")}
                           </div>
@@ -964,6 +965,8 @@ export default function JuryScreeningPage() {
                     </div> :
                     null}
 
+                  {/* {condition == true ? <div></div> : null} */}
+
                   {!videoUrl || videoLoadError ?
                     <div className="absolute inset-0 grid place-items-center">
                       <div className="grid h-16 w-24 place-items-center rounded-2xl bg-red-500/90 shadow-[0_12px_24px_rgba(0,0,0,0.18)] ring-1 ring-white/30">
@@ -992,7 +995,7 @@ export default function JuryScreeningPage() {
                   </div> :
                   null}
               </section> :
-            <section className="jury-card rounded-3xl p-8 ring-1 ring-slate-200">
+              <section className="jury-card rounded-3xl p-8 ring-1 ring-slate-200">
                 <div className="flex min-h-52 flex-col items-center justify-center rounded-2xl border border-dashed border-white/15 bg-white/2 text-center">
                   <div className="text-sm font-bold uppercase tracking-[0.2em] text-t-text-sub">
                     {t("AUCUN FILM EN ATTENTE DE REVIEW")}
@@ -1005,198 +1008,197 @@ export default function JuryScreeningPage() {
             }
             <p>Signalez</p>
             <select
-            onChange={handleChange}>
+              onChange={handleChange}>
 
-            {MOTIF_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
+              {MOTIF_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
             </select>
+            {videoUrl ?
+              <section className=" jury-card jury-eval-card rounded-3xl bg-slate-100 p-7 shadow-sm ring-1 ring-slate-200">
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <h2 className=" text-3xl font-extrabold tracking-tight">
+                      {selectedFilm?.title || t("Film sans titre")}
+                    </h2>
+                    <div className="mt-2 inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-widest text-blue-600">
+                      <GlobeIcon className="h-4 w-4" />
+                      {selectedFilm?.director_last_name ?
+                        `${selectedFilm.director_first_name ?? ""} ${selectedFilm.director_last_name}` : t("\xC9quipe de r\xE9alisation")
 
+                      }
+                    </div>
+                  </div>
 
-
-
-            <section className="jury-card jury-eval-card rounded-3xl bg-slate-100 p-7 shadow-sm ring-1 ring-slate-200">
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <h2 className="text-3xl font-extrabold tracking-tight">
-                    {selectedFilm?.title || t("Film sans titre")}
-                  </h2>
-                  <div className="mt-2 inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-widest text-blue-600">
-                    <GlobeIcon className="h-4 w-4" />
-                    {selectedFilm?.director_last_name ?
-                      `${selectedFilm.director_first_name ?? ""} ${selectedFilm.director_last_name}` : t("\xC9quipe de r\xE9alisation")
-
-                    }
+                  <div className="flex items-baseline gap-1">
+                    <div className="text-6xl font-extrabold leading-none">{score}</div>
+                    <div className="text-lg font-bold text-t-muted">{t("/10")}</div>
                   </div>
                 </div>
 
-                <div className="flex items-baseline gap-1">
-                  <div className="text-6xl font-extrabold leading-none">{score}</div>
-                  <div className="text-lg font-bold text-t-muted">{t("/10")}</div>
+                <div className="mt-6">
+                  <div className="text-xs font-extrabold uppercase tracking-[0.3em] text-t-text-sub">
+                    {t("VOTRE \xC9VALUATION")}
+                  </div>
+                  <div className="mt-2 text-sm font-bold text-t-muted">{t("Qualit\xE9 globale")}</div>
                 </div>
-              </div>
 
-              <div className="mt-6">
-                <div className="text-xs font-extrabold uppercase tracking-[0.3em] text-t-text-sub">
-                  {t("VOTRE \xC9VALUATION")}
-                </div>
-                <div className="mt-2 text-sm font-bold text-t-muted">{t("Qualit\xE9 globale")}</div>
-              </div>
-
-              <div className="mt-6">
-                <input
-                  type="range"
-                  min="0"
-                  max="10"
-                  step="1"
-                  value={score}
-                  onChange={(e) => setScore(Number(e.target.value))}
-                  disabled={reviewSaving}
-                  className="w-full accent-blue-600"
-                  aria-label={t("Note de 0 \xE0 10")} />
-
-                <div className="mt-2 flex justify-between px-0.5 text-xs font-bold text-t-muted">
-                  {Array.from({ length: 11 }, (_, i) =>
-                    <span key={i}>{i}</span>
-                  )}
-                </div>
-              </div>
-
-              <div className="mt-8 grid gap-6 lg:grid-cols-2">
-                <div>
-                  <label className="text-xs font-extrabold uppercase tracking-[0.3em] text-t-text-sub">
-                    {t("Commentaire public")}
-                  </label>
-                  <textarea
-                    rows={4}
-                    value={publicComment}
-                    onChange={(event) => setPublicComment(event.target.value)}
+                <div className="mt-6">
+                  <input
+                    type="range"
+                    min="0"
+                    max="10"
+                    step="1"
+                    value={score}
+                    onChange={(e) => setScore(Number(e.target.value))}
                     disabled={reviewSaving}
-                    maxLength={2000}
-                    className="jury-field mt-3 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-t-muted shadow-sm focus:outline-none focus:ring-2 focus:ring-slate-300 disabled:opacity-70"
-                    placeholder={t("Votre commentaire pour le réalisateur (optionnel)")}
-                  />
-                  <p className="mt-2 text-xs font-semibold text-t-muted">
-                    {t("Visible par le réalisateur")}
-                  </p>
+                    className="w-full accent-blue-600"
+                    aria-label={t("Note de 0 \xE0 10")} />
+
+                  <div className="mt-2 flex justify-between px-0.5 text-xs font-bold text-t-muted">
+                    {Array.from({ length: 11 }, (_, i) =>
+                      <span key={i}>{i}</span>
+                    )}
+                  </div>
                 </div>
 
-                <div>
-                  <label className="text-xs font-extrabold uppercase tracking-[0.3em] text-t-text-sub">
-                    {t("Annotation privée")}
-                  </label>
-                  <textarea
-                    rows={4}
-                    value={privateAnnotation}
-                    onChange={(event) => setPrivateAnnotation(event.target.value)}
-                    disabled={reviewSaving}
-                    maxLength={2000}
-                    className="jury-field mt-3 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-t-muted shadow-sm focus:outline-none focus:ring-2 focus:ring-slate-300 disabled:opacity-70"
-                    placeholder={t("Votre commentaire privé (optionnel)")}
-                  />
-                  <p className="mt-2 text-xs font-semibold text-t-muted">
-                    {t("Visible uniquement par vous")}
-                  </p>
+                <div className="mt-8 grid gap-6 lg:grid-cols-2">
+                  <div>
+                    <label className="text-xs font-extrabold uppercase tracking-[0.3em] text-t-text-sub">
+                      {t("Commentaire public")}
+                    </label>
+                    <textarea
+                      rows={4}
+                      value={publicComment}
+                      onChange={(event) => setPublicComment(event.target.value)}
+                      disabled={reviewSaving}
+                      maxLength={2000}
+                      className="jury-field mt-3 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-t-muted shadow-sm focus:outline-none focus:ring-2 focus:ring-slate-300 disabled:opacity-70"
+                      placeholder={t("Votre commentaire pour le réalisateur (optionnel)")}
+                    />
+                    <p className="mt-2 text-xs font-semibold text-t-muted">
+                      {t("Visible par le réalisateur")}
+                    </p>
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-extrabold uppercase tracking-[0.3em] text-t-text-sub">
+                      {t("Annotation privée")}
+                    </label>
+                    <textarea
+                      rows={4}
+                      value={privateAnnotation}
+                      onChange={(event) => setPrivateAnnotation(event.target.value)}
+                      disabled={reviewSaving}
+                      maxLength={2000}
+                      className="jury-field mt-3 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-t-muted shadow-sm focus:outline-none focus:ring-2 focus:ring-slate-300 disabled:opacity-70"
+                      placeholder={t("Votre commentaire privé (optionnel)")}
+                    />
+                    <p className="mt-2 text-xs font-semibold text-t-muted">
+                      {t("Visible uniquement par vous")}
+                    </p>
+                  </div>
                 </div>
-              </div>
 
-              {reviewError ?
-                <div className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-xs font-semibold text-red-600">
-                  {reviewError}
-                </div> :
-                null}
+                {reviewError ?
+                  <div className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-xs font-semibold text-red-600">
+                    {reviewError}
+                  </div> :
+                  null}
 
-              {reviewStatus ?
-                <div className="mt-4 rounded-xl bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-600">
-                  {reviewStatus}
-                </div> :
-                null}
+                {reviewStatus ?
+                  <div className="mt-4 rounded-xl bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-600">
+                    {reviewStatus}
+                  </div> :
+                  null}
 
-              <div className="mt-7 flex flex-wrap justify-center gap-6">
-                <button
-                  type="button"
-                  onClick={handleSaveReview}
-                  disabled={reviewSaving || !selectedFilm}
-                  className="jury-btn jury-btn-primary min-w-47.5 px-6 py-4 text-sm">
-                  {t("VALIDER")}
-                  <br /> {t("MA")} <br /> {t("NOTE")}
-                </button>
-
-                <button
-                  type="button"
-                  className="jury-btn jury-btn-neutral min-w-47.5 px-6 py-4 text-sm">
-                  {t("VISIONNER")}
-                  <br /> {t("LE")} <br /> {t("SUIVANT")}
-                </button>
-              </div>
-            </section>
-
-            <section className="jury-card jury-actions-card rounded-3xl bg-white p-7 shadow-sm ring-1 ring-slate-200">
-              <div className="flex items-center gap-3">
-                <div className="grid h-10 w-10 place-items-center rounded-xl bg-violet-50 ring-1 ring-violet-100">
-                  <UserIcon className="h-5 w-5 text-violet-500" />
-                </div>
-                <h3 className="text-sm font-extrabold uppercase tracking-widest text-t-muted">
-                  {t("S\xC9LECTIONNER OU TRIER")}
-                </h3>
-              </div>
-
-              <div className="mt-6 flex flex-wrap gap-3">
-                <button
-                  type="button"
-                  onClick={() => handleUpdateStatus("selected")}
-                  className="jury-btn jury-btn-success px-6 py-3 text-sm">
-                  {t("S\xC9LECTIONNER")}
-
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleUpdateStatus("refused")}
-                  className="jury-btn jury-btn-danger px-6 py-3 text-sm">
-                  {t("REFUSER")}
-
-                </button>
-
-                {customLists.map((list) =>
+                <div className="mt-7 flex flex-wrap justify-center gap-6">
                   <button
-                    key={list.id}
                     type="button"
-                    onClick={() => handleAssignList(list.id)}
-                    className="jury-btn jury-btn-neutral px-5 py-3 text-xs">
-
-                    {list.name}
+                    onClick={handleSaveReview}
+                    disabled={reviewSaving || !selectedFilm}
+                    className="jury-btn jury-btn-primary min-w-47.5 px-6 py-4 text-sm">
+                    {t("VALIDER")}
+                    <br /> {t("MA")} <br /> {t("NOTE")}
                   </button>
-                )}
 
-                <button
-                  type="button"
-                  onClick={() => setListModalOpen(true)}
-                  className="jury-btn jury-btn-outline px-5 py-3 text-xs">
-                  {t("+ Nouvelle liste")}
+                  <button
+                    type="button"
+                    className="jury-btn jury-btn-neutral min-w-47.5 px-6 py-4 text-sm">
+                    {t("VISIONNER")}
+                    <br /> {t("LE")} <br /> {t("SUIVANT")}
+                  </button>
+                </div>
+              </section>
+              : null}
+            {videoUrl ?
+              <section className="jury-card jury-actions-card rounded-3xl bg-white p-7 shadow-sm ring-1 ring-slate-200">
+                <div className="flex items-center gap-3">
+                  <div className="grid h-10 w-10 place-items-center rounded-xl bg-violet-50 ring-1 ring-violet-100">
+                    <UserIcon className="h-5 w-5 text-violet-500" />
+                  </div>
+                  <h3 className="text-sm font-extrabold uppercase tracking-widest text-t-muted">
+                    {t("S\xC9LECTIONNER OU TRIER")}
+                  </h3>
+                </div>
 
-                </button>
-              </div>
+                <div className="mt-6 flex flex-wrap gap-3">
+                  <button
+                    type="button"
+                    onClick={() => handleUpdateStatus("selected")}
+                    className="jury-btn jury-btn-success px-6 py-3 text-sm">
+                    {t("S\xC9LECTIONNER")}
 
-              {selectedFilm?.tri_list_id && !selectedFilm?.tri_list_is_default ?
-                <button
-                  type="button"
-                  onClick={handleRemoveFromList}
-                  className="jury-btn jury-btn-outline mt-4 px-4 py-2 text-xs font-semibold">
-                  {t("Retirer de cette liste (retour \xE0 \"\xC0 discuter\")")}
+                  </button>
 
-                </button> :
-                null}
-            </section>
+                  <button
+                    type="button"
+                    onClick={() => handleUpdateStatus("refused")}
+                    className="jury-btn jury-btn-danger px-6 py-3 text-sm">
+                    {t("REFUSER")}
+
+                  </button>
+
+                  {customLists.map((list) =>
+                    <button
+                      key={list.id}
+                      type="button"
+                      onClick={() => handleAssignList(list.id)}
+                      className="jury-btn jury-btn-neutral px-5 py-3 text-xs">
+
+                      {list.name}
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => setListModalOpen(true)}
+                    className="jury-btn jury-btn-outline px-5 py-3 text-xs">
+                    {t("+ Nouvelle liste")}
+
+                  </button>
+                </div>
+
+                {selectedFilm?.tri_list_id && !selectedFilm?.tri_list_is_default ?
+                  <button
+                    type="button"
+                    onClick={handleRemoveFromList}
+                    className="jury-btn jury-btn-outline mt-4 px-4 py-2 text-xs font-semibold">
+                    {t("Retirer de cette liste (retour \xE0 \"\xC0 discuter\")")}
+
+                  </button> :
+                  null}
+              </section>
+              : null}
           </main>
         </div>
       </div>
 
       {listModalOpen ?
-      <div className="jury-modal-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-        <div className="jury-modal-panel w-full max-w-2xl rounded-2xl bg-white p-6 shadow-xl">
+        <div className="jury-modal-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="jury-modal-panel w-full max-w-2xl rounded-2xl bg-white p-6 shadow-xl">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h3 className="text-lg font-bold">{t("Listes de tri")}</h3>
@@ -1211,59 +1213,59 @@ export default function JuryScreeningPage() {
             </div>
 
             <div className="mt-6 space-y-3">
-                {lists.map((list) =>
-                  <div
-                    key={list.id}
-                    className="jury-modal-row flex items-center justify-between rounded-xl border border-slate-200 px-4 py-3">
-
-                    <button
-                      type="button"
-                      onClick={() => handleAssignList(list.id)}
-                      className="text-left">
-
-                      <div className="text-sm font-semibold">
-                        {list.name} {list.is_default ? t("(par d\xE9faut)") : ""}
-                      </div>
-                      <div className="text-[11px] uppercase tracking-[0.2em] text-slate-400">
-                        {list.film_count ?? 0} {t("film")}{(list.film_count ?? 0) > 1 ? t("s") : ""}
-                      </div>
-                    </button>
-                    {!list.is_default ?
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteList(list.id)}
-                        className="jury-btn jury-btn-danger px-3 py-1 text-[11px] font-semibold">
-                        {t("Supprimer")}
-
-                      </button> :
-                      null}
-                  </div>
-                )}
-              </div>
-
-              <div className="mt-6">
-                <label className="text-xs font-semibold uppercase tracking-widest text-slate-400">
-                  {t("Nouvelle liste")}
-                </label>
-                <div className="mt-2 flex gap-2">
-                  <input
-                    type="text"
-                    value={newListName}
-                    onChange={(event) => setNewListName(event.target.value)}
-                    className="jury-field w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300"
-                    placeholder={t("Nom de la liste")} />
+              {lists.map((list) =>
+                <div
+                  key={list.id}
+                  className="jury-modal-row flex items-center justify-between rounded-xl border border-slate-200 px-4 py-3">
 
                   <button
                     type="button"
-                    onClick={handleCreateList}
-                    className="jury-btn jury-btn-primary px-4 py-3 text-xs">
-                    {t("Cr\xE9er")}
+                    onClick={() => handleAssignList(list.id)}
+                    className="text-left">
+
+                    <div className="text-sm font-semibold">
+                      {list.name} {list.is_default ? t("(par d\xE9faut)") : ""}
+                    </div>
+                    <div className="text-[11px] uppercase tracking-[0.2em] text-slate-400">
+                      {list.film_count ?? 0} {t("film")}{(list.film_count ?? 0) > 1 ? t("s") : ""}
+                    </div>
                   </button>
+                  {!list.is_default ?
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteList(list.id)}
+                      className="jury-btn jury-btn-danger px-3 py-1 text-[11px] font-semibold">
+                      {t("Supprimer")}
+
+                    </button> :
+                    null}
                 </div>
+              )}
+            </div>
+
+            <div className="mt-6">
+              <label className="text-xs font-semibold uppercase tracking-widest text-slate-400">
+                {t("Nouvelle liste")}
+              </label>
+              <div className="mt-2 flex gap-2">
+                <input
+                  type="text"
+                  value={newListName}
+                  onChange={(event) => setNewListName(event.target.value)}
+                  className="jury-field w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300"
+                  placeholder={t("Nom de la liste")} />
+
+                <button
+                  type="button"
+                  onClick={handleCreateList}
+                  className="jury-btn jury-btn-primary px-4 py-3 text-xs">
+                  {t("Cr\xE9er")}
+                </button>
               </div>
-        </div>
-      </div> :
-      null}
+            </div>
+          </div>
+        </div> :
+        null}
     </div>
   );
 }
@@ -1274,11 +1276,11 @@ function TabButton({ active, onClick, children }) {
       type="button"
       onClick={onClick}
       className={[
-      "jury-btn jury-tab-button w-full rounded-lg px-3 py-2 text-xs",
-      active ?
-      "jury-tab-button-active" :
-      "text-t-muted hover:bg-slate-50"].
-      join(" ")}>
+        "jury-btn jury-tab-button w-full rounded-lg px-3 py-2 text-xs",
+        active ?
+          "jury-tab-button-active" :
+          "text-t-muted hover:bg-slate-50"].
+        join(" ")}>
 
       {children}
     </button>);

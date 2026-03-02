@@ -154,7 +154,7 @@ export default function Navbar() {
             </div>
 
             {/* Col Droite : Infos Pratiques (Visible Desktop) */}
-            <div className={`hidden lg:flex flex-col justify-center items-start pl-20 border-l border-white/5 transition-all duration-1000 delay-300 ${isMenuOpen ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-10'}`}>
+            <div className={` lg:flex flex-col justify-center items-start pl-20 border-l border-white/5 transition-all duration-1000 delay-300 ${isMenuOpen ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-10'}`}>
                <div className="mb-12">
                  <h4 className="text-sm font-mono text-t-muted uppercase tracking-widest mb-4">{t("Prochain Événement")}</h4>
                  <p className="text-3xl font-bold text-white mb-2">{t("15 & 16 Juin 2026")}</p>
