@@ -2,131 +2,20 @@ import React, { useState, useRef, useEffect } from "react";
 import { ChevronDown } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useScrollReveal } from "../../hooks/useScrollReveal";
+import { getAllPartners } from "../../services/partners";
+import FlowingMenu from "../reactbits/FlowingMenu";
 
-// ─── Imports logos partenaires ───
-import cncImg from "../../../image/partner/CNC.png";
-import sacdImg from "../../../image/partner/SACD.png";
-import undpImg from "../../../image/partner/UNDP.png";
-import acmImg from "../../../image/partner/acm-logo-2.png";
-import arteImg from "../../../image/partner/arte.png";
-import extracourtImg from "../../../image/partner/extra-court.png";
-import unescoImg from "../../../image/partner/unesco.jpg";
 
-/* ═══════════════════════════════════════════════════════════════════════════
-   DONNÉES PARTENAIRES — Organisées par catégorie
-   ═══════════════════════════════════════════════════════════════════════════
-   Pour ajouter un partenaire :
-   1. Importer le logo ci-dessus
-   2. Ajouter un objet { name, logo } dans la catégorie appropriée
-   ═══════════════════════════════════════════════════════════════════════════ */
-const PARTNER_CATEGORIES = [
-  {
-    id: "official",
-    title: "Partenaires Officiels",
-    partners: [
-      { name: "CNC", logo: cncImg },
-      { name: "SACD", logo: sacdImg },
-      { name: "UNDP", logo: undpImg },
-    ],
-  },
-  {
-    id: "media",
-    title: "Partenaires Médias",
-    partners: [
-      { name: "Arte", logo: arteImg },
-      { name: "Extra Court", logo: extracourtImg },
-    ],
-  },
-  {
-    id: "tech",
-    title: "Partenaires Techniques",
-    partners: [
-      { name: "ACM", logo: acmImg },
-    ],
-  },
-  {
-    id: "other",
-    title: "Autres Partenaires",
-    partners: [
-      { name: "Unesco", logo: unescoImg },
-    ],
-  },
-];
+/** 
+@params {Array} items - Liste des partenaires avec { link, text, image }
+@params {number} speed - Vitesse de défilement (plus bas = plus rapide)
+@params {string} textColor - Couleur du texte des partenaires
+@params {string} bgColor - Couleur de fond du menu
+@params {string} marqueeBgColor - Couleur de fond du défilement
+@params {string} marqueeTextColor - Couleur du texte dans le défilement
+@params {string} borderColor - Couleur de la bordure des items
+*/
 
-/* ─── Carte logo individuelle ─── */
-function PartnerCard({ name, logo }) {
-  return (
-    <div
-      className="group relative flex items-center justify-center rounded-xl p-5 transition-all duration-300 cursor-pointer"
-      style={{
-        height: "6rem",
-        backgroundColor: "var(--theme-bg-primary)",
-        border: "1px solid var(--theme-border-subtle, rgba(255,255,255,0.05))",
-      }}
-      onMouseEnter={(e) => {
-        e.currentTarget.style.backgroundColor = "var(--theme-card-hover-bg, rgba(255,255,255,0.05))";
-        e.currentTarget.style.borderColor = "var(--theme-border)";
-      }}
-      onMouseLeave={(e) => {
-        e.currentTarget.style.backgroundColor = "var(--theme-bg-primary)";
-        e.currentTarget.style.borderColor = "var(--theme-border-subtle, rgba(255,255,255,0.05))";
-      }}
-    >
-      {logo ? (
-        <img
-          src={logo}
-          alt={name}
-          className="max-h-full max-w-full object-contain opacity-50 grayscale transition-all duration-300 group-hover:opacity-100 group-hover:grayscale-0 group-hover:scale-105"
-          loading="lazy"
-        />
-      ) : (
-        <span
-          className="font-black text-lg tracking-tight uppercase transition-colors duration-300"
-          style={{ color: "var(--theme-text-muted)" }}
-          onMouseEnter={(e) => (e.currentTarget.style.color = "var(--theme-text-primary)")}
-          onMouseLeave={(e) => (e.currentTarget.style.color = "var(--theme-text-muted)")}
-        >
-          {name}
-        </span>
-      )}
-
-      {/* Tooltip */}
-      <span
-        className="absolute -bottom-8 left-1/2 -translate-x-1/2 text-xs font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap pointer-events-none z-10"
-        style={{ color: "var(--theme-text-secondary)" }}
-      >
-        {name}
-      </span>
-    </div>
-  );
-}
-
-/* ─── Bloc catégorie ─── */
-function CategoryBlock({ title, partners }) {
-  const { t } = useTranslation();
-  if (!partners || partners.length === 0) return null;
-
-  return (
-    <div className="mb-10 last:mb-0">
-      <h4
-        className="text-xs font-mono uppercase tracking-[0.25em] mb-5 flex items-center gap-3"
-        style={{ color: "var(--theme-text-muted)" }}
-      >
-        <span
-          className="inline-block w-8 h-px"
-          style={{ backgroundColor: "var(--theme-primary)" }}
-        />
-        {t(title)}
-      </h4>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {partners.map((partner) => (
-          <PartnerCard key={partner.name} {...partner} />
-        ))}
-      </div>
-    </div>
-  );
-}
 
 /* ═══════════════════════════════════════════════════════════════════════════
    COMPOSANT PRINCIPAL — PartnersSection
@@ -137,6 +26,22 @@ export default function PartnersSection() {
   const contentRef = useRef(null);
   const [contentHeight, setContentHeight] = useState(0);
   const sectionRef = useScrollReveal();
+  
+  const [partners, setPartners] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    getAllPartners()
+      .then((data) => {
+        setPartners(Array.isArray(data) ? data : []);
+      })
+      .catch((err) => {
+        console.error("Failed to fetch partners", err);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  }, []);
 
   // Mesure la hauteur réelle du contenu pour l'animation
   useEffect(() => {
@@ -149,18 +54,10 @@ export default function PartnersSection() {
       observer.observe(contentRef.current);
       return () => observer.disconnect();
     }
-  }, []);
+  }, [partners, isOpen]);
 
   const toggleOpen = () => setIsOpen((prev) => !prev);
-
-  // Filtrer les catégories vides
-  const visibleCategories = PARTNER_CATEGORIES.filter(
-    (cat) => cat.partners.length > 0
-  );
-  const totalPartners = visibleCategories.reduce(
-    (sum, cat) => sum + cat.partners.length,
-    0
-  );
+  const totalPartners = partners.length;
 
   return (
     <section
@@ -230,7 +127,7 @@ export default function PartnersSection() {
           id="partners-panel"
           className="overflow-hidden transition-all duration-500 ease-in-out"
           style={{
-            maxHeight: isOpen ? `${contentHeight + 48}px` : "0px",
+            maxHeight: isOpen ? `${contentHeight + 100}px` : "0px",
             opacity: isOpen ? 1 : 0,
           }}
         >
@@ -241,14 +138,27 @@ export default function PartnersSection() {
               style={{ backgroundColor: "var(--theme-primary)" }}
             />
 
-            {/* Grille par catégorie */}
-            {visibleCategories.map((category) => (
-              <CategoryBlock
-                key={category.id}
-                title={category.title}
-                partners={category.partners}
-              />
-            ))}
+            {partners.length > 0 ? (
+              <div style={{ height: `${Math.max(400, partners.length * 80)}px`, position: 'relative' }}>
+                <FlowingMenu
+                  items={partners.map((p) => ({
+                    link: p.website_url || '#',
+                    text: p.name,
+                    image: p.logo_url || '',
+                  }))}
+                  speed={15}
+                  textColor="#ffffff"
+                  bgColor="transparent"
+                  marqueeBgColor="#ffffff"
+                  marqueeTextColor="#060010"
+                  borderColor="rgba(255,255,255,0.12)"
+                />
+              </div>
+            ) : (
+              <div className="text-center text-sm opacity-60 font-mono">
+                {loading ? "..." : t("Aucun partenaire pour le moment.")}
+              </div>
+            )}
 
             {/* Footer discret */}
             <div className="mt-12 text-center">
